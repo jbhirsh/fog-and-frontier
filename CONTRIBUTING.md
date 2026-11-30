@@ -2,7 +2,7 @@
 
 ## Setup
 
-Node 24, as CI uses (`.nvmrc`).
+Node 24, as CI uses (`engines` in `package.json`).
 
 ```sh
 git clone https://github.com/jbhirsh/fog-and-frontier.git
