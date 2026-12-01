@@ -9,7 +9,6 @@ name: CI
 # concurrency group, so a push to main never cancels a PR's run.
 on:
   pull_request:
-    branches: [main]
   push:
     branches: [main]
 

@@ -10,7 +10,6 @@ name: Claude Review
 # by `name:`, and the job's `name:` is a required status check, so keep both.
 on:
   pull_request:
-    branches: [main]
 
 # A new push supersedes the review of the previous head.
 concurrency:
