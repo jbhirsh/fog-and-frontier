@@ -19,7 +19,6 @@ on:
   # which would leave a required check pending forever. A PR with nothing to
   # mutate skips Stryker's steps instead, and the job still reports.
   pull_request:
-    branches: [main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
