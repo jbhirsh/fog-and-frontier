@@ -180,6 +180,14 @@ Every PR gets a preview, reading the preview Turso database (seed it from produc
 needs), and `main` deploys to production. Production builds upload hidden source maps to Sentry
 and delete them from `dist/` before Vercel publishes.
 
+Vercel's free plan allows 100 deployments a day, production's included, so `vercel.json`'s
+`ignoreCommand` (`scripts/vercel-ignore.ts`) skips a preview when only tests, CI files, docs or
+evals changed since the branch's last deployment (a first push: since its PR's base, or main), and
+builds whenever it can't tell. Nothing to set up. A skipped push has no preview, so
+`smoke-skipped.yml` reports the required `smoke` as passed on it, reading Vercel's "Canceled by
+Ignored Build Step" status (it runs from `main`, so a change to it takes effect once merged). A
+change to a smoke workflow is never skipped.
+
 ## Dependency updates
 
 Dependabot (`.github/dependabot.yml`, whose header says why) opens one grouped PR per ecosystem
