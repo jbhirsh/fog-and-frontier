@@ -1,0 +1,45 @@
+name: Smoke gate for skipped builds
+
+# `smoke` (smoke.yml) is a required check, but it runs only when Vercel
+# reports a deployment. A push Vercel skips (vercel.json's `ignoreCommand`,
+# scripts/vercel-ignore.ts) reports no deployment, only the commit status
+# "Vercel: Canceled by Ignored Build Step", so the check would never appear and
+# the PR would wait for it forever.
+#
+# That status is the trigger here. The skip means nothing the deployed site
+# reads changed since the branch's last deployment, which the smoke test already
+# probed, so the required check is reported as passed on the skipped commit.
+#
+# A `status` run belongs to the default branch's commit, not the one the status
+# is for, so a job named `smoke` would land on the wrong commit. The
+# check is written onto the right one through the API instead, and the job's own
+# name differs from it.
+on:
+  status:
+
+permissions: {}
+
+jobs:
+  report:
+    name: Report the smoke test for a skipped build
+    if: >-
+      github.event.context == 'Vercel' && github.event.state == 'success' &&
+      contains(github.event.description, 'Ignored Build Step')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      checks: write
+    steps:
+      - name: Report the required check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.sha }}
+        run: |
+          gh api -X POST "repos/$REPO/check-runs" \
+            -f name='smoke' \
+            -f head_sha="$SHA" \
+            -f status=completed \
+            -f conclusion=success \
+            -f 'output[title]=Skipped: Vercel built nothing for this push' \
+            -f 'output[summary]=Vercel skipped this push (only tests, docs, CI files or evals changed), so there is no deployment to probe. The last deployment of the branch was probed.'

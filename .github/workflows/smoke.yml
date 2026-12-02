@@ -9,8 +9,9 @@ name: Smoke gate
 # failure, error) skips the job, and a skipped check passes, so that run
 # is named "smoke (not deployed)" and never stands in for the required
 # `smoke`. A deploy that fails is reported by the required Vercel check.
-# A commit Vercel doesn't deploy at all gets no `smoke`, and its PR waits:
-# deploy it, as nothing here skips a build today.
+# A commit Vercel skips (vercel.json's `ignoreCommand`) gets its `smoke` from
+# smoke-skipped.yml; one Vercel doesn't deploy for any other reason gets none,
+# and its PR waits: deploy it.
 #
 # The run checks out the deployment's commit, so a PR's own scripts/smoke.mjs
 # tests its own preview, with this repository's secrets (the bypass secret,
