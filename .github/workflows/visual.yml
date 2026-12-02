@@ -132,7 +132,7 @@ jobs:
       # The job's summary and report (jbhirsh/ci's job-summary): its steps
       # and screenshot tests (each named with its Playwright project, desktop
       # or mobile) beside its recent runs, published
-      # on the repository's Pages by the reports job below.
+      # on the repository's Pages by the Job reports workflow (job-reports.yml).
       - name: Job summary
         if: ${{ !cancelled() && !(github.event_name == 'workflow_dispatch' && inputs.mockup_patch != '') }}
         uses: jbhirsh/ci/job-summary@main
@@ -145,17 +145,3 @@ jobs:
       - uses: jbhirsh/ci/visual-shots@main
         with:
           mockup-issue: ${{ github.event_name == 'workflow_dispatch' && inputs.mockup_patch != '' && inputs.mockup_issue || '' }}
-
-  # Publishes this run's job reports to the repository's Pages and keeps
-  # one comment on the PR with every job's summary (jbhirsh/ci's
-  # job-reports.yml), once the visual job is done, failed or not. As part of
-  # the run, it runs from the PR's own branch. Not a required check; it
-  # never fails a run for a report.
-  reports:
-    needs: [visual]
-    if: ${{ !cancelled() && !(github.event_name == 'workflow_dispatch' && inputs.mockup_patch != '') }}
-    permissions:
-      contents: write
-      actions: read
-      pull-requests: write
-    uses: jbhirsh/ci/.github/workflows/job-reports.yml@main
