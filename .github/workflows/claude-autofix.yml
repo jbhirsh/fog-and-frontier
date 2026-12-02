@@ -19,7 +19,7 @@ on:
     # Not "Smoke gate": it runs on deployment_status, not pull_request, and
     # autofix acts only on pull_request runs, so a Dependabot PR's red smoke
     # waits for a person until autofix reads deployment runs (jbhirsh/ci#63).
-    workflows: ["CI", "Claude Review", "Visual regression", "Mutation", "Gitleaks", "Semgrep"]
+    workflows: ["CI", "Claude Review", "Visual regression", "Mutation"]
     types: [completed]
 
 concurrency:

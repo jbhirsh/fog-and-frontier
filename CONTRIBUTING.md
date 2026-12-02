@@ -156,17 +156,17 @@ The golden set's review history, the judge's calibration and past scores are in 
 
 `main` takes a PR only once these pass:
 
-| Check (workflow)                                       | What it runs                                                                                                                                                                                                               |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `test` (`ci.yml`)                                      | commit messages, autofix triggers, pins, lint, Prettier, layering, type-check, type coverage, codegen drift, unit tests with coverage, unmeasured source files, build, bundle budget, `npm audit --omit=dev` (critical)    |
-| `Claude Review` (`claude-review.yml`)                  | jbhirsh/ci's AI review; this repo's guide is `.github/claude-review.md`                                                                                                                                                    |
-| `Mutation Tests (Stryker)` (`mutation.yml`)            | mutation testing of the lines a PR changed                                                                                                                                                                                 |
-| `visual` (`visual.yml`)                                | the pages' screenshots, taken for visual review; fails on a page that breaks, never on a changed screen                                                                                                                    |
-| `smoke` (`smoke.yml`)                                  | canary checks against the PR's Vercel preview (real data from `/api/graphql`, an anonymous trips query refused, the HTML linking built CSS), catching Vercel's no-build cached stubs; again against production after merge |
-| `PR description` (`pr-description.yml`)                | jbhirsh/ci's description check: the PR's description is in the shared shape (the check's failure message says what to fix)                                                                                                 |
-| `Visual changes` (`visual-review.yml`)                 | the commit status visual review sets (a status, not a check run)                                                                                                                                                           |
-| `Secret scan` (`gitleaks.yml`), `Scan` (`semgrep.yml`) | secrets and static analysis                                                                                                                                                                                                |
-| `Vercel`                                               | the preview deploy                                                                                                                                                                                                         |
+| Check (workflow)                                                                                                  | What it runs                                                                                                                                                                                                               |
+| ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `test` (`ci.yml`)                                                                                                 | commit messages, autofix triggers, pins, lint, Prettier, layering, type-check, type coverage, codegen drift, unit tests with coverage, unmeasured source files, build, bundle budget, `npm audit --omit=dev` (critical)    |
+| `Claude Review` (`claude-review.yml`)                                                                             | jbhirsh/ci's AI review; this repo's guide is `.github/claude-review.md`                                                                                                                                                    |
+| `Mutation Tests (Stryker)` (`mutation.yml`)                                                                       | mutation testing of the lines a PR changed                                                                                                                                                                                 |
+| `visual` (`visual.yml`)                                                                                           | the pages' screenshots, taken for visual review; fails on a page that breaks, never on a changed screen                                                                                                                    |
+| `smoke` (`smoke.yml`)                                                                                             | canary checks against the PR's Vercel preview (real data from `/api/graphql`, an anonymous trips query refused, the HTML linking built CSS), catching Vercel's no-build cached stubs; again against production after merge |
+| `Description Check` (`pr-description.yml`, the row `PR / Description Check`)                                      | jbhirsh/ci's description check: the PR's description is in the shared shape (the check's failure message says what to fix)                                                                                                 |
+| `Visual changes` (`pr-screens.yml`'s `PR / Screens Check` and `visual-review.yml`)                                | the commit status visual review sets (a status, not a check run)                                                                                                                                                           |
+| `Gitleaks` and `Semgrep` (`code-security.yml`, the rows `Code Security / Gitleaks` and `Code Security / Semgrep`) | secrets and static analysis                                                                                                                                                                                                |
+| `Vercel`                                                                                                          | the preview deploy                                                                                                                                                                                                         |
 
 The ruleset also asks for a linear history, resolved review threads, CodeQL with no high alerts
 and 80% coverage on GitHub's code coverage rule (the `test` job uploads its report).
@@ -222,7 +222,7 @@ typescript-eslint and type-coverage take TypeScript 7); their red PRs aren't stu
   General: "Allow GitHub Actions to create and approve pull requests". Visual review uploads its
   tables' pictures with it, as GitHub takes attachments only from a person's token, on a PR or,
   for a mockup, on its issue (hence Issues write). PR GIFs attach (`pr-gif-attach.yml`), and PR
-  GIFs (`pr-gif.yml`) run by hand, need it too, to attach GIFs, for the same reason.
+  GIFs by hand (`pr-gif-manual.yml`) need it too, to attach GIFs, for the same reason.
 - **Claude Review and autofix** sign in by workload identity federation: the workflows pass the IDs
   of a rule in the Anthropic Console (Workload identity). The IDs aren't secret. Review and
   autofix run on the Agent SDK (`"engine": "sdk"` in `.github/ci.json`), which the Max plan's API
@@ -232,7 +232,8 @@ typescript-eslint and type-coverage take TypeScript 7); their red PRs aren't stu
   `claude setup-token`. Claude Review retries a pass the API refuses for credit or a limit on it,
   once; without it, such a stop fails the check (jbhirsh/ci#57).
 - **Pages:** Settings → Pages: Deploy from a branch, `job-reports`, `/ (root)`, for each job's
-  report.
+  report. `job-reports.yml` publishes them when CI finishes, so a PR's checks list shows no row
+  for it.
 - **Sentry:** install the GitHub integration on this repository (Sentry → Settings →
   Integrations → GitHub) and add a code mapping (the project, branch `main`, source root `./`,
   stack-trace root usually `~/`), so frames link to the source and Sentry comments on PRs touching
