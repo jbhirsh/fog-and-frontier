@@ -21,6 +21,38 @@ does and why: read it before changing the module.
   `npm run icons:gen -- <name>` adds it (`scripts/gen-icons.ts` says how).
 - The catalog lives only in Turso, with no static seed.
 
+## Reading and editing the data
+
+**Threads read and edit the preview database directly; its shape changes only in code.** The
+project's cloud environment holds a preview Turso token as a network secret, so a thread sends
+`POST https://<host>/v2/pipeline` with
+`{"requests":[{"type":"execute","stmt":{"sql":"..."}},{"type":"close"}]}` and **no
+`Authorization` header**: the proxy adds it, so never ask for or look for the token. An arg is
+typed (`{"type":"text","value":"x"}`, an integer's value a string).
+
+- The exact host (a wildcard doesn't match):
+  `fog-and-frontier-preview-vercel-icfg-fwnp4f4ps1mnl8jpl96tb57b.aws-us-east-1.turso.io`. When a
+  request is refused as unauthorized, the token has expired or this session's environment lacks
+  it: tell the owner.
+- Production isn't reachable from a thread: a fix there is the owner's edit on the site.
+  `npm run db:seed-preview` overwrites preview's activities (`a`) and completions (`c`) with
+  production's, undoing any preview edit to those rows; it deletes nothing.
+- Every PR's preview shares this database. Reply with the old values of any row you change, and
+  never change the smoke sentinel (`SENTINEL_ACTIVITY_SLUG`, `scripts/smoke.mjs`): smoke fails on
+  every PR without it.
+- A table, column or index changes only in `SCHEMA` (`api/_trips.ts`), which every instance
+  applies at startup, never by a statement sent from a thread.
+- Read the row first. An activity is one JSON object in `a.j`, at most `MAX_ACTIVITY_JSON`
+  characters (`api/_resolvers/catalog.ts`): change its fields with `json_set` or `json_remove`,
+  and set `t` to the time in milliseconds, as `saveActivity` does. A direct edit skips
+  `saveActivity`'s checks (its region, #274; its park, #269; card copy, `shared/cardCopy.ts`),
+  and a row `parseCatalogActivity` refuses vanishes from the catalog, only logged: read the
+  activity back through the API after an edit.
+- Never read or print `auth_*` rows (sessions, provider tokens, passkeys), though the token allows
+  it.
+- Never delete this way, though the token allows it: Delete on the site (`deleteActivity`) also
+  removes an activity's reviews and photos, and a trip's own rows go together.
+
 ## Where names don't tell
 
 - `api/graphql.ts` is the one Vercel function (Apollo Server on Express, #91): SDL in
