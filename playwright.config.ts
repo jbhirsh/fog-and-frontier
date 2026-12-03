@@ -67,7 +67,11 @@ export default defineConfig({
     {
       name: 'desktop',
       testMatch: /pages\.desktop\.spec\.ts/,
-      use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 800 } },
+      use: {
+        ...devices['Desktop Safari'],
+        // A 13 inch MacBook Air's screen (ci#247).
+        viewport: { width: 1470, height: 956 },
+      },
     },
     {
       name: 'mobile',
