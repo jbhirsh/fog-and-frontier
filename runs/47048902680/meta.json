@@ -1,0 +1,12 @@
+{
+  "id": 47048902680,
+  "number": 631,
+  "workflow": "CI",
+  "branch": "claude/project-thread-4fibff",
+  "sha": "8a502e6cba0613b9a1318930f719d9579e6afe6d",
+  "created": "2026-12-03T06:17:25Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/47048902680",
+  "jobs": [
+    "test"
+  ]
+}
