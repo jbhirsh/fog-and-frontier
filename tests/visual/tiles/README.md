@@ -1,6 +1,6 @@
 # Map tiles for the visual tests
 
-The 15 map tiles the visual tests' fixtures show, at `z/x/y.png`, so their maps are real maps
+The 22 map tiles the visual tests' fixtures show, at `z/x/y.png`, so their maps are real maps
 without reaching the network (#338). `tests/visual/helpers.ts`'s `mockApis` serves them in
 place of production's CARTO tiles and the location picker's OpenStreetMap ones.
 
