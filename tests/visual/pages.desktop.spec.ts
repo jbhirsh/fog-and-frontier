@@ -29,7 +29,10 @@ test.describe('visual regression — desktop', () => {
     // On desktop the home view defaults to Split (#93), which mounts a Leaflet
     // map alongside the list, whose tiles load and fade in after the page.
     await waitForMapTiles(page);
-    await expect(page).toHaveScreenshot('curated.png', { fullPage: true });
+    await expect(page).toHaveScreenshot('curated.png', { fullPage: false });
+    // The foot of the list: one screen, scrolled to (ci#247).
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page).toHaveScreenshot('curated-foot.png', { fullPage: false });
   });
 
   // Permalinks (#86): a link straight to an activity opens its detail over
@@ -40,7 +43,7 @@ test.describe('visual regression — desktop', () => {
     await waitForVisualReady(page);
     await waitForMapTiles(page);
     await expect(page).toHaveScreenshot('activity-permalink.png', {
-      fullPage: true,
+      fullPage: false,
     });
   });
 
@@ -53,7 +56,7 @@ test.describe('visual regression — desktop', () => {
     await page.goto('/explore');
     await waitForVisualReady(page);
     await expect(page).toHaveScreenshot('explore-empty.png', {
-      fullPage: true,
+      fullPage: false,
     });
   });
 
@@ -115,7 +118,7 @@ test.describe('visual regression — trips (desktop)', () => {
       await page.goto(view.path);
       await settleTripView(page, view);
       await expect(page).toHaveScreenshot(`${view.name}.png`, {
-        fullPage: true,
+        fullPage: false,
         mask: dateFieldsMask(page),
       });
     });

@@ -7,7 +7,6 @@ import {
   settleTripView,
   signIn,
   waitForVisualReady,
-  fitWindowToPage,
   seedPhotos,
   assertNoHorizontalOverflow,
   stubGenerateActivity,
@@ -34,10 +33,12 @@ test.describe('visual regression — mobile', () => {
     await page.goto('/');
     await waitForVisualReady(page);
     await assertNoHorizontalOverflow(page);
-    await fitWindowToPage(page);
     await expect(page).toHaveScreenshot('curated.png', {
-      fullPage: true,
+      fullPage: false,
     });
+    // The foot of the list: one screen, scrolled to (ci#247).
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page).toHaveScreenshot('curated-foot.png', { fullPage: false });
   });
 
   test('curated list — filters on, as chips under the Filters button', async ({ page }) => {
@@ -66,9 +67,8 @@ test.describe('visual regression — mobile', () => {
     await page.goto('/explore');
     await waitForVisualReady(page);
     await assertNoHorizontalOverflow(page);
-    await fitWindowToPage(page);
     await expect(page).toHaveScreenshot('explore-empty.png', {
-      fullPage: true,
+      fullPage: false,
     });
   });
 
@@ -136,9 +136,8 @@ test.describe('visual regression — mobile', () => {
     await page.getByRole('button', { name: /Deliberately Long Activity Name/ }).click();
     await page.getByRole('dialog').waitFor();
     await waitForVisualReady(page);
-    await fitWindowToPage(page);
     await expect(page).toHaveScreenshot('activity-detail.png', {
-      fullPage: true,
+      fullPage: false,
     });
   });
 
@@ -148,9 +147,8 @@ test.describe('visual regression — mobile', () => {
     await page.goto('/activity/fixture-short-food');
     await page.getByRole('dialog').waitFor();
     await waitForVisualReady(page);
-    await fitWindowToPage(page);
     await expect(page).toHaveScreenshot('activity-permalink.png', {
-      fullPage: true,
+      fullPage: false,
     });
   });
 
@@ -158,9 +156,8 @@ test.describe('visual regression — mobile', () => {
     await page.goto('/activity/no-such-activity');
     await page.getByRole('dialog', { name: 'Activity not found' }).waitFor();
     await waitForVisualReady(page);
-    await fitWindowToPage(page);
     await expect(page).toHaveScreenshot('activity-not-found.png', {
-      fullPage: true,
+      fullPage: false,
     });
   });
 
@@ -202,9 +199,8 @@ test.describe('visual regression — mobile', () => {
     const dialog = page.getByRole('dialog', { name: 'Add activity' });
     await dialog.waitFor();
     await waitForVisualReady(page);
-    await fitWindowToPage(page);
     await expect(page).toHaveScreenshot('add-activity-form.png', {
-      fullPage: true,
+      fullPage: false,
     });
   });
 
@@ -226,9 +222,8 @@ test.describe('visual regression — mobile', () => {
     // Header changes to "Review & save" once the stub resolves.
     await page.getByRole('heading', { name: 'Review & save' }).waitFor();
     await waitForMapTiles(page);
-    await fitWindowToPage(page);
     await expect(page).toHaveScreenshot('add-activity-review.png', {
-      fullPage: true,
+      fullPage: false,
     });
   });
 });
@@ -244,9 +239,8 @@ test.describe('visual regression — trips (mobile)', () => {
     test(view.name, async ({ page }) => {
       await page.goto(view.path);
       await settleTripView(page, view);
-      await fitWindowToPage(page);
       await expect(page).toHaveScreenshot(`${view.name}.png`, {
-        fullPage: true,
+        fullPage: false,
         mask: dateFieldsMask(page),
       });
     });
