@@ -9,41 +9,46 @@
   --font-body-sm: 'Inter Variable', sans-serif;
   --font-label-caps: 'Hanken Grotesk Variable', sans-serif;
 
-  --text-display: 48px;
-  --text-display--line-height: 1.1;
-  --text-display--letter-spacing: -0.02em;
-  --text-display--font-weight: 700;
+  /* One type scale (#397): five sizes, and no others. Tailwind's own
+     sizes (text-sm, text-xs…) are cleared, so an unknown class is a lint
+     error, and a test (src/test/typeScale.test.ts) refuses a text-[Npx] or an
+     inline fontSize on text. A screen shows at most five sizes at once; at
+     exactly five, the layout lint notes that the phone may want four. */
+  --text-*: initial;
 
-  --text-headline-lg: 32px;
-  --text-headline-lg--line-height: 1.2;
-  --text-headline-lg--font-weight: 600;
+  /* Page titles. */
+  --text-h1: 32px;
+  --text-h1--line-height: 1.2;
+  --text-h1--font-weight: 600;
 
-  --text-headline-md: 24px;
-  --text-headline-md--line-height: 1.3;
-  --text-headline-md--font-weight: 600;
+  /* Dialog and section titles, and a trip's or place's own title. */
+  --text-h2: 24px;
+  --text-h2--line-height: 1.3;
+  --text-h2--font-weight: 600;
 
-  --text-body-lg: 18px;
-  --text-body-lg--line-height: 1.6;
-  --text-body-lg--font-weight: 400;
+  /* Running text, buttons, fields, card titles. */
+  --text-body: 16px;
+  --text-body--line-height: 1.6;
+  --text-body--font-weight: 400;
 
-  --text-body-md: 16px;
-  --text-body-md--line-height: 1.6;
-  --text-body-md--font-weight: 400;
+  /* Secondary text: chips, menus, a row's meta. */
+  --text-emphasis: 14px;
+  --text-emphasis--line-height: 1.5;
+  --text-emphasis--font-weight: 400;
 
-  /* Icons beside text are the text's size + 4px: an 18px icon with 14px
-     text. Line height 1, so the icon's box is its glyph. */
+  /* Captions, a card's meta, the tab bar's labels; label-caps (below) is
+     its uppercase-label style. */
+  --text-subtext: 12px;
+  --text-subtext--line-height: 1.5;
+
+  /* Icons, not text: an icon is a 1em SVG, so its font size is its size.
+     An 18px icon goes with 14px text. */
   --text-icon-sm: 18px;
   --text-icon-sm--line-height: 1;
   --text-icon-md: 20px;
   --text-icon-md--line-height: 1;
-  --text-body-sm: 14px;
-  --text-body-sm--line-height: 1.5;
-  --text-body-sm--font-weight: 400;
-
-  --text-label-caps: 12px;
-  --text-label-caps--line-height: 1;
-  --text-label-caps--letter-spacing: 0.05em;
-  --text-label-caps--font-weight: 700;
+  --text-icon-xl: 48px;
+  --text-icon-xl--line-height: 1;
 
   --color-primary: #001e37;
   --color-on-primary: #ffffff;
@@ -166,6 +171,14 @@
   background-position: right 9px center;
 }
 
+/* An uppercase label: the scale's subtext, set tight, tracked and bold. */
+@utility label-caps {
+  font-size: var(--text-subtext);
+  line-height: 1;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+
 /* Clear of a landscape iPhone's notch, now the page reaches the screen's
    edges (viewport-fit=cover). */
 @utility px-margin {
@@ -175,7 +188,7 @@
 
 /* An icon (src/components/Icon.tsx, and a map pin's glyph): its SVG is a
    1em square, so the span's font size sizes it, as the icon font's glyph
-   did. In the components layer, so a utility on an icon (text-body-md,
+   did. In the components layer, so a utility on an icon (text-icon-md,
    leading-*, inline-flex…) wins over these defaults. */
 @layer components {
   .icon {

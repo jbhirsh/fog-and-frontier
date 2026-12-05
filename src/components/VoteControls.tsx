@@ -79,7 +79,7 @@ function ThumbButton({
       title={disabled ? disabledTooltip : undefined}
       onClick={onClick}
       // 44px tall, for a finger (#228).
-      className={`flex min-h-11 min-w-11 items-center gap-xs px-sm py-xs font-body-md text-sm transition-colors disabled:cursor-not-allowed ${
+      className={`flex min-h-11 min-w-11 items-center gap-xs px-sm py-xs font-body-md text-emphasis leading-5 transition-colors disabled:cursor-not-allowed ${
         active ? `${activeClass} font-medium` : 'text-on-surface-variant'
       } ${disabled ? '' : 'hover:bg-surface-variant'}`}
     >

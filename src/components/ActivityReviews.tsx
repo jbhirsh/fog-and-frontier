@@ -44,14 +44,14 @@ export function ActivityReviews({ activityId }: { activityId: string }) {
   return (
     <section className="space-y-sm" aria-labelledby={`reviews-${activityId}`}>
       <div className="flex flex-wrap items-center justify-between gap-sm">
-        <h3 id={`reviews-${activityId}`} className="font-headline-md text-headline-md text-primary">
+        <h3 id={`reviews-${activityId}`} className="font-headline-md text-h2 text-primary">
           Reviews
         </h3>
         {isOwner && !own && !editing && (
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="inline-flex min-h-11 items-center gap-xs rounded-full bg-secondary px-md py-sm font-label-caps text-label-caps text-on-secondary transition-opacity hover:opacity-90"
+            className="inline-flex min-h-11 items-center gap-xs rounded-full bg-secondary px-md py-sm font-label-caps label-caps text-on-secondary transition-opacity hover:opacity-90"
           >
             <Icon name="rate_review" style={{ fontSize: 14 }} />
             WRITE A REVIEW
@@ -103,7 +103,7 @@ function ReviewCard({
           <button
             type="button"
             onClick={onEdit}
-            className="inline-flex min-h-11 items-center gap-xs rounded-full px-sm py-xs font-label-caps text-label-caps text-on-surface-variant transition-colors hover:bg-surface-variant"
+            className="inline-flex min-h-11 items-center gap-xs rounded-full px-sm py-xs font-label-caps label-caps text-on-surface-variant transition-colors hover:bg-surface-variant"
           >
             <Icon name="edit" style={{ fontSize: 14 }} />
             EDIT REVIEW
@@ -111,9 +111,7 @@ function ReviewCard({
         )}
       </div>
       {review.note && (
-        <p className="font-body-md text-body-md whitespace-pre-line text-on-surface">
-          {review.note}
-        </p>
+        <p className="font-body-md text-body whitespace-pre-line text-on-surface">{review.note}</p>
       )}
       <div className="font-body-sm text-on-surface-variant">
         {formatReviewDate(review.updatedAt)}
@@ -212,7 +210,7 @@ function ReviewEditor({
       <InlineError message={error} onDismiss={() => setError(null)} />
       <StarPicker rating={rating} onChange={setRating} />
       <label className="block space-y-xs">
-        <span className="font-label-caps text-label-caps text-on-surface-variant">YOUR NOTES</span>
+        <span className="font-label-caps label-caps text-on-surface-variant">YOUR NOTES</span>
         <textarea
           value={note}
           onChange={(e) => setNote(e.target.value)}
@@ -228,7 +226,7 @@ function ReviewEditor({
             type="button"
             onClick={() => void handleDelete()}
             disabled={busy}
-            className="inline-flex min-h-11 items-center gap-xs rounded-full px-md py-sm font-label-caps text-label-caps text-error transition-colors hover:bg-error-container disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-xs rounded-full px-md py-sm font-label-caps label-caps text-error transition-colors hover:bg-error-container disabled:opacity-50"
           >
             DELETE REVIEW
           </button>
@@ -237,7 +235,7 @@ function ReviewEditor({
           type="button"
           onClick={onDone}
           disabled={busy}
-          className="inline-flex min-h-11 items-center gap-xs rounded-full px-md py-sm font-label-caps text-label-caps text-on-surface-variant transition-colors hover:bg-surface-variant disabled:opacity-50"
+          className="inline-flex min-h-11 items-center gap-xs rounded-full px-md py-sm font-label-caps label-caps text-on-surface-variant transition-colors hover:bg-surface-variant disabled:opacity-50"
         >
           CANCEL
         </button>
@@ -245,7 +243,7 @@ function ReviewEditor({
           type="button"
           onClick={() => void handleSave()}
           disabled={busy}
-          className="inline-flex min-h-11 items-center gap-xs rounded-full bg-secondary px-md py-sm font-label-caps text-label-caps text-on-secondary transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="inline-flex min-h-11 items-center gap-xs rounded-full bg-secondary px-md py-sm font-label-caps label-caps text-on-secondary transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           SAVE REVIEW
         </button>

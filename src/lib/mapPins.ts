@@ -4,6 +4,7 @@ import { isWithinBounds, type MapBounds } from './mapBounds';
 import { GROUP_MAX_SIZE, groupSize } from './pinGroups';
 import { glyphNudge } from './iconMetrics';
 import { PIN_ICONS, type IconName, type PinIconName } from './iconPaths';
+import { TYPE_SCALE } from './typeScale';
 
 // Shared map surface styling for every Leaflet map in the app (the standalone
 // `/map`, each trip's `TripMap`, and the #4 split view later). Keep the basemap
@@ -122,7 +123,7 @@ function glyphPinHtml(color: string, glyph: PinGlyph, opts: PinOptions = {}): st
   // Whole pixels, the circle less its border leaving an even margin around
   // the glyph, so it lands on the pixel grid rather than blurring across it.
   const iconFontSize = highlighted ? 22 : 18;
-  const textFontSize = highlighted ? 16 : 13;
+  const textFontSize = highlighted ? TYPE_SCALE.body : TYPE_SCALE.emphasis;
   const border = highlighted ? 3 : 2;
   const shadow = highlighted
     ? '0 4px 12px rgba(0,0,0,0.45),0 0 0 0.5px rgba(0,0,0,0.08)'
@@ -197,6 +198,9 @@ const GROUP_COLOR = '#001e37';
 const GROUP_RING_HIGHLIGHTED = '#0ea5e9';
 const MINOR_GROUP_COLOR = '#64748b';
 const MINOR_GROUP_SIZE = 24;
+// Three figures at the subtext size are 21 to 23px wide, past a 24px disc's
+// 20px inside its ring, so a minor group that large grows to hold them.
+const MINOR_GROUP_SIZE_WIDE = 28;
 
 // Home's badge: a disc (a pill past one figure) tucked onto the house's
 // shoulder, inside the reach every marker keeps to.
@@ -229,9 +233,13 @@ export function groupPin(
   name: string,
   opts: PinOptions & { minor?: boolean } = {},
 ): L.DivIcon {
-  const size = opts.minor ? MINOR_GROUP_SIZE : groupSize(count);
+  const size = opts.minor
+    ? count > 99
+      ? MINOR_GROUP_SIZE_WIDE
+      : MINOR_GROUP_SIZE
+    : groupSize(count);
   const ring = opts.highlighted ? `3px solid ${GROUP_RING_HIGHLIGHTED}` : '2px solid #fff';
-  const fontSize = opts.minor || count > 99 ? 11 : 14;
+  const fontSize = opts.minor || count > 99 ? TYPE_SCALE.subtext : TYPE_SCALE.emphasis;
   const html = `<div style="
     width:${size}px;height:${size}px;
     border-radius:9999px;
@@ -265,11 +273,11 @@ export function homePin(
   const house = glyphPinHtml(color, { icon: 'home' });
   const badge = `<span aria-hidden="true" style="
     position:absolute;top:-${BADGE_OUT}px;right:-${BADGE_OUT}px;
-    min-width:${BADGE_SIZE}px;height:${BADGE_SIZE}px;padding:0 3px;box-sizing:border-box;
+    min-width:${BADGE_SIZE}px;height:${BADGE_SIZE}px;padding:0 2px;box-sizing:border-box;
     border-radius:9999px;background:${opts.highlighted ? GROUP_RING_HIGHLIGHTED : GROUP_COLOR};
     border:1.5px solid #fff;
     display:flex;align-items:center;justify-content:center;
-    font-size:10px;${COUNT_STYLE}
+    font-size:${TYPE_SCALE.subtext}px;${COUNT_STYLE}
   ">${nearby}</span>`;
   return L.divIcon({
     ...pin.options,

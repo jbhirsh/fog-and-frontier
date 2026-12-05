@@ -74,7 +74,7 @@ export function CompactFilters({
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={on.length > 0 ? `Filters, ${on.length} on` : 'Filters'}
-        className={`inline-flex shrink-0 items-center gap-xs rounded-full border border-primary bg-surface-container-lowest text-body-sm font-semibold text-primary transition-colors hover:bg-surface-container-low ${
+        className={`inline-flex shrink-0 items-center gap-xs rounded-full border border-primary bg-surface-container-lowest text-emphasis font-semibold text-primary transition-colors hover:bg-surface-container-low ${
           inHeader ? 'relative size-11 justify-center lg:w-auto lg:px-sm' : 'h-9 px-sm'
         }`}
       >
@@ -130,7 +130,7 @@ function FilterChips({
             type="button"
             aria-label={`Remove filter: ${filter.label}`}
             onClick={() => onRemove(i)}
-            className="inline-flex h-8 items-center gap-xs rounded-full bg-primary-fixed pr-base pl-sm text-body-sm font-medium text-on-primary-fixed transition-colors hover:bg-primary-fixed-dim"
+            className="inline-flex h-8 items-center gap-xs rounded-full bg-primary-fixed pr-base pl-sm text-emphasis font-medium text-on-primary-fixed transition-colors hover:bg-primary-fixed-dim"
           >
             {filter.label}
             <Icon

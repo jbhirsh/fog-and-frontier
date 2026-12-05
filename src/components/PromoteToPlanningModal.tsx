@@ -57,9 +57,9 @@ export function PromoteToPlanningModal({ candidates, onCancel, onConfirm }: Prop
         aria-label={title}
         className="relative w-full max-w-2xl space-y-md rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-lg shadow-xl"
       >
-        <h2 className="font-headline-md text-headline-md text-on-surface">{title}</h2>
+        <h2 className="font-headline-md text-h2 text-on-surface">{title}</h2>
 
-        <p className="font-body-md text-sm text-on-surface-variant">
+        <p className="font-body-md text-emphasis leading-5 text-on-surface-variant">
           Select the activities to carry into the planning phase. Any unchecked candidates will be
           permanently removed from the trip.
         </p>
@@ -80,11 +80,11 @@ export function PromoteToPlanningModal({ candidates, onCancel, onConfirm }: Prop
                     onChange={() => toggle(activity.id)}
                     className="size-4 shrink-0 accent-primary"
                   />
-                  <span className="line-clamp-1 min-w-0 flex-1 font-body-md text-sm text-on-surface">
+                  <span className="line-clamp-1 min-w-0 flex-1 font-body-md text-emphasis leading-5 text-on-surface">
                     {name}
                   </span>
                   <span
-                    className={`shrink-0 rounded-full px-sm py-xs font-body-md text-xs ${
+                    className={`shrink-0 rounded-full px-sm py-xs font-body-md text-subtext leading-4 ${
                       tally.net > 0
                         ? 'bg-tertiary-container text-on-tertiary-container'
                         : tally.net < 0

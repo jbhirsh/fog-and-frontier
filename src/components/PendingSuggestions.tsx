@@ -111,7 +111,7 @@ export function PendingSuggestions({ suggestions, onOpenActivity, reveal, onReve
   }
 
   const waiting = suggestions.length;
-  const button = 'min-h-11 rounded-full px-md font-body-sm text-body-sm disabled:opacity-50';
+  const button = 'min-h-11 rounded-full px-md font-body-sm text-emphasis disabled:opacity-50';
   return (
     <section
       ref={section}
@@ -124,7 +124,7 @@ export function PendingSuggestions({ suggestions, onOpenActivity, reveal, onReve
         id={headingId}
         ref={heading}
         tabIndex={-1}
-        className="font-body-md text-body-md text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
+        className="font-body-md text-body text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
       >
         {waiting > 0 ? (
           <button
@@ -140,7 +140,7 @@ export function PendingSuggestions({ suggestions, onOpenActivity, reveal, onReve
               style={{ fontSize: 20, marginLeft: glyphBleed(open ? 'expand_less' : 'expand_more') }}
             />
             Waiting for review {/* A circle (20px) that only widens for two digits. */}
-            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-[5px] text-body-sm leading-none text-on-primary tabular-nums">
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-[5px] text-emphasis leading-none text-on-primary tabular-nums">
               {waiting}
             </span>
           </button>
@@ -152,7 +152,7 @@ export function PendingSuggestions({ suggestions, onOpenActivity, reveal, onReve
           into it is announced. */}
       <div
         role="status"
-        className="font-body-sm text-body-sm text-on-surface-variant empty:sr-only"
+        className="font-body-sm text-emphasis text-on-surface-variant empty:sr-only"
       >
         {outcome && (
           <>
@@ -179,9 +179,9 @@ export function PendingSuggestions({ suggestions, onOpenActivity, reveal, onReve
                 key={s.id}
                 aria-labelledby={nameId}
                 aria-busy={busy === s.id}
-                className="space-y-xs rounded-lg border-2 border-dashed border-outline-variant bg-surface-container-lowest p-sm font-body-sm text-body-sm"
+                className="space-y-xs rounded-lg border-2 border-dashed border-outline-variant bg-surface-container-lowest p-sm font-body-sm text-emphasis"
               >
-                <h3 id={nameId} className="font-body-md text-body-md font-semibold text-on-surface">
+                <h3 id={nameId} className="font-body-md text-body font-semibold text-on-surface">
                   {a.name}
                 </h3>
                 <p className="text-on-surface-variant">

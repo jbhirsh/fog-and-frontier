@@ -79,7 +79,7 @@ export function TripMap({ trip }: Props) {
                 <Popup>
                   <div className="min-w-[180px] space-y-xs">
                     <div className="font-bold">{activity.snapshot?.name}</div>
-                    <div className="text-sm text-on-surface-variant">
+                    <div className="text-emphasis leading-5 text-on-surface-variant">
                       {dayLabel(trip, dayIndex)} ·{' '}
                       {activity.start_time ? formatHHMM(activity.start_time) : 'unscheduled'}
                     </div>

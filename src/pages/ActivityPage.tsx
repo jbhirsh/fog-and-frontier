@@ -169,11 +169,8 @@ function Missing({
         aria-labelledby="activity-missing-title"
         className={`relative w-full max-w-2xl rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-lg text-center shadow-xl ${animate ? 'motion-safe:animate-dialog-in' : ''}`}
       >
-        <Icon name="wrong_location" className="text-5xl text-on-surface-variant" />
-        <h2
-          id="activity-missing-title"
-          className="mt-sm font-headline-md text-headline-md text-on-surface"
-        >
+        <Icon name="wrong_location" className="text-icon-xl text-on-surface-variant" />
+        <h2 id="activity-missing-title" className="mt-sm font-headline-md text-h2 text-on-surface">
           {title}
         </h2>
         <p className="mt-xs font-body-md text-on-surface-variant">{message}</p>

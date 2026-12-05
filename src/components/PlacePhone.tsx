@@ -114,12 +114,12 @@ export function PhoneHeading({
   return (
     <div className="space-y-xs">
       <div className="flex items-start justify-between gap-xs">
-        <h2 className="font-display text-[25px] leading-tight font-bold text-primary">
+        <h2 className="font-display text-h2 leading-tight font-bold text-primary">
           {activity.name}
         </h2>
         <DogRulesLink activity={activity} />
       </div>
-      <p className="text-body-sm text-on-surface-variant">
+      <p className="text-emphasis text-on-surface-variant">
         {park &&
           (onOpenPark ? (
             <button
@@ -135,7 +135,7 @@ export function PhoneHeading({
         {park && ' · '}
         {activity.location.city}
       </p>
-      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-xs pt-xs text-body-sm text-on-surface">
+      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-xs pt-xs text-emphasis text-on-surface">
         {facts.map((fact, i) => (
           // Each after the first carries its dot, so a wrapped line never
           // ends on one.
@@ -150,7 +150,7 @@ export function PhoneHeading({
 }
 
 const ACTION =
-  'inline-flex h-11.5 min-w-0 items-center justify-center gap-xs rounded-full text-body-sm font-semibold whitespace-nowrap';
+  'inline-flex h-11.5 min-w-0 items-center justify-center gap-xs rounded-full text-emphasis font-semibold whitespace-nowrap';
 const ACTION_OUTLINE = `${ACTION} border border-outline-variant bg-surface-container-lowest text-primary hover:bg-surface-container-low`;
 
 function ActionIcon({ name }: { name: IconName }) {
@@ -234,7 +234,7 @@ export function ClampedText({ text }: { text: string }) {
     <div>
       <p
         ref={ref}
-        className={`text-[15px] leading-[1.55] text-on-surface ${open ? '' : 'max-h-[4.65em] overflow-hidden'}`}
+        className={`text-body leading-[1.55] text-on-surface ${open ? '' : 'max-h-[4.65em] overflow-hidden'}`}
       >
         {text}
       </p>
@@ -243,7 +243,7 @@ export function ClampedText({ text }: { text: string }) {
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="-my-2 min-h-11 text-[15px] font-semibold text-primary hover:underline"
+          className="-my-2 min-h-11 text-body font-semibold text-primary hover:underline"
         >
           {open ? 'Less' : 'More'}
         </button>
@@ -268,7 +268,7 @@ export function ParkPlaces({
 }) {
   return (
     <section aria-label={heading} className="space-y-sm">
-      <h3 className="font-display text-[22px] leading-tight font-bold text-primary">{heading}</h3>
+      <h3 className="font-display text-h2 leading-tight font-bold text-primary">{heading}</h3>
       <ul className="grid gap-sm lg:grid-cols-2 lg:gap-x-md">
         {activities.map((a) => (
           <li key={a.id}>

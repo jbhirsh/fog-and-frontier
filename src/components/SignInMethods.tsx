@@ -52,7 +52,7 @@ export function SignInMethods() {
     }
   }
 
-  const quiet = 'px-md py-sm font-body-md text-body-sm text-on-surface-variant';
+  const quiet = 'px-md py-sm font-body-md text-emphasis text-on-surface-variant';
   if (unread) return <p className={quiet}>Your sign-in methods couldn’t be loaded.</p>;
   if (!linked) return <p className={quiet}>Loading your sign-in methods…</p>;
   const providers: LinkProvider[] = APPLE_SIGN_IN ? ['google', 'apple'] : ['google'];
@@ -65,16 +65,18 @@ export function SignInMethods() {
           return (
             <li key={provider} className="flex min-h-11 items-center gap-sm px-md py-xs">
               <Logo />
-              <span className="flex-1 font-body-md text-body-sm text-on-surface">{name}</span>
+              <span className="flex-1 font-body-md text-emphasis text-on-surface">{name}</span>
               {linked.has(provider) ? (
-                <span className="font-body-md text-body-sm text-on-surface-variant">Connected</span>
+                <span className="font-body-md text-emphasis text-on-surface-variant">
+                  Connected
+                </span>
               ) : (
                 <button
                   type="button"
                   onClick={() => void connect(provider)}
                   disabled={connecting !== null}
                   aria-label={`Connect ${name}`}
-                  className="rounded-full px-sm py-xs font-body-md text-body-sm text-primary transition-colors hover:bg-surface-container-low disabled:opacity-50"
+                  className="rounded-full px-sm py-xs font-body-md text-emphasis text-primary transition-colors hover:bg-surface-container-low disabled:opacity-50"
                 >
                   {connecting === provider ? 'Opening…' : 'Connect'}
                 </button>
@@ -84,7 +86,7 @@ export function SignInMethods() {
         })}
       </ul>
       {failed && (
-        <p role="alert" className="px-md py-xs font-body-md text-body-sm text-error">
+        <p role="alert" className="px-md py-xs font-body-md text-emphasis text-error">
           Connecting {PROVIDER_NAMES[failed]} didn’t start. Try again.
         </p>
       )}

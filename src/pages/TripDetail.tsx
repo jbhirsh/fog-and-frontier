@@ -353,7 +353,7 @@ export function TripDetail() {
   if (inviteToken && !email) {
     return (
       <section className="mx-auto max-w-2xl space-y-md py-xl px-margin text-center">
-        <h1 className="font-display text-headline-lg text-primary">You&apos;re invited</h1>
+        <h1 className="font-display text-h1 text-primary">You&apos;re invited</h1>
         <p className="font-body-lg text-on-surface-variant">
           Sign in to accept your invitation and join this trip.
         </p>
@@ -376,7 +376,7 @@ export function TripDetail() {
   if (error === 'unauthorized') {
     return (
       <section className="mx-auto max-w-2xl space-y-md py-xl px-margin text-center">
-        <h1 className="font-display text-headline-lg text-primary">Trip</h1>
+        <h1 className="font-display text-h1 text-primary">Trip</h1>
         <p className="font-body-lg text-on-surface-variant">Sign in to view this trip.</p>
         <Link to="/trips" className="text-primary underline">
           Back to trips
@@ -641,7 +641,7 @@ function VotingView({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-md">
-        <h2 className="font-headline-md text-headline-md text-on-surface">Candidates</h2>
+        <h2 className="font-headline-md text-h2 text-on-surface">Candidates</h2>
         {/* Each label on one line: side by side where they fit, else each
             the full width on its own row. */}
         <div className="flex w-full flex-wrap gap-sm sm:w-auto">
@@ -735,7 +735,7 @@ function VoteBreakdown({ trip, tripActivityId }: { trip: Trip; tripActivityId: s
       {rows.map((r) => (
         <span
           key={r.email}
-          className="inline-flex items-center gap-xs rounded-full bg-surface-container-low px-sm py-xs font-body-md text-sm text-on-surface-variant"
+          className="inline-flex items-center gap-xs rounded-full bg-surface-container-low px-sm py-xs font-body-md text-emphasis leading-5 text-on-surface-variant"
         >
           {/* Lifted 1px, as in VoteControls: the thumbs sit low in their box.
               Named, as the thumb alone says which way they voted. */}
@@ -760,7 +760,7 @@ function VotingResults({ trip, onOpen }: { trip: Trip; onOpen: (a: TripActivity)
   const ranked = sortByNetScore(trip.activities, trip.votes);
   return (
     <div className="space-y-md border-t border-outline-variant/20 pt-md">
-      <h2 className="font-headline-md text-headline-md text-on-surface">Voting results</h2>
+      <h2 className="font-headline-md text-h2 text-on-surface">Voting results</h2>
       <div className="grid grid-cols-1 gap-md">
         {ranked.map((a) => (
           <div key={a.id} className="space-y-xs">
@@ -823,7 +823,7 @@ function TripEditForm({
           required
           disabled={isPast}
           title={isPast ? 'This trip is past' : undefined}
-          className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-md py-sm font-display text-headline-md disabled:opacity-60"
+          className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-md py-sm font-display text-h2 disabled:opacity-60"
         />
         <div className="grid grid-cols-1 gap-md md:grid-cols-2">
           <input
@@ -1040,19 +1040,19 @@ function UnscheduledPanel({
   return (
     <div className="h-fit space-y-sm rounded-xl border-2 border-outline-variant/30 bg-surface-container-low p-md">
       <div className="flex items-center justify-between gap-sm">
-        <h2 className="font-headline-md text-headline-md text-on-surface">Unscheduled</h2>
+        <h2 className="font-headline-md text-h2 text-on-surface">Unscheduled</h2>
         <button
           type="button"
           onClick={onAddFromCurated}
           disabled={isPast}
           title={isPast ? PAST_TOOLTIP : undefined}
-          className="inline-flex min-h-11 items-center rounded-full border border-outline-variant/40 px-md font-body-md text-sm text-on-surface-variant hover:bg-surface-variant disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 items-center rounded-full border border-outline-variant/40 px-md font-body-md text-emphasis leading-5 text-on-surface-variant hover:bg-surface-variant disabled:cursor-not-allowed disabled:opacity-60"
         >
           + Add
         </button>
       </div>
       {items.length === 0 ? (
-        <p className="font-body-md text-sm text-on-surface-variant">
+        <p className="font-body-md text-emphasis leading-5 text-on-surface-variant">
           Use{' '}
           <button
             type="button"
@@ -1208,7 +1208,7 @@ function MarkPastModal({
                   <span className="block font-body-md text-on-surface">
                     {a.snapshot?.name ?? '(activity)'}
                   </span>
-                  <span className="block font-body-md text-sm text-on-surface-variant">
+                  <span className="block font-body-md text-emphasis leading-5 text-on-surface-variant">
                     {dayLabel(trip, a.day_index ?? 0)} · {formatHHMM(a.start_time)}
                     {(() => {
                       const t = tallyFor(trip.votes, a.id);

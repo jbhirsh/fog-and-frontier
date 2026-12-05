@@ -40,7 +40,7 @@ export function NewTrip() {
   if (!isOwner) {
     return (
       <section className="mx-auto max-w-2xl space-y-md py-xl px-margin text-center">
-        <h1 className="font-display text-headline-lg text-primary">New trip</h1>
+        <h1 className="font-display text-h1 text-primary">New trip</h1>
         <p className="font-body-lg text-on-surface-variant">
           Sign in with an owner account to create trips.
         </p>
@@ -95,10 +95,12 @@ export function NewTrip() {
   return (
     <section className="mx-auto max-w-2xl space-y-md py-md px-margin md:space-y-lg md:py-xl">
       <div className="space-y-xs">
-        <Link to="/trips" className="text-body-sm text-on-surface-variant underline">
+        <Link to="/trips" className="text-emphasis text-on-surface-variant underline">
           ← Trips
         </Link>
-        <h1 className="font-display text-headline-lg text-primary md:text-display">New trip</h1>
+        <h1 className="font-display text-h1 text-primary md:leading-[1.1] md:font-bold md:tracking-[-0.02em]">
+          New trip
+        </h1>
         {startCount > 0 && (
           <p className="font-body-md text-on-surface-variant">
             {startCount} activit
@@ -189,7 +191,7 @@ export function NewTrip() {
           />
           <label htmlFor="trip-open-voting" className="cursor-pointer space-y-xs">
             <span className="block font-body-md text-on-surface">Open voting first</span>
-            <span className="block font-body-md text-sm text-on-surface-variant">
+            <span className="block font-body-md text-emphasis leading-5 text-on-surface-variant">
               Collect up/down votes on candidates before scheduling. You can finalize voting later
               to move into the itinerary. Leave off to skip straight to planning.
             </span>

@@ -10,10 +10,10 @@ import { SignInMethods } from './SignInMethods';
 import { Icon } from './Icon';
 
 const ACTION =
-  'flex min-h-12 w-full items-center gap-sm px-md text-left font-body-md text-body-sm text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-50';
+  'flex min-h-12 w-full items-center gap-sm px-md text-left font-body-md text-emphasis text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-50';
 
 const ROW_BUTTON =
-  'rounded-full px-sm py-xs font-body-md text-body-sm transition-colors hover:bg-surface-container-low disabled:opacity-50';
+  'rounded-full px-sm py-xs font-body-md text-emphasis transition-colors hover:bg-surface-container-low disabled:opacity-50';
 
 const dateAdded = (at: Date | string) =>
   new Date(at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -77,7 +77,7 @@ function PasskeyList() {
     setRemoved((now) => new Set(now).add(id));
   }
 
-  const quiet = 'px-md py-sm font-body-md text-body-sm text-on-surface-variant';
+  const quiet = 'px-md py-sm font-body-md text-emphasis text-on-surface-variant';
   if (isPending) return <p className={quiet}>Loading your passkeys…</p>;
   if (error) return <p className={quiet}>Your passkeys couldn’t be loaded.</p>;
   if (!passkeys.length) {
@@ -97,9 +97,9 @@ function PasskeyList() {
             <li key={passkey.id} className="flex items-center gap-sm px-md py-xs">
               <Icon name="passkey" className="text-icon-md text-on-surface-variant" />
               <div className="min-w-0 flex-1">
-                <p className="truncate font-body-md text-body-sm text-on-surface">{name}</p>
+                <p className="truncate font-body-md text-emphasis text-on-surface">{name}</p>
                 {/* Wraps rather than truncates: Remove and Keep leave little room. */}
-                <p className="font-body-md text-body-sm text-on-surface-variant">
+                <p className="font-body-md text-emphasis text-on-surface-variant">
                   Added {dateAdded(passkey.createdAt)}
                   {passkey.backedUp ? ' · Synced' : ''}
                 </p>
@@ -142,7 +142,7 @@ function PasskeyList() {
         })}
       </ul>
       {failed && (
-        <p role="alert" className="px-md py-xs font-body-md text-body-sm text-error">
+        <p role="alert" className="px-md py-xs font-body-md text-emphasis text-error">
           That passkey couldn’t be removed. Try again.
         </p>
       )}
@@ -232,11 +232,11 @@ export function AccountMenu() {
                 {label.charAt(0).toUpperCase()}
               </span>
               <div className="min-w-0">
-                <p className="truncate font-body-md text-body-sm font-medium text-on-surface">
+                <p className="truncate font-body-md text-emphasis font-medium text-on-surface">
                   {name ?? email}
                 </p>
                 {name && (
-                  <p className="truncate font-body-md text-body-sm text-on-surface-variant">
+                  <p className="truncate font-body-md text-emphasis text-on-surface-variant">
                     {email}
                   </p>
                 )}
@@ -246,13 +246,13 @@ export function AccountMenu() {
               aria-label="Sign-in methods"
               className="border-t border-outline-variant/40 py-xs"
             >
-              <h3 className="px-md pt-xs font-label-caps text-label-caps text-on-surface-variant uppercase">
+              <h3 className="px-md pt-xs font-label-caps label-caps text-on-surface-variant uppercase">
                 Sign-in methods
               </h3>
               <SignInMethods />
             </section>
             <section aria-label="Passkeys" className="border-t border-outline-variant/40 py-xs">
-              <h3 className="px-md pt-xs font-label-caps text-label-caps text-on-surface-variant uppercase">
+              <h3 className="px-md pt-xs font-label-caps label-caps text-on-surface-variant uppercase">
                 Passkeys
               </h3>
               <PasskeyList />
@@ -282,7 +282,7 @@ export function AccountMenu() {
             {note && (
               <p
                 role={note.failed ? 'alert' : 'status'}
-                className={`border-t border-outline-variant/40 px-md py-sm font-body-md text-body-sm ${note.failed ? 'text-error' : 'text-on-surface-variant'}`}
+                className={`border-t border-outline-variant/40 px-md py-sm font-body-md text-emphasis ${note.failed ? 'text-error' : 'text-on-surface-variant'}`}
               >
                 {note.text}
               </p>
