@@ -195,7 +195,7 @@ function MapEvents({
 function PlacesHere({ places, onPick }: { places: Activity[]; onPick: (a: Activity) => void }) {
   return (
     <div className="min-w-[200px]">
-      <div className="text-body-md font-bold">{plural(places.length)} here</div>
+      <div className="text-body font-bold">{plural(places.length)} here</div>
       <ul className="mt-xs space-y-xs">
         {places.map((a) => (
           <li key={a.id}>
@@ -480,8 +480,8 @@ export function ActivityMap({
         {!onActivate && (
           <Popup>
             <div className="min-w-[200px] space-y-xs">
-              <div className="text-body-md font-bold">{a.name}</div>
-              <div className="text-body-sm text-on-surface-variant">
+              <div className="text-body font-bold">{a.name}</div>
+              <div className="text-emphasis text-on-surface-variant">
                 {a.location.city} · {formatMiles(distance)} mi from {origin.name} · {a.duration}
               </div>
               <button
@@ -564,7 +564,7 @@ function MapLegend({ bottomInset }: { bottomInset: number }) {
       style={{ position: 'absolute', left: 12, bottom: bottomInset, zIndex: 1000 }}
       // A phone goes without (#291): a completed pin carries its check, and
       // home its house.
-      className="hidden items-center gap-md rounded-lg border border-white/50 bg-white/70 px-sm py-xs text-body-sm text-on-surface shadow-md backdrop-blur-sm md:flex"
+      className="hidden items-center gap-md rounded-lg border border-white/50 bg-white/70 px-sm py-xs text-emphasis text-on-surface shadow-md backdrop-blur-sm md:flex"
     >
       <LegendDot color={COLORS.home} label="Home" />
       <LegendDot color={COLORS.completed} label="Completed" />

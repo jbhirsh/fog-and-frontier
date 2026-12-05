@@ -78,7 +78,7 @@ export function Layout() {
         <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-x-base py-sm px-margin md:h-20 md:gap-x-sm md:py-0 lg:gap-x-md">
           <NavLink
             to="/"
-            className={`order-1 font-display text-headline-md font-bold whitespace-nowrap text-primary ${
+            className={`order-1 font-display text-h2 font-bold whitespace-nowrap text-primary ${
               // The catalog's row is full until xl; its map from md to lg
               // has no search or controls, so the brand comes back there.
               showSearch ? (isMapView ? 'hidden md:max-lg:block xl:block' : 'hidden xl:block') : ''
@@ -106,7 +106,7 @@ export function Layout() {
                   value={q}
                   onChange={(e) => handleChange(e.target.value)}
                   // A prompt longer than the box ends in an ellipsis.
-                  className="min-w-0 grow border-none bg-transparent text-body-md text-ellipsis focus:outline-none"
+                  className="min-w-0 grow border-none bg-transparent text-body text-ellipsis focus:outline-none"
                   placeholder={wide ? 'Search adventures, places, trails…' : 'Search'}
                   type="text"
                   aria-label="Search adventures"
@@ -128,7 +128,7 @@ export function Layout() {
           />
 
           <nav
-            className={`order-4 hidden items-center gap-x-sm text-body-sm whitespace-nowrap md:ml-auto ${
+            className={`order-4 hidden items-center gap-x-sm text-emphasis whitespace-nowrap md:ml-auto ${
               isMapView ? 'lg:flex' : 'md:flex'
             }`}
           >

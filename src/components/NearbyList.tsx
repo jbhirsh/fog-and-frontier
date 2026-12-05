@@ -15,7 +15,7 @@ export function NearbyHeading({ id, category }: { id: string; category: Category
   return (
     <h4
       id={id}
-      className="flex items-center gap-xs font-label-caps text-label-caps text-on-surface-variant"
+      className="flex items-center gap-xs font-label-caps label-caps text-on-surface-variant"
     >
       <Icon
         name={CATEGORY_ICON[category]}
@@ -56,10 +56,10 @@ export function PlaceRow({
         />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[15px] leading-snug font-semibold text-on-surface">
+        <span className="text-body leading-snug font-semibold text-on-surface">
           {a.cardName ?? a.name}
         </span>
-        <span className="text-[13px] leading-snug text-on-surface-variant">{children}</span>
+        <span className="text-emphasis leading-snug text-on-surface-variant">{children}</span>
       </span>
       <Icon
         name="chevron_right"
@@ -88,8 +88,8 @@ export function NearbyList({
   return (
     <section aria-label="Nearby" className="space-y-md">
       <div className="space-y-0.5">
-        <h3 className="font-display text-[22px] leading-tight font-bold text-primary">Nearby</h3>
-        <p className="text-body-sm text-on-surface-variant">
+        <h3 className="font-display text-h2 leading-tight font-bold text-primary">Nearby</h3>
+        <p className="text-emphasis text-on-surface-variant">
           Within {NEARBY_RADIUS_MILES} miles of {city}
         </p>
       </div>

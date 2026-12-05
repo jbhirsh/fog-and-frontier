@@ -50,7 +50,7 @@ export function MembersStrip({
                 {isOwnChip && <span className="ml-xs text-on-surface-variant/60">· You</span>}
               </span>
               {member.is_creator && (
-                <span className="rounded-full bg-primary-fixed px-xs font-label-caps text-label-caps text-xs text-primary">
+                <span className="rounded-full bg-primary-fixed px-xs font-label-caps label-caps leading-4 text-primary">
                   Creator
                 </span>
               )}
@@ -112,7 +112,7 @@ export function MembersStrip({
             onClick={() => {
               if (window.confirm('Leave this trip? You’ll need a new invite to rejoin.')) onLeave();
             }}
-            className="inline-flex min-h-11 items-center rounded-full bg-error px-md font-body-md text-sm font-medium text-on-error transition-opacity hover:opacity-90"
+            className="inline-flex min-h-11 items-center rounded-full bg-error px-md font-body-md text-emphasis leading-5 font-medium text-on-error transition-opacity hover:opacity-90"
           >
             Leave trip
           </button>
@@ -120,7 +120,7 @@ export function MembersStrip({
         <button
           type="button"
           onClick={onInvite}
-          className="inline-flex min-h-11 items-center gap-xs rounded-full bg-primary px-md font-body-md text-sm font-medium text-on-primary transition-opacity hover:opacity-90"
+          className="inline-flex min-h-11 items-center gap-xs rounded-full bg-primary px-md font-body-md text-emphasis leading-5 font-medium text-on-primary transition-opacity hover:opacity-90"
         >
           <Icon name="person_add" className="text-icon-sm" />
           Invite

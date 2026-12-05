@@ -20,7 +20,7 @@ export function Trips() {
   if (!email) {
     return (
       <section className="mx-auto max-w-2xl space-y-md py-xl px-margin text-center">
-        <h1 className="font-display text-headline-lg text-primary">Trips</h1>
+        <h1 className="font-display text-h1 text-primary">Trips</h1>
         <p className="font-body-lg text-on-surface-variant">
           Sign in to see trips you&apos;ve been invited to or that you own.
         </p>
@@ -33,7 +33,9 @@ export function Trips() {
       <section className="border-b border-outline-variant/20 bg-surface-container-low py-md px-margin md:py-xl">
         <div className="mx-auto flex max-w-screen-2xl flex-wrap items-baseline justify-between gap-md">
           <div>
-            <h1 className="font-display text-headline-lg text-primary md:text-display">Trips</h1>
+            <h1 className="font-display text-h1 text-primary md:leading-[1.1] md:font-bold md:tracking-[-0.02em]">
+              Trips
+            </h1>
             <p className="font-body-md text-on-surface-variant">
               Plan a multi-day outing — shortlist activities, slot them into a per-day itinerary,
               see the map.
@@ -113,13 +115,13 @@ function TripCard({ trip }: { trip: TripListItem }) {
         <StatusBadge status={trip.status} markedPastAt={trip.marked_past_at} />
       </div>
       <div className="space-y-sm p-md">
-        <h3 className="font-headline-md text-headline-md text-on-surface transition-colors group-hover:text-primary-container">
+        <h3 className="font-headline-md text-h2 text-on-surface transition-colors group-hover:text-primary-container">
           {trip.title}
         </h3>
-        <p className="font-body-md text-body-md text-on-surface-variant">
+        <p className="font-body-md text-body text-on-surface-variant">
           {formatDateRange(trip.start_date, trip.end_date)}
         </p>
-        <div className="mt-sm flex flex-wrap items-center gap-md border-t border-outline-variant/20 pt-sm text-sm text-outline">
+        <div className="mt-sm flex flex-wrap items-center gap-md border-t border-outline-variant/20 pt-sm text-emphasis leading-5 text-outline">
           <div className="flex items-center gap-xs">
             <Icon name="event" className="text-icon-sm" />
             {trip.scheduled_count} scheduled
@@ -149,20 +151,20 @@ function StatusBadge({
         })
       : null;
     return (
-      <div className="absolute top-sm right-sm rounded-full bg-surface-container-lowest/90 px-sm py-xs font-label-caps text-label-caps text-on-surface-variant backdrop-blur-sm">
+      <div className="absolute top-sm right-sm rounded-full bg-surface-container-lowest/90 px-sm py-xs font-label-caps label-caps text-on-surface-variant backdrop-blur-sm">
         Past{date ? ` · ${date}` : ''}
       </div>
     );
   }
   if (status === 'voting') {
     return (
-      <div className="absolute top-sm right-sm rounded-full bg-tertiary-container px-sm py-xs font-label-caps text-label-caps text-on-tertiary-container">
+      <div className="absolute top-sm right-sm rounded-full bg-tertiary-container px-sm py-xs font-label-caps label-caps text-on-tertiary-container">
         Voting
       </div>
     );
   }
   return (
-    <div className="absolute top-sm right-sm rounded-full bg-primary-fixed px-sm py-xs font-label-caps text-label-caps text-primary">
+    <div className="absolute top-sm right-sm rounded-full bg-primary-fixed px-sm py-xs font-label-caps label-caps text-primary">
       Planning
     </div>
   );

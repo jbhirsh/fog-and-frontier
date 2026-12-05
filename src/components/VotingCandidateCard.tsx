@@ -91,7 +91,7 @@ export function VotingCandidateCard({
               type="button"
               aria-label="Remove candidate"
               onClick={onRemove}
-              className="min-h-11 rounded-full border border-error/40 py-xs pr-sm pl-[10px] font-body-md text-sm text-error transition-colors hover:bg-error-container"
+              className="min-h-11 rounded-full border border-error/40 py-xs pr-sm pl-[10px] font-body-md text-emphasis leading-5 text-error transition-colors hover:bg-error-container"
             >
               ✕ Remove
             </button>

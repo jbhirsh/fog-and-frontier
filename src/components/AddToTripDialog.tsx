@@ -78,7 +78,7 @@ export function AddToTripDialog({ activityIds, onClose, onAdded }: Props) {
         tabIndex={-1}
         className="relative max-h-[80vh] w-full max-w-2xl space-y-md overflow-y-auto rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-lg shadow-xl focus:outline-none"
       >
-        <h2 className="font-headline-md text-headline-md text-on-surface">
+        <h2 className="font-headline-md text-h2 text-on-surface">
           Add {activityIds.length} activit{activityIds.length === 1 ? 'y' : 'ies'} to a trip
         </h2>
 
@@ -88,20 +88,22 @@ export function AddToTripDialog({ activityIds, onClose, onAdded }: Props) {
           disabled={busy}
           className="w-full rounded-lg bg-primary-fixed p-md text-left text-primary transition-colors hover:bg-primary-container/40 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <span className="block font-headline-md text-body-lg">New trip from selection</span>
-          <span className="font-body-md text-sm">
+          <span className="block font-headline-md text-body">New trip from selection</span>
+          <span className="font-body-md text-emphasis leading-5">
             Create a trip and pre-load these activities in Unscheduled.
           </span>
         </button>
 
         <div className="space-y-xs">
-          <h3 className="font-headline-md text-body-md text-on-surface">
-            Or add to an existing trip
-          </h3>
+          <h3 className="font-headline-md text-body text-on-surface">Or add to an existing trip</h3>
           {isLoading ? (
-            <p className="font-body-md text-sm text-on-surface-variant">Loading trips…</p>
+            <p className="font-body-md text-emphasis leading-5 text-on-surface-variant">
+              Loading trips…
+            </p>
           ) : activeTrips.length === 0 ? (
-            <p className="font-body-md text-sm text-on-surface-variant">No active trips yet.</p>
+            <p className="font-body-md text-emphasis leading-5 text-on-surface-variant">
+              No active trips yet.
+            </p>
           ) : (
             <ul className="space-y-xs">
               {activeTrips.map((trip) => (
@@ -113,7 +115,7 @@ export function AddToTripDialog({ activityIds, onClose, onAdded }: Props) {
                     className="w-full rounded-lg border border-outline-variant/30 bg-surface-container-low px-md py-sm text-left transition-colors hover:bg-surface-variant disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <span className="block font-body-md text-on-surface">{trip.title}</span>
-                    <span className="block font-body-md text-sm text-on-surface-variant">
+                    <span className="block font-body-md text-emphasis leading-5 text-on-surface-variant">
                       {trip.start_date} – {trip.end_date}
                     </span>
                   </button>

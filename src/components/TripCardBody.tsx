@@ -31,8 +31,8 @@ export function TripCardBody({
         <div
           className={
             wrap
-              ? 'font-headline-md text-body-lg wrap-break-word text-on-surface md:line-clamp-1 md:break-normal'
-              : 'line-clamp-1 font-headline-md text-body-lg text-on-surface'
+              ? 'font-headline-md text-body wrap-break-word text-on-surface md:line-clamp-1 md:break-normal'
+              : 'line-clamp-1 font-headline-md text-body text-on-surface'
           }
         >
           {name}
@@ -41,15 +41,17 @@ export function TripCardBody({
           <div
             className={
               wrap
-                ? 'font-body-md text-sm wrap-break-word text-on-surface-variant md:line-clamp-1 md:break-normal'
-                : 'line-clamp-1 font-body-md text-sm text-on-surface-variant'
+                ? 'font-body-md text-emphasis leading-5 wrap-break-word text-on-surface-variant md:line-clamp-1 md:break-normal'
+                : 'line-clamp-1 font-body-md text-emphasis leading-5 text-on-surface-variant'
             }
           >
             {cityLine}
           </div>
         )}
         {orphaned && (
-          <div className="font-body-md text-xs text-error">Original activity was deleted.</div>
+          <div className="font-body-md text-subtext leading-4 text-error">
+            Original activity was deleted.
+          </div>
         )}
       </div>
     </>

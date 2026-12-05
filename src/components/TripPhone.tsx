@@ -55,7 +55,7 @@ interface Props {
   notice?: ReactNode;
 }
 
-const SEGMENT = 'h-9.5 rounded-[11px] text-body-sm whitespace-nowrap transition-colors';
+const SEGMENT = 'h-9.5 rounded-[11px] text-emphasis whitespace-nowrap transition-colors';
 const SEGMENT_ON = 'bg-surface-container-lowest font-semibold text-primary shadow-sm';
 const SEGMENT_OFF = 'font-medium text-on-surface hover:bg-surface-container';
 
@@ -99,7 +99,7 @@ export function TripPhone(props: Props) {
         <div className="flex items-center justify-between">
           <Link
             to="/trips"
-            className="-ml-1.5 inline-flex min-h-11 items-center gap-0.5 text-[15px] font-medium text-primary"
+            className="-ml-1.5 inline-flex min-h-11 items-center gap-0.5 text-body font-medium text-primary"
           >
             <Icon name="chevron_left" className="size-5 overflow-hidden text-[20px]" />
             Trips
@@ -107,14 +107,14 @@ export function TripPhone(props: Props) {
           {menu}
         </div>
         <div className="space-y-xs">
-          <h1 className="font-display text-[26px] leading-tight font-bold text-primary">
+          <h1 className="font-display text-h2 leading-tight font-bold text-primary">
             {trip.title}
           </h1>
-          <p className="text-body-sm text-on-surface-variant">
+          <p className="text-emphasis text-on-surface-variant">
             {formatDateRange(trip.start_date, trip.end_date)} · {status}
           </p>
           {trip.description && (
-            <p className="pt-xs text-body-md whitespace-pre-line text-on-surface">
+            <p className="pt-xs text-body whitespace-pre-line text-on-surface">
               {trip.description}
             </p>
           )}
@@ -124,7 +124,7 @@ export function TripPhone(props: Props) {
           <button
             type="button"
             onClick={onInvite}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-sm text-body-sm font-medium text-primary hover:bg-surface-container-low"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-sm text-emphasis font-medium text-primary hover:bg-surface-container-low"
           >
             <Icon name="person_add" className="size-4 overflow-hidden text-[16px]" />
             Invite
@@ -158,7 +158,7 @@ export function TripPhone(props: Props) {
 
       {tab === 'plan' &&
         (isVoting ? (
-          <p className="mx-gutter my-md rounded-xl bg-primary-fixed/50 px-md py-sm text-body-sm text-on-surface">
+          <p className="mx-gutter my-md rounded-xl bg-primary-fixed/50 px-md py-sm text-emphasis text-on-surface">
             Voting is open: the plan comes once the trip creator finalizes voting. Vote on the
             ideas.
           </p>
@@ -193,7 +193,7 @@ function Avatars({ trip, onOpen }: { trip: Trip; onOpen: () => void }) {
         <span
           key={name + i}
           aria-hidden="true"
-          className={`inline-flex size-8 items-center justify-center rounded-full border-2 border-surface-container-lowest text-[13px] font-semibold ${
+          className={`inline-flex size-8 items-center justify-center rounded-full border-2 border-surface-container-lowest text-emphasis font-semibold ${
             i === 0 ? '' : '-ml-2'
           } ${i % 2 === 0 ? 'bg-primary-fixed text-on-primary-fixed' : 'bg-secondary-fixed text-on-secondary-fixed'}`}
         >
@@ -203,7 +203,7 @@ function Avatars({ trip, onOpen }: { trip: Trip; onOpen: () => void }) {
       {more > 0 && (
         <span
           aria-hidden="true"
-          className="-ml-2 inline-flex size-8 items-center justify-center rounded-full border-2 border-surface-container-lowest bg-surface-container text-[12px] font-semibold text-on-surface-variant"
+          className="-ml-2 inline-flex size-8 items-center justify-center rounded-full border-2 border-surface-container-lowest bg-surface-container text-subtext font-semibold text-on-surface-variant"
         >
           +{more}
         </span>
@@ -254,14 +254,14 @@ function Days({
               type="button"
               aria-pressed={on}
               onClick={() => setChosen(i)}
-              className={`flex h-13.5 min-w-[calc((100%-2*var(--spacing-base))/3)] flex-1 flex-col items-center justify-center gap-px rounded-[14px] px-sm text-[15px] font-semibold ${
+              className={`flex h-13.5 min-w-[calc((100%-2*var(--spacing-base))/3)] flex-1 flex-col items-center justify-center gap-px rounded-[14px] px-sm text-body leading-6 font-semibold ${
                 on ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface'
               }`}
             >
               {/* Spaced for a screen reader; a flex column drops it. */}
               {shortDayLabel(trip, i)}{' '}
               <span
-                className={`text-[12px] font-normal ${on ? 'text-on-primary/80' : 'text-on-surface-variant'}`}
+                className={`text-subtext font-normal ${on ? 'text-on-primary/80' : 'text-on-surface-variant'}`}
               >
                 {placesCount(onDay(i).length)}
               </span>
@@ -284,7 +284,7 @@ function Days({
             <button
               type="button"
               onClick={() => (unscheduled.length > 0 ? setAdding(true) : onBrowse())}
-              className="flex h-12 w-full items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-dashed border-outline-variant text-[15px] font-medium text-primary hover:bg-surface-container-low"
+              className="flex h-12 w-full items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-dashed border-outline-variant text-body font-medium text-primary hover:bg-surface-container-low"
             >
               <Icon name="add" className="size-4.5 overflow-hidden text-[18px]" />
               Add a place to {dayName(trip, day)}
@@ -319,7 +319,7 @@ function Days({
                     setAdding(false);
                     onSchedule(a, day);
                   }}
-                  className="flex min-h-12 w-full items-center border-b border-outline-variant/40 text-left text-body-md text-on-surface hover:bg-surface-container-low"
+                  className="flex min-h-12 w-full items-center border-b border-outline-variant/40 text-left text-body text-on-surface hover:bg-surface-container-low"
                 >
                   {a.snapshot?.name ?? '(activity)'}
                 </button>
@@ -332,7 +332,7 @@ function Days({
               setAdding(false);
               onBrowse();
             }}
-            className="min-h-11 text-body-md font-semibold text-primary underline underline-offset-4"
+            className="min-h-11 text-body font-semibold text-primary underline underline-offset-4"
           >
             Find another in the catalog
           </button>
@@ -380,13 +380,13 @@ function PlaceRow({
         </span>
         <span className="flex min-w-0 flex-col gap-0.5">
           {when && (
-            <span className="text-[12px] font-semibold tracking-[0.02em] text-secondary uppercase">
+            <span className="text-subtext font-semibold tracking-[0.02em] text-secondary uppercase">
               {when}
             </span>
           )}{' '}
-          <span className="text-[15px] leading-snug font-semibold text-on-surface">{name}</span>{' '}
+          <span className="text-body leading-snug font-semibold text-on-surface">{name}</span>{' '}
           {snapshot && (
-            <span className="text-[13px] text-on-surface-variant">
+            <span className="text-emphasis text-on-surface-variant">
               {kindLabel(snapshot.category)} · {snapshot.duration}
             </span>
           )}
@@ -433,7 +433,7 @@ function PlaceActions({
     fn();
   };
   const item =
-    'flex min-h-12 w-full items-center gap-sm border-b border-outline-variant/40 text-left text-body-md disabled:cursor-not-allowed disabled:opacity-50';
+    'flex min-h-12 w-full items-center gap-sm border-b border-outline-variant/40 text-left text-body disabled:cursor-not-allowed disabled:opacity-50';
   const icon = (name: IconName) => (
     <Icon name={name} className="size-5 overflow-hidden text-[20px] text-on-surface-variant" />
   );

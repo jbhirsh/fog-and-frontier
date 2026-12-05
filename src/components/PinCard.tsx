@@ -87,14 +87,14 @@ export function PinCard({ activity, onDetails, onClose }: Props) {
             <h2
               ref={heading}
               tabIndex={-1}
-              className="pr-8 text-[15px] leading-snug font-semibold text-on-surface focus:outline-none"
+              className="pr-8 text-body leading-snug font-semibold text-on-surface focus:outline-none"
             >
               {name}
             </h2>
-            <p className="text-body-sm text-on-surface-variant">
+            <p className="text-emphasis text-on-surface-variant">
               {kindLabel(activity.category)} · {activity.duration}
             </p>
-            <p className="flex flex-wrap items-center gap-x-sm text-body-sm text-on-surface-variant">
+            <p className="flex flex-wrap items-center gap-x-sm text-emphasis text-on-surface-variant">
               <span>
                 {activity.location.city} · {formatMiles(distance)} mi
               </span>
@@ -124,7 +124,7 @@ export function PinCard({ activity, onDetails, onClose }: Props) {
               href={directions}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-10 flex-1 items-center justify-center gap-xs rounded-full border border-outline-variant text-body-sm font-medium whitespace-nowrap text-on-surface hover:bg-surface-variant"
+              className="inline-flex min-h-10 flex-1 items-center justify-center gap-xs rounded-full border border-outline-variant text-emphasis font-medium whitespace-nowrap text-on-surface hover:bg-surface-variant"
             >
               <Icon name="directions" className="size-4.5 overflow-hidden text-[18px]" />
               Directions
@@ -133,7 +133,7 @@ export function PinCard({ activity, onDetails, onClose }: Props) {
           <button
             type="button"
             onClick={openDetails}
-            className="inline-flex min-h-10 flex-1 items-center justify-center rounded-full bg-primary text-body-sm font-semibold whitespace-nowrap text-on-primary hover:opacity-90"
+            className="inline-flex min-h-10 flex-1 items-center justify-center rounded-full bg-primary text-emphasis font-semibold whitespace-nowrap text-on-primary hover:opacity-90"
           >
             See details
           </button>

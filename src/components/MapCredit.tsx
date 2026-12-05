@@ -15,7 +15,7 @@ export function MapCredit({ bottom = 8 }: { bottom?: number | string }) {
       {open && (
         <p
           id={id}
-          className="rounded-full bg-white/85 px-sm py-0.5 text-[11px] text-on-surface shadow-sm backdrop-blur-sm"
+          className="rounded-full bg-white/85 px-sm py-0.5 text-subtext text-on-surface shadow-sm backdrop-blur-sm"
         >
           ©{' '}
           <a

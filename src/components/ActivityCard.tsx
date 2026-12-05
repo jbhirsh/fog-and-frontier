@@ -174,11 +174,11 @@ export function ActivityCard({
               className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-linear-to-t from-black/70 to-transparent"
             />
             {activity.costTier === 'free' && !selectionMode && (
-              <span className="absolute top-base left-base rounded-full bg-surface-container-lowest/95 px-base text-[11.5px] leading-[22px] font-semibold text-[#1b6b3a]">
+              <span className="absolute top-base left-base rounded-full bg-surface-container-lowest/95 px-base text-subtext leading-[22px] font-semibold text-[#1b6b3a]">
                 Free
               </span>
             )}
-            <span className="absolute inset-x-[9px] bottom-[7px] flex flex-wrap items-center justify-between gap-x-base text-[12px] font-semibold text-white">
+            <span className="absolute inset-x-[9px] bottom-[7px] flex flex-wrap items-center justify-between gap-x-base text-subtext font-semibold text-white">
               <span>
                 {activity.duration} · {formatMiles(distance)} mi
               </span>
@@ -208,12 +208,12 @@ export function ActivityCard({
         <div className="flex flex-1 flex-col px-0.5 pt-base">
           {/* The name whole, wrapping, or its shorter card name (#295);
               never an ellipsis. */}
-          <h3 className="text-[15px] leading-snug font-semibold tracking-[-0.015em] text-on-surface transition-colors group-hover:text-primary-container">
+          <h3 className="text-body leading-snug font-semibold tracking-[-0.015em] text-on-surface transition-colors group-hover:text-primary-container">
             {activity.cardName ?? activity.name}
           </h3>
           {/* Its card line (#295), shown whole; the facts are on the photo. */}
           {activity.cardLine && (
-            <p className="mt-0.5 text-[13px] leading-snug text-on-surface-variant">
+            <p className="mt-0.5 text-emphasis leading-snug text-on-surface-variant">
               {activity.cardLine}
             </p>
           )}
@@ -247,7 +247,7 @@ export function ActivityCard({
                   aria-expanded={stack.open}
                   aria-controls={stack.controls}
                   aria-label={`${subItemsLabel(stack.count)} in ${activity.name}`}
-                  className={`inline-flex h-5.5 items-center gap-0.5 rounded-full px-2 text-[11.5px] font-semibold ${
+                  className={`inline-flex h-5.5 items-center gap-0.5 rounded-full px-2 text-subtext font-semibold ${
                     stack.open ? 'bg-primary-fixed text-primary' : 'bg-primary text-on-primary'
                   }`}
                 >

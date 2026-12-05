@@ -651,10 +651,10 @@ export function CuratedAdventures() {
       <div>
         {/* A phone's tab bar says where this is (#289): the heading stays
             for screen readers, and the count takes one short line. */}
-        <h1 className="sr-only font-display text-headline-md text-primary md:not-sr-only">
+        <h1 className="sr-only font-display text-h2 text-primary md:not-sr-only">
           Curated Adventures
         </h1>
-        <p className="font-body-sm text-body-sm text-on-surface-variant md:mt-xs">
+        <p className="font-body-sm text-emphasis text-on-surface-variant md:mt-xs">
           <span className="md:hidden">
             {results.length} place{results.length === 1 ? '' : 's'} near {origin.name}
           </span>
@@ -677,7 +677,7 @@ export function CuratedAdventures() {
         <div
           role="status"
           aria-live="polite"
-          className="flex items-center gap-sm rounded-lg border border-secondary/30 bg-secondary/5 px-sm py-xs text-body-sm text-on-surface"
+          className="flex items-center gap-sm rounded-lg border border-secondary/30 bg-secondary/5 px-sm py-xs text-emphasis text-on-surface"
         >
           <Icon
             name="my_location"
@@ -720,7 +720,7 @@ export function CuratedAdventures() {
         title={inRow ? 'Review suggestions' : undefined}
         // Ends in its count's circle, so the right padding matches the space
         // above and below it.
-        className={`inline-flex shrink-0 items-center rounded-full border border-outline-variant/40 bg-surface-container-low text-body-sm whitespace-nowrap text-on-surface-variant transition-colors hover:bg-surface-variant ${
+        className={`inline-flex shrink-0 items-center rounded-full border border-outline-variant/40 bg-surface-container-low text-emphasis whitespace-nowrap text-on-surface-variant transition-colors hover:bg-surface-variant ${
           inRow ? 'relative size-11 justify-center' : 'h-9 gap-xs pr-base pl-sm'
         }`}
       >
@@ -778,7 +778,7 @@ export function CuratedAdventures() {
             setView('list');
           }}
           // A phone leaves by its Places tab (#289).
-          className="hidden h-9 items-center gap-xs rounded-full border border-outline-variant/40 bg-surface-container-low px-sm text-body-sm font-medium text-on-surface transition-colors hover:bg-surface-variant md:inline-flex"
+          className="hidden h-9 items-center gap-xs rounded-full border border-outline-variant/40 bg-surface-container-low px-sm text-emphasis font-medium text-on-surface transition-colors hover:bg-surface-variant md:inline-flex"
         >
           <Icon
             name="close"
@@ -791,7 +791,7 @@ export function CuratedAdventures() {
         <div
           role="status"
           aria-live="polite"
-          className="ml-auto flex items-center gap-sm text-body-sm text-on-surface-variant"
+          className="ml-auto flex items-center gap-sm text-emphasis text-on-surface-variant"
         >
           {sheetSnap === 'peek' ? (
             <button
@@ -1037,7 +1037,7 @@ export function CuratedAdventures() {
           type="button"
           onClick={() => setView('map')}
           // A phone has its Map tab instead (#289); a tablet keeps this.
-          className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 z-40 hidden -translate-x-1/2 items-center gap-xs rounded-full bg-primary px-md py-sm text-body-sm font-semibold text-on-primary shadow-lg transition-opacity hover:opacity-90 md:inline-flex"
+          className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 z-40 hidden -translate-x-1/2 items-center gap-xs rounded-full bg-primary px-md py-sm text-emphasis font-semibold text-on-primary shadow-lg transition-opacity hover:opacity-90 md:inline-flex"
         >
           <Icon
             name="map"
@@ -1064,7 +1064,7 @@ export function CuratedAdventures() {
                 <>{selectedForTrip.size} selected</>
               )}
               {overBulkCap && (
-                <span className="ml-sm font-body-md text-sm text-error">
+                <span className="ml-sm font-body-md text-emphasis leading-5 text-error">
                   Pick at most {MAX_BULK_ADD} at a time.
                 </span>
               )}
