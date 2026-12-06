@@ -3,6 +3,7 @@ import type { TripActivity } from './userTrips';
 import {
   dayName,
   dayOrder,
+  moveInDay,
   moveWithinDay,
   placesCount,
   shortDayLabel,
@@ -195,6 +196,46 @@ describe('moveWithinDay', () => {
       { id: 'b', start_time: '09:00' },
       { id: 'a', start_time: '09:01' },
     ]);
+  });
+});
+
+describe('moveInDay', () => {
+  const day = [stop('a', '09:00'), stop('b', '11:00'), stop('c', '14:00'), stop('d', '18:00')];
+
+  it('drops a place several on, each place between taking a step back', () => {
+    expect(moveInDay(day, 0, 2)).toEqual([
+      { id: 'a', start_time: '14:00' },
+      { id: 'b', start_time: '09:00' },
+      { id: 'c', start_time: '11:00' },
+    ]);
+  });
+
+  it('drops a place several back', () => {
+    expect(moveInDay(day, 3, 1)).toEqual([
+      { id: 'd', start_time: '11:00' },
+      { id: 'b', start_time: '14:00' },
+      { id: 'c', start_time: '18:00' },
+    ]);
+  });
+
+  it('is one step for a neighbour, as the menu’s move is', () => {
+    expect(moveInDay(day, 1, 2)).toEqual(moveWithinDay(day, 1, 1));
+  });
+
+  it('times an untimed place dropped among timed ones', () => {
+    const open = [stop('a', '09:00'), stop('b', '10:00'), stop('u', null)];
+    expect(moveInDay(open, 2, 0)).toEqual([
+      { id: 'u', start_time: '09:00' },
+      { id: 'a', start_time: '09:01' },
+    ]);
+  });
+
+  it('changes nothing dropped where it was', () => {
+    expect(moveInDay(day, 2, 2)).toEqual([]);
+  });
+
+  it('changes nothing for a place the day doesn’t have', () => {
+    expect(moveInDay(day, 7, 7)).toEqual([]);
   });
 });
 
