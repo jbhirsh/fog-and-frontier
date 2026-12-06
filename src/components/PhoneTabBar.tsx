@@ -77,6 +77,7 @@ export function PhoneTabBar() {
           type="button"
           onClick={() => void navigate(catalogHref(catalogParams, null), { state: { add: true } })}
           className={`${TAB} ${OFF}`}
+          data-lint-ok="centred: already on main before #397, fixed in #399"
         >
           <TabIcon name={isOwner ? 'add_circle' : 'lightbulb'} />
           {isOwner ? 'Add' : 'Suggest'}

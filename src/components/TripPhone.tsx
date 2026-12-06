@@ -124,6 +124,7 @@ export function TripPhone(props: Props) {
           <button
             type="button"
             onClick={onInvite}
+            data-lint-ok="tap-area: already on main before #397, fixed in #399"
             className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-sm text-emphasis font-medium text-primary hover:bg-surface-container-low"
           >
             <Icon name="person_add" className="size-4 overflow-hidden text-[16px]" />
@@ -147,6 +148,7 @@ export function TripPhone(props: Props) {
               type="button"
               aria-pressed={tab === value}
               onClick={() => setTab(value)}
+              data-lint-ok="tap-area: already on main before #397, fixed in #399"
               className={`${SEGMENT} ${tab === value ? SEGMENT_ON : SEGMENT_OFF}`}
             >
               {label}
