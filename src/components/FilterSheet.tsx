@@ -49,7 +49,7 @@ const MORE_TILES: readonly { category: Category; label: string }[] = [
 ];
 
 const TILE =
-  'flex h-17 flex-col items-center justify-center gap-1.5 rounded-[14px] text-[12px] font-medium transition-colors';
+  'flex h-17 flex-col items-center justify-center gap-1.5 rounded-[14px] text-subtext font-medium transition-colors';
 const TILE_ON = 'bg-primary text-on-primary';
 const TILE_OFF = 'bg-surface-container-low text-on-surface hover:bg-surface-container';
 
@@ -119,7 +119,7 @@ function Segments<T extends string | number>({
             type="button"
             aria-pressed={on}
             onClick={() => onChange(option)}
-            className={`h-10 flex-auto rounded-[11px] px-xs text-body-sm whitespace-nowrap transition-colors ${
+            className={`h-10 flex-auto rounded-[11px] px-xs text-emphasis whitespace-nowrap transition-colors ${
               on
                 ? 'bg-surface-container-lowest font-semibold text-primary shadow-sm'
                 : 'font-medium text-on-surface hover:bg-surface-container'
@@ -136,14 +136,14 @@ function Segments<T extends string | number>({
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-xs">
-      <h3 className="text-body-sm font-semibold text-on-surface-variant">{title}</h3>
+      <h3 className="text-emphasis font-semibold text-on-surface-variant">{title}</h3>
       {children}
     </section>
   );
 }
 
 const ROW =
-  'flex min-h-12 w-full items-center justify-between gap-md border-b border-outline-variant/40 text-left text-body-md text-on-surface last:border-b-0';
+  'flex min-h-12 w-full items-center justify-between gap-md border-b border-outline-variant/40 text-left text-body text-on-surface last:border-b-0';
 
 /** An on/off filter as a switch, the whole row its label. */
 function Switch({
@@ -180,7 +180,7 @@ function Switch({
 }
 
 const CHEVRON =
-  'inline-flex size-5 shrink-0 items-center justify-center overflow-hidden text-[20px]';
+  'inline-flex size-5 shrink-0 items-center justify-center overflow-hidden text-icon-md';
 
 /** A row naming a rarer filter and what it's set to, opening its own list. */
 function ListRow({
@@ -197,7 +197,7 @@ function ListRow({
   return (
     <button ref={buttonRef} type="button" onClick={onOpen} className={ROW}>
       {label}
-      <span className="inline-flex items-center gap-xs text-body-sm text-on-surface-variant">
+      <span className="inline-flex items-center gap-xs text-emphasis text-on-surface-variant">
         {value}
         <Icon name="chevron_right" className={CHEVRON} />
       </span>
@@ -487,7 +487,7 @@ export function FilterSheet({
               <Icon name="chevron_left" className={CHEVRON} />
             </button>
           )}
-          <h2 id={titleId} className="flex-1 font-display text-headline-md text-primary">
+          <h2 id={titleId} className="flex-1 font-display text-h2 text-primary">
             {page === 'park' ? 'Park type' : page === 'people' ? 'Added by' : 'Filters'}
           </h2>
           <button
@@ -513,14 +513,14 @@ export function FilterSheet({
             type="button"
             onClick={() => onChange(NO_FILTERS)}
             disabled={!anyOn}
-            className="min-h-11 px-xs text-body-md font-semibold text-on-surface underline underline-offset-4 disabled:cursor-not-allowed disabled:text-on-surface-variant/60 disabled:no-underline"
+            className="min-h-11 px-xs text-body font-semibold text-on-surface underline underline-offset-4 disabled:cursor-not-allowed disabled:text-on-surface-variant/60 disabled:no-underline"
           >
             Clear all
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-12 items-center rounded-full bg-primary px-md text-body-md font-semibold text-on-primary hover:opacity-90"
+            className="inline-flex min-h-12 items-center rounded-full bg-primary px-md text-body font-semibold text-on-primary hover:opacity-90"
           >
             Show {count} place{count === 1 ? '' : 's'}
           </button>

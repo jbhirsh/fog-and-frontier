@@ -9,7 +9,7 @@ import { AppleLogo, GoogleLogo } from './ProviderLogos';
 import { Icon } from './Icon';
 
 const PROVIDER =
-  'flex h-11 w-full items-center justify-center gap-sm rounded-lg border border-outline-variant bg-surface-container-lowest px-md font-body-md text-body-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-50';
+  'flex h-11 w-full items-center justify-center gap-sm rounded-lg border border-outline-variant bg-surface-container-lowest px-md font-body-md text-emphasis font-medium text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-50';
 
 type Provider = 'google' | 'apple';
 
@@ -89,10 +89,10 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
             height={44}
             className="mx-auto mb-md size-11 rounded-xl"
           />
-          <h2 className="font-headline-md text-lg font-semibold text-on-surface">
+          <h2 className="font-headline-md text-h2 font-semibold text-on-surface">
             Sign in to Fog and Frontier
           </h2>
-          <p className="font-body-md text-body-sm text-on-surface-variant">
+          <p className="font-body-md text-emphasis text-on-surface-variant">
             Welcome back! Please sign in to continue.
           </p>
         </header>
@@ -115,7 +115,7 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
         {passkeysSupported() && (
           <>
             <div
-              className="flex items-center gap-md font-body-md text-body-sm text-on-surface-variant"
+              className="flex items-center gap-md font-body-md text-emphasis text-on-surface-variant"
               aria-hidden="true"
             >
               <span className="h-px flex-1 bg-outline-variant" />
@@ -134,12 +134,12 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
           </>
         )}
         {error && (
-          <p role="alert" className="text-center font-body-md text-body-sm text-error">
+          <p role="alert" className="text-center font-body-md text-emphasis text-error">
             {error}
           </p>
         )}
       </div>
-      <p className="border-t border-outline-variant/40 bg-surface-container-low px-md py-sm text-center font-body-md text-body-sm text-on-surface-variant">
+      <p className="border-t border-outline-variant/40 bg-surface-container-low px-md py-sm text-center font-body-md text-emphasis text-on-surface-variant">
         New here? Your first sign-in makes your account.
       </p>
     </ModalShell>

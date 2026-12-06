@@ -65,7 +65,7 @@ export function ModalShell({
             <Icon name="close" className="text-icon-md" />
           </button>
         ) : (
-          <h2 className="font-headline-md text-headline-md text-on-surface">{title}</h2>
+          <h2 className="font-headline-md text-h2 text-on-surface">{title}</h2>
         )}
         {children}
       </div>

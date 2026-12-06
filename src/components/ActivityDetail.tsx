@@ -293,7 +293,7 @@ export function ActivityDetail({
       {isOwner && (completed || showUploads) && (
         <section className="space-y-sm">
           <div className="flex items-center justify-between">
-            <h3 className="font-headline-md text-headline-md text-primary">Your Photos</h3>
+            <h3 className="font-headline-md text-h2 text-primary">Your Photos</h3>
             {photos.length < MAX_PHOTOS_PER_ACTIVITY && (
               <label
                 className={`flex items-center gap-xs rounded-full bg-secondary px-md py-sm font-medium text-on-secondary transition-opacity ${
@@ -360,7 +360,7 @@ export function ActivityDetail({
             ref={editRef}
             type="button"
             onClick={() => setEditing(true)}
-            className="inline-flex min-h-11 items-center gap-xs rounded-full px-md py-sm font-label-caps text-label-caps text-on-surface-variant transition-colors hover:bg-surface-variant"
+            className="inline-flex min-h-11 items-center gap-xs rounded-full px-md py-sm font-label-caps label-caps text-on-surface-variant transition-colors hover:bg-surface-variant"
           >
             <Icon name="edit" style={{ fontSize: 14 }} />
             EDIT ACTIVITY
@@ -368,7 +368,7 @@ export function ActivityDetail({
           <button
             type="button"
             onClick={() => void handleDelete()}
-            className="-mr-md inline-flex min-h-11 items-center gap-xs rounded-full px-md py-sm font-label-caps text-label-caps text-error transition-colors hover:bg-error-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-inset"
+            className="-mr-md inline-flex min-h-11 items-center gap-xs rounded-full px-md py-sm font-label-caps label-caps text-error transition-colors hover:bg-error-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-inset"
           >
             <Icon name="delete" style={{ fontSize: 14 }} />
             DELETE ACTIVITY
@@ -393,6 +393,7 @@ export function ActivityDetail({
           aria-label="Previous adventure"
           aria-keyshortcuts="ArrowLeft"
           className={STEP_BUTTON}
+          data-lint-ok="centred: already on main before #397, fixed in #399"
         >
           <Icon name="chevron_left" />
         </button>
@@ -456,7 +457,7 @@ export function ActivityDetail({
               {...bodyHandlers}
               note={
                 note && (
-                  <p role="status" className="text-body-sm text-on-surface-variant">
+                  <p role="status" className="text-emphasis text-on-surface-variant">
                     {note}
                   </p>
                 )
@@ -598,9 +599,7 @@ function PlaceBody({
         activity.menuUrl ||
         (activity.dietary && activity.dietary.length > 0)) && (
         <div className="space-y-sm rounded-lg bg-surface-container-low p-md">
-          <div className="font-label-caps text-label-caps text-on-surface-variant">
-            RESTAURANT INFO
-          </div>
+          <div className="font-label-caps label-caps text-on-surface-variant">RESTAURANT INFO</div>
           <div className="flex flex-wrap gap-md text-on-surface-variant">
             {activity.cuisine && <Stat icon="restaurant_menu" label={activity.cuisine} />}
             {activity.priceRange && <Stat icon="payments" label={activity.priceRange} />}
@@ -653,8 +652,8 @@ function PlaceBody({
     <>
       {activity.notes && (
         <div className="rounded-lg bg-surface-container-low p-md">
-          <div className="mb-xs font-label-caps text-label-caps text-on-surface-variant">NOTES</div>
-          <p className="font-body-md text-body-md text-on-surface">{activity.notes}</p>
+          <div className="mb-xs font-label-caps label-caps text-on-surface-variant">NOTES</div>
+          <p className="font-body-md text-body text-on-surface">{activity.notes}</p>
         </div>
       )}
     </>
@@ -727,7 +726,7 @@ function PlaceBody({
       {extras}
       {activity.coverCredit && (
         // Commons covers are CC-licensed: credit author + license (#36).
-        <p className="text-[12px] text-on-surface-variant">{activity.coverCredit}</p>
+        <p className="text-subtext text-on-surface-variant">{activity.coverCredit}</p>
       )}
     </div>
   );
@@ -805,7 +804,7 @@ function TrailRow({ activity }: { activity: Activity }) {
     .filter(Boolean)
     .join(', ');
   const row =
-    'flex min-h-12 items-center justify-between gap-sm border-y border-outline-variant/40 text-[15px] text-on-surface';
+    'flex min-h-12 items-center justify-between gap-sm border-y border-outline-variant/40 text-body text-on-surface';
   const words = (
     <span>
       {activity.allTrailsUrl ? 'On AllTrails' : 'Trail'}

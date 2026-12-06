@@ -31,14 +31,14 @@ export function ParkSection({ park, children, gridClass, onViewPark, onClose }: 
             what these are; a reader still hears the whole. */}
         <p
           id={headingId}
-          className="min-w-0 flex-1 font-display text-[18px] leading-snug font-semibold text-primary"
+          className="min-w-0 flex-1 font-display text-body leading-snug font-semibold text-primary"
         >
           <span className="sr-only">Hikes &amp; stops in</span> {park.name}
         </p>
         <button
           type="button"
           onClick={onViewPark}
-          className="inline-flex min-h-11 shrink-0 items-center gap-xs rounded-full border border-outline-variant bg-surface-container-lowest px-sm text-body-sm font-semibold whitespace-nowrap text-primary hover:bg-surface-container-low"
+          className="inline-flex min-h-11 shrink-0 items-center gap-xs rounded-full border border-outline-variant bg-surface-container-lowest px-sm text-emphasis font-semibold whitespace-nowrap text-primary hover:bg-surface-container-low"
         >
           View park
           <Icon name="arrow_forward" style={{ fontSize: 18 }} />

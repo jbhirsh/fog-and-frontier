@@ -181,15 +181,21 @@ describe('groupPin', () => {
 
   it('sets a three-figure count smaller, to fit', () => {
     expect(groupPin(99, '').options.html).toContain('font-size:14px');
-    expect(groupPin(100, '').options.html).toContain('font-size:11px');
+    expect(groupPin(100, '').options.html).toContain('font-size:12px');
   });
 
   it('draws a group of far places small and muted', () => {
     const icon = groupPin(30, '', { minor: true });
     expect(icon.options.html).toContain('background:#64748b');
     expect(icon.options.html).toContain('width:24px;height:24px');
-    expect(icon.options.html).toContain('font-size:11px');
+    expect(icon.options.html).toContain('font-size:12px');
     expect(icon.options.iconSize).toEqual([24, 24]);
+  });
+
+  it('grows a far group whose count runs to three figures, to hold it', () => {
+    const icon = groupPin(100, '', { minor: true });
+    expect(icon.options.html).toContain('width:28px;height:28px');
+    expect(icon.options.iconSize).toEqual([28, 28]);
   });
 });
 

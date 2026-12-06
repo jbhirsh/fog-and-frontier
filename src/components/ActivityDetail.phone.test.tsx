@@ -386,7 +386,7 @@ describe('a place’s page on a phone (#293)', () => {
 
   it('credits the cover at the foot of the page', () => {
     show({ ...HIKE, coverCredit: 'Photo: Someone, CC BY 4.0' });
-    expect(screen.getByText('Photo: Someone, CC BY 4.0')).toHaveClass('text-[12px]');
+    expect(screen.getByText('Photo: Someone, CC BY 4.0')).toHaveClass('text-subtext');
   });
 
   it('draws its neighbours in the list as phone pages too, for a swipe', () => {

@@ -60,7 +60,7 @@ export function ContributorsField({ value, users, onChange }: Props) {
             key={email}
             // The remove button brings its own room on the right; a lone chip
             // has none, so it pads both sides alike.
-            className={`inline-flex h-9 items-center gap-xs rounded-full border border-outline-variant bg-surface-container-low pl-sm ${value.length > 1 ? 'pr-xs' : 'pr-sm'} text-body-sm`}
+            className={`inline-flex h-9 items-center gap-xs rounded-full border border-outline-variant bg-surface-container-low pl-sm ${value.length > 1 ? 'pr-xs' : 'pr-sm'} text-emphasis`}
           >
             {authorLabel(email)}
             {value.length > 1 && (
@@ -87,7 +87,7 @@ export function ContributorsField({ value, users, onChange }: Props) {
           // border, so it's hidden and drawn as a caret.
           // The caret's glyph sits ~5px inside its box, so the right padding
           // is trimmed to match the label's inset on the left.
-          <label className="inline-flex h-9 cursor-pointer items-center gap-xs rounded-full border border-dashed border-outline-variant pr-[9px] pl-sm text-body-sm transition-colors focus-within:border-primary-container focus-within:ring-2 focus-within:ring-primary-container/40 hover:bg-surface-container-low">
+          <label className="inline-flex h-9 cursor-pointer items-center gap-xs rounded-full border border-dashed border-outline-variant pr-[9px] pl-sm text-emphasis transition-colors focus-within:border-primary-container focus-within:ring-2 focus-within:ring-primary-container/40 hover:bg-surface-container-low">
             <select
               ref={pickerRef}
               aria-label="Add contributor"

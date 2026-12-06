@@ -44,7 +44,7 @@ export function AddToTripDropdown({ activityId, onAdded }: Props) {
         aria-expanded={open}
         aria-label="Add to trip"
         title="Add to trip"
-        className="inline-flex items-center gap-xs rounded-full border border-primary bg-primary px-sm py-xs font-body-md text-sm text-on-primary shadow-md hover:opacity-90"
+        className="inline-flex items-center gap-xs rounded-full border border-primary bg-primary px-sm py-xs font-body-md text-emphasis leading-5 text-on-primary shadow-md hover:opacity-90"
       >
         <Icon name={open ? 'close' : 'add_circle'} style={{ fontSize: 16 }} />
         Trip
@@ -110,20 +110,20 @@ function DropdownMenu({
         className="w-full border-b border-outline-variant/20 px-md py-sm text-left hover:bg-surface-variant"
       >
         <span className="block font-body-md text-on-surface">New trip from this</span>
-        <span className="block font-body-md text-sm text-on-surface-variant">
+        <span className="block font-body-md text-emphasis leading-5 text-on-surface-variant">
           Create a trip pre-loaded with this activity.
         </span>
       </button>
       {isLoading ? (
-        <div className="px-md py-sm font-body-md text-sm text-on-surface-variant">
+        <div className="px-md py-sm font-body-md text-emphasis leading-5 text-on-surface-variant">
           Loading trips…
         </div>
       ) : error ? (
-        <div className="px-md py-sm font-body-md text-sm text-on-surface-variant">
+        <div className="px-md py-sm font-body-md text-emphasis leading-5 text-on-surface-variant">
           Couldn&apos;t load trips.
         </div>
       ) : planningTrips.length === 0 ? (
-        <div className="px-md py-sm font-body-md text-sm text-on-surface-variant">
+        <div className="px-md py-sm font-body-md text-emphasis leading-5 text-on-surface-variant">
           No planning trips yet.
         </div>
       ) : (
@@ -136,14 +136,14 @@ function DropdownMenu({
             className="w-full px-md py-sm text-left font-body-md hover:bg-surface-variant disabled:cursor-not-allowed disabled:opacity-60"
           >
             <span className="block text-on-surface">{trip.title}</span>
-            <span className="block text-sm text-on-surface-variant">
+            <span className="block text-emphasis leading-5 text-on-surface-variant">
               {trip.start_date} – {trip.end_date}
             </span>
           </button>
         ))
       )}
       {errMsg && (
-        <div className="border-t border-outline-variant/20 px-md py-sm font-body-md text-sm text-error">
+        <div className="border-t border-outline-variant/20 px-md py-sm font-body-md text-emphasis leading-5 text-error">
           {errMsg}
         </div>
       )}

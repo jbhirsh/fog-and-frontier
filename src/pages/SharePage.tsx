@@ -78,12 +78,12 @@ function PasteLink({
 
   return (
     <Page>
-      <h1 className="font-display text-headline-lg text-primary">Add places from Instagram</h1>
+      <h1 className="font-display text-h1 text-primary">Add places from Instagram</h1>
       <p className="font-body-md text-on-surface-variant">
         Share a reel or post to Fog and Frontier, or paste its link here.
       </p>
       <label className="block space-y-xs">
-        <span className="font-label-caps text-label-caps text-on-surface-variant">
+        <span className="font-label-caps label-caps text-on-surface-variant">
           Link to a post or reel
         </span>
         <input
@@ -150,7 +150,7 @@ function SharedPost({ link }: { link: string }) {
   if (isLoaded && !email) {
     return (
       <Page>
-        <h1 className="font-display text-headline-lg text-primary">Sign in to add places</h1>
+        <h1 className="font-display text-h1 text-primary">Sign in to add places</h1>
         <p className="font-body-md text-on-surface-variant">
           Sign in, and the places in this post are listed here for you to add.
         </p>
@@ -184,7 +184,7 @@ function SharedPost({ link }: { link: string }) {
           </div>
         )}
         <div className="min-w-0 space-y-xs">
-          <p className="font-label-caps text-label-caps text-on-surface-variant">
+          <p className="font-label-caps label-caps text-on-surface-variant">
             {post.isVideo ? 'Reel' : 'Post'}
             {post.author ? ` · @${post.author}` : ''}
           </p>
@@ -215,7 +215,7 @@ function SharedPost({ link }: { link: string }) {
 
       {!loading && found && (
         <>
-          <h1 className="font-display text-headline-md text-primary">
+          <h1 className="font-display text-h2 text-primary">
             {found.places.length === 0
               ? 'No places found in this post'
               : found.places.length === 1
@@ -270,7 +270,7 @@ function SharedPost({ link }: { link: string }) {
 
           <div className="space-y-sm pt-sm">
             <label className="block space-y-xs">
-              <span className="font-label-caps text-label-caps text-on-surface-variant">
+              <span className="font-label-caps label-caps text-on-surface-variant">
                 {found.places.length === 0 ? 'Name a place from it' : 'Missing a place? Name it'}
               </span>
               <input

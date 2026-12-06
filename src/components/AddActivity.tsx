@@ -465,7 +465,7 @@ export function AddActivity({
         className="relative max-h-[95dvh] w-full max-w-2xl overflow-y-auto rounded-t-2xl bg-surface-container-lowest shadow-2xl md:rounded-xl"
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-outline-variant/30 bg-surface-container-lowest p-md">
-          <h2 className="font-display text-headline-md text-primary">
+          <h2 className="font-display text-h2 text-primary">
             {mode === 'edit'
               ? 'Edit activity'
               : step === 'sent'
@@ -1032,7 +1032,7 @@ function ReviewStep({
           the way for every other category. All optional. */}
       {draft.category === 'food' && (
         <div className="space-y-md rounded-lg border border-outline-variant/40 p-md">
-          <div className="font-label-caps text-label-caps text-on-surface-variant">
+          <div className="font-label-caps label-caps text-on-surface-variant">
             RESTAURANT DETAILS
           </div>
           <div className="grid grid-cols-1 gap-md sm:grid-cols-2">

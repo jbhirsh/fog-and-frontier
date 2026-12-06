@@ -103,7 +103,7 @@ export function InviteModal({ users, excludeEmails, onClose, onCreateInvite, bui
         aria-label="Invite to this trip"
         className="relative max-h-[calc(100dvh-2*var(--spacing-md))] w-full max-w-2xl space-y-md overflow-y-auto overscroll-contain rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-md shadow-xl md:p-lg"
       >
-        <h2 className="font-headline-md text-headline-md text-on-surface">Invite to this trip</h2>
+        <h2 className="font-headline-md text-h2 text-on-surface">Invite to this trip</h2>
 
         {createdToken ? (
           /* ── Link-ready state ── */
@@ -190,7 +190,9 @@ export function InviteModal({ users, excludeEmails, onClose, onCreateInvite, bui
                       >
                         <span className="block text-on-surface">{u.display_name ?? u.email}</span>
                         {u.display_name && (
-                          <span className="block text-sm text-on-surface-variant">{u.email}</span>
+                          <span className="block text-emphasis leading-5 text-on-surface-variant">
+                            {u.email}
+                          </span>
                         )}
                       </button>
                     </li>

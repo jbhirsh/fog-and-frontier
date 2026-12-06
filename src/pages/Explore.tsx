@@ -208,8 +208,10 @@ export function Explore() {
     <>
       <section className="border-b border-outline-variant/20 bg-surface-container-low py-md px-margin md:py-xl lg:py-24">
         <div className="mx-auto max-w-4xl space-y-md text-center">
-          <h1 className="font-display text-headline-lg text-primary md:text-display">Explore</h1>
-          <p className="mx-auto max-w-2xl font-body-lg text-body-lg text-on-surface-variant">
+          <h1 className="font-display text-h1 text-primary md:leading-[1.1] md:font-bold md:tracking-[-0.02em]">
+            Explore
+          </h1>
+          <p className="mx-auto max-w-2xl font-body-lg text-body text-on-surface-variant">
             What's happening around {HOME_LOCATION.label} right now? Pick a window and let Gemini
             search for things to do.
           </p>
@@ -279,7 +281,7 @@ export function Explore() {
                         href={s.uri}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-body-sm text-primary underline hover:opacity-80"
+                        className="text-emphasis text-primary underline hover:opacity-80"
                       >
                         {s.title || s.uri}
                       </a>
@@ -309,7 +311,7 @@ function EventCard({ event }: { event: DiscoverEvent }) {
       <div className="font-body-sm font-bold tracking-wide text-secondary uppercase">
         {event.dateText}
       </div>
-      <h3 className="mt-xs font-display text-headline-md text-primary">{event.name}</h3>
+      <h3 className="mt-xs font-display text-h2 text-primary">{event.name}</h3>
       <div className="mt-xs flex items-center gap-xs font-body-md text-on-surface-variant">
         <Icon name="location_on" className="text-icon-md" />
         {event.location}
@@ -327,10 +329,10 @@ function LoadingState() {
   return (
     <div className="mx-auto max-w-2xl space-y-md px-md py-lg text-center md:py-xl">
       <div className="mx-auto size-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      <p className="font-body-lg text-body-lg text-on-surface">
+      <p className="font-body-lg text-body text-on-surface">
         Searching the web for upcoming events…
       </p>
-      <p className="font-body-md text-body-md text-on-surface-variant">
+      <p className="font-body-md text-body text-on-surface-variant">
         This can take 10–20 seconds while Gemini cross-references multiple sources.
       </p>
     </div>
@@ -361,7 +363,7 @@ function EmptyHero({ isOwner }: { isOwner: boolean }) {
         className="mx-auto block w-fit text-outline"
         style={{ fontSize: 64, lineHeight: 1 }}
       />
-      <p className="font-body-lg text-body-lg">
+      <p className="font-body-lg text-body">
         {isOwner ? (
           <>
             Pick a window above and tap <strong>Discover events</strong> to see what's happening.
