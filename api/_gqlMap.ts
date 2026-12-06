@@ -114,7 +114,7 @@ export type SnapshotShape = {
   contributors: string[] | null;
 };
 
-export function coerceSnapshot(raw: unknown): SnapshotShape | null {
+function coerceSnapshot(raw: unknown): SnapshotShape | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
   return {
@@ -251,7 +251,7 @@ export function mapTripActivity(a: TripActivity) {
   };
 }
 
-export function mapTripMember(m: TripMember) {
+function mapTripMember(m: TripMember) {
   return {
     email: m.email,
     displayName: m.display_name,

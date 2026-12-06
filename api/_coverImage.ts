@@ -42,7 +42,7 @@ const WIKIPEDIA_API = 'https://en.wikipedia.org/w/api.php';
 // and a contact URL (https://meta.wikimedia.org/wiki/User-Agent_policy).
 // Api-User-Agent is the header their docs give for clients that can't set
 // User-Agent; we send both.
-export const USER_AGENT = 'FogAndFrontier/1.0 (https://github.com/jbhirsh/fog-and-frontier)';
+const USER_AGENT = 'FogAndFrontier/1.0 (https://github.com/jbhirsh/fog-and-frontier)';
 export const WIKIMEDIA_HEADERS = {
   'User-Agent': USER_AGENT,
   'Api-User-Agent': USER_AGENT,
@@ -77,19 +77,19 @@ export function searchRadiusMeters(category: string): number {
 // outdoor categories and only this close: near a trailhead or viewpoint, any
 // landscape photo is plausibly of the place; near a restaurant it's the
 // building next door.
-export const UNMATCHED_MAX_M = 400;
+const UNMATCHED_MAX_M = 400;
 
 // Wikipedia fallback: the article must sit this close to the activity.
-export const WIKIPEDIA_MAX_M = 2000;
+const WIKIPEDIA_MAX_M = 2000;
 // …and its title must contain at least this share of the name's tokens.
-export const WIKIPEDIA_MIN_MATCH = 0.5;
+const WIKIPEDIA_MIN_MATCH = 0.5;
 
 // How many ranked Commons candidates get an imageinfo lookup.
 const MAX_CANDIDATES = 10;
 
 // Hero renders at up to ~1280px wide; smaller originals look soft.
-export const MIN_WIDTH = 800;
-export const MIN_HEIGHT = 450;
+const MIN_WIDTH = 800;
+const MIN_HEIGHT = 450;
 const THUMB_WIDTH = 1280;
 
 const RASTER_MIMES: ReadonlySet<unknown> = new Set(['image/jpeg', 'image/png', 'image/webp']);

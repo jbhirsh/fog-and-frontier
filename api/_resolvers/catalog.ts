@@ -175,7 +175,7 @@ async function checkDuplicate(_parent: unknown, args: { name: string; lat: numbe
   return findDuplicates(args, await catalogPlaces());
 }
 
-export async function rowById(id: string) {
+async function rowById(id: string) {
   const rs = await db().execute({ sql: 'SELECT j FROM a WHERE id = ?', args: [id] });
   return rs.rows[0];
 }

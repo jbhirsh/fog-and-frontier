@@ -170,7 +170,7 @@ export interface TrailResult extends TrailStats {
 }
 
 /** A trail the person may choose: its page, name, description, numbers and picture. */
-export interface TrailOption extends TrailStats {
+interface TrailOption extends TrailStats {
   url: string;
   title: string;
   description: string;

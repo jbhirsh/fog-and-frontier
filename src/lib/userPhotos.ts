@@ -5,7 +5,6 @@ import {
   ADD_ACTIVITY_PHOTO,
   PHOTO_UPLOAD,
   REMOVE_ACTIVITY_PHOTO,
-  type ActivityPhotoRow,
 } from './gqlDocs';
 import { appCodeOf, errorCodeOf } from './gqlError';
 import { toJpeg } from './photoResize';
@@ -18,8 +17,6 @@ import { toJpeg } from './photoResize';
 // An upload is three steps: ask the server for a pathname and a token that
 // can write only there; send the downscaled JPEG straight to Blob with it (so
 // the bytes never pass through the API function); then record the photo.
-
-export type ActivityPhoto = ActivityPhotoRow;
 
 /** Mirrors the server's cap (api/_resolvers/photos.ts). */
 export const MAX_PHOTOS_PER_ACTIVITY = 20;

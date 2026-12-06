@@ -28,8 +28,6 @@ import {
   type TripRow,
 } from './gqlDocs';
 
-export type { TripLoadError };
-
 // 'voting' is exercised by the v1 voting PR; the union is widened now so the
 // client never receives a status its type says is impossible once the server
 // can emit it.

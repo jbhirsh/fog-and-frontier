@@ -54,7 +54,7 @@ export const PLACE_SOURCES = [
   'picture',
   'hint',
 ] as const;
-export type PlaceSource = (typeof PLACE_SOURCES)[number];
+type PlaceSource = (typeof PLACE_SOURCES)[number];
 
 export interface SharedPlace {
   name: string;

@@ -647,26 +647,22 @@ export const CLAIM_INVITE = graphql(`
 `);
 
 // ---- derived row types (for boundary mappers) ----
-export type ActivitiesData = DocumentType<typeof ACTIVITIES_QUERY>;
-export type ActivityRow = ActivitiesData['activities'][number];
-
-export type TripData = DocumentType<typeof TRIP_QUERY>;
+type TripData = DocumentType<typeof TRIP_QUERY>;
 export type TripRow = NonNullable<TripData['trip']>;
-export type TripActivityRow = TripRow['activities'][number];
+type TripActivityRow = TripRow['activities'][number];
 // All-nullable snapshot shape; an Activity row (non-null fields, different
 // __typename) is structurally assignable to this, so one mapper covers both.
-export type SnapshotRow = NonNullable<TripActivityRow['snapshot']>;
+type SnapshotRow = NonNullable<TripActivityRow['snapshot']>;
 // A catalog row also says which park it's part of (#269); a snapshot doesn't.
 export type ActivityLike = Omit<SnapshotRow, '__typename'> & { parentId?: string | null };
 export type PendingSuggestionRow = DocumentType<
   typeof PENDING_SUGGESTIONS
 >['pendingSuggestions'][number];
 
-export type ActivityReviewsData = DocumentType<typeof ACTIVITY_REVIEWS_QUERY>;
+type ActivityReviewsData = DocumentType<typeof ACTIVITY_REVIEWS_QUERY>;
 export type ActivityReviewRow = ActivityReviewsData['activityReviews'][number];
-export type ActivityPhotoRow = DocumentType<typeof ACTIVITY_PHOTOS_QUERY>['activityPhotos'][number];
 
-export type TripListData = DocumentType<typeof TRIPS_QUERY>;
+type TripListData = DocumentType<typeof TRIPS_QUERY>;
 export type TripListRow = TripListData['trips'][number];
 
 export type GeneratedActivityRow = DocumentType<

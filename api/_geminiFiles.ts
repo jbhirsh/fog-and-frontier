@@ -21,7 +21,7 @@ export const DELETE_TIMEOUT_MS = 5000;
 
 type Fetch = typeof fetch;
 
-export interface GeminiFile {
+interface GeminiFile {
   /** files/<id>, for checking on it and deleting it. */
   name: string;
   /** What a request refers to it by. */

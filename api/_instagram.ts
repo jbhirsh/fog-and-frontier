@@ -62,7 +62,7 @@ export function findInstagramUrl(text: string): InstagramLink | null {
   return null;
 }
 
-export interface InstagramPlaceTag {
+interface InstagramPlaceTag {
   name: string;
   lat: number;
   lng: number;
