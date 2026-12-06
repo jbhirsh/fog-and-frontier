@@ -29,7 +29,7 @@ afterEach(() => {
   }
 });
 
-const PROD_URL = 'libsql://database-erin-kite-x.turso.io';
+const PROD_URL = 'libsql://fog-and-frontier-prod-x.turso.io';
 const PREVIEW_URL = 'libsql://fog-and-frontier-preview-x.turso.io';
 
 describe('db', () => {
@@ -77,7 +77,7 @@ describe('db', () => {
   });
 
   it.each([
-    ['production', PREVIEW_URL, 'database-erin-kite'],
+    ['production', PREVIEW_URL, 'fog-and-frontier-prod'],
     ['preview', PROD_URL, 'fog-and-frontier-preview'],
   ])('refuses VERCEL_ENV=%s with the other database', async (env, url, expected) => {
     process.env.VERCEL_ENV = env;

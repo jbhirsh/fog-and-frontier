@@ -12,7 +12,7 @@ let _client: Client | null = null;
 // integration is gone, but env vars are still hand-managed and could drift.
 // Hard-fail at first DB use if VERCEL_ENV doesn't match the URL.
 const EXPECTED_DB_BY_ENV: Record<string, string> = {
-  production: 'database-erin-kite',
+  production: 'fog-and-frontier-prod',
   preview: 'fog-and-frontier-preview',
 };
 
