@@ -46,7 +46,7 @@ export function createApolloCache(): InMemoryCache {
   });
 }
 
-export const apolloCache = createApolloCache();
+const apolloCache = createApolloCache();
 
 export const apolloClient = new ApolloClient({
   link: httpLink,

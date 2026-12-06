@@ -16,7 +16,7 @@ import {
 export type ActivityReview = ActivityReviewRow;
 
 export const MAX_NOTE_LENGTH = 2000;
-export const MIN_RATING = 1;
+const MIN_RATING = 1;
 export const MAX_RATING = 5;
 
 // Reviews for one activity, most recently updated first (the server's order,

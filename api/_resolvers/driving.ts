@@ -28,7 +28,7 @@ export const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 export const CACHE_MAX = 200;
 
 /** How long to wait for OpenRouteService before giving up. */
-export const ORS_TIMEOUT_MS = 8000;
+const ORS_TIMEOUT_MS = 8000;
 
 /**
  * Where road miles are looked up: the West Coast the catalog covers, with
@@ -56,7 +56,7 @@ export function coarse(n: number): number {
  * Driving miles from `origin` to each destination, keyed by id. A destination
  * the router can't reach (an island, a bad coordinate) is left out.
  */
-export async function fetchDrivingMiles(
+async function fetchDrivingMiles(
   apiKey: string,
   origin: Point,
   destinations: Destination[],

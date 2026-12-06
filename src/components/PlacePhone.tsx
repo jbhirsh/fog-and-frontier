@@ -23,7 +23,7 @@ import type { IconName } from '../lib/iconPaths';
  * link to its dog rules when it has a page for them, else the symbol alone.
  * Nothing for a place dogs aren't welcome at.
  */
-export function DogRulesLink({ activity }: { activity: Activity }) {
+function DogRulesLink({ activity }: { activity: Activity }) {
   if (!activity.dogFriendly) return null;
   const face = (
     <span className="inline-flex size-8 items-center justify-center rounded-full bg-surface-container-low text-primary">

@@ -7,7 +7,7 @@
 // A high match blocks a save until the owner says it's different (two
 // "Castle Rock" trailheads); a possible one is only a warning.
 
-export type DuplicateConfidence = 'high' | 'possible';
+type DuplicateConfidence = 'high' | 'possible';
 
 export interface CatalogPlace {
   id: string;

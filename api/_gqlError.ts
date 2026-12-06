@@ -21,7 +21,7 @@ import { GraphQLError } from 'graphql';
 // The Apollo/GraphQL error category. UNAUTHENTICATED / FORBIDDEN / BAD_USER_INPUT
 // are Apollo built-ins; NOT_FOUND / CONFLICT / BAD_GATEWAY are custom codes we
 // add for a faithful mapping of the REST status codes (404 / 409 / 502).
-export type ErrorCategory =
+type ErrorCategory =
   | 'UNAUTHENTICATED'
   | 'FORBIDDEN'
   | 'NOT_FOUND'
@@ -46,11 +46,7 @@ export type AppCode =
   | 'assist_limit'
   | 'suggestion_limit';
 
-export function gqlError(
-  message: string,
-  category: ErrorCategory,
-  appCode?: AppCode,
-): GraphQLError {
+function gqlError(message: string, category: ErrorCategory, appCode?: AppCode): GraphQLError {
   return new GraphQLError(message, {
     extensions: appCode ? { code: category, appCode } : { code: category },
   });

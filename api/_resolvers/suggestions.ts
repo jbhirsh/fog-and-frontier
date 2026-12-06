@@ -25,9 +25,9 @@ import { forgetCatalog } from './driving.js';
 // deleted.
 
 /** How many of an account's suggestions can wait for review at once. */
-export const MAX_PENDING_PER_ACCOUNT = 10;
+const MAX_PENDING_PER_ACCOUNT = 10;
 /** How many pending suggestions the owners' list shows, newest first. */
-export const PENDING_LIST_LIMIT = 200;
+const PENDING_LIST_LIMIT = 200;
 
 // The table's TEXT columns; anything else reads as empty.
 function text(value: unknown): string {

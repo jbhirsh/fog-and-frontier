@@ -24,7 +24,7 @@ type ReviewShape = {
 // client calls explicitly — an empty upsert would otherwise leave a blank card.
 // The schema's Int / String / ID! input coercion has already rejected a value
 // of the wrong type, so these check only what GraphQL can't express.
-export function normalizeRating(raw: number | null | undefined): number | null {
+function normalizeRating(raw: number | null | undefined): number | null {
   if (raw == null) return null;
   if (raw < 1 || raw > 5) {
     throw badInput('rating must be an integer between 1 and 5');
@@ -32,7 +32,7 @@ export function normalizeRating(raw: number | null | undefined): number | null {
   return raw;
 }
 
-export function normalizeNote(raw: string | null | undefined): string | null {
+function normalizeNote(raw: string | null | undefined): string | null {
   if (raw == null) return null;
   const trimmed = raw.trim();
   if (!trimmed) return null;
@@ -55,7 +55,7 @@ function asNumberOrNull(v: unknown): number | null {
 
 // DB row (snake_case) -> GraphQL shape. Timestamps stay epoch-ms numbers; the
 // DateTimeISO scalar serializes them to ISO at the boundary.
-export function mapReviewRow(row: Record<string, unknown>): ReviewShape | null {
+function mapReviewRow(row: Record<string, unknown>): ReviewShape | null {
   const activityId = typeof row.activity_id === 'string' ? row.activity_id : null;
   const authorEmail = typeof row.author_email === 'string' ? row.author_email : null;
   if (!activityId || !authorEmail) return null;

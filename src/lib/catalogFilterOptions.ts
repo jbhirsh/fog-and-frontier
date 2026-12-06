@@ -37,7 +37,7 @@ export const DURATION_OPTIONS: DurationFilter[] = ['Any', 'hours', 'half', 'day'
 // How much (#85): Any, then up to each tier, cheapest first.
 export const COST_OPTIONS: CostFilter[] = ['Any', ...COST_TIERS];
 
-export const COST_LABELS: Record<CostFilter, string> = {
+const COST_LABELS: Record<CostFilter, string> = {
   Any: 'Any cost',
   free: 'Free',
   $: 'Up to $',

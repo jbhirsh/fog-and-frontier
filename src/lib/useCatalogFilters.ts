@@ -44,8 +44,8 @@ export function withinCost(tier: CostTier | undefined, max: CostFilter): boolean
   if (max === 'Any') return true;
   return tier !== undefined && COST_TIERS.indexOf(tier) <= COST_TIERS.indexOf(max);
 }
-export type CategoryFilter = 'Any' | Category;
-export type ParkTypeFilter = 'Any' | ParkType;
+type CategoryFilter = 'Any' | Category;
+type ParkTypeFilter = 'Any' | ParkType;
 
 export interface CatalogFilterState {
   search: string;
@@ -79,7 +79,7 @@ export const INITIAL_CATALOG_FILTERS: CatalogFilterState = {
 
 // "Completed only" is URL-synced as `?completed=1` (#5) so a filtered list is
 // shareable and the retired /adventures route can redirect to it.
-export const COMPLETED_PARAM = 'completed';
+const COMPLETED_PARAM = 'completed';
 
 /** Whether the URL asks for "Completed only" (`?completed=1`). */
 export function readCompletedOnly(params: URLSearchParams): boolean {

@@ -397,9 +397,9 @@ async function draftParent(draft: { name: string; lat: number; lng: number; part
 }
 
 // What a non-owner's draft may ask about (#73).
-export const MAX_ASSIST_TITLE = 200;
-export const MAX_ASSIST_NOTES = 2000;
-export const MAX_ASSIST_LINKS = 5;
+const MAX_ASSIST_TITLE = 200;
+const MAX_ASSIST_NOTES = 2000;
+const MAX_ASSIST_LINKS = 5;
 
 async function generateActivity(
   _parent: unknown,
