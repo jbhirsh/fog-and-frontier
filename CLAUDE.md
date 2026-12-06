@@ -23,15 +23,15 @@ does and why: read it before changing the module.
 
 ## Reading and editing the data
 
-**Threads read and edit the preview database directly; its shape changes only in code.** The
-generic rules (the `/v2/pipeline` request with no `Authorization` header, never read `auth_*`,
-the token's limits) are in jbhirsh/ci's shared `claude-rules/CLAUDE.md`, "Data (Turso)". This
-app's own:
+**Threads read and edit both databases directly; their shape changes only in code.** The
+generic rules (the `/v2/pipeline` request with no `Authorization` header, preview first and ask
+before production, never read `auth_*`, the token's limits) are in jbhirsh/ci's shared
+`claude-rules/CLAUDE.md`, "Data (Turso)". This app's own:
 
-- The exact preview host (a wildcard doesn't match):
-  `fog-and-frontier-preview-vercel-icfg-fwnp4f4ps1mnl8jpl96tb57b.aws-us-east-1.turso.io`.
-  Production isn't reachable from a thread: a fix there is the owner's edit on the site.
-  `npm run db:seed-preview` overwrites preview's activities (`a`) and completions (`c`) with
+- The exact hosts (a wildcard doesn't match):
+  - preview: `fog-and-frontier-preview-vercel-icfg-fwnp4f4ps1mnl8jpl96tb57b.aws-us-east-1.turso.io`;
+  - production: `fog-and-frontier-prod-vercel-icfg-fwnp4f4ps1mnl8jpl96tb57b.aws-us-east-1.turso.io`.
+- `npm run db:seed-preview` overwrites preview's activities (`a`) and completions (`c`) with
   production's, undoing any preview edit to those rows; it deletes nothing.
 - Never change the smoke sentinel (`SENTINEL_ACTIVITY_SLUG`, `scripts/smoke.mjs`): smoke fails on
   every PR without it.
