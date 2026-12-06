@@ -135,3 +135,32 @@ export function moveWithinDay(
     .sort((x, y) => x.rank - y.rank)
     .map(({ place, m }) => ({ id: place.id, start_time: hhmm(m) }));
 }
+
+/**
+ * The start times that move the place at `from` of a day (in
+ * {@link dayOrder}) to `to`, as a drag drops it: a step at a time by
+ * {@link moveWithinDay}, so it lands where it was dropped by the same rules,
+ * each place whose time changed listed once with its last time, moved place
+ * first. Nothing when it's dropped where it was.
+ */
+export function moveInDay(
+  day: readonly TripActivity[],
+  from: number,
+  to: number,
+): { id: string; start_time: string }[] {
+  const by = to > from ? 1 : -1;
+  let order = [...day];
+  for (let i = from; i !== to; i += by) {
+    const times = new Map(moveWithinDay(order, i, by).map((t) => [t.id, t.start_time]));
+    order = order.map((p) => ({ ...p, start_time: times.get(p.id) ?? p.start_time }));
+    [order[i], order[i + by]] = [order[i + by], order[i]];
+  }
+  const before = new Map(day.map((p) => [p.id, p.start_time]));
+  const changed = order.flatMap((p) =>
+    p.start_time !== null && p.start_time !== before.get(p.id)
+      ? [{ id: p.id, start_time: p.start_time }]
+      : [],
+  );
+  const moved = day[from]?.id;
+  return [...changed.filter((t) => t.id === moved), ...changed.filter((t) => t.id !== moved)];
+}

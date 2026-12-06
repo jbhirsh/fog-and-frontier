@@ -1,4 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react';
 import { Link } from 'react-router-dom';
 import { kindLabel } from '../lib/activityLabels';
 import { authorLabel } from '../lib/activityReviews';
@@ -6,11 +13,13 @@ import { formatDateRange } from '../lib/dateRange';
 import {
   dayName,
   dayOrder,
+  moveInDay,
   moveWithinDay,
   placesCount,
   shortDayLabel,
   timeOfDay,
 } from '../lib/tripDays';
+import { DRAG_SLOP, dropIndex, rowShift, type RowBox } from '../lib/rowDrag';
 import { dayCount, type Trip, type TripActivity } from '../lib/userTrips';
 import { CoverImage } from './CoverImage';
 import { ModalShell } from './ModalShell';
@@ -21,7 +30,9 @@ import type { IconName } from '../lib/iconPaths';
 // one control, and the plan a day at a time, each place a compact row.
 // TripDetail keeps the trip's state and its dialogs, and hands this the
 // parts it shares with the desktop page (the menu, the members, the ideas,
-// the map) as they are.
+// the map) as they are. A place's handle drags it to another place in the
+// day, or onto another day's button; a tap on it opens what can be done to
+// it, the same moves among them, for a keyboard or a screen reader.
 
 export type TripTab = 'plan' | 'ideas' | 'map';
 
@@ -39,9 +50,9 @@ interface Props {
   ideasCount: number;
   map: ReactNode;
   onOpen: (a: TripActivity) => void;
-  /** Puts a place on a day, at the time that follows what's there. */
+  /** Puts a place on a day, at the time that follows what's there (dropped on a day's button too). */
   onSchedule: (a: TripActivity, dayIndex: number) => void;
-  /** New start times for places on a day, from moving one a step. */
+  /** New start times for places on a day, from moving one a step or dragging it. */
   onMove: (times: { id: string; start_time: string }[]) => void;
   /** The day and time picker. */
   onEditTime: (a: TripActivity) => void;
@@ -240,25 +251,43 @@ function Days({
   const actingIndex = places.findIndex((p) => p.id === actingId);
   const acting = actingIndex >= 0 ? places[actingIndex] : null;
   const [adding, setAdding] = useState(false);
+  const { list, dayButtons, held, handle, shift, shown } = useRowDrag({
+    places,
+    day,
+    busy,
+    onMove,
+    onToDay: (a, i) => {
+      onSchedule(a, i);
+      setChosen(i);
+    },
+  });
 
   return (
     <section aria-label="Plan" className="pt-xs pb-md">
       <div
         role="group"
         aria-label="Day"
-        className="flex scrollbar-none gap-base overflow-x-auto px-margin pb-xs md:px-gutter"
+        // Above a held row, so the day it would drop on shows under the finger.
+        className={`flex scrollbar-none gap-base overflow-x-auto px-margin pb-xs md:px-gutter ${
+          held ? 'relative z-20' : ''
+        }`}
       >
         {Array.from({ length: total }, (_, i) => {
           const on = i === day;
+          // A place held over another day's button drops there.
+          const target = held?.overDay === i;
           return (
             <button
               key={i}
+              ref={(el) => {
+                dayButtons.current[i] = el;
+              }}
               type="button"
               aria-pressed={on}
               onClick={() => setChosen(i)}
               className={`flex h-13.5 min-w-[calc((100%-2*var(--spacing-base))/3)] flex-1 flex-col items-center justify-center gap-px rounded-[14px] px-sm text-body leading-6 font-semibold ${
                 on ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface'
-              }`}
+              } ${target ? 'ring-2 ring-secondary ring-inset' : ''}`}
             >
               {/* Spaced for a screen reader; a flex column drops it. */}
               {shortDayLabel(trip, i)}{' '}
@@ -271,13 +300,16 @@ function Days({
           );
         })}
       </div>
-      <ol className="pt-xs px-margin md:px-gutter">
-        {places.map((a) => (
+      <ol ref={list} className="pt-xs px-margin md:px-gutter">
+        {shown.map((a, k) => (
           <PlaceRow
             key={a.id}
             activity={a}
             onOpen={() => onOpen(a)}
             onActions={isPast ? undefined : () => setActingId(a.id)}
+            handle={isPast ? undefined : handle(k)}
+            held={held?.from === k}
+            shift={shift(k)}
             busy={busy}
           />
         ))}
@@ -344,24 +376,203 @@ function Days({
   );
 }
 
+interface Held {
+  from: number;
+  /** Where it would drop in the day. */
+  to: number;
+  /** How far it has moved, in px. */
+  dy: number;
+  height: number;
+  /** The other day whose button it's over, where it would drop instead. */
+  overDay: number | null;
+}
+
+/** The pointer's handlers for a place's handle. */
+type HandleEvents = Pick<
+  ComponentProps<'button'>,
+  'onPointerDown' | 'onPointerMove' | 'onPointerUp' | 'onPointerCancel' | 'onLostPointerCapture'
+> & {
+  /** True when the click ends a drag rather than a tap: the menu stays shut. */
+  dragged: () => boolean;
+};
+
+/** A day's places and their times, to tell when the day changed under a drag. */
+const dayKey = (places: readonly TripActivity[]) =>
+  places.map((p) => `${p.id}@${p.start_time}`).join(' ');
+
+/**
+ * Dragging a place by its handle: past the slop a press is a drag, which
+ * holds the row under the pointer while the rows it passes step aside, and
+ * drops it there (moveInDay's times, saved as one write, the rows shown in
+ * their new order until the save is done) or on another day's button
+ * (onToDay). Under the slop it stays a tap, which opens the menu. One
+ * pointer at a time, none while a change is saving, and a drop is let go
+ * if the day changed under it (the trip reloads while it's open).
+ */
+function useRowDrag({
+  places,
+  day,
+  busy,
+  onMove,
+  onToDay,
+}: {
+  places: TripActivity[];
+  day: number;
+  busy: boolean;
+  onMove: (times: { id: string; start_time: string }[]) => void;
+  onToDay: (a: TripActivity, dayIndex: number) => void;
+}) {
+  const list = useRef<HTMLOListElement>(null);
+  const dayButtons = useRef<(HTMLButtonElement | null)[]>([]);
+  // The press under way: its pointer, where it began, the day as it was,
+  // the rows' boxes once it's a drag, and where it's held now (what a
+  // release drops, whether or not React has drawn the last move yet).
+  const press = useRef<{
+    pointerId: number;
+    from: number;
+    x: number;
+    y: number;
+    key: string;
+    rows: RowBox[] | null;
+    held: Held | null;
+  } | null>(null);
+  const dragged = useRef(false);
+  const [held, setHeld] = useState<Held | null>(null);
+  // The order a drop gave the day, shown until the save that follows is done.
+  const [dropped, setDropped] = useState<{ key: string; order: string[] } | null>(null);
+  const [prevBusy, setPrevBusy] = useState(busy);
+  if (prevBusy !== busy) {
+    setPrevBusy(busy);
+    if (!busy) setDropped(null);
+  }
+  const key = dayKey(places);
+  const shown =
+    dropped?.key === key
+      ? dropped.order.flatMap((id) => places.filter((p) => p.id === id))
+      : places;
+
+  function overDay(x: number, y: number): number | null {
+    const i = dayButtons.current.findIndex((el) => {
+      const r = el?.getBoundingClientRect();
+      return r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    });
+    return i === -1 || i === day ? null : i;
+  }
+
+  function end(pointerId: number, drop: boolean) {
+    const p = press.current;
+    if (!p || p.pointerId !== pointerId) return;
+    press.current = null;
+    const at = p.held;
+    if (!at) return;
+    // A release is followed by a click, which this keeps from opening the menu.
+    dragged.current = drop;
+    setHeld(null);
+    if (!drop || p.key !== key) return;
+    if (at.overDay !== null) onToDay(places[at.from], at.overDay);
+    else if (at.to !== at.from) {
+      const order = places.map((place) => place.id);
+      const [moved] = order.splice(at.from, 1);
+      order.splice(at.to, 0, moved);
+      setDropped({ key, order });
+      onMove(moveInDay(places, at.from, at.to));
+    }
+  }
+
+  const handle = (from: number): HandleEvents => ({
+    onPointerDown: (e) => {
+      if (e.button !== 0 || busy || press.current) return;
+      dragged.current = false;
+      // Held from the start, so the release comes back here wherever it is.
+      e.currentTarget.setPointerCapture(e.pointerId);
+      press.current = {
+        pointerId: e.pointerId,
+        from,
+        x: e.clientX,
+        y: e.clientY,
+        key,
+        rows: null,
+        held: null,
+      };
+    },
+    onPointerMove: (e: ReactPointerEvent<HTMLButtonElement>) => {
+      const p = press.current;
+      if (!p || p.pointerId !== e.pointerId) return;
+      // A mouse whose button came up where this didn't hear it.
+      if (e.buttons === 0) return end(e.pointerId, false);
+      const dx = e.clientX - p.x;
+      const dy = e.clientY - p.y;
+      if (!p.rows) {
+        if (Math.hypot(dx, dy) < DRAG_SLOP) return;
+        p.rows = [...(list.current?.querySelectorAll('[data-place]') ?? [])].map((el) => {
+          const r = el.getBoundingClientRect();
+          return { top: r.top, height: r.height };
+        });
+      }
+      p.held = {
+        from: p.from,
+        to: dropIndex(p.rows, p.from, dy),
+        dy,
+        height: p.rows[p.from]?.height ?? 0,
+        overDay: overDay(e.clientX, e.clientY),
+      };
+      setHeld(p.held);
+    },
+    onPointerUp: (e) => end(e.pointerId, true),
+    onPointerCancel: (e) => end(e.pointerId, false),
+    onLostPointerCapture: (e) => end(e.pointerId, false),
+    dragged: () => {
+      const was = dragged.current;
+      dragged.current = false;
+      return was;
+    },
+  });
+
+  // Over another day, the row is on its way there: the day's rows close up.
+  const shift = (k: number): number => {
+    if (!held) return 0;
+    if (k === held.from) return held.dy;
+    return held.overDay === null ? rowShift(k, held.from, held.to, held.height) : 0;
+  };
+
+  return { list, dayButtons, held, handle, shift, shown };
+}
+
 /** A place on the day: its photo, when, name, and kind · duration; a handle to move it. */
 function PlaceRow({
   activity,
   onOpen,
   onActions,
+  handle,
+  held,
+  shift,
   busy,
 }: {
   activity: TripActivity;
   onOpen: () => void;
   /** Omitted on a past trip, which can't change. */
   onActions?: () => void;
+  handle?: HandleEvents;
+  /** Its handle is being dragged: the row is lifted and follows the pointer. */
+  held?: boolean;
+  /** How far it's moved while a row is dragged, in px. */
+  shift?: number;
   busy?: boolean;
 }) {
   const snapshot = activity.snapshot;
   const name = snapshot?.name ?? '(deleted activity)';
   const when = timeOfDay(activity.start_time);
+  const { dragged, ...pointer } = handle ?? { dragged: () => false };
   return (
-    <li className="flex items-center gap-sm border-b border-outline-variant/40 py-2.5">
+    <li
+      data-place
+      style={shift ? { transform: `translateY(${shift}px)` } : undefined}
+      className={`relative flex items-center gap-sm border-b border-outline-variant/40 py-2.5 ${
+        held
+          ? 'z-10 rounded-[14px] bg-surface-container-lowest shadow-lg'
+          : 'transition-transform duration-150 motion-reduce:transition-none'
+      }`}
+    >
       <button
         type="button"
         onClick={onOpen}
@@ -397,11 +608,17 @@ function PlaceRow({
       {onActions && (
         <button
           type="button"
-          onClick={onActions}
+          {...pointer}
+          // A keyboard's click (no pointer, detail 0) always opens the menu.
+          onClick={(e) => {
+            if (e.detail === 0 || !dragged()) onActions();
+          }}
           disabled={busy}
           aria-haspopup="dialog"
           aria-label={`Move or change ${name}`}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-outline hover:bg-surface-container-low disabled:opacity-40"
+          className={`inline-flex size-11 shrink-0 touch-none items-center justify-center rounded-full text-outline hover:bg-surface-container-low disabled:opacity-40 ${
+            held ? 'cursor-grabbing' : 'cursor-grab'
+          }`}
         >
           <Icon name="drag_indicator" className="size-5 overflow-hidden text-[20px]" />
         </button>

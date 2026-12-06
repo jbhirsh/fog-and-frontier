@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { completedHike, muirWoods } from '../test/fixtures';
@@ -8,6 +8,16 @@ import { TripPhone } from './TripPhone';
 import { textWithIcons } from '../test/icons';
 
 // A trip's page on a phone (#294).
+
+// jsdom has no pointer capture, which a press on a place's handle takes.
+const capture = vi.fn();
+beforeEach(() => {
+  capture.mockClear();
+  HTMLElement.prototype.setPointerCapture = capture;
+});
+afterEach(() => {
+  delete (HTMLElement.prototype as Partial<HTMLElement>).setPointerCapture;
+});
 
 function stop(over: Partial<TripActivity> & { id: string }): TripActivity {
   return {
@@ -281,6 +291,300 @@ describe('a trip’s page on a phone (#294)', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Move or change Place early' }));
       await userEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(props.onMove).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('dragging a place by its handle', () => {
+    // Saturday's rows, 76px each from 200 down; the day buttons above them,
+    // Saturday from 0 to 120 across, Sunday from 130 to 250.
+    function layout() {
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: Element,
+      ) {
+        const box = (x: number, y: number, width: number, height: number) =>
+          ({
+            x,
+            y,
+            left: x,
+            top: y,
+            width,
+            height,
+            right: x + width,
+            bottom: y + height,
+          }) as DOMRect;
+        if (this.matches('[data-place]')) {
+          return box(0, 200 + 76 * [...this.parentElement!.children].indexOf(this), 390, 76);
+        }
+        const day = within(screen.getByRole('group', { name: 'Day' })).getAllByRole('button');
+        const i = day.indexOf(this as HTMLElement);
+        return i === -1 ? box(0, 0, 0, 0) : box(130 * i, 100, 120, 54);
+      });
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    function press(name: string, moves: { x: number; y: number }[], end = 'pointerUp') {
+      const handle = screen.getByRole('button', { name: `Move or change ${name}` });
+      fireEvent.pointerDown(handle, { button: 0, clientX: 370, clientY: 238, pointerId: 1 });
+      for (const at of moves) {
+        fireEvent.pointerMove(handle, { clientX: at.x, clientY: at.y, pointerId: 1, buttons: 1 });
+      }
+      if (end === 'pointerUp') {
+        fireEvent.pointerUp(handle, { pointerId: 1 });
+        // A pointer's click, as a release on the handle brings.
+        fireEvent.click(handle, { detail: 1 });
+      } else fireEvent.pointerCancel(handle, { pointerId: 1 });
+      return handle;
+    }
+
+    it('drops it further on in the day, in one write, without opening its menu', () => {
+      layout();
+      const { props } = show();
+      press('Place early', [
+        { x: 370, y: 300 },
+        { x: 370, y: 398 },
+      ]);
+      expect(props.onMove).toHaveBeenCalledTimes(1);
+      expect(props.onMove).toHaveBeenCalledWith([
+        { id: 'early', start_time: '18:00' },
+        { id: 'noon', start_time: '08:30' },
+        { id: 'late', start_time: '13:15' },
+      ]);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('holds the row under the pointer while the rows it passes make room', () => {
+      layout();
+      show();
+      const handle = screen.getByRole('button', { name: 'Move or change Place early' });
+      fireEvent.pointerDown(handle, { button: 0, clientX: 370, clientY: 238, pointerId: 1 });
+      fireEvent.pointerMove(handle, { clientX: 370, clientY: 398, pointerId: 1, buttons: 1 });
+      const items = document.querySelectorAll<HTMLElement>('[data-place]');
+      expect([...items].map((li) => li.style.transform)).toEqual([
+        'translateY(160px)',
+        'translateY(-76px)',
+        'translateY(-76px)',
+      ]);
+      expect([...items].map((li) => li.classList.contains('shadow-lg'))).toEqual([
+        true,
+        false,
+        false,
+      ]);
+      // The press keeps the pointer, so its release comes back here.
+      expect(capture).toHaveBeenCalledWith(1);
+      fireEvent.pointerUp(handle, { pointerId: 1 });
+      expect([...items].map((li) => li.style.transform)).toEqual(['', '', '']);
+    });
+
+    it.each([
+      ['the browser cancels it', 'pointerCancel'],
+      ['the handle loses the pointer', 'lostPointerCapture'],
+    ] as const)('lets the row go, unsaved, when %s', (_, event) => {
+      layout();
+      const { props } = show();
+      const handle = screen.getByRole('button', { name: 'Move or change Place early' });
+      fireEvent.pointerDown(handle, { button: 0, clientX: 370, clientY: 238, pointerId: 1 });
+      fireEvent.pointerMove(handle, { clientX: 370, clientY: 398, pointerId: 1, buttons: 1 });
+      fireEvent[event](handle, { pointerId: 1 });
+      const items = document.querySelectorAll<HTMLElement>('[data-place]');
+      expect([...items].map((li) => li.style.transform)).toEqual(['', '', '']);
+      fireEvent.pointerUp(handle, { pointerId: 1 });
+      expect(props.onMove).not.toHaveBeenCalled();
+      // No click follows a cancel: the next tap is a tap.
+      fireEvent.pointerDown(handle, { button: 0, clientX: 370, clientY: 238, pointerId: 2 });
+      fireEvent.pointerUp(handle, { pointerId: 2 });
+      fireEvent.click(handle, { detail: 1 });
+      expect(screen.getByRole('dialog', { name: 'Place early' })).toBeInTheDocument();
+    });
+
+    it('is a drag from 4px, which keeps the menu shut', () => {
+      layout();
+      const { props } = show();
+      press('Place early', [{ x: 370, y: 242 }]);
+      expect(props.onMove).not.toHaveBeenCalled();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('is not dragged by a mouse’s other buttons', () => {
+      layout();
+      const { props } = show();
+      const handle = screen.getByRole('button', { name: 'Move or change Place early' });
+      fireEvent.pointerDown(handle, { button: 2, clientX: 370, clientY: 238, pointerId: 1 });
+      fireEvent.pointerMove(handle, { clientX: 370, clientY: 398, pointerId: 1, buttons: 2 });
+      fireEvent.pointerUp(handle, { pointerId: 1 });
+      expect(props.onMove).not.toHaveBeenCalled();
+      expect(capture).not.toHaveBeenCalled();
+    });
+
+    it('opens the menu on a click with no press before it', () => {
+      show();
+      fireEvent.click(screen.getByRole('button', { name: 'Move or change Place early' }), {
+        detail: 1,
+      });
+      expect(screen.getByRole('dialog', { name: 'Place early' })).toBeInTheDocument();
+    });
+
+    it('moves it to another day dropped on that day’s button, and shows that day', () => {
+      layout();
+      const { props } = show();
+      press('Place early', [
+        { x: 300, y: 180 },
+        { x: 190, y: 120 },
+      ]);
+      expect(props.onSchedule).toHaveBeenCalledWith(expect.objectContaining({ id: 'early' }), 1);
+      expect(props.onMove).not.toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: /^Sun 12/ })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    });
+
+    it('marks the other day’s button it’s held over, and not its own', () => {
+      layout();
+      show();
+      const handle = screen.getByRole('button', { name: 'Move or change Place early' });
+      fireEvent.pointerDown(handle, { button: 0, clientX: 370, clientY: 238, pointerId: 1 });
+      fireEvent.pointerMove(handle, { clientX: 60, clientY: 120, pointerId: 1, buttons: 1 });
+      expect(screen.getByRole('button', { name: /^Sat 11/ })).not.toHaveClass('ring-2');
+      const sunday = screen.getByRole('button', { name: /^Sun 12/ });
+      // Sunday's button runs from 130 to 250 across and 100 to 154 down, edges included.
+      for (const [x, y, over] of [
+        [190, 120, true],
+        [130, 100, true],
+        [250, 154, true],
+        [129, 120, false],
+        [251, 120, false],
+        [190, 99, false],
+        [190, 155, false],
+      ] as const) {
+        fireEvent.pointerMove(handle, { clientX: x, clientY: y, pointerId: 1, buttons: 1 });
+        if (over) expect(sunday).toHaveClass('ring-2');
+        else expect(sunday).not.toHaveClass('ring-2');
+      }
+      // Over the day, the row is leaving: the rest of Saturday stays put.
+      fireEvent.pointerMove(handle, { clientX: 190, clientY: 120, pointerId: 1, buttons: 1 });
+      const items = document.querySelectorAll<HTMLElement>('[data-place]');
+      expect([...items].slice(1).map((li) => li.style.transform)).toEqual(['', '']);
+    });
+
+    it('changes nothing dropped where it began, or when the browser takes the pointer', () => {
+      layout();
+      const { props } = show();
+      press('Place early', [
+        { x: 370, y: 260 },
+        { x: 370, y: 240 },
+      ]);
+      press('Place early', [{ x: 370, y: 398 }], 'pointerCancel');
+      expect(props.onMove).not.toHaveBeenCalled();
+      expect(props.onSchedule).not.toHaveBeenCalled();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('opens the menu from a keyboard after a drag, whatever the pointer left behind', () => {
+      layout();
+      const { props } = show();
+      const handle = screen.getByRole('button', { name: 'Move or change Place early' });
+      fireEvent.pointerDown(handle, { button: 0, clientX: 370, clientY: 238, pointerId: 1 });
+      fireEvent.pointerMove(handle, { clientX: 370, clientY: 398, pointerId: 1, buttons: 1 });
+      // Released with no click after it, as Safari does after a finger's drag.
+      fireEvent.pointerUp(handle, { pointerId: 1 });
+      expect(props.onMove).toHaveBeenCalledTimes(1);
+      // Enter on the handle: a click with no pointer behind it.
+      fireEvent.click(handle, { detail: 0 });
+      expect(screen.getByRole('dialog', { name: 'Place early' })).toBeInTheDocument();
+    });
+
+    it('shows the dropped order until the save is done, then the trip as it reloads', () => {
+      layout();
+      const { props, view } = show();
+      press('Place early', [{ x: 370, y: 398 }]);
+      const names = () =>
+        [...document.querySelectorAll('[data-place]')].map((li) =>
+          within(li as HTMLElement)
+            .getAllByRole('button')[1]
+            .getAttribute('aria-label'),
+        );
+      const dropped = [
+        'Move or change (deleted activity)',
+        'Move or change Sunset Point',
+        'Move or change Place early',
+      ];
+      expect(names()).toEqual(dropped);
+      const again = (busy: boolean) =>
+        view.rerender(
+          <MemoryRouter>
+            <TripPhone {...props} busy={busy} />
+          </MemoryRouter>,
+        );
+      again(true);
+      expect(names()).toEqual(dropped);
+      // The save went nowhere: the reload brings the day as it was.
+      again(false);
+      expect(names()).toEqual([
+        'Move or change Place early',
+        'Move or change (deleted activity)',
+        'Move or change Sunset Point',
+      ]);
+    });
+
+    it('lets a drop go when the day changed under it', () => {
+      layout();
+      const { props, view } = show();
+      const handle = screen.getByRole('button', { name: 'Move or change Place early' });
+      fireEvent.pointerDown(handle, { button: 0, clientX: 370, clientY: 238, pointerId: 1 });
+      fireEvent.pointerMove(handle, { clientX: 370, clientY: 398, pointerId: 1, buttons: 1 });
+      // Someone else retimed a place on the day, and the trip reloaded.
+      const retimed = {
+        ...TRIP,
+        activities: TRIP.activities.map((a) =>
+          a.id === 'noon' ? { ...a, start_time: '07:00' } : a,
+        ),
+      };
+      view.rerender(
+        <MemoryRouter>
+          <TripPhone {...props} trip={retimed} />
+        </MemoryRouter>,
+      );
+      fireEvent.pointerUp(handle, { pointerId: 1 });
+      expect(props.onMove).not.toHaveBeenCalled();
+    });
+
+    it('follows one pointer, and ends when a mouse’s button came up elsewhere', () => {
+      layout();
+      const { props } = show();
+      const early = screen.getByRole('button', { name: 'Move or change Place early' });
+      const late = screen.getByRole('button', { name: 'Move or change Sunset Point' });
+      fireEvent.pointerDown(early, { button: 0, clientX: 370, clientY: 238, pointerId: 1 });
+      fireEvent.pointerMove(early, { clientX: 370, clientY: 398, pointerId: 1, buttons: 1 });
+      // A second finger on another handle changes nothing.
+      fireEvent.pointerDown(late, { button: 0, clientX: 370, clientY: 390, pointerId: 2 });
+      fireEvent.pointerMove(late, { clientX: 370, clientY: 100, pointerId: 2, buttons: 1 });
+      fireEvent.pointerUp(late, { pointerId: 2 });
+      expect(props.onMove).not.toHaveBeenCalled();
+      expect(document.querySelector('[data-place]')).toHaveStyle({
+        transform: 'translateY(160px)',
+      });
+      // Hovering with no button down: the press is over, and nothing moves.
+      fireEvent.pointerMove(early, { clientX: 370, clientY: 398, pointerId: 1, buttons: 0 });
+      fireEvent.pointerUp(early, { pointerId: 1 });
+      expect(props.onMove).not.toHaveBeenCalled();
+    });
+
+    it('waits while a change is saving', () => {
+      layout();
+      const { props } = show({ busy: true });
+      press('Place early', [{ x: 370, y: 398 }]);
+      expect(props.onMove).not.toHaveBeenCalled();
+    });
+
+    it('is still a tap under a few pixels, which opens the menu', () => {
+      layout();
+      const { props } = show();
+      press('Place early', [{ x: 372, y: 240 }]);
+      expect(screen.getByRole('dialog', { name: 'Place early' })).toBeInTheDocument();
       expect(props.onMove).not.toHaveBeenCalled();
     });
   });
