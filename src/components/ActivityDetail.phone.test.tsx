@@ -213,6 +213,18 @@ describe('a place’s page on a phone (#293)', () => {
     });
   });
 
+  it('keeps the arrows from stepping while the trip picker is open', async () => {
+    ownerState.email = 'friend@example.com';
+    const onNext = vi.fn();
+    show(HIKE, { sequence: { index: 1, total: 3, onPrev: () => {}, onNext } });
+    await userEvent.click(screen.getByRole('button', { name: 'Trip' }));
+    await userEvent.keyboard('{ArrowRight}');
+    expect(onNext).not.toHaveBeenCalled();
+    act(() => tripDialog.props?.onClose());
+    await userEvent.keyboard('{ArrowRight}');
+    expect(onNext).toHaveBeenCalledOnce();
+  });
+
   it('adds it to a trip over the page, and says where it went', async () => {
     ownerState.email = 'friend@example.com';
     const { onClose } = show(HIKE);
@@ -416,5 +428,139 @@ describe('a place’s page on a phone (#293)', () => {
     expect(within(next).getByText('On AllTrails')).toBeInTheDocument();
     // The steps stay on the page itself, between Back and Share.
     expect(screen.getByRole('navigation', { name: 'Adventure 2 of 3 in this list' })).toBeVisible();
+  });
+});
+
+// Each of the page's optional parts shows only when the place has what it
+// shows, and shows all of it: a part with nothing to show is left out whole,
+// heading and all.
+describe('a place’s optional parts on a phone', () => {
+  const FULL: Activity = {
+    ...TACOS,
+    cuisine: 'Mexican',
+    priceRange: '$$',
+    hours: '11am–9pm',
+    dietary: ['vegan', 'gluten-free'],
+    reservationUrl: 'https://reserve.example/tacos',
+    menuUrl: 'https://tacos.example/menu',
+  };
+  const info = () => screen.queryByText('RESTAURANT INFO')?.parentElement ?? null;
+
+  it('shows a restaurant’s facts, its dietary tags and its links', () => {
+    show(FULL);
+    const box = info()!;
+    expect(within(box).getByText('Mexican')).toBeInTheDocument();
+    expect(within(box).getByText('$$')).toBeInTheDocument();
+    expect(within(box).getByText('11am–9pm')).toBeInTheDocument();
+    expect(within(box).getByText('vegan')).toBeInTheDocument();
+    expect(within(box).getByText('gluten-free')).toBeInTheDocument();
+    expect(within(box).getByRole('link', { name: /Reserve/ })).toHaveAttribute(
+      'href',
+      FULL.reservationUrl,
+    );
+    expect(within(box).getByRole('link', { name: /Menu \/ website/ })).toHaveAttribute(
+      'href',
+      FULL.menuUrl,
+    );
+    for (const link of within(box).getAllByRole('link')) {
+      expect(getIcon('open_in_new', link).style.fontSize).toBe('16px');
+    }
+  });
+
+  it.each([
+    ['cuisine', { cuisine: 'Mexican' }, 'restaurant_menu'],
+    ['price', { priceRange: '$$' }, 'payments'],
+    ['hours', { hours: '11am–9pm' }, 'schedule'],
+    ['reservation link', { reservationUrl: 'https://reserve.example/tacos' }, null],
+    ['menu link', { menuUrl: 'https://tacos.example/menu' }, null],
+    ['dietary tag', { dietary: ['vegan'] }, null],
+  ] as const)('shows the restaurant box for its %s alone, and nothing it lacks', (_, has, icon) => {
+    show({ ...TACOS, ...has } as Activity);
+    const box = info()!;
+    expect(box).not.toBeNull();
+    for (const other of ['restaurant_menu', 'payments', 'schedule']) {
+      expect(queryIcon(other, box) !== null).toBe(other === icon);
+    }
+    expect(within(box).queryByRole('link', { name: /Reserve/ }) !== null).toBe(
+      'reservationUrl' in has,
+    );
+    expect(within(box).queryByRole('link', { name: /Menu \/ website/ }) !== null).toBe(
+      'menuUrl' in has,
+    );
+    expect(within(box).queryByText('vegan') !== null).toBe('dietary' in has);
+  });
+
+  it('draws no empty rows in the box: no tags without any, no links without any', () => {
+    show({ ...TACOS, cuisine: 'Mexican', dietary: [] });
+    // its heading and its one line of facts, nothing else
+    expect(info()!.children).toHaveLength(2);
+  });
+
+  it('leaves the restaurant box out for a place with none of its facts', () => {
+    show({ ...TACOS, dietary: [] });
+    expect(info()).toBeNull();
+  });
+
+  it('shows notes only when there are some', () => {
+    show({ ...TACOS, notes: 'Get the al pastor.' });
+    expect(screen.getByText('NOTES')).toBeInTheDocument();
+    expect(screen.getByText('Get the al pastor.')).toBeInTheDocument();
+  });
+
+  it('links where it was found, its icon sized to the line', () => {
+    show({ ...TACOS, sourceUrl: 'https://example.com/hikes' });
+    const link = screen.getByRole('link', { name: /Where we found it/ });
+    expect(link).toHaveAttribute('href', 'https://example.com/hikes');
+    expect(getIcon('open_in_new', link).style.fontSize).toBe('16px');
+  });
+
+  it('leaves the notes out without any', () => {
+    show(TACOS);
+    expect(screen.queryByText('NOTES')).toBeNull();
+  });
+
+  it('shows the trail row for a climb alone, without a distance', () => {
+    show({ ...muirWoods, hikeElevationFeet: 1590 });
+    const row = screen.getByText(trailRow);
+    expect(row).toHaveTextContent('1,590 ft');
+    expect(row).not.toHaveTextContent('mi');
+  });
+
+  it('leaves the trail row out of a place with no trail', () => {
+    show(TACOS);
+    expect(screen.queryByText(trailRow)).toBeNull();
+    expect(screen.queryByText('On AllTrails')).toBeNull();
+    expect(screen.queryByText(/^Trail\b/)).toBeNull();
+  });
+
+  it('credits no one when the place has no contributors', () => {
+    ownerState.email = 'someone@example.com';
+    show({ ...TACOS, contributors: [] });
+    expect(screen.queryByText(/Contributed by/)).toBeNull();
+  });
+
+  it('dims the step that can’t go further on a neighbour’s page', () => {
+    show(HIKE, {
+      sequence: {
+        index: 1,
+        total: 3,
+        onPrev: () => {},
+        onNext: () => {},
+        prevActivity: TACOS,
+        nextActivity: { ...HIKE, id: 'test-third', name: 'Test Third Trail' },
+      },
+    });
+    const prev = screen.getByTestId('peek-prev');
+    const next = screen.getByTestId('peek-next');
+    const step = (page: HTMLElement, name: string) => getIcon(name, page).parentElement!;
+    expect(step(prev, 'chevron_left')).toHaveClass('opacity-35');
+    expect(step(prev, 'chevron_right')).not.toHaveClass('opacity-35');
+    expect(step(next, 'chevron_left')).not.toHaveClass('opacity-35');
+    expect(step(next, 'chevron_right')).toHaveClass('opacity-35');
+    // each waits on its own side of the page
+    expect(prev).toHaveClass('right-[calc(100%+16px)]');
+    expect(prev).not.toHaveClass('left-[calc(100%+16px)]');
+    expect(next).toHaveClass('left-[calc(100%+16px)]');
+    expect(next).not.toHaveClass('right-[calc(100%+16px)]');
   });
 });
