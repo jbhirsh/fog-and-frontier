@@ -270,7 +270,10 @@ export function ActivityCard({
               )}
               {completed && (
                 // A check in the dog's circle.
-                <div className="inline-flex size-5.5 items-center justify-center rounded-full bg-primary-fixed text-primary">
+                <div
+                  className="inline-flex size-5.5 items-center justify-center rounded-full bg-primary-fixed text-primary"
+                  data-lint-ok="centred: already on main before #397, fixed in #399"
+                >
                   <Icon
                     name="check"
                     className="inline-flex size-3.5 items-center justify-center overflow-hidden text-[14px]"

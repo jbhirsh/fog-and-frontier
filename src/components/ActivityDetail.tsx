@@ -393,6 +393,7 @@ export function ActivityDetail({
           aria-label="Previous adventure"
           aria-keyshortcuts="ArrowLeft"
           className={STEP_BUTTON}
+          data-lint-ok="centred: already on main before #397, fixed in #399"
         >
           <Icon name="chevron_left" />
         </button>

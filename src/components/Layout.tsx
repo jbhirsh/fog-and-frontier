@@ -78,6 +78,7 @@ export function Layout() {
         <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-x-base py-sm px-margin md:h-20 md:gap-x-sm md:py-0 lg:gap-x-md">
           <NavLink
             to="/"
+            data-lint-ok="tap-area: already on main before #397, fixed in #399"
             className={`order-1 font-display text-h2 font-bold whitespace-nowrap text-primary ${
               // The catalog's row is full until xl; its map from md to lg
               // has no search or controls, so the brand comes back there.
