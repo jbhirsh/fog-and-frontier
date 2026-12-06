@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import type { Activity } from '../data/types';
 import { ActivityDetail } from './ActivityDetail';
 import { completedHike, muirWoods } from '../test/fixtures';
-import { queryIcon, textWithIcons } from '../test/icons';
+import { getIcon, queryIcon, textWithIcons } from '../test/icons';
 // One of the activities the catalog started with, before owners could add
 // their own: delete and edit must work on it the same as on one they added.
 function builtInActivity(): Activity {
@@ -495,6 +495,14 @@ describe('ActivityDetail', () => {
       expect(screen.getByText('Add photos')).toBeInTheDocument();
     });
 
+    it('sizes the Add photos and Remove icons alike', () => {
+      photoState.photos = two;
+      render(<ActivityDetail activity={completedHike} onClose={() => {}} />);
+      expect(getIcon('add_a_photo').style.fontSize).toBe('18px');
+      const [remove] = screen.getAllByRole('button', { name: 'Remove photo' });
+      expect(getIcon('delete', remove).style.fontSize).toBe('18px');
+    });
+
     it('shows each photo from its link, with a Remove button', async () => {
       photoState.photos = two;
       render(<ActivityDetail activity={completedHike} onClose={() => {}} />);
@@ -584,6 +592,34 @@ describe('ActivityDetail', () => {
     render(<ActivityDetail activity={muirWoods} onClose={onClose} />);
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  describe('the arrow keys', () => {
+    const steps = () => ({ index: 1, total: 3, onPrev: vi.fn(), onNext: vi.fn() });
+
+    it('step once per press, never on a held key', () => {
+      const sequence = steps();
+      render(<ActivityDetail activity={muirWoods} onClose={() => {}} sequence={sequence} />);
+      fireEvent.keyDown(window, { key: 'ArrowRight' });
+      fireEvent.keyDown(window, { key: 'ArrowRight', repeat: true });
+      fireEvent.keyDown(window, { key: 'ArrowLeft' });
+      expect(sequence.onNext).toHaveBeenCalledOnce();
+      expect(sequence.onPrev).toHaveBeenCalledOnce();
+    });
+
+    it('leave the list alone, and Escape the page, while the edit form is up', async () => {
+      const sequence = steps();
+      const onClose = vi.fn();
+      render(<ActivityDetail activity={muirWoods} onClose={onClose} sequence={sequence} />);
+      await userEvent.click(screen.getByRole('button', { name: /edit activity/i }));
+      await screen.findByTestId('add-activity-modal');
+      fireEvent.keyDown(window, { key: 'ArrowRight' });
+      fireEvent.keyDown(window, { key: 'ArrowLeft' });
+      fireEvent.keyDown(window, { key: 'Escape' });
+      expect(sequence.onNext).not.toHaveBeenCalled();
+      expect(sequence.onPrev).not.toHaveBeenCalled();
+      expect(onClose).not.toHaveBeenCalled();
+    });
   });
 
   it('calls onClose when Back is clicked', async () => {
@@ -759,6 +795,14 @@ describe('ActivityDetail', () => {
     ])('shows an Edit button on %s activities', (_label, activity) => {
       render(<ActivityDetail activity={activity} onClose={() => {}} />);
       expect(screen.getByRole('button', { name: /edit activity/i })).toBeInTheDocument();
+    });
+
+    it('sizes the Edit and Delete icons to their small caps', () => {
+      render(<ActivityDetail activity={muirWoods} onClose={() => {}} />);
+      const edit = screen.getByRole('button', { name: /edit activity/i });
+      const del = screen.getByRole('button', { name: /delete activity/i });
+      expect(getIcon('edit', edit).style.fontSize).toBe('14px');
+      expect(getIcon('delete', del).style.fontSize).toBe('14px');
     });
 
     it('does not render the Edit button for non-owners', () => {
