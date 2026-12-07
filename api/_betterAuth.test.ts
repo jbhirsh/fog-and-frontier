@@ -86,6 +86,14 @@ describe('authOrigin', () => {
   });
 });
 
+describe('authOrigin, off Vercel', () => {
+  it('is localhost wherever it isn’t a preview, whatever branch Vercel names', () => {
+    expect(authOrigin({ VERCEL_ENV: 'development', VERCEL_BRANCH_URL: 'x.vercel.app' })).toBe(
+      'http://localhost:3000',
+    );
+  });
+});
+
 describe('isProduction', () => {
   it('is only the production deployment', () => {
     expect(isProduction(PRODUCTION)).toBe(true);
@@ -415,6 +423,8 @@ describe('authOptions', () => {
     expect(mapProfileToUser({ name: 'Jess' })).toEqual({ name: 'Jess' });
     expect(mapProfileToUser({})).toEqual({ name: '' });
     expect(mapProfileToUser({ given_name: 'x'.repeat(80) }).name).toHaveLength(50);
+    // A name cut at a space doesn't end in one.
+    expect(mapProfileToUser({ given_name: `${'x'.repeat(49)} Patel` }).name).toBe('x'.repeat(49));
   });
 
   it('brings the account’s users row up to date at each sign-in', async () => {
@@ -431,6 +441,34 @@ describe('authOptions', () => {
     execute.mockResolvedValue({ rows: [] });
     await authOptions(PRODUCTION).databaseHooks.session.create.after({ userId: 'gone' });
     expect(syncUserRow).not.toHaveBeenCalled();
+    expect(logServerError).not.toHaveBeenCalled();
+  });
+
+  it('writes nothing for an account without an email', async () => {
+    execute.mockResolvedValue({ rows: [{ email: null, name: 'Sam' }] });
+    await authOptions(PRODUCTION).databaseHooks.session.create.after({ userId: 'u1' });
+    expect(syncUserRow).not.toHaveBeenCalled();
+    expect(logServerError).not.toHaveBeenCalled();
+  });
+
+  it('passes no name when the account’s name isn’t text', async () => {
+    execute.mockResolvedValue({ rows: [{ email: 'a@example.com', name: 7 }] });
+    await authOptions(PRODUCTION).databaseHooks.session.create.after({ userId: 'u1' });
+    expect(syncUserRow).toHaveBeenCalledWith('a@example.com', null);
+  });
+
+  it('asks the libSQL dialect for no transactions, which it can’t hold', () => {
+    expect(authOptions(PRODUCTION).database).toMatchObject({
+      type: 'sqlite',
+      transaction: false,
+    });
+  });
+
+  it('adds no plugin but passkeys and the OAuth proxy without One Tap', () => {
+    expect((authOptions(PREVIEW).plugins as Plugin[]).map((p) => p.id)).toEqual([
+      'passkey',
+      'oauth-proxy',
+    ]);
   });
 
   it('logs a users row that won’t write, rather than failing the sign-in', async () => {

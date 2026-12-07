@@ -81,15 +81,14 @@ function listedPlaces(text: string): string[] {
   const places: string[] = [];
   let depth = 0;
   let from = 0;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
+  text.split('').forEach((c, i) => {
     if (c === '(' || c === '[') depth++;
     else if ((c === ')' || c === ']') && depth > 0) depth--;
     else if ((c === ',' || c === ';') && depth === 0) {
       places.push(text.slice(from, i));
       from = i + 1;
     }
-  }
+  });
   places.push(text.slice(from));
   return places;
 }

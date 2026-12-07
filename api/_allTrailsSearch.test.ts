@@ -342,6 +342,16 @@ describe('trailResults', () => {
       expect(pictured(pagemap), JSON.stringify(pagemap)).toBeNull();
     }
   });
+  it('names a page without a title from its address, dropping only a trailing number', () => {
+    const named = (slug: string) =>
+      trailResults({
+        results: [result(`https://www.alltrails.com/trail/us/california/${slug}`, '')],
+      })[0]?.title;
+    expect(named('alamere-falls-trail--12')).toBe('Alamere falls trail');
+    // A number inside the name is part of it.
+    expect(named('loop--3-falls')).toMatch(/3 falls$/);
+    expect(named('7-sisters')).toBe('7 sisters');
+  });
 });
 
 describe('trailStats', () => {
@@ -419,6 +429,23 @@ describe('trailStats', () => {
     expect(trailStats(undefined, 'elevation gain 0 ft').feet).toBe(0);
     expect(trailStats({ aggregaterating: 'x' }, '')).toEqual(none);
   });
+  it('reads a number the page map gives as a number, and nothing from a list or blanks', () => {
+    expect(trailStats({ aggregaterating: [{ ratingvalue: 4.5, reviewcount: 12 }] }, '')).toEqual({
+      rating: 4.5,
+      reviews: 12,
+      miles: null,
+      feet: null,
+    });
+    expect(trailStats({ aggregaterating: [{ ratingvalue: ['4.5'] }] }, '').rating).toBeNull();
+    // A blank count is no count, so the count of ratings is read instead.
+    expect(
+      trailStats({ aggregaterating: [{ reviewcount: '  ', ratingcount: '12' }] }, '').reviews,
+    ).toBe(12);
+  });
+
+  it('gives no elevation when the words give none', () => {
+    expect(trailStats(undefined, 'a 5-mile loop').feet).toBeNull();
+  });
 });
 
 describe('trailImage', () => {
@@ -431,6 +458,10 @@ describe('trailImage', () => {
     ]) {
       expect(trailImage(` ${ok} `), ok).toBe(new URL(ok).href);
     }
+    // Any space around it goes, a no-break space too.
+    expect(trailImage('\u00a0https://images.alltrails.com/x.jpg\u00a0')).toBe(
+      'https://images.alltrails.com/x.jpg',
+    );
   });
 
   it('turns down anything else', () => {
@@ -442,6 +473,7 @@ describe('trailImage', () => {
       'https://:pw@images.alltrails.com/x.jpg',
       'javascript:alert(1)',
       'not a url',
+      ['https://images.alltrails.com/x.jpg'],
       '',
       null,
       7,

@@ -145,7 +145,8 @@ export function clipName(name: string | undefined): string {
 
 /** The first of a full name's words (Apple gives the whole name). */
 export function firstWord(name: string | undefined): string {
-  return clipName((name ?? '').trim().split(/\s+/)[0]);
+  // Trimmed first, so the first word ends at the first space.
+  return clipName((name ?? '').trim().split(/\s/)[0]);
 }
 
 /**
