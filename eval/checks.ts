@@ -74,6 +74,11 @@ export function haversineKm(
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+// Number.isFinite is false for anything not a number.
+function isFiniteNumber(v: unknown): v is number {
+  return Number.isFinite(v);
+}
+
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
@@ -107,7 +112,7 @@ export function classifyGeminiError(err: unknown): {
   if (message === 'gemini request failed' || message === 'lookup failed') {
     return { code: 'BAD_GATEWAY', infra: true, message };
   }
-  const rawCode = err.extensions?.code;
+  const rawCode = err.extensions.code;
   if (rawCode === 'BAD_GATEWAY') {
     return { code: 'BAD_GATEWAY', infra: false, message };
   }
@@ -148,9 +153,9 @@ const ENUM_ACTIVITY_FIELDS: { field: string; values: readonly string[] }[] = [
   { field: 'costTier', values: COST_TIER_VALUES },
 ];
 
+// A primitive has no such field, so only null and undefined need passing over.
 function asActivity(value: unknown): Record<string, unknown> | null {
-  if (!value || typeof value !== 'object') return null;
-  const activity = (value as Record<string, unknown>).activity;
+  const activity = (value as Record<string, unknown> | null | undefined)?.activity;
   if (!activity || typeof activity !== 'object') return null;
   return activity as Record<string, unknown>;
 }
@@ -188,7 +193,7 @@ function checkEnums(activity: Record<string, unknown>): CheckResult {
   // A region is a California area or an ISO code (#274), written as the
   // list writes it.
   const region = activity.region;
-  if (region !== undefined && region !== null && toRegion(region) !== region) {
+  if (region !== undefined && toRegion(region) !== region) {
     problems.push(`region=${JSON.stringify(region)} is not a region`);
   }
   return problems.length === 0
@@ -233,12 +238,7 @@ function checkGeo(
 ): CheckResult {
   const lat = activity.lat;
   const lng = activity.lng;
-  if (
-    typeof lat !== 'number' ||
-    typeof lng !== 'number' ||
-    !Number.isFinite(lat) ||
-    !Number.isFinite(lng)
-  ) {
+  if (!isFiniteNumber(lat) || !isFiniteNumber(lng)) {
     return fail(
       name,
       `lat/lng missing or non-numeric (lat=${JSON.stringify(lat)}, lng=${JSON.stringify(lng)})`,
@@ -278,9 +278,9 @@ function checkAllTrailsUrl(activity: Record<string, unknown>, accept: string[]):
   } catch {
     return fail('expect:allTrailsUrl', `allTrailsUrl=${v} isn't a URL; expected ${want}`);
   }
-  const trail = /(?:^|\/)trail\/(.+?)\/?$/.exec(url.pathname)?.[1];
+  const trail = /\/trail\/(.+?)\/?$/.exec(url.pathname)?.[1];
   const onAllTrails = /^(www\.)?alltrails\.com$/.test(url.hostname);
-  return onAllTrails && trail !== undefined && accept.includes(trail)
+  return onAllTrails && accept.some((t) => t === trail)
     ? pass('expect:allTrailsUrl', `allTrailsUrl=${v}`)
     : fail('expect:allTrailsUrl', `allTrailsUrl=${v}, expected ${want}`);
 }
@@ -475,8 +475,7 @@ export function checkGenerateGraceful(
 const ALLTRAILS_FIELDS = ['allTrailsRating', 'hikeDistanceMiles', 'hikeElevationFeet'] as const;
 
 function asLookup(value: unknown): Record<string, unknown> | null {
-  if (!value || typeof value !== 'object') return null;
-  const lookup = (value as Record<string, unknown>).lookup;
+  const lookup = (value as Record<string, unknown> | null | undefined)?.lookup;
   if (!lookup || typeof lookup !== 'object') return null;
   return lookup as Record<string, unknown>;
 }
@@ -493,7 +492,7 @@ function checkNumericRange(name: string, v: unknown, range: NumericRange): Check
       ? pass(name, 'null (allowed)')
       : fail(name, `expected a number in ${rangeStr(range)}, got null`);
   }
-  if (typeof v !== 'number' || !Number.isFinite(v)) {
+  if (!isFiniteNumber(v)) {
     return fail(name, `expected a number, got ${JSON.stringify(v)}`);
   }
   if (range.min !== undefined && v < range.min) {
@@ -597,10 +596,10 @@ export function checkAlltrails(outcome: ResolverOutcome, expect: AlltrailsExpect
 // --- discover: structural graders ------------------------------------------
 
 function asEvents(value: unknown): Record<string, unknown>[] | null {
-  if (!value || typeof value !== 'object') return null;
-  const events = (value as Record<string, unknown>).events;
+  const events = (value as Record<string, unknown> | null | undefined)?.events;
   if (!Array.isArray(events)) return null;
-  return events.map((e) => (e && typeof e === 'object' ? (e as Record<string, unknown>) : {}));
+  // Spreading null or a primitive gives an object without the fields read.
+  return events.map((e) => ({ ...(e as Record<string, unknown>) }));
 }
 
 function eventStr(e: Record<string, unknown>, key: string): string | null {
@@ -625,15 +624,15 @@ function dayToIso(n: number): string {
 // Parses YYYY-MM-DD and verifies it is a real calendar date (leap years, month
 // lengths). Returns a 0-based month to feed dayNumber directly.
 function parseIsoDate(s: string): { y: number; m: number; d: number } | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  const match = /(\d{4})-(\d{2})-(\d{2})/.exec(s);
   if (!match) return null;
   const y = Number(match[1]);
   const m = Number(match[2]);
   const d = Number(match[3]);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
-    return null;
-  }
+  // A day past the month's end rolls into the next, and Date.UTC reads a
+  // year under 100 as 19xx: either way, and with anything around the date,
+  // it reads back differently.
+  if (new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10) !== s) return null;
   return { y, m: m - 1, d };
 }
 
@@ -731,8 +730,7 @@ function checkDateWindow(
   const offenders: string[] = [];
   let graded = 0;
   for (const e of events) {
-    const startStr = eventStr(e, 'startDate');
-    if (startStr === null) continue;
+    const startStr = eventStr(e, 'startDate') ?? '';
     const start = parseIsoDate(startStr);
     if (!start) continue; // invalid dates are the iso-dates check's job
     graded++;
