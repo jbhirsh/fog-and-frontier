@@ -8,12 +8,22 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 import { main, type DogEntry, type Entry } from './card-copy.ts';
 
 const fakes = vi.hoisted(() => ({
-  answer: vi.fn<() => Promise<string>>(),
+  answer: vi.fn<(question: string) => Promise<string>>(),
+  prompter: vi.fn(),
+  close: vi.fn(),
   batch: vi.fn<(stmts: unknown[], mode: string) => Promise<{ rowsAffected: number }[]>>(),
   connect: vi.fn(),
+  // What the module handed runAsScript as it loaded.
+  script: [] as unknown[][],
 }));
 vi.mock('node:readline/promises', () => ({
-  createInterface: () => ({ question: () => fakes.answer(), close: () => {} }),
+  createInterface: (options: unknown) => {
+    fakes.prompter(options);
+    return { question: (question: string) => fakes.answer(question), close: fakes.close };
+  },
+}));
+vi.mock('./run-as-script.ts', () => ({
+  runAsScript: (...args: unknown[]) => fakes.script.push(args),
 }));
 vi.mock('@libsql/client', () => ({
   createClient: (config: unknown) => {
@@ -67,6 +77,8 @@ afterEach(() => {
   delete process.env.TURSO_AUTH_TOKEN;
   process.exitCode = undefined;
   fakes.answer.mockReset();
+  fakes.prompter.mockReset();
+  fakes.close.mockReset();
   fakes.batch.mockReset();
   fakes.connect.mockReset();
 });
@@ -163,6 +175,15 @@ describe('cards draft', () => {
     expect(logged()).toContain('cards: 1 still need copy by hand:\n  Done: no card line');
   });
 
+  it('takes the file from after --all too', async () => {
+    network([place('cove', 'Cove', 'Set.')], (asked) =>
+      asked.map((p) => ({ id: p.id, cardLine: 'A cove.' })),
+    );
+    const file = join(cwd, 'after.json');
+    await main(['draft', '--all', file]);
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toHaveLength(1);
+  });
+
   it("reads the Gemini key from .env.local, and won't start without one", async () => {
     vi.stubEnv('GEMINI_API_KEY', undefined);
     network([], () => []);
@@ -209,6 +230,54 @@ describe('cards draft', () => {
     await expect(main(['draft', join(cwd, 'r.json')])).rejects.toThrow(
       new RegExp(`^cards: Gemini answered 429: quota q{294}$`),
     );
+  });
+});
+
+describe('cards draft, asking again', () => {
+  it('asks once when every place fits, and lists nothing to fill in', async () => {
+    const net = network([place('cove', 'Cove')], (asked) =>
+      asked.map((p) => ({ id: p.id, cardLine: 'A cove.' })),
+    );
+    await main(['draft', join(cwd, 'r.json')]);
+    expect(net.calls).toHaveLength(1);
+    expect(logged()).not.toContain('asking again');
+    expect(logged()).not.toContain('still need copy by hand');
+  });
+
+  it('asks again for a long name with no card name, keeping the line that fitted', async () => {
+    const net = network([place('rock', LONG_NAME), place('cove', 'Cove')], (asked) =>
+      asked.map((p) =>
+        net.calls.length === 1
+          ? { id: p.id, cardLine: p.id === 'rock' ? 'First line.' : '   ' }
+          : { id: p.id, cardLine: 'Second line.', cardName: 'Castle Rock' },
+      ),
+    );
+    const file = join(cwd, 'r.json');
+    await main(['draft', file]);
+    // Neither first try was too long, so neither is shown as one.
+    expect(net.calls[1].asked.map((p) => [p.id, p.lastTry])).toEqual([
+      ['rock', undefined],
+      ['cove', undefined],
+    ]);
+    const written = JSON.parse(readFileSync(file, 'utf8')) as Entry[];
+    expect(written.map((e) => [e.id, e.cardLine, e.cardName])).toEqual([
+      ['rock', 'First line.', 'Castle Rock'],
+      ['cove', 'Second line.', null],
+    ]);
+  });
+
+  it('keeps a card name from the first try when only the line is asked again', async () => {
+    const net = network([place('rock', LONG_NAME)], (asked) =>
+      asked.map((p) =>
+        net.calls.length === 1
+          ? { id: p.id, cardLine: 'x'.repeat(60), cardName: 'Castle Rock' }
+          : { id: p.id, cardLine: 'Fits now.', cardName: 'Other Rock' },
+      ),
+    );
+    const file = join(cwd, 'r.json');
+    await main(['draft', file]);
+    const [entry] = JSON.parse(readFileSync(file, 'utf8')) as Entry[];
+    expect([entry.cardLine, entry.cardName]).toEqual(['Fits now.', 'Castle Rock']);
   });
 });
 
@@ -283,7 +352,11 @@ describe('cards dogs draft', () => {
       ['Beach', null],
       ['Trail', 'https://parks.gov/dogs'],
     ]);
+    expect(logged()).toContain('cards: finding dog rules for 2 places in 1 calls');
     expect(logged()).toContain(`cards: wrote 2 places to ${file}, 1 with a page`);
+    expect(logged()).toContain(
+      `cards: open each page, fix or null any that's wrong, then: npm run cards -- dogs save ${file}`,
+    );
   });
 });
 
@@ -313,12 +386,26 @@ describe('cards save', () => {
       url: 'libsql://prod-db.turso.io',
       authToken: 't',
     });
+    expect(fakes.prompter).toHaveBeenCalledWith({ input: process.stdin, output: process.stdout });
+    expect(fakes.answer).toHaveBeenCalledWith(
+      "cards: write 2 places' card copy to prod-db.turso.io? [y/N] ",
+    );
+    expect(fakes.close).toHaveBeenCalledOnce();
     expect(fakes.batch.mock.calls[0][0]).toHaveLength(2);
     expect(fakes.batch.mock.calls[0][1]).toBe('write');
     expect(logged()).toContain('cards: saved 1 places');
     expect(logged()).toContain(
       'cards: left alone, gone from the catalog or edited since the draft: rock',
     );
+  });
+
+  it('names nothing left alone when every place saved', async () => {
+    prod();
+    fakes.answer.mockResolvedValue('y');
+    fakes.batch.mockResolvedValue([{ rowsAffected: 1 }]);
+    await main(['save', review([entry('cove', 'A cove.')])]);
+    expect(logged()).toContain('cards: saved 1 places');
+    expect(logged()).not.toContain('left alone');
   });
 
   it('saves nothing unless the owner says yes', async () => {
@@ -331,6 +418,9 @@ describe('cards save', () => {
 
   it('saves nothing from a file with a problem, and exits 1', async () => {
     await main(['save', review([entry('cove', null)])]);
+    expect(console.error).toHaveBeenCalledWith(
+      'cards: nothing saved; fix these first:\n  cove: no card line',
+    );
     expect(process.exitCode).toBe(1);
     expect(fakes.answer).not.toHaveBeenCalled();
   });
@@ -357,6 +447,9 @@ describe('cards save', () => {
     const file = join(cwd, 'dogs.json');
     writeFileSync(file, JSON.stringify([dogs('https://parks.gov/dogs'), dogs(null)]));
     await main(['dogs', 'save', file]);
+    expect(fakes.answer).toHaveBeenCalledWith(
+      "cards: write 1 places' dog rules pages to prod-db.turso.io? [y/N] ",
+    );
     expect(fakes.batch.mock.calls[0][0]).toHaveLength(1);
     writeFileSync(file, JSON.stringify([dogs('https://www.yelp.com/x')]));
     await main(['dogs', 'save', file]);
@@ -366,6 +459,10 @@ describe('cards save', () => {
 });
 
 describe('main', () => {
+  it('hands its main to runAsScript', () => {
+    expect(fakes.script).toEqual([[expect.stringMatching(/\/scripts\/card-copy\.ts$/), main]]);
+  });
+
   it('refuses a step it has no name for', async () => {
     await expect(main(['publish'])).rejects.toThrow('usage: npm run cards -- draft');
     await expect(main(['dogs'])).rejects.toThrow('usage');

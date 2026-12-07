@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { main } from './smoke.mjs';
 
+// What the module handed runAsScript as it loaded.
+const script = vi.hoisted(() => []);
+vi.mock('./run-as-script.ts', () => ({ runAsScript: (...args) => script.push(args) }));
+
 let log;
 beforeEach(() => {
   log = vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -141,6 +145,10 @@ describe('main', () => {
     expect(await run(deployment({ trips: () => text('{', 200, 'application/json') }))).toBe(1);
     expect(failed().join('\n')).toContain('body was not JSON');
     log.mockClear();
+    // An error status is reported as one, whatever its body.
+    expect(await run(deployment({ trips: () => text('{', 502, 'application/json') }))).toBe(1);
+    expect(failed()).toEqual(['[FAIL] GraphQL trips (anonymous) — expected 200, got 502']);
+    log.mockClear();
     expect(await run(deployment({ trips: () => text('<html>', 200) }))).toBe(1);
     expect(failed().join('\n')).toContain('expected JSON, got text/html');
     log.mockClear();
@@ -182,5 +190,84 @@ describe('main', () => {
       vi.useRealTimers();
     }
     expect(failed().join('\n')).toContain('request failed: aborted');
+  });
+
+  it('hands its main to runAsScript', () => {
+    expect(script).toEqual([[expect.stringMatching(/\/scripts\/smoke\.mjs$/), main]]);
+  });
+
+  it('says how it is used when it has no target', async () => {
+    expect(await main([], { env: {}, fetch: deployment() })).toBe(3);
+    expect(console.error).toHaveBeenCalledWith('usage: node scripts/smoke.mjs <baseUrl>');
+  });
+
+  it('counts only the checks that passed, and names the signals of a regression', async () => {
+    const fetch = deployment({
+      catalog: () => Promise.reject(new Error('reset')),
+      home: () => text('<html><title>Fog</title></html>'),
+    });
+    expect(await run(fetch)).toBe(1);
+    expect(log).toHaveBeenCalledWith('\n2/4 checks passed');
+    expect(log).toHaveBeenCalledWith(
+      '\n[SMOKE_REGRESSION] preview appears to be a real build but at least one check failed. ' +
+        'Signals: cssLinkPresent=false, graphqlStatus=null.',
+    );
+  });
+
+  it('calls a real build whose API 404s a regression, not a stub: its CSS link is there', async () => {
+    const fetch = deployment({ catalog: () => text('not found', 404) });
+    expect(await run(fetch)).toBe(1);
+    expect(log).toHaveBeenCalledWith(
+      expect.stringContaining('Signals: cssLinkPresent=true, graphqlStatus=404.'),
+    );
+  });
+
+  it("reports a body that won't parse by its error's message", async () => {
+    const unreadable = () => ({
+      status: 200,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: () => Promise.reject(new Error('bad json')),
+    });
+    expect(await run(deployment({ catalog: unreadable, trips: unreadable }))).toBe(1);
+    expect(failed()).toEqual([
+      '[FAIL] POST /api/graphql — body was not JSON: bad json',
+      '[FAIL] GraphQL trips (anonymous) — body was not JSON: bad json',
+    ]);
+  });
+
+  it('reads a catalog answer of null as having no activities', async () => {
+    expect(await run(deployment({ catalog: () => json(null) }))).toBe(1);
+    expect(failed()).toEqual(['[FAIL] POST /api/graphql — data.activities is not an array']);
+  });
+
+  it('cuts a long list of GraphQL errors to 300 characters', async () => {
+    const message = 'e'.repeat(400);
+    expect(await run(deployment({ catalog: () => json({ errors: [{ message }] }) }))).toBe(1);
+    expect(failed()).toEqual([`[FAIL] POST /api/graphql — GraphQL errors: ${'e'.repeat(300)}`]);
+  });
+
+  it('looks past an empty entry in the catalog for the sentinel', async () => {
+    const found = [null, ...activities(64)];
+    const catalog = () => json({ data: { activities: found, completed: [] } });
+    expect(await run(deployment({ catalog }))).toBe(0);
+    const missing = [null, ...Array.from({ length: 64 }, (_, i) => ({ id: `a${i}` }))];
+    const without = () => json({ data: { activities: missing, completed: [] } });
+    expect(await run(deployment({ catalog: without }))).toBe(1);
+    expect(failed().join('\n')).toContain('(got 65 activities; first: undefined)');
+  });
+
+  it('passes a stylesheet of exactly 1000 bytes', async () => {
+    const css = () => text(`/*! tailwindcss */${'x'.repeat(1000 - 18)}`, 200, 'text/css');
+    expect(await run(deployment({ css }))).toBe(0);
+  });
+
+  it('leaves no timer running once its requests answer', async () => {
+    vi.useFakeTimers();
+    try {
+      expect(await run(deployment())).toBe(0);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

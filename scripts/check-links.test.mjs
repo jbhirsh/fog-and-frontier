@@ -5,6 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { checkAll, failure, fetchCatalog, main, probe } from './check-links.mjs';
 import { HOST_STRIKES } from './link-check.mjs';
 
+// What the module handed runAsScript as it loaded.
+const script = vi.hoisted(() => []);
+vi.mock('./run-as-script.ts', () => ({ runAsScript: (...args) => script.push(args) }));
+
 afterEach(() => vi.restoreAllMocks());
 
 /** A response as fetch gives one, with the URL it ended at. */
@@ -29,6 +33,7 @@ describe('fetchCatalog', () => {
     const [url, init] = net.fetch.mock.calls[0];
     expect(String(url)).toBe('https://example.com/api/graphql');
     expect(init.method).toBe('POST');
+    expect(init.headers).toEqual({ 'content-type': 'application/json' });
     expect(JSON.parse(init.body).query).toMatch(/^\{ activities \{ id name /);
   });
 
@@ -42,6 +47,37 @@ describe('fetchCatalog', () => {
     const html = fakeNet(() => response('<html>gateway</html>', { status: 502 }));
     await expect(fetchCatalog('https://x.dev', html)).rejects.toThrow(
       'catalog read failed: HTTP 502: <html>gateway</html>',
+    );
+  });
+
+  it('refuses an answer without activities, or an error status, whatever the body', async () => {
+    const answers = [
+      [response(JSON.stringify({ errors: [{ message: 'boom' }] })), 'HTTP 200: boom'],
+      [response('{}'), 'HTTP 200: {}'],
+      [response('{"data":null}'), 'HTTP 200: {"data":null}'],
+      [response('<html>ok</html>'), 'HTTP 200: <html>ok</html>'],
+      [response('{"errors":[]}', { status: 500 }), 'HTTP 500: {"errors":[]}'],
+      [response('{}', { status: 500 }), 'HTTP 500: {}'],
+      [
+        response(JSON.stringify({ data: { activities: [] } }), { status: 503 }),
+        'HTTP 503: {"data":{"activities":[]}}',
+      ],
+    ];
+    for (const [res, detail] of answers) {
+      await expect(
+        fetchCatalog(
+          'https://x.dev',
+          fakeNet(() => res),
+        ),
+      ).rejects.toThrow(`catalog read failed: ${detail}`);
+    }
+  });
+
+  it('cuts a page that is not JSON to its first 200 characters', async () => {
+    const page = `<html>${'x'.repeat(300)}`;
+    const net = fakeNet(() => response(page, { status: 502 }));
+    await expect(fetchCatalog('https://x.dev', net)).rejects.toThrow(
+      new RegExp(`^catalog read failed: HTTP 502: ${page.slice(0, 200)}$`),
     );
   });
 });
@@ -93,6 +129,9 @@ describe('probe', () => {
       'https://www.instagram.com/p/ABCDE12345/embed/captioned/',
     );
     expect(result).toMatchObject({ status: 200, post: true });
+    expect(up.fetch.mock.calls[0][1].headers).toEqual({
+      'user-agent': 'FogAndFrontier/1.0 (+https://fog-and-frontier.vercel.app)',
+    });
     const gone = fakeNet(() => response('', { status: 404 }));
     expect(await probe('https://instagram.com/reel/ABCDE12345', gone)).toEqual({
       status: 404,
@@ -103,6 +142,15 @@ describe('probe', () => {
       Promise.reject(Object.assign(new Error(), { name: 'TimeoutError' })),
     );
     expect(await probe('https://instagram.com/p/ABCDE12345', down)).toEqual({ error: 'timeout' });
+  });
+
+  it('reads an Instagram error answer with no body', async () => {
+    const gone = fakeNet(() => response(null, { status: 404 }));
+    expect(await probe('https://instagram.com/p/ABCDE12345', gone)).toEqual({
+      status: 404,
+      contentType: 'text/html',
+      finalUrl: '',
+    });
   });
 
   it('reports a request that failed', async () => {
@@ -133,6 +181,27 @@ describe('checkAll', () => {
     ]);
   });
 
+  it('keeps probing a host that answers, and stops after 429s in a row', async () => {
+    const links = (host) =>
+      Array.from({ length: HOST_STRIKES + 2 }, (_, i) => link(`P${i}`, `https://${host}/${i}`));
+    const fine = fakeNet(() => response(''));
+    const ok = await checkAll(links('fine.example'), fine);
+    expect(fine.fetch).toHaveBeenCalledTimes(HOST_STRIKES + 2);
+    expect(ok.every((r) => r.verdict === 'ok')).toBe(true);
+    const limited = fakeNet(() => response('', { status: 429 }));
+    await checkAll(links('busy.example'), limited);
+    expect(limited.fetch).toHaveBeenCalledTimes(HOST_STRIKES);
+  });
+
+  it('starts counting again after a host answers', async () => {
+    let call = 0;
+    // 429, 429, 200, then 429s: the 200 clears the first two.
+    const net = fakeNet(() => response('', { status: ++call === 3 ? 200 : 429 }));
+    const links = Array.from({ length: 8 }, (_, i) => link(`P${i}`, `https://busy.example/${i}`));
+    await checkAll(links, net);
+    expect(net.fetch).toHaveBeenCalledTimes(2 + 1 + HOST_STRIKES);
+  });
+
   it('stops probing a host that keeps refusing, and sends the rest to review', async () => {
     const net = fakeNet(() => Promise.reject(Object.assign(new Error(), { name: 'TimeoutError' })));
     const links = Array.from({ length: HOST_STRIKES + 2 }, (_, i) =>
@@ -145,6 +214,21 @@ describe('checkAll', () => {
 });
 
 describe('main', () => {
+  it('hands its main to runAsScript', () => {
+    expect(script).toEqual([[expect.stringMatching(/\/scripts\/check-links\.mjs$/), main]]);
+  });
+
+  it('exits 1 when one link of several is dead', async () => {
+    const mixed = (url) =>
+      url.endsWith('/api/graphql')
+        ? catalog([
+            { id: 'a', name: 'A', menuUrl: 'https://a.example/gone' },
+            { id: 'b', name: 'B', menuUrl: 'https://b.example/menu' },
+          ])
+        : response('', { status: url.includes('gone') ? 404 : 200 });
+    expect(await main([], { env: {}, net: fakeNet(mixed), write: vi.fn() })).toBe(1);
+  });
+
   const answer = (url) =>
     url.endsWith('/api/graphql')
       ? catalog([{ id: 'a', name: 'A', menuUrl: 'https://a.example/menu' }])

@@ -157,7 +157,8 @@ export async function checkAll(links, net = NET) {
           results.push({ ...link, ...judge(link, { skipped: 'host kept refusing; not probed' }) });
           continue;
         }
-        const outcome = URL.canParse(link.url) ? await probe(link.url, net) : { error: 'bad url' };
+        // A link that isn't a URL isn't fetched: judge calls it dead whatever came back.
+        const outcome = URL.canParse(link.url) ? await probe(link.url, net) : {};
         strikes = outcome.status === 429 || outcome.error === 'timeout' ? strikes + 1 : 0;
         results.push({ ...link, ...judge(link, outcome) });
       }
