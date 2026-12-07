@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 import type { ComponentProps, ReactNode } from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { muirWoods } from '../test/fixtures';
 import type { Activity } from '../data/types';
 import type { Trip, TripActivity, TripInvite, TripVote } from '../lib/userTrips';
@@ -335,6 +335,31 @@ describe('TripDetail: claiming an invite', () => {
     expect(screen.queryByText('Loading…')).not.toBeInTheDocument();
   });
 
+  it('isn’t held loading by an invite link opened again after the claim', async () => {
+    h.api.claimInvite.mockResolvedValue(null);
+    h.tripState.trip = makeTrip();
+    render(
+      <MemoryRouter initialEntries={['/trips/trip-1?invite=tok']}>
+        <Routes>
+          <Route
+            path="/trips/:id"
+            element={
+              <>
+                <TripDetail />
+                <RouteStateProbe />
+                <Link to="/trips/trip-1?invite=tok">the link again</Link>
+              </>
+            }
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(location()).toBe('REPLACE /trips/trip-1 null'));
+    await userEvent.click(screen.getByRole('link', { name: 'the link again' }));
+    expect(location()).toBe('PUSH /trips/trip-1?invite=tok null');
+    expect(screen.getByTestId('phone')).toBeInTheDocument();
+  });
+
   it('ends the claim and shows the load error when the refetch fails', async () => {
     const err = new Error('offline');
     h.api.claimInvite.mockResolvedValue(null);
@@ -449,6 +474,13 @@ describe('TripDetail: the planning page', () => {
     act(() => phone().onOpen(tripActivity('blank', { activity_id: 'act-blank', snapshot: null })));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(h.openActivity).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves an open place as it is for an orphan with nothing to show', async () => {
+    await show(planning());
+    act(() => phone().onOpen(tripActivity('none', { activity_id: null })));
+    act(() => phone().onOpen(tripActivity('blank', { activity_id: null, snapshot: null })));
+    expect(screen.getByRole('dialog', { name: 'detail Place none' })).toBeInTheDocument();
   });
 
   it('schedules an unscheduled card after what day one already holds', async () => {
@@ -645,10 +677,12 @@ describe('TripDetail: voting', () => {
       '<thumb_up>Tarun',
     ]);
     expect(chips[0]).toHaveClass('text-primary');
+    expect(chips[0]).toHaveAttribute('aria-label', 'Upvoted');
     const down = getIcon('thumb_down', b);
     expect(down).toHaveClass('text-error');
     expect(down).not.toHaveClass('text-primary');
     expect(textWithIcons(down.parentElement!)).toBe('<thumb_down>Jess');
+    expect(down).toHaveAttribute('aria-label', 'Downvoted');
     expect(c.childElementCount).toBe(1);
   });
 
@@ -989,7 +1023,15 @@ describe('TripDetail: the menu’s actions', () => {
     expect(end).toHaveAttribute('min', '2026-05-01');
     await user.clear(screen.getByPlaceholderText('Description (optional)'));
     await user.clear(screen.getByPlaceholderText('Cover image URL (optional)'));
+    // Saved in place: the browser doesn't submit the form.
+    const submitted = vi.fn<(prevented: boolean) => void>();
+    const onSubmit = (e: Event) => {
+      submitted(e.defaultPrevented);
+    };
+    document.addEventListener('submit', onSubmit);
     await user.click(screen.getByRole('button', { name: 'Save' }));
+    document.removeEventListener('submit', onSubmit);
+    expect(submitted).toHaveBeenCalledWith(true);
     expect(h.api.patchTrip).toHaveBeenCalledWith('trip-1', {
       title: 'Big Sur',
       start_date: '2026-05-01',
@@ -1254,6 +1296,29 @@ describe('TripMenu', () => {
       expect(props[handler]).toHaveBeenCalledTimes(1);
       expect(items()).toEqual([]);
     }
+  });
+
+  it('keeps its button’s click from the page around it', async () => {
+    const { user } = menu();
+    const around = vi.fn();
+    document.addEventListener('click', around);
+    await user.click(toggle());
+    document.removeEventListener('click', around);
+    expect(items()).toHaveLength(4);
+    expect(around).not.toHaveBeenCalled();
+  });
+
+  it('listens to the page only while open', async () => {
+    const add = vi.spyOn(document, 'addEventListener');
+    const listening = () =>
+      add.mock.calls.filter(([type]) => type === 'click' || type === 'keydown').length;
+    const { user } = menu();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByText('outside'));
+    expect(listening()).toBe(0);
+    await user.click(toggle());
+    expect(listening()).toBe(2);
+    add.mockRestore();
   });
 
   it('styles only Delete as destructive', async () => {

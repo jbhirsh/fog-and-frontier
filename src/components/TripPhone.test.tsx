@@ -133,7 +133,8 @@ describe('a trip’s page on a phone (#294)', () => {
   it('shows the members as initials, opening the list of them, and invites', async () => {
     const { props } = show();
     const avatars = screen.getByRole('button', { name: 'Members: Jess, Tarun' });
-    expect(avatars).toHaveTextContent('JT');
+    // Two members: no count of more.
+    expect(avatars).toHaveTextContent(/^JT$/);
     await userEvent.click(avatars);
     const dialog = screen.getByRole('dialog', { name: 'Members' });
     expect(within(dialog).getByText('the members strip')).toBeInTheDocument();
@@ -155,6 +156,26 @@ describe('a trip’s page on a phone (#294)', () => {
     );
   });
 
+  it('overlaps the initials, each after the first, in alternating colours', () => {
+    show({
+      trip: { ...TRIP, members: ['a', 'b', 'c'].map((x) => member(`${x}@example.com`, x)) },
+    });
+    const initials = [
+      ...screen.getByRole('button', { name: 'Members: a, b, c' }).querySelectorAll('span'),
+    ];
+    expect(initials.map((span) => span.classList.contains('-ml-2'))).toEqual([false, true, true]);
+    expect(initials.map((span) => span.classList.contains('bg-primary-fixed'))).toEqual([
+      true,
+      false,
+      true,
+    ]);
+    expect(initials.map((span) => span.classList.contains('bg-secondary-fixed'))).toEqual([
+      false,
+      true,
+      false,
+    ]);
+  });
+
   it('switches between the plan, the ideas with their count, and the map', async () => {
     show({ ideasCount: 4 });
     const show_ = within(screen.getByRole('group', { name: 'Show' }));
@@ -165,6 +186,35 @@ describe('a trip’s page on a phone (#294)', () => {
     await userEvent.click(show_.getByRole('button', { name: 'Map' }));
     expect(screen.getByText('the map')).toBeInTheDocument();
     expect(show_.getByRole('button', { name: 'Map' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('shows only the part chosen, and marks only its button', async () => {
+    show();
+    const show_ = within(screen.getByRole('group', { name: 'Show' }));
+    const pressed = () =>
+      show_
+        .getAllByRole('button')
+        .map((b) => [
+          b.getAttribute('aria-pressed'),
+          b.classList.contains('bg-surface-container-lowest'),
+          b.classList.contains('hover:bg-surface-container'),
+        ]);
+    expect(pressed()).toEqual([
+      ['true', true, false],
+      ['false', false, true],
+      ['false', false, true],
+    ]);
+    expect(screen.queryByText('the ideas')).not.toBeInTheDocument();
+    expect(screen.queryByText('the map')).not.toBeInTheDocument();
+    await userEvent.click(show_.getByRole('button', { name: 'Map' }));
+    expect(pressed()).toEqual([
+      ['false', false, true],
+      ['false', false, true],
+      ['true', true, false],
+    ]);
+    expect(screen.queryByText('the ideas')).not.toBeInTheDocument();
+    await userEvent.click(show_.getByRole('button', { name: /Ideas/ }));
+    expect(screen.queryByText('the map')).not.toBeInTheDocument();
   });
 
   it('opens a voting trip on its ideas, its plan saying it waits on the vote', async () => {
@@ -189,6 +239,10 @@ describe('a trip’s page on a phone (#294)', () => {
     const days = within(screen.getByRole('group', { name: 'Day' }));
     const sat = days.getByRole('button', { name: 'Sat 11 3 places' });
     expect(sat).toHaveAttribute('aria-pressed', 'true');
+    expect(days.getByRole('button', { name: 'Sun 12 1 place' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
     expect(rows()).toEqual([
       'Morning Place early Hike · Half Day<drag_indicator>',
       'Afternoon (deleted activity) <drag_indicator>',
@@ -207,6 +261,13 @@ describe('a trip’s page on a phone (#294)', () => {
     expect(screen.getByRole('button', { name: 'Sun 12 Nothing yet' })).toBeInTheDocument();
   });
 
+  it('shows each place’s time over its name, and its cover', () => {
+    show();
+    expect(screen.getByText('Morning')).toHaveClass('uppercase');
+    const early = screen.getByRole('button', { name: 'Morning Place early Hike · Half Day' });
+    expect(early.querySelector('img')).toHaveAttribute('src', expect.stringContaining('muir'));
+  });
+
   it('opens a place from its row, but not one deleted from the catalog', async () => {
     const { props } = show();
     await userEvent.click(
@@ -222,6 +283,13 @@ describe('a trip’s page on a phone (#294)', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Move or change Sunset Point' }));
       const dialog = within(screen.getByRole('dialog', { name: 'Sunset Point' }));
       expect(screen.getByRole('dialog', { name: 'Sunset Point' })).toHaveFocus();
+      expect(dialog.getAllByRole('button').map((b) => textWithIcons(b))).toEqual([
+        '<arrow_upward>Earlier in the day',
+        '<arrow_downward>Later in the day',
+        '<schedule>Change day or time…',
+        '<event_busy>Take off the plan',
+        '<delete>Remove from trip',
+      ]);
       expect(dialog.getByRole('button', { name: /Later in the day/ })).toBeDisabled();
       await userEvent.click(dialog.getByRole('button', { name: /Earlier in the day/ }));
       expect(props.onMove).toHaveBeenCalledWith([
@@ -284,6 +352,23 @@ describe('a trip’s page on a phone (#294)', () => {
         </MemoryRouter>,
       );
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('opens for a place deleted from the catalog', async () => {
+      show();
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Move or change (deleted activity)' }),
+      );
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+
+    it('opens each time it’s clicked', async () => {
+      show();
+      const handle = screen.getByRole('button', { name: 'Move or change Place early' });
+      fireEvent.click(handle, { detail: 1 });
+      await userEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
+      fireEvent.click(handle, { detail: 1 });
+      expect(screen.getByRole('dialog', { name: 'Place early' })).toBeInTheDocument();
     });
 
     it('closes without a change from its backdrop', async () => {
@@ -470,6 +555,66 @@ describe('a trip’s page on a phone (#294)', () => {
       expect([...items].slice(1).map((li) => li.style.transform)).toEqual(['', '']);
     });
 
+    it('keeps following the pointer back to where it began', () => {
+      layout();
+      show();
+      const handle = screen.getByRole('button', { name: 'Move or change Place early' });
+      fireEvent.pointerDown(handle, { button: 0, clientX: 370, clientY: 238, pointerId: 1 });
+      fireEvent.pointerMove(handle, { clientX: 370, clientY: 398, pointerId: 1, buttons: 1 });
+      // Back within the few pixels that started the drag: it's still held.
+      fireEvent.pointerMove(handle, { clientX: 370, clientY: 240, pointerId: 1, buttons: 1 });
+      const items = document.querySelectorAll<HTMLElement>('[data-place]');
+      expect([...items].map((li) => li.style.transform)).toEqual(['translateY(2px)', '', '']);
+    });
+
+    it('closes the day’s rows up behind a row held over another day', () => {
+      layout();
+      show();
+      // The day's last place, up past its first and onto Sunday's button.
+      const handle = screen.getByRole('button', { name: 'Move or change Sunset Point' });
+      fireEvent.pointerDown(handle, { button: 0, clientX: 370, clientY: 390, pointerId: 1 });
+      fireEvent.pointerMove(handle, { clientX: 370, clientY: 250, pointerId: 1, buttons: 1 });
+      const items = document.querySelectorAll<HTMLElement>('[data-place]');
+      expect([...items].map((li) => li.style.transform)).toEqual([
+        'translateY(76px)',
+        'translateY(76px)',
+        'translateY(-140px)',
+      ]);
+      fireEvent.pointerMove(handle, { clientX: 190, clientY: 120, pointerId: 1, buttons: 1 });
+      expect([...items].map((li) => li.style.transform)).toEqual(['', '', 'translateY(-270px)']);
+    });
+
+    it('still drags after the trip lost a day', async () => {
+      layout();
+      const { props, view } = show();
+      await userEvent.click(screen.getByRole('button', { name: 'Sun 12 1 place' }));
+      const oneDay = { ...TRIP, end_date: '2026-04-11' };
+      view.rerender(
+        <MemoryRouter>
+          <TripPhone {...props} trip={oneDay} />
+        </MemoryRouter>,
+      );
+      press('Place early', [{ x: 370, y: 398 }]);
+      expect(props.onMove).toHaveBeenCalledTimes(1);
+    });
+
+    it('lets a press go whose row the day lost before it moved', () => {
+      layout();
+      const { props, view } = show();
+      const handle = screen.getByRole('button', { name: 'Move or change Sunset Point' });
+      fireEvent.pointerDown(handle, { button: 0, clientX: 370, clientY: 390, pointerId: 1 });
+      const fewer = { ...TRIP, activities: TRIP.activities.filter((a) => a.id !== 'early') };
+      view.rerender(
+        <MemoryRouter>
+          <TripPhone {...props} trip={fewer} />
+        </MemoryRouter>,
+      );
+      fireEvent.pointerMove(handle, { clientX: 370, clientY: 250, pointerId: 1, buttons: 1 });
+      fireEvent.pointerUp(handle, { pointerId: 1 });
+      expect(props.onMove).not.toHaveBeenCalled();
+      expect(props.onSchedule).not.toHaveBeenCalled();
+    });
+
     it('changes nothing dropped where it began, or when the browser takes the pointer', () => {
       layout();
       const { props } = show();
@@ -596,6 +741,14 @@ describe('a trip’s page on a phone (#294)', () => {
     await userEvent.click(dialog.getByRole('button', { name: 'Place loose' }));
     expect(props.onSchedule).toHaveBeenCalledWith(expect.objectContaining({ id: 'loose' }), 0);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('closes the list of unplanned places without adding one', async () => {
+    const { props } = show();
+    await userEvent.click(screen.getByRole('button', { name: /Add a place to Saturday/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(props.onSchedule).not.toHaveBeenCalled();
   });
 
   it('goes to the catalog for another', async () => {

@@ -484,8 +484,9 @@ export async function claimInvite(inviteToken: string): Promise<{ trip_id: strin
 export function dayCount(trip: Pick<Trip, 'start_date' | 'end_date'>): number {
   const start = Date.parse(`${trip.start_date}T00:00:00Z`);
   const end = Date.parse(`${trip.end_date}T00:00:00Z`);
-  if (Number.isNaN(start) || Number.isNaN(end) || end < start) return 1;
-  return Math.round((end - start) / 86_400_000) + 1;
+  if (Number.isNaN(start) || Number.isNaN(end)) return 1;
+  // Both are midnights, whole days apart: an end before the start is one day too.
+  return Math.max(1, Math.round((end - start) / 86_400_000) + 1);
 }
 
 // Activity durations are catalog enums, not exact minutes. Map them to a
@@ -502,7 +503,6 @@ export function approxDurationMinutes(snapshot: TripActivitySnapshot | null): nu
     case 'Full Day':
       return 480;
     case 'Weekend':
-      return 1440;
     case 'Multi-Day':
       return 1440;
     default:
@@ -551,16 +551,17 @@ export function derivedEndTime(activity: TripActivity): string | null {
 // which is for display). A 23:00 + Full-Day combo should NOT roll over to
 // 07:30 the next morning — clamp to the same-day cap.
 export function defaultStartTimeForDay(existingOnDay: TripActivity[]): string {
-  const scheduled = existingOnDay.filter((a) => a.start_time);
+  const scheduled = existingOnDay.filter(
+    (a): a is TripActivity & { start_time: string } => !!a.start_time,
+  );
   if (scheduled.length === 0) return '09:00';
   let latestEndMinutes = 0;
   for (const a of scheduled) {
-    if (!a.start_time) continue;
     const parsed = parseHHMM(a.start_time);
     if (!parsed) continue;
     const startMinutes = parsed.hours * 60 + parsed.minutes;
     const endMinutes = startMinutes + approxDurationMinutes(a.snapshot);
-    if (endMinutes > latestEndMinutes) latestEndMinutes = endMinutes;
+    latestEndMinutes = Math.max(latestEndMinutes, endMinutes);
   }
   const padded = latestEndMinutes + 30;
   const rounded = Math.round(padded / 15) * 15;
@@ -668,18 +669,13 @@ export function sortByNetScore<T extends { id: string }>(activities: T[], votes:
   for (const a of activities) {
     tallies.set(a.id, tallyFor(votes, a.id));
   }
-  // Stable sort: build index-tagged array, sort, strip tags.
-  return activities
-    .map((a, i) => ({ a, i }))
-    .sort((x, y) => {
-      const tx = tallies.get(x.a.id)!;
-      const ty = tallies.get(y.a.id)!;
-      // Primary: net score descending.
-      if (ty.net !== tx.net) return ty.net - tx.net;
-      // Secondary: raw up-count descending.
-      if (ty.up !== tx.up) return ty.up - tx.up;
-      // Tertiary: original order (stable).
-      return x.i - y.i;
-    })
-    .map(({ a }) => a);
+  // A copy, sorted; the sort is stable, so full ties keep their original order.
+  return [...activities].sort((x, y) => {
+    const tx = tallies.get(x.id)!;
+    const ty = tallies.get(y.id)!;
+    // Primary: net score descending.
+    if (ty.net !== tx.net) return ty.net - tx.net;
+    // Secondary: raw up-count descending.
+    return ty.up - tx.up;
+  });
 }
