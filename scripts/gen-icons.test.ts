@@ -59,13 +59,14 @@ describe('pathOf', () => {
     expect(pathOf(svg('M440-440H200v-80Z'))).toBe('M440-440H200v-80Z');
   });
 
-  it('refuses an SVG in another box, with more than one path, or none', () => {
+  it('refuses an SVG in another box, with more than one path, none, or one with no data', () => {
     expect(pathOf('<svg viewBox="0 0 24 24"><path d="M1 1Z"/></svg>')).toBeNull();
     expect(pathOf('<svg width="24" height="24"><path d="M1 1Z"/></svg>')).toBeNull();
     expect(
       pathOf('<svg viewBox="0 -960 960 960"><path d="M1 1Z"/><path d="M2 2Z"/></svg>'),
     ).toBeNull();
     expect(pathOf('<svg viewBox="0 -960 960 960"></svg>')).toBeNull();
+    expect(pathOf('<svg viewBox="0 -960 960 960"><path fill="none"/></svg>')).toBeNull();
     expect(pathOf('404: Not Found')).toBeNull();
   });
 
@@ -118,6 +119,11 @@ describe('renderIcons and pathsIn', () => {
   it('reads an entry Prettier put on two lines', () => {
     const text = "export const ICONS = {\n  add_a_photo:\n    'M440-440Z',\n} as const;";
     expect(pathsIn(text).outline).toEqual(new Map([['add_a_photo', 'M440-440Z']]));
+  });
+
+  it('skips an entry someone commented out', () => {
+    const text = "export const ICONS = {\n  // 'old': 'M1Z',\n  add: 'M2Z',\n} as const;";
+    expect(pathsIn(text).outline).toEqual(new Map([['add', 'M2Z']]));
   });
 
   it('reads nothing from an empty file', () => {

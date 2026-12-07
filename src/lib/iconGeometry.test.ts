@@ -38,6 +38,31 @@ describe('inkOf', () => {
     expect(smooth.maxY).toBeCloseTo(-120, 0);
   });
 
+  it('reads figures written with an exponent', () => {
+    expect(inkOf('M240-720h48e1v480H240Z')).toEqual(inkOf(SQUARE));
+    expect(inkOf('M240-720h0.00000000048e12v480H240Z')).toEqual(inkOf(SQUARE));
+    expect(inkOf('M240-720h48000e-2v480H240Z')).toEqual(inkOf(SQUARE));
+  });
+
+  it('closes a shape left open, before the next move and at the end', () => {
+    // The square without its Z, then a dot far to its right: the square still counts.
+    const open = inkOf('M240-720h480v480H240M900-480h1v1h-1Z');
+    expect(open.minX).toBe(240);
+    expect(open.maxX).toBe(901);
+    expect(open.centreX).toBeCloseTo(480, 0);
+    expect(inkOf('M240-720h480v480H240')).toEqual(inkOf(SQUARE));
+  });
+
+  it('draws a smooth curve with no curve before it as a straight line', () => {
+    const square = inkOf('M240-720L720-720T720-240L240-240Z');
+    expect(square.minX).toBe(240);
+    expect(square.maxX).toBe(720);
+    expect(square.minY).toBe(-720);
+    expect(square.maxY).toBe(-240);
+    expect(square.centreX).toBeCloseTo(480, 6);
+    expect(square.centreY).toBeCloseTo(-480, 6);
+  });
+
   it('refuses a command Material Symbols doesn’t use', () => {
     expect(() => inkOf('M0 0C1 1 2 2 3 3Z')).toThrow('no support for "C"');
   });

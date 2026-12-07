@@ -15,7 +15,7 @@ const STEPS = 16;
 
 /** The path as closed polygons, its curves flattened. Throws on a command it doesn't know. */
 function polygons(d: string): Point[][] {
-  const tokens = d.match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? [];
+  const tokens = [...d.matchAll(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g)].map((m) => m[0]);
   const out: Point[][] = [];
   let poly: Point[] = [];
   let x = 0;
@@ -43,7 +43,9 @@ function polygons(d: string): Point[][] {
     const oy = rel ? y : 0;
     switch (cmd.toUpperCase()) {
       case 'M':
-        if (poly.length) out.push(poly);
+        // An empty polygon (before the first move, or after a close) adds
+        // no ink and no area, so each is pushed whether or not it has points.
+        out.push(poly);
         x = ox + num();
         y = oy + num();
         startX = x;
@@ -95,7 +97,7 @@ function polygons(d: string): Point[][] {
         throw new Error(`iconGeometry: no support for "${cmd}"`);
     }
   }
-  if (poly.length) out.push(poly);
+  out.push(poly);
   return out;
 }
 
