@@ -68,7 +68,9 @@ type GeminiPart = { text?: string; thought?: boolean };
 export function responseText(data: {
   candidates?: { content?: { parts?: GeminiPart[] } }[];
 }): string | undefined {
-  const text = (data.candidates?.[0]?.content?.parts ?? [])
+  const parts = data.candidates?.[0]?.content?.parts;
+  if (!parts) return undefined;
+  const text = parts
     .filter((p) => !p.thought && typeof p.text === 'string')
     .map((p) => p.text)
     .join('');
@@ -423,7 +425,7 @@ async function generateActivity(
     if (title.length > MAX_ASSIST_TITLE) throw badInput('title is too long');
     if (notes.length > MAX_ASSIST_NOTES) throw badInput('notes are too long');
     // Links in the title are read and billed too.
-    if ((`${title}\n${notes}`.match(/https?:\/\//gi) ?? []).length > MAX_ASSIST_LINKS) {
+    if ([...`${title}\n${notes}`.matchAll(/https?:\/\//gi)].length > MAX_ASSIST_LINKS) {
       throw badInput(`a draft can include at most ${MAX_ASSIST_LINKS} links`);
     }
     if (!(await claimAssist(caller.email, now))) {
@@ -561,15 +563,13 @@ async function generateActivity(
   const card = draftCardCopy(parsed);
   parsed.cardLine = card.cardLine;
   parsed.cardName = card.cardName;
+  // An omitted one stays omitted (the eval's judge reads the draft as it
+  // is); parsed JSON holds no undefined, so `in` is "Gemini gave one".
   for (const [field, values] of Object.entries(OPTIONAL_GENERATED_ENUMS)) {
-    const v = parsed[field];
-    if (v !== undefined && v !== null && !values.includes(v as string)) {
-      parsed[field] = null;
-    }
+    if (field in parsed && !values.includes(parsed[field] as string)) parsed[field] = null;
   }
   for (const [field, host] of Object.entries(LINK_HOSTS)) {
-    const v = parsed[field];
-    if (v !== undefined && v !== null && !isSavableUrl(v, host)) parsed[field] = null;
+    if (field in parsed && !isSavableUrl(parsed[field], host)) parsed[field] = null;
   }
   // Dog rules (#296) only for a place dogs are welcome at, and only from
   // the place's or its park's own site, never a listing of it.
@@ -704,7 +704,7 @@ async function alltrailsLookup(
   };
   for (const key of ['allTrailsRating', 'hikeDistanceMiles', 'hikeElevationFeet'] as const) {
     const v = parsed[key];
-    if (typeof v === 'number' && Number.isFinite(v)) lookup[key] = v;
+    if (Number.isFinite(v)) lookup[key] = v as number;
   }
 
   return { lookup };
@@ -761,11 +761,9 @@ function rangeToPrompt(range: string): string {
   }
 }
 
+// JSON.parse takes the whitespace left around the JSON.
 function stripJsonFence(text: string): string {
-  return text
-    .replace(/^\s*```(?:json)?\s*/i, '')
-    .replace(/\s*```\s*$/i, '')
-    .trim();
+  return text.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/i, '');
 }
 
 function str(v: unknown): string | null {
@@ -851,10 +849,11 @@ async function discover(_parent: unknown, { range }: { range?: string | null }, 
     throw badGateway('gemini returned non-JSON');
   }
 
+  // The answer had text, so it has a first candidate.
   const sources =
-    data.candidates?.[0]?.groundingMetadata?.groundingChunks
-      ?.map((c) => c.web)
-      .filter((w): w is { uri: string; title: string } => Boolean(w?.uri && w?.title))
+    data
+      .candidates![0].groundingMetadata?.groundingChunks?.map((c) => c.web)
+      .filter((w): w is { uri: string; title: string } => Boolean(w?.uri && w.title))
       .map((w) => ({ uri: w.uri, title: w.title })) ?? [];
 
   return { range: effectiveRange, events: mapEvents(events), sources };
@@ -954,9 +953,10 @@ async function suggestTripActivities(
   const prompt = typeof input.prompt === 'string' ? input.prompt.trim() : '';
   if (!prompt) throw badInput('prompt is required');
   if (prompt.length > 2000) throw badInput('prompt too long');
-  const excluded = Array.isArray(input.excludeActivityIds)
-    ? input.excludeActivityIds.filter((id: unknown): id is string => typeof id === 'string')
-    : [];
+  // GraphQL hands over a list, or nothing; ids only.
+  const excluded = [input.excludeActivityIds]
+    .flat()
+    .filter((id: unknown): id is string => typeof id === 'string');
   if (excluded.length > MAX_EXCLUDED) throw badInput(`at most ${MAX_EXCLUDED} excluded activities`);
   const exclude = new Set(excluded);
 
