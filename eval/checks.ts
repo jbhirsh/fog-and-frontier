@@ -74,6 +74,12 @@ export function haversineKm(
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+// A value as a grade's detail shows it: JSON, but NaN and Infinity by name
+// (JSON writes both as null).
+function shown(v: unknown): string {
+  return typeof v === 'number' ? String(v) : JSON.stringify(v);
+}
+
 // Number.isFinite is false for anything not a number.
 function isFiniteNumber(v: unknown): v is number {
   return Number.isFinite(v);
@@ -239,10 +245,7 @@ function checkGeo(
   const lat = activity.lat;
   const lng = activity.lng;
   if (!isFiniteNumber(lat) || !isFiniteNumber(lng)) {
-    return fail(
-      name,
-      `lat/lng missing or non-numeric (lat=${JSON.stringify(lat)}, lng=${JSON.stringify(lng)})`,
-    );
+    return fail(name, `lat/lng missing or non-numeric (lat=${shown(lat)}, lng=${shown(lng)})`);
   }
   const km = haversineKm({ lat, lng }, { lat: geo.lat, lng: geo.lng });
   return km <= geo.toleranceKm
@@ -493,7 +496,7 @@ function checkNumericRange(name: string, v: unknown, range: NumericRange): Check
       : fail(name, `expected a number in ${rangeStr(range)}, got null`);
   }
   if (!isFiniteNumber(v)) {
-    return fail(name, `expected a number, got ${JSON.stringify(v)}`);
+    return fail(name, `expected a number, got ${shown(v)}`);
   }
   if (range.min !== undefined && v < range.min) {
     return fail(name, `${v} below min ${range.min}`);
