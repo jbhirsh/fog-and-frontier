@@ -13,6 +13,7 @@ import {
   fit,
   fitDogs,
   main,
+  needsCardName,
   parsePlaces,
   parseReply,
   placesToDraft,
@@ -84,7 +85,7 @@ describe('card-copy', () => {
     );
     expect([...read.keys()]).toEqual(['a', 'b']);
     expect(read.get('a')).toEqual({ cardLine: 'One.', cardName: undefined });
-    for (const junk of [null, {}, { candidates: [] }, reply('not a list')]) {
+    for (const junk of [null, {}, { candidates: [] }, { candidates: [{}] }, reply('not a list')]) {
       expect(parseReply(junk).size).toBe(0);
     }
     expect(parseReply({ candidates: [{ content: { parts: [{ text: 'not json' }] } }] }).size).toBe(
@@ -168,6 +169,77 @@ describe('card-copy', () => {
       { sql, args: ['Fits.', null, 'a', null, null] },
       { sql, args: ['Also.', 'Bee', 'b', 'Old.', 'Bea'] },
     ]);
+  });
+});
+
+describe('card-copy edges', () => {
+  it('wants a card name only for a name over 40 characters, its spaces not counted', () => {
+    expect(needsCardName('y'.repeat(40))).toBe(false);
+    expect(needsCardName('y'.repeat(41))).toBe(true);
+    expect(needsCardName(` ${'y'.repeat(40)}  `)).toBe(false);
+    const forty = place({ name: 'y'.repeat(40) });
+    expect(fit(forty, { cardLine: 'x', cardName: 'Short' }).cardName).toBeNull();
+  });
+
+  it('keeps copy exactly at its cap, and asks no card name of nothing drafted', () => {
+    const long = place({ name: LONG });
+    expect(fit(long, { cardLine: 'x'.repeat(50), cardName: 'y'.repeat(40) })).toMatchObject({
+      cardLine: 'x'.repeat(50),
+      cardName: 'y'.repeat(40),
+    });
+    expect(fit(long, undefined)).toMatchObject({ cardLine: null, cardName: null });
+  });
+
+  it('reads only the text parts of an answer', () => {
+    const text = JSON.stringify({ places: [{ id: 'a', cardLine: 'One.' }] });
+    const read = parseReply({
+      candidates: [
+        { content: { parts: [null, { text: text.slice(0, 5) }, {}, { text: text.slice(5) }] } },
+      ],
+    });
+    expect([...read.keys()]).toEqual(['a']);
+  });
+
+  it('reads nothing from an answer of null, an empty one, or places that aren’t a list', () => {
+    const answer = (text: string) => ({ candidates: [{ content: { parts: [{ text }] } }] });
+    for (const text of ['null', '', '{"places":7}', '{"places":{"id":"a"}}']) {
+      expect(parsePlaces(answer(text)).size).toBe(0);
+    }
+    expect(parsePlaces(reply([undefined, null, { id: 'a' }])).get('a')).toEqual({ id: 'a' });
+  });
+
+  it('labels a place without a text name by its place in the list, and needs a text id', () => {
+    expect(
+      checkReview([
+        { id: '', name: 'Empty id', cardLine: 'x' },
+        { id: 7, cardLine: 'x' },
+        { name: 7, cardLine: 'x' },
+        { id: 'a', name: '', cardLine: '' },
+      ]),
+    ).toEqual(['Empty id: no id', 'place 2: no id', 'place 3: no id', 'place 4: no card line']);
+  });
+
+  it('counts a card name without its spaces', () => {
+    const name = ` ${'y'.repeat(40)} `;
+    expect(checkReview([{ id: 'a', name: 'A', cardLine: 'x', cardName: name }])).toEqual([]);
+    expect(
+      checkReview([{ id: 'a', name: 'A', cardLine: 'x', cardName: ` ${'y'.repeat(41)} ` }]),
+    ).toEqual(['A: card name is 41 characters, over 40']);
+  });
+
+  it('saves a place with no line as none', () => {
+    const [statement] = saveStatements([
+      { id: 'a', name: 'A', shortDescription: '', cardLine: null, cardName: null },
+    ]);
+    expect(statement.args).toEqual([null, null, 'a', null, null]);
+  });
+
+  it('keeps a page with no-break spaces around it, and drops a listing site’s or a redirect', () => {
+    expect(dogRulesPage('\u00a0https://www.ebparks.org/dogs\u00a0')).toBe(
+      'https://www.ebparks.org/dogs',
+    );
+    expect(dogRulesPage('https://vertexaisearch.cloud.google.com/x')).toBeNull();
+    expect(dogRulesPage('https://www.yelp.com/biz/x')).toBeNull();
   });
 });
 

@@ -16,13 +16,14 @@ const image = { url: 'https://upload.wikimedia.org/a.jpg', image: true };
 
 describe('collectLinks', () => {
   it('lists every outbound link an activity surfaces', () => {
-    expect(LINK_FIELDS.map((f) => f.field)).toEqual([
-      'allTrailsUrl',
-      'menuUrl',
-      'reservationUrl',
-      'coverImage',
-      'sourceUrl',
-      'dogRulesUrl',
+    // Only a cover image must serve an image.
+    expect(LINK_FIELDS).toEqual([
+      { field: 'allTrailsUrl', image: false },
+      { field: 'menuUrl', image: false },
+      { field: 'reservationUrl', image: false },
+      { field: 'coverImage', image: true },
+      { field: 'sourceUrl', image: false },
+      { field: 'dogRulesUrl', image: false },
     ]);
     expect(ACTIVITIES_QUERY).toBe(
       '{ activities { id name allTrailsUrl menuUrl reservationUrl coverImage sourceUrl dogRulesUrl } }',
@@ -179,8 +180,34 @@ describe('judge', () => {
     });
   });
 
+  it('passes a plain http link', () => {
+    expect(judge({ url: 'http://example.com/x', image: false }, { status: 200 }).verdict).toBe(
+      'ok',
+    );
+  });
+
+  it('notes a script block on any 4xx or a 999 from a host that blocks scripts, not a 5xx', () => {
+    const trail = { url: 'https://www.alltrails.com/trail/x', image: false };
+    expect(judge(trail, { status: 999 }).reason).toBe('HTTP 999 (blocks scripts)');
+    expect(judge(trail, { status: 499 }).reason).toBe('HTTP 499 (blocks scripts)');
+    expect(judge(trail, { status: 500 })).toEqual({ verdict: 'review', reason: 'HTTP 500' });
+    expect(judge(trail, { status: 503 }).reason).toBe('HTTP 503');
+  });
+
+  it('passes a page whose final URL is empty or unreadable', () => {
+    for (const finalUrl of ['', 'not a url', undefined]) {
+      expect(judge(page, { status: 200, finalUrl }).verdict).toBe('ok');
+    }
+  });
+
   it('calls a link that isn’t a web address dead, whatever came back', () => {
-    for (const url of ['not a url', 'ftp://example.com/x', 'javascript:alert(1)']) {
+    for (const url of [
+      'not a url',
+      'ftp://example.com/x',
+      'javascript:alert(1)',
+      'xhttps://example.com/x',
+      'file:///x',
+    ]) {
       expect(judge({ url, image: false }, { status: 200 })).toEqual({
         verdict: 'dead',
         reason: 'not a web address',
@@ -209,6 +236,7 @@ describe('Instagram posts', () => {
       'https://www.instagram.com/bayareatrails/',
       'https://www.instagram.com/p/abc/',
       'https://www.instagram.com/p/Ddl9QKSv0D7x!/',
+      'https://example.com/?next=https://www.instagram.com/p/Ddl9QKSv0D7/',
     ]) {
       expect(instagramEmbedUrl(url)).toBeNull();
     }

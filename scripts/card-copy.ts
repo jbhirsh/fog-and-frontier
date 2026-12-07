@@ -154,19 +154,18 @@ export function parsePlaces(reply: unknown): Map<string, Record<string, unknown>
   const text = Array.isArray(parts)
     ? parts.map((p) => (typeof p?.text === 'string' ? p.text : '')).join('')
     : '';
-  if (!text) return out;
-  let parsed: unknown;
+  let parsed: unknown = null;
   try {
     parsed = JSON.parse(text);
   } catch {
-    return out;
+    // Not JSON (an empty answer included): no places.
   }
   const places = (parsed as { places?: unknown } | null)?.places;
   if (!Array.isArray(places)) return out;
   for (const p of places as unknown[]) {
-    if (!p || typeof p !== 'object') continue;
-    const place = p as Record<string, unknown>;
-    if (typeof place.id === 'string') out.set(place.id, place);
+    // Only an object can carry a text id; anything else reads as having none.
+    const id = (p as { id?: unknown } | null | undefined)?.id;
+    if (typeof id === 'string') out.set(id, p as Record<string, unknown>);
   }
   return out;
 }
@@ -310,16 +309,16 @@ export function dogPlacesToDraft(places: readonly DogPlace[], all: boolean): Dog
  */
 export function dogRulesPage(value: unknown): string | null {
   if (typeof value !== 'string') return null;
+  const text = value.trim();
   let url: URL;
   try {
-    url = new URL(value.trim());
+    url = new URL(text);
   } catch {
     return null;
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
-  if (url.hostname === 'vertexaisearch.cloud.google.com' || isListingSite(url.hostname)) {
-    return null;
-  }
+  // A vertexaisearch.cloud.google.com search redirect is a listing site's: google.com's.
+  if (isListingSite(url.hostname)) return null;
   return url.href;
 }
 
@@ -493,6 +492,8 @@ async function draft(file: string, all: boolean): Promise<void> {
   const entries = new Map<string, Entry>();
   // A line that came back too long, to show Gemini when it's asked again.
   const tooLong = new Map<string, string>();
+  // What didn't fit, with its first try, to ask about once more.
+  const retry: { place: Place; before: Entry }[] = [];
   for (const batch of batches(todo, BATCH_SIZE)) {
     const drafted = await ask(apiKey, batch);
     for (const p of batch) {
@@ -500,24 +501,26 @@ async function draft(file: string, all: boolean): Promise<void> {
       const line = drafted.get(p.id)?.cardLine;
       if (!entry.cardLine && typeof line === 'string' && line.trim()) tooLong.set(p.id, line);
       entries.set(p.id, entry);
+      if (!entry.cardLine || (needsCardName(p.name) && !entry.cardName)) {
+        retry.push({ place: p, before: entry });
+      }
     }
   }
   // One more ask for what didn't fit, saying how long the last try was.
-  const retry = todo.filter((p) => {
-    const e = entries.get(p.id);
-    return !e?.cardLine || (needsCardName(p.name) && !e.cardName);
-  });
   if (retry.length > 0) {
     console.log(`cards: asking again for ${retry.length} that didn't fit`);
     for (const batch of batches(retry, BATCH_SIZE)) {
-      const drafted = await ask(apiKey, batch, tooLong);
-      for (const p of batch) {
+      const drafted = await ask(
+        apiKey,
+        batch.map((r) => r.place),
+        tooLong,
+      );
+      for (const { place: p, before } of batch) {
         const again = fit(p, drafted.get(p.id));
-        const before = entries.get(p.id);
         entries.set(p.id, {
           ...again,
-          cardLine: before?.cardLine ?? again.cardLine,
-          cardName: before?.cardName ?? again.cardName,
+          cardLine: before.cardLine ?? again.cardLine,
+          cardName: before.cardName ?? again.cardName,
         });
       }
     }
@@ -590,7 +593,7 @@ async function writeToProduction(
   }
   const db = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN });
   const results = await db.batch([...statements], 'write');
-  const skipped = rows.filter((_, i) => results[i]?.rowsAffected === 0);
+  const skipped = rows.filter((_, i) => results[i].rowsAffected === 0);
   console.log(`cards: saved ${rows.length - skipped.length} places`);
   if (skipped.length > 0) {
     console.log(

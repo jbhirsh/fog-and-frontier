@@ -50,11 +50,7 @@ export function collectLinks(activities) {
 }
 
 function hostOf(url) {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return null;
-  }
+  return URL.canParse(url) ? new URL(url).hostname : null;
 }
 
 function blocksBots(host) {
@@ -93,7 +89,7 @@ const REAL_SUCCESS = [200, 203, 206];
  */
 export function judge(link, outcome) {
   const host = hostOf(link.url);
-  if (!host || !/^https?:$/.test(new URL(link.url).protocol)) {
+  if (!host || !['http:', 'https:'].includes(new URL(link.url).protocol)) {
     return { verdict: 'dead', reason: 'not a web address' };
   }
   if (outcome.skipped) return { verdict: 'review', reason: outcome.skipped };
@@ -130,8 +126,8 @@ export function judge(link, outcome) {
     };
   }
   // A retired page often redirects to the site's home page, which answers 200.
+  // No final URL, or an empty one, has no host.
   if (
-    finalUrl &&
     hostOf(finalUrl) &&
     new URL(finalUrl).pathname === '/' &&
     new URL(link.url).pathname !== '/'
