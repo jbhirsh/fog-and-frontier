@@ -31,8 +31,8 @@ describe('isIgnorable', () => {
     '.github/workflows/visual.yml',
     'docs/screenshots/home.png',
     'eval/golden-set.json',
-    'tests/visual/pages.mobile.spec.ts',
-    'tests/visual/pages.mobile.spec.ts-snapshots/home-chromium-linux.png',
+    'tests/visual/pages.spec.ts',
+    'tests/visual/pages.spec.ts-snapshots/home-chromium-linux.png',
     'src/test/setup.ts',
     'src/lib/regions.test.ts',
     'scripts/vercel-ignore.test.ts',
@@ -69,9 +69,9 @@ describe('isIgnorable', () => {
 
 describe('shouldBuild', () => {
   it('skips a push of only ignorable files, or of none', async () => {
-    expect(
-      await shouldBuild(PREVIEW, diffing(['README.md', 'tests/visual/pages.mobile.spec.ts'])),
-    ).toBe(false);
+    expect(await shouldBuild(PREVIEW, diffing(['README.md', 'tests/visual/pages.spec.ts']))).toBe(
+      false,
+    );
     expect(await shouldBuild(PREVIEW, diffing([]))).toBe(false);
   });
 

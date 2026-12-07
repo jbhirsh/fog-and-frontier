@@ -1,63 +1,21 @@
 import { test, expect } from '@playwright/test';
 import {
-  TRIP_VIEWS,
-  dateFieldsMask,
   expectNoOffsiteRequests,
   mockApis,
-  settleTripView,
-  signIn,
   stubGenerateActivity,
   waitForVisualReady,
 } from './helpers';
-import { waitForMapTiles } from '../../scripts/page-waits.ts';
 
-// Desktop visual sweep — runs only under the `desktop` project (1280x800).
-// Mobile coverage lives in pages.mobile.spec.ts; each project's testMatch in
-// playwright.config.ts keeps the right spec on the right viewport.
+// Desktop only (the `desktop` project, its window resized below): not a
+// screenshot, a hit test, so it sits beside the shared screen list
+// (pages.spec.ts) rather than in it.
 
 // After each test in the file: nothing it asked for went outside unanswered.
 test.afterEach(({ page }) => expectNoOffsiteRequests(page));
 
-test.describe('visual regression — desktop', () => {
+test.describe('add activity dialog — desktop', () => {
   test.beforeEach(async ({ page }) => {
     await mockApis(page, { refuseOffsite: true });
-  });
-
-  test('home / curated list', async ({ page }) => {
-    await page.goto('/');
-    await waitForVisualReady(page);
-    // On desktop the home view defaults to Split (#93), which mounts a Leaflet
-    // map alongside the list, whose tiles load and fade in after the page.
-    await waitForMapTiles(page);
-    await expect(page).toHaveScreenshot('curated.png', { fullPage: false });
-    // The foot of the list: one screen, scrolled to (ci#247).
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect(page).toHaveScreenshot('curated-foot.png', { fullPage: false });
-  });
-
-  // Permalinks (#86): a link straight to an activity opens its detail over
-  // the catalog.
-  test('activity permalink — opened from a link', async ({ page }) => {
-    await page.goto('/activity/fixture-short-food');
-    await page.getByRole('dialog').waitFor();
-    await waitForVisualReady(page);
-    await waitForMapTiles(page);
-    await expect(page).toHaveScreenshot('activity-permalink.png', {
-      fullPage: false,
-    });
-  });
-
-  test('explore empty state', async ({ page }) => {
-    // Explore is owner-only (#111): a non-owner is redirected home, so flip
-    // the dev/test-only override before boot to snapshot the owner view.
-    await page.addInitScript(() => {
-      (window as { __TEST_FORCE_OWNER__?: boolean }).__TEST_FORCE_OWNER__ = true;
-    });
-    await page.goto('/explore');
-    await waitForVisualReady(page);
-    await expect(page).toHaveScreenshot('explore-empty.png', {
-      fullPage: false,
-    });
   });
 
   // The Add dialog's title is sticky. Scrolled so the pin map passes under
@@ -104,23 +62,4 @@ test.describe('visual regression — desktop', () => {
     });
     expect(result).toEqual({ mapLayerUnder: true, titleOnTop: true });
   });
-});
-
-// Trips views (#59), signed in as the fixture member.
-test.describe('visual regression — trips (desktop)', () => {
-  test.beforeEach(async ({ page }) => {
-    await signIn(page);
-    await mockApis(page, { refuseOffsite: true });
-  });
-
-  for (const view of TRIP_VIEWS) {
-    test(view.name, async ({ page }) => {
-      await page.goto(view.path);
-      await settleTripView(page, view);
-      await expect(page).toHaveScreenshot(`${view.name}.png`, {
-        fullPage: false,
-        mask: dateFieldsMask(page),
-      });
-    });
-  }
 });
