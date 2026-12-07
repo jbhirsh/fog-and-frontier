@@ -1,5 +1,5 @@
-// Visual screenshots (npm run test:visual, visual.yml): the desktop pages in
-// Desktop Safari and the mobile ones on an iPhone 17 Pro, both WebKit. Every
+// Visual screenshots (npm run test:visual, visual.yml): every screen
+// (tests/visual/pages.spec.ts) in Desktop Safari and on an iPhone 17 Pro, both WebKit. Every
 // run writes them afresh into tests/visual/shots/, which git ignores, and
 // compares nothing: jbhirsh/ci's visual review compares a PR's with main's
 // (a laptop's differ, for its fonts, so CI's are the ones that count). Data
@@ -66,7 +66,9 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      testMatch: /pages\.desktop\.spec\.ts/,
+      testMatch: /(pages|dialog-title\.desktop)\.spec\.ts/,
+      // What exists on a phone alone (a screen's `only: 'mobile'`).
+      grepInvert: /@mobile/,
       use: {
         ...devices['Desktop Safari'],
         // A 13 inch MacBook Air's screen (ci#247).
@@ -75,7 +77,7 @@ export default defineConfig({
     },
     {
       name: 'mobile',
-      testMatch: /pages\.mobile\.spec\.ts/,
+      testMatch: /pages\.spec\.ts/,
       use: { ...devices['iPhone 17 Pro'] },
     },
   ],
