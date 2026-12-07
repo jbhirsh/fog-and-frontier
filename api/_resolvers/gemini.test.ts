@@ -438,6 +438,16 @@ describe('suggestTripActivities', () => {
     expect(offered()).toHaveLength(300);
   });
 
+  it('says an answer with no text has none, as the other resolvers do', async () => {
+    catalogActivities.mockResolvedValue([activity('a')]);
+    fetchMock.mockResolvedValueOnce(new Response('{}'));
+    await expect(suggest({ prompt: 'hikes' })).rejects.toThrow('no content in gemini response');
+    expect(logServerError).toHaveBeenLastCalledWith(
+      new Error('no content in gemini response'),
+      LOG,
+    );
+  });
+
   it('logs a refusal and an answer that isn’t JSON', async () => {
     catalogActivities.mockResolvedValue([activity('a')]);
     fetchMock.mockResolvedValueOnce(refusal());

@@ -1534,7 +1534,8 @@ describe('Mutation.suggestTripActivities (#78)', () => {
     expect(garbled.errors?.[0]?.message).toBe('gemini returned non-JSON');
     stubFetch({ candidates: [] });
     const empty = await run(SUGGEST, { i: { prompt: 'x' } }, OWNER);
-    expect(empty.errors?.[0]?.message).toBe('gemini returned non-JSON');
+    expect(code(empty)).toBe('BAD_GATEWAY');
+    expect(empty.errors?.[0]?.message).toBe('no content in gemini response');
     errSpy.mockRestore();
   });
 });
