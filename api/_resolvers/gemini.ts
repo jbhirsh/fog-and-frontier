@@ -703,7 +703,8 @@ async function alltrailsLookup(
     hikeElevationFeet: null,
   };
   for (const key of ['allTrailsRating', 'hikeDistanceMiles', 'hikeElevationFeet'] as const) {
-    const v = parsed[key];
+    // A JSON null is nothing found, like an empty object; a primitive has no fields.
+    const v = (parsed as Record<string, unknown> | null)?.[key];
     if (Number.isFinite(v)) lookup[key] = v as number;
   }
 

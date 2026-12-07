@@ -257,6 +257,13 @@ describe('alltrailsLookup', () => {
     expect(sent().systemInstruction.parts[0]?.text).toMatch(/^You look up hiking-trail data/);
   });
 
+  it.each(['null', '5', '"none"', '[]'])('finds nothing in an answer of %s', async (text) => {
+    fetchMock.mockResolvedValue(answer(text));
+    expect(await lookup(page)).toEqual({
+      lookup: { allTrailsRating: null, hikeDistanceMiles: null, hikeElevationFeet: null },
+    });
+  });
+
   it('logs a refusal, an empty answer and one that isn’t JSON', async () => {
     fetchMock.mockResolvedValueOnce(refusal());
     await expect(lookup(page)).rejects.toThrow('lookup failed');
