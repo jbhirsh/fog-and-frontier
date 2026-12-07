@@ -191,8 +191,8 @@ export function loadGoldenSet(dir = EVAL_DIR): GoldenSet {
   } catch (err) {
     exitConfig(`golden-set.json is not valid JSON: ${(err as Error).message}`);
   }
-  const set = parsed as GoldenSet;
-  if (!set._meta?.status || !Array.isArray(set.cases)) {
+  const set = parsed as GoldenSet | null;
+  if (!set?._meta?.status || !Array.isArray(set.cases)) {
     exitConfig('golden-set.json missing _meta.status or cases[]');
   }
   const seen = new Set<string>();
