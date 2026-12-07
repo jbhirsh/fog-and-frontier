@@ -186,10 +186,14 @@ export interface TrailFind {
 // A page's title without AllTrails' suffix ("… | Map, Guide - California |
 // AllTrails"), or else the trail's name from its address.
 function trailTitle(title: unknown, url: string): string {
-  const [name = ''] = text(title).split(/\s*\|\s*/);
+  // The title up to its first "|", trimmed.
+  const name = text(text(title).split('|')[0]);
   if (name) return name;
-  const slug = url.slice(url.lastIndexOf('/') + 1).replace(/--\d+$/, '');
-  return slug.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
+  const words = url
+    .slice(url.lastIndexOf('/') + 1)
+    .replace(/--\d+$/, '')
+    .replace(/-/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 // Hosts a trail's picture may come from: AllTrails' own, or the thumbnail
@@ -198,9 +202,9 @@ const IMAGE_HOST = /(^|\.)(alltrails\.com|gstatic\.com)$/i;
 
 /** `value` as an https link to a picture on an allowed host, or null. */
 export function trailImage(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
   try {
-    const url = new URL(value.trim());
+    // Anything but a string is '', which isn't a URL.
+    const url = new URL(text(value));
     return url.protocol === 'https:' &&
       IMAGE_HOST.test(url.hostname) &&
       !url.username &&
@@ -295,7 +299,8 @@ export function trailStats(
         ? reviews
         : null,
     miles: miles !== null && miles > 0 && miles < 1000 ? miles : null,
-    feet: feet !== null && feet >= 0 && feet <= MOST_FEET ? Math.round(feet) : null,
+    // (Never negative: the patterns read digits alone.)
+    feet: feet !== null && feet <= MOST_FEET ? Math.round(feet) : null,
   };
 }
 
@@ -305,24 +310,27 @@ export function trailResults(response: unknown): TrailResult[] {
   if (!Array.isArray(results)) return [];
   const trails = new Map<string, TrailResult>();
   for (const result of results as unknown[]) {
-    const page = (result as { document?: { derivedStructData?: unknown } } | null)?.document
-      ?.derivedStructData as
-      | { link?: unknown; title?: unknown; snippets?: unknown; pagemap?: Record<string, unknown> }
-      | undefined;
-    const url = trailPage(page?.link);
+    const page = ((result as { document?: { derivedStructData?: unknown } } | null)?.document
+      ?.derivedStructData ?? {}) as {
+      link?: unknown;
+      title?: unknown;
+      snippets?: unknown;
+      pagemap?: Record<string, unknown>;
+    };
+    const url = trailPage(page.link);
     if (!url || trails.has(url)) continue;
     // The page's own picture (og:image), else Google's thumbnail of it.
-    const meta = firstOf(page?.pagemap?.metatags);
-    const thumb = firstOf(page?.pagemap?.cse_thumbnail);
-    const snippet = decoded(text(firstOf(page?.snippets)?.snippet));
+    const meta = firstOf(page.pagemap?.metatags);
+    const thumb = firstOf(page.pagemap?.cse_thumbnail);
+    const snippet = decoded(text(firstOf(page.snippets)?.snippet));
     const own = decoded(text(meta?.['og:description'] ?? meta?.description));
     trails.set(url, {
       url,
-      title: trailTitle(page?.title, url),
+      title: trailTitle(page.title, url),
       snippet,
       description: own || snippet,
       image: trailImage(meta?.['og:image']) ?? trailImage(thumb?.src),
-      ...trailStats(page?.pagemap, `${own} ${snippet}`),
+      ...trailStats(page.pagemap, `${own} ${snippet}`),
     });
   }
   return [...trails.values()];

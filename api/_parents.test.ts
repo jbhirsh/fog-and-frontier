@@ -368,6 +368,15 @@ describe('matchParent', () => {
     };
     const bouldering = { name: 'Bouldering at Castle Rock State Park', lat: 37.2318, lng: -122.1 };
     expect(matchParent(bouldering, [POINT_REYES, CASTLE_ROCK])).toBe('castle-rock');
+    // However many spaces or line breaks part the words.
+    expect(
+      matchParent({ ...bouldering, name: 'Bouldering at\n\nthe\n\nCastle Rock State Park' }, [
+        CASTLE_ROCK,
+      ]),
+    ).toBe('castle-rock');
+    // Not when the only place Gemini named is the draft itself: that is the park.
+    const itself = 'Trails at Castle Rock State Park';
+    expect(matchParent({ ...bouldering, name: itself, partOf: itself }, [CASTLE_ROCK])).toBeNull();
     // Only held whole: most of its words isn't enough without a name from Gemini.
     expect(matchParent({ ...bouldering, name: 'Castle Rock State' }, [CASTLE_ROCK])).toBeNull();
     expect(
@@ -448,6 +457,13 @@ describe('parkName', () => {
     expect(parkName('“Point Reyes National Seashore”')).toBe('Point Reyes National Seashore');
     expect(parkName('‘Muir Woods’ ')).toBe('Muir Woods');
     expect(parkName("'Muir Woods'")).toBe('Muir Woods');
+    expect(parkName('""Point Reyes National Seashore"')).toBe('Point Reyes National Seashore');
+    // Each place in a list, its quotes and spaces trimmed.
+    expect(parkNames("Muir Woods, ' Big Basin ', ''Castle Rock''")).toEqual([
+      'Muir Woods',
+      'Big Basin',
+      'Castle Rock',
+    ]);
     // An apostrophe of the name's own stays.
     expect(parkName("Fushimi Inari-taisha's grounds")).toBe("Fushimi Inari-taisha's grounds");
   });
@@ -493,6 +509,8 @@ describe('parkName', () => {
     expect(parkName('Lake Tahoe (Nevada side), Sand Harbor')).toBe('Lake Tahoe (Nevada side)');
     // A stray closing bracket doesn't hide a comma after it.
     expect(parkName('Muir Woods), Mount Tamalpais')).toBe('Muir Woods)');
+    // A square bracket closes as a round one does.
+    expect(parkName('Point Reyes [Drakes Estero], Muir Woods')).toBe('Point Reyes [Drakes Estero]');
   });
 
   it('keeps a colon of the name’s own', () => {

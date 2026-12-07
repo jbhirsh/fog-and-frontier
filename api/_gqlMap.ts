@@ -43,7 +43,8 @@ function str(v: unknown): string | null {
   return typeof v === 'string' ? v : null;
 }
 function num(v: unknown): number | null {
-  return typeof v === 'number' && Number.isFinite(v) ? v : null;
+  // Number.isFinite is false for anything but a finite number (it never coerces).
+  return Number.isFinite(v) ? (v as number) : null;
 }
 function bool(v: unknown): boolean | null {
   return typeof v === 'boolean' ? v : null;
@@ -52,7 +53,8 @@ function isoDate(v: unknown): string | null {
   return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
 }
 function enumVal(v: unknown, set: ReadonlySet<string>): string | null {
-  return typeof v === 'string' && set.has(v) ? v : null;
+  // The set holds only strings, so it holds nothing of any other type.
+  return set.has(v as string) ? (v as string) : null;
 }
 function strArray(v: unknown): string[] | null {
   return Array.isArray(v) ? v.filter((x: unknown): x is string => typeof x === 'string') : null;
@@ -64,12 +66,14 @@ type LocationShape = { city: string; coords: { lat: number; lng: number } };
 // Float!), so an invalid location collapses the whole nested object to null —
 // graphql then sees a valid Location or null, never a half-built one.
 function location(v: unknown): LocationShape | null {
-  if (!v || typeof v !== 'object') return null;
+  // Only null and undefined need guarding: any other non-object (a string, a
+  // number) has no `city` or `coords`, so it falls through to null below.
+  if (v == null) return null;
   const obj = v as Record<string, unknown>;
   const city = str(obj.city);
   if (city === null) return null;
   const coordsRaw = obj.coords;
-  if (!coordsRaw || typeof coordsRaw !== 'object') return null;
+  if (coordsRaw == null) return null;
   const coords = coordsRaw as Record<string, unknown>;
   const lat = num(coords.lat);
   const lng = num(coords.lng);
@@ -164,10 +168,9 @@ function coerceSnapshot(raw: unknown): SnapshotShape | null {
 // the absent-vs-null semantics in patchTrip survive the round trip.
 export function dateToIso(v: unknown): string | null | undefined {
   if (v === undefined) return undefined;
-  if (v === null) return null;
   if (v instanceof Date) return v.toISOString().slice(0, 10);
   if (typeof v === 'string') return v;
-  return null;
+  return null; // null (an explicit clear) and anything else
 }
 
 // --- catalog activity ------------------------------------------------------

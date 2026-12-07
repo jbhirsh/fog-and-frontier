@@ -292,16 +292,15 @@ export function newId(): string {
 type Row = Record<string, unknown>;
 
 function asString(value: unknown): string {
-  return typeof value === 'string' ? value : String(value);
+  return String(value);
 }
 
 function asOptionalString(value: unknown): string | null {
   return value == null ? null : asString(value);
 }
 
+// Number() reads a bigint (libSQL's INTEGER) as well as a number.
 function asNumber(value: unknown): number {
-  if (typeof value === 'bigint') return Number(value);
-  if (typeof value === 'number') return value;
   return Number(value);
 }
 
@@ -572,8 +571,9 @@ function trimmedString(value: unknown, max: number): string | null {
 function tripDateRangeDayCount(start_date: string, end_date: string): number {
   const start = Date.parse(`${start_date}T00:00:00Z`);
   const end = Date.parse(`${end_date}T00:00:00Z`);
-  if (Number.isNaN(start) || Number.isNaN(end) || end < start) return 1;
-  return Math.round((end - start) / 86_400_000) + 1;
+  if (Number.isNaN(start) || Number.isNaN(end)) return 1;
+  // An end before the start counts as one day, as an end on the start does.
+  return Math.max(1, Math.round((end - start) / 86_400_000) + 1);
 }
 
 // Full trip detail (header + activities/members/invites/votes). Returns null
@@ -660,13 +660,13 @@ export async function createTrip(args: CreateTripArgs, creatorEmail: string): Pr
     throw badInput('endDate must be on or after startDate');
   }
 
-  const description = args.description == null ? null : trimmedString(args.description, 2000);
+  // trimmedString reads null and undefined as null too.
+  const description = trimmedString(args.description, 2000);
   if (args.description != null && description === null) {
     throw badInput('invalid description');
   }
 
-  const cover_image_url =
-    args.coverImageUrl == null ? null : trimmedString(args.coverImageUrl, 2000);
+  const cover_image_url = trimmedString(args.coverImageUrl, 2000);
   if (args.coverImageUrl != null && cover_image_url === null) {
     throw badInput('invalid coverImageUrl');
   }
@@ -776,7 +776,7 @@ export async function patchTrip(tripId: string, patch: PatchTripArgs): Promise<T
     updateArgs.push(title);
   }
   if (patch.description !== undefined) {
-    const description = patch.description === null ? null : trimmedString(patch.description, 2000);
+    const description = trimmedString(patch.description, 2000);
     if (patch.description !== null && description === null) {
       throw badInput('invalid description');
     }
@@ -799,7 +799,7 @@ export async function patchTrip(tripId: string, patch: PatchTripArgs): Promise<T
     updateArgs.push(patch.endDate);
   }
   if (patch.coverImageUrl !== undefined) {
-    const cover = patch.coverImageUrl === null ? null : trimmedString(patch.coverImageUrl, 2000);
+    const cover = trimmedString(patch.coverImageUrl, 2000);
     if (patch.coverImageUrl !== null && cover === null) {
       throw badInput('invalid coverImageUrl');
     }
@@ -1087,9 +1087,11 @@ export async function transitionToPlanning(
   const keptOrdered: string[] = [];
   const keptSet = new Set<string>();
   for (const raw of rawKept) {
-    if (typeof raw === 'string' && onTrip.has(raw) && !keptSet.has(raw)) {
-      keptSet.add(raw);
-      keptOrdered.push(raw);
+    // onTrip holds only strings, so it holds no id of any other type.
+    const id = raw as string;
+    if (onTrip.has(id) && !keptSet.has(id)) {
+      keptSet.add(id);
+      keptOrdered.push(id);
     }
   }
   const toDelete = activities.filter((a) => !keptSet.has(a.id));
@@ -1153,7 +1155,6 @@ export async function transitionToPast(
   if (trip.status === 'past') {
     throw conflict('trip is already past');
   }
-  const rawIds = rawCompletedIds.filter((v): v is string => typeof v === 'string');
 
   // Only mark activities on the trip AND scheduled AND still pointing at a live
   // catalog row. Orphaned snapshot-only rows have nowhere to land completion.
@@ -1163,7 +1164,10 @@ export async function transitionToPast(
       .filter((a) => a.activity_id !== null && a.day_index !== null)
       .map((a) => a.activity_id as string),
   );
-  const checkedSet = new Set(rawIds.filter((aid) => eligibleIds.has(aid)));
+  // eligibleIds holds only strings, so it holds no id of any other type.
+  const checkedSet = new Set(
+    (rawCompletedIds as readonly string[]).filter((aid) => eligibleIds.has(aid)),
+  );
   const toMark = Array.from(checkedSet);
   const toUnmark = Array.from(eligibleIds).filter((aid) => !checkedSet.has(aid));
 

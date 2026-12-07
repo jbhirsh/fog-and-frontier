@@ -438,6 +438,10 @@ describe('isIsoDate / isHHMM', () => {
   it.each(['24:00', '9:30', '09:60', ' 09:30', '09:30 ', 930, undefined])('%s is not', (v) =>
     expect(isHHMM(v)).toBe(false),
   );
+  it('takes only a string, not a list that reads as one', () => {
+    expect(isIsoDate(['2025-07-01'])).toBe(false);
+    expect(isHHMM(['09:30'])).toBe(false);
+  });
 });
 
 describe('row mappers', () => {
@@ -1034,6 +1038,12 @@ describe('patchTripActivity', () => {
       expect(writes()).toEqual([]);
     },
   );
+
+  it('reorders a card without checking the slot it already has', async () => {
+    stubReload();
+    await patchTripActivity(ta({ day_index: 1, start_time: null }), tripRow, { displayOrder: 2 });
+    expect(update()).toEqual([1, null, 2, 'ta-1']);
+  });
 
   it('lets a card be reordered while voting, keeping its slot', async () => {
     stubReload();
