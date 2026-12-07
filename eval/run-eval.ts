@@ -298,15 +298,22 @@ async function callResolver(goldenCase: GoldenCase): Promise<ResolverOutcome> {
 
 // Happy-path cases share one resolver-outcome gate: a transport failure is an
 // infra `error` (excluded from the score), while a parity-guard/parse failure
-// is a real quality `fail`.
-function resolvedCheck(outcome: ResolverOutcome): CheckResult {
-  if (outcome.ok) return { name: 'resolved', status: 'pass', detail: 'resolver returned' };
+// is a real quality `fail`. Adds its check, and says whether the case grades on.
+function resolvedGate(
+  outcome: ResolverOutcome,
+  checks: CheckResult[],
+): outcome is Extract<ResolverOutcome, { ok: true }> {
+  if (outcome.ok) {
+    checks.push({ name: 'resolved', status: 'pass', detail: 'resolver returned' });
+    return true;
+  }
   const classified = classifyGeminiError(outcome.error);
-  return {
+  checks.push({
     name: 'resolved',
     status: classified.infra ? 'error' : 'fail',
     detail: classified.message,
-  };
+  });
+  return false;
 }
 
 // A judge left out of a run (--no-judge): no verdict either way.
@@ -341,9 +348,7 @@ export async function gradeCase(
         }
         break;
       }
-      const gate = resolvedCheck(outcome);
-      checks.push(gate);
-      if (gate.status !== 'pass' || !outcome.ok) break;
+      if (!resolvedGate(outcome, checks)) break;
       checks.push(...withTrailSearch(checkGenerateHappy(outcome.value, goldenCase.expect), events));
       // Judges are paid calls — skip when a mechanical check already failed
       // the case; the verdict can't change.
@@ -360,9 +365,7 @@ export async function gradeCase(
       break;
     }
     case 'discover': {
-      const gate = resolvedCheck(outcome);
-      checks.push(gate);
-      if (gate.status !== 'pass' || !outcome.ok) break;
+      if (!resolvedGate(outcome, checks)) break;
       checks.push(
         ...checkDiscoverStructural(
           outcome.value,
@@ -384,9 +387,7 @@ export async function gradeCase(
       break;
     }
     case 'tripSuggestions': {
-      const gate = resolvedCheck(outcome);
-      checks.push(gate);
-      if (gate.status !== 'pass' || !outcome.ok) break;
+      if (!resolvedGate(outcome, checks)) break;
       checks.push(...checkTripSuggestions(outcome.value, goldenCase.expect));
       break;
     }

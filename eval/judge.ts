@@ -69,10 +69,11 @@ export function matchesSchema(value: unknown, schema: JsonSchema): boolean {
       return typeof value === 'string';
     case 'boolean':
       return typeof value === 'boolean';
+    // Neither coerces: a non-number is never finite, nor an integer.
     case 'number':
-      return typeof value === 'number' && Number.isFinite(value);
+      return Number.isFinite(value);
     case 'integer':
-      return typeof value === 'number' && Number.isInteger(value);
+      return Number.isInteger(value);
     case 'array':
       return isUnknownArray(value) && value.every((item) => matchesSchema(item, schema.items));
     case 'object': {
@@ -165,8 +166,8 @@ function isAbortError(err: unknown): boolean {
 export function extractText(envelope: unknown): string | null {
   if (!isRecord(envelope)) return null;
   const candidates = envelope.candidates;
-  if (!isUnknownArray(candidates) || candidates.length === 0) return null;
-  const first = candidates[0];
+  if (!isUnknownArray(candidates)) return null;
+  const first = candidates[0]; // undefined for none, refused just below
   if (!isRecord(first)) return null;
   const content = first.content;
   if (!isRecord(content)) return null;
