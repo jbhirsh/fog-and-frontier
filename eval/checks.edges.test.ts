@@ -130,8 +130,8 @@ describe('the coordinates', () => {
   it.each([
     ['0', 0, 'lat="0", lng=0'],
     [0, '0', 'lat=0, lng="0"'],
-    [Number.NaN, 0, 'lat=null, lng=0'],
-    [0, Number.POSITIVE_INFINITY, 'lat=0, lng=null'],
+    [Number.NaN, 0, 'lat=NaN, lng=0'],
+    [0, Number.POSITIVE_INFINITY, 'lat=0, lng=Infinity'],
   ])('fails lat %s, lng %s as not numbers', (lat, lng, shown) => {
     expect(at(lat, lng)).toEqual(['fail', `lat/lng missing or non-numeric (${shown})`]);
   });
@@ -235,7 +235,7 @@ describe('the AllTrails lookup', () => {
     const results = checkAlltrails(ok({ lookup: { hikeDistanceMiles: Infinity } }), {
       lookup: { hikeDistanceMiles: {} },
     });
-    expect(results[0]?.detail).toBe('expected a number, got null');
+    expect(results[0]?.detail).toBe('expected a number, got Infinity');
   });
 
   it('passes a value on either bound', () => {
