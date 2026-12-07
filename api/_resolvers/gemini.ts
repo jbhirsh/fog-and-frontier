@@ -742,7 +742,10 @@ const DISCOVER_SCHEMA = {
 };
 
 function rangeToPrompt(range: string): string {
+  // The app's day is California's (HOME_BASE), not the server's: Vercel
+  // runs in UTC, which is already tomorrow by the evening.
   const today = new Date().toLocaleDateString('en-US', {
+    timeZone: 'America/Los_Angeles',
     weekday: 'long',
     month: 'long',
     day: 'numeric',
