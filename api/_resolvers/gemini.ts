@@ -931,15 +931,23 @@ export async function rankTripCandidates(
     throw badGateway('gemini request failed');
   }
   const text = responseText((await r.json()) as Parameters<typeof responseText>[0]);
+  if (!text) {
+    logServerError(new Error('no content in gemini response'), {
+      route: ROUTE,
+      method: 'POST',
+      status: 502,
+    });
+    throw badGateway('no content in gemini response');
+  }
   let parsed: unknown;
   try {
-    parsed = JSON.parse(stripJsonFence(text ?? ''));
+    parsed = JSON.parse(stripJsonFence(text));
   } catch (err) {
     logServerError(err, {
       route: ROUTE,
       method: 'POST',
       status: 502,
-      detail: (text ?? '').slice(0, 500),
+      detail: text.slice(0, 500),
     });
     throw badGateway('gemini returned non-JSON');
   }
