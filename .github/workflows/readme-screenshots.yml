@@ -67,7 +67,7 @@ jobs:
 
       - name: Install WebKit
         if: steps.decide.outputs.capture == 'true'
-        run: npx playwright install --with-deps webkit
+        uses: jbhirsh/ci/playwright-install@main
 
       - name: Retake the screenshots
         if: steps.decide.outputs.capture == 'true'
