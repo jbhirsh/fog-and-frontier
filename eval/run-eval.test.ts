@@ -421,6 +421,10 @@ describe('loadGoldenSet', () => {
     );
     expect(refused(ALL, {})).toBe('eval: golden-set.json missing _meta.status or cases[]');
     expect(refused('x')).toBe('eval: golden-set.json missing _meta.status or cases[]');
+    writeFileSync(join(dir, 'golden-set.json'), 'null');
+    expect((config(() => loadGoldenSet(dir)) as Error).message).toBe(
+      'eval: golden-set.json missing _meta.status or cases[]',
+    );
     expect(refused([{ id: 'x' }])).toMatch(
       /^eval: golden case is missing id\/feature\/input\/expect\/notes: /,
     );
