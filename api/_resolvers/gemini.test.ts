@@ -290,7 +290,7 @@ describe('discover', () => {
     ['month', 'Find events happening this weekend'],
   ])('asks about %s, naming the date', async (range, asks) => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date(2026, 6, 15, 12));
+    vi.setSystemTime(new Date('2026-07-15T19:00:00Z')); // noon in California
     fetchMock.mockResolvedValue(answer('[]'));
     expect((await find(range)).range).toBe(range);
     const [turn] = sent().contents;
@@ -300,6 +300,15 @@ describe('discover', () => {
     );
     expect(sent().systemInstruction.parts[0]?.text).toMatch(/^You are a Bay Area local-events/);
     expect(init().headers).toEqual({ 'content-type': 'application/json' });
+  });
+
+  it('names the date in California, wherever the server runs', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    // 7 pm in California, already the next day in UTC.
+    vi.setSystemTime(new Date('2026-07-16T02:00:00Z'));
+    fetchMock.mockResolvedValue(answer('[]'));
+    await find('today');
+    expect(sent().contents[0]?.parts[0]?.text).toMatch(/^Today is Wednesday, July 15, 2026\./);
   });
 
   it('asks about the weekend when no range is given', async () => {
