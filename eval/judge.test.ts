@@ -19,6 +19,9 @@ describe('matchesSchema', () => {
     expect(matchesSchema(Number.POSITIVE_INFINITY, { type: 'number' })).toBe(false);
     expect(matchesSchema(3, { type: 'integer' })).toBe(true);
     expect(matchesSchema(3.5, { type: 'integer' })).toBe(false);
+    // A numeric string is not a number.
+    expect(matchesSchema('1.5', { type: 'number' })).toBe(false);
+    expect(matchesSchema('3', { type: 'integer' })).toBe(false);
   });
 
   it('validates arrays element-wise', () => {
@@ -47,6 +50,10 @@ describe('matchesSchema', () => {
     expect(matchesSchema({ plausible: false, extra: 42 }, schema)).toBe(true);
     expect(matchesSchema(null, schema)).toBe(false);
     expect(matchesSchema([], schema)).toBe(false);
+    // With no required keys, an empty object matches.
+    expect(matchesSchema({}, { type: 'object', properties: { reason: { type: 'string' } } })).toBe(
+      true,
+    );
   });
 
   it('recurses through nested object/array schemas', () => {
@@ -105,6 +112,9 @@ describe('extractText', () => {
     expect(extractText({})).toBeNull();
     expect(extractText({ candidates: [] })).toBeNull();
     expect(extractText({ candidates: ['nope'] })).toBeNull();
+    expect(extractText({ candidates: [null] })).toBeNull();
+    expect(extractText({ candidates: [{ content: { parts: 'text' } }] })).toBeNull();
+    expect(extractText({ candidates: [{ content: { parts: {} } }] })).toBeNull();
     expect(extractText({ candidates: [{ content: null }] })).toBeNull();
     expect(extractText({ candidates: [{ content: { parts: [] } }] })).toBeNull();
     expect(extractText(envelope(42))).toBeNull();
@@ -127,8 +137,15 @@ describe('describeEvent', () => {
     );
     expect(line).toContain('[2] FIFA World Cup 2026');
     expect(line).toContain('date: 2026-07-10..2026-07-11 (Fri–Sat)');
-    expect(line).toContain('location: Santa Clara');
-    expect(line).toContain('source: https://example.com/wc');
+    expect(line).toBe(
+      [
+        '[2] FIFA World Cup 2026',
+        '    date: 2026-07-10..2026-07-11 (Fri–Sat)',
+        '    location: Santa Clara',
+        '    blurb: Group stage',
+        '    source: https://example.com/wc',
+      ].join('\n'),
+    );
   });
 
   it('marks a missing startDate instead of silently omitting the year context', () => {
@@ -141,6 +158,20 @@ describe('describeEvent', () => {
     expect(line).toContain('[1] (no name)');
     expect(line).toContain('date: (no startDate)');
     expect(line).toContain('location: (no location)');
+    expect(line).toContain('blurb: (no blurb)');
+    expect(line).toContain('source: (none)');
+  });
+
+  it('reads only text fields, marking one of another type missing', () => {
+    expect(describeEvent({ name: 5, startDate: 20260710, blurb: true }, 0)).toBe(
+      [
+        '[0] (no name)',
+        '    date: (no startDate)',
+        '    location: (no location)',
+        '    blurb: (no blurb)',
+        '    source: (none)',
+      ].join('\n'),
+    );
   });
 });
 
@@ -164,9 +195,21 @@ describe('the judge request', () => {
     const result = await judgeDescriptions({ activity: { name: 'X' } }, 'facts');
     expect(result.status).toBe('pass');
 
-    const [url, init] = fetchMock.mock.calls[0] as [string, { body: string }];
+    const [url, init] = fetchMock.mock.calls[0] as [
+      string,
+      { body: string; headers: Record<string, string> },
+    ];
     expect(url).toContain('/models/gemini-3.8-flash:generateContent');
+    // The key travels in a header, never the URL.
+    expect(url).not.toContain('test-key');
+    expect(init.headers).toEqual({
+      'content-type': 'application/json',
+      'x-goog-api-key': 'test-key',
+    });
     const body = JSON.parse(init.body) as Record<string, Record<string, unknown>>;
+    expect(body.systemInstruction).toEqual({
+      parts: [{ text: expect.stringMatching(/^You are a strict fact-checker/) as unknown }],
+    });
     expect(body.tools).toEqual([{ googleSearch: {} }]);
     expect(body.generationConfig).toMatchObject({
       responseMimeType: 'application/json',

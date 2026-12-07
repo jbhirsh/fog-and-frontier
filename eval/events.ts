@@ -25,12 +25,15 @@ function listen(): void {
       return;
     }
     info(`[${log.id}]`, ...args);
+    let line: unknown;
     try {
-      const line: unknown = JSON.parse(String(args[0]));
-      if (line && typeof line === 'object' && 'event' in line) log.events.push(line);
+      line = JSON.parse(String(args[0]));
     } catch {
-      // Not an event line.
+      // Not JSON: `line` stays undefined, so not an event line.
     }
+    // Only the parse is guarded: JSON that isn't an object (a number, a
+    // string, null) is told apart here rather than by a thrown `in`.
+    if (line && typeof line === 'object' && 'event' in line) log.events.push(line);
   };
 }
 

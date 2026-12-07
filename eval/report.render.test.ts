@@ -214,6 +214,15 @@ describe('renderScorecard', () => {
     expect(reasons([check('ok', 'pass', ''), check('city', 'fail', 'wrong city')])).toContain(
       '— wrong city',
     );
+    expect(reasons([check('ok', 'pass', 'fine'), check('city', 'fail', 'wrong city')])).toContain(
+      '— wrong city',
+    );
+    // The marker is found by its name, however it's spelled, ahead of a failing check.
+    for (const name of ['expectedfailure', 'expected failure', 'Expected-Failure', 'known']) {
+      expect(
+        reasons([check('city', 'fail', 'wrong city'), check(name, 'skipped', 'the reason')]),
+      ).toContain('— the reason');
+    }
     expect(reasons([check('ok', 'pass', 'resolver returned')])).toContain('— resolver returned');
     expect(reasons([])).toContain('— (reason not recorded)');
   });
@@ -248,6 +257,57 @@ describe('renderScorecard', () => {
     expect(card).toContain(`  output: "${'x'.repeat(499)}…`);
     // A perfect ratio still fails an inconclusive run.
     expect(card).toContain('SCORE: 100.0% (1/1 graded, threshold 90%) → FAIL');
+  });
+  it('prints an inconclusive run with findings in full, a finding listing its errors too', () => {
+    const card = renderScorecard(
+      buildResults(
+        [
+          caseResult('gen-bad', 'fail', [
+            check('resolved', 'pass', 'resolver returned'),
+            check('city', 'fail', 'wrong city'),
+            check('judge:descriptions', 'error', 'judge call failed: HTTP 403'),
+          ]),
+          caseResult('disc-1', 'error', [check('resolved', 'error', 'HTTP 503')], null, 'discover'),
+        ],
+        OPTS,
+      ),
+    );
+    expect(card).toBe(
+      [
+        'Gemini output-quality eval',
+        'model test-model   commit 0123456   started 2026-07-18T00:00:00.000Z   threshold 90%',
+        '',
+        '⚠ 1 case(s) errored (infrastructure) — excluded from score',
+        '═'.repeat(60),
+        '✖ RUN INCONCLUSIVE: only 1/2 cases graded (< 80%) — exit will be non-zero regardless of score',
+        '═'.repeat(60),
+        '',
+        'SURFACE             GRADED  PASSED  FAILED  ERRORED    SCORE',
+        '─'.repeat(60),
+        'generateActivity         1       0       1        0     0.0%',
+        'alltrailsLookup          0       0       0        0     0.0%',
+        'discover                 0       0       0        1     0.0%',
+        'tripSuggestions          0       0       0        0     0.0%',
+        '─'.repeat(60),
+        'TOTAL                    1       0       1        1     0.0%',
+        '',
+        'ERRORED CASES (infrastructure — excluded from score)',
+        '',
+        '• disc-1 [discover]',
+        '  ✗ resolved: HTTP 503',
+        '  output: null',
+        '',
+        'FINDINGS',
+        '',
+        '✗ gen-bad [generateActivity]',
+        '  ✗ city: wrong city',
+        '  ✗ judge:descriptions: judge call failed: HTTP 403',
+        '  output: null',
+        '',
+        'SCORE: 0.0% (0/1 graded, threshold 90%) → FAIL',
+        '',
+      ].join('\n'),
+    );
   });
 });
 

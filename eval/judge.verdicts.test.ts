@@ -81,6 +81,89 @@ describe('the judge call', () => {
     expect(timedOut.detail).not.toContain('test-key');
   });
 
+  it('leaves no timer behind once the judge answers', async () => {
+    vi.useFakeTimers();
+    try {
+      gemini(reply({ pass: true, issues: [] }));
+      expect((await judgeDescriptions(activity, 'facts')).status).toBe('pass');
+      expect(vi.getTimerCount()).toBe(0);
+      gemini(new Response('', { status: 403 }));
+      await judgeDescriptions(activity, 'facts');
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('asks each judge for the verdict shape it reads, and refuses one missing a field', async () => {
+    const schemaOf = (fetch: ReturnType<typeof gemini>) =>
+      (
+        JSON.parse((fetch.mock.calls[0] as unknown as [string, { body: string }])[1].body) as {
+          generationConfig: { responseJsonSchema: unknown };
+        }
+      ).generationConfig.responseJsonSchema;
+    const issues = { type: 'array', items: { type: 'string' } };
+    let fetch = gemini(reply({ pass: true, issues: [] }));
+    await judgeDescriptions(activity, 'facts');
+    expect(schemaOf(fetch)).toEqual({
+      type: 'object',
+      properties: { pass: { type: 'boolean' }, issues },
+      required: ['pass', 'issues'],
+    });
+    fetch = gemini(reply({ isRealPlace: true, coordsConsistent: true, issues: [] }));
+    await judgeRealPlace(activity);
+    expect(schemaOf(fetch)).toEqual({
+      type: 'object',
+      properties: {
+        isRealPlace: { type: 'boolean' },
+        coordsConsistent: { type: 'boolean' },
+        issues,
+      },
+      required: ['isRealPlace', 'coordsConsistent', 'issues'],
+    });
+    fetch = gemini(reply({ verdicts: [] }));
+    await judgeDiscoverEvents({ events: [{ name: 'Market' }] }, 0.5);
+    expect(schemaOf(fetch)).toEqual({
+      type: 'object',
+      properties: {
+        verdicts: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: { index: { type: 'integer' }, plausible: { type: 'boolean' }, issues },
+            required: ['index', 'plausible', 'issues'],
+          },
+        },
+      },
+      required: ['verdicts'],
+    });
+    const malformed = 'judge call failed twice: malformed judge response';
+    for (const missing of [{ issues: [] }, { pass: true }]) {
+      gemini(reply(missing), reply(missing));
+      expect((await judgeDescriptions(activity, 'facts')).detail).toBe(malformed);
+    }
+    for (const missing of [
+      { coordsConsistent: true, issues: [] },
+      { isRealPlace: true, issues: [] },
+      { isRealPlace: true, coordsConsistent: true },
+    ]) {
+      gemini(reply(missing), reply(missing));
+      expect((await judgeRealPlace(activity)).detail).toBe(malformed);
+    }
+    for (const missing of [
+      {},
+      { verdicts: [{ plausible: true, issues: [] }] },
+      { verdicts: [{ index: 0, issues: [] }] },
+      { verdicts: [{ index: 0, plausible: true }] },
+      { verdicts: [{ index: '0', plausible: true, issues: [] }] },
+    ]) {
+      gemini(reply(missing), reply(missing));
+      expect((await judgeDiscoverEvents({ events: [{ name: 'Market' }] }, 0.5)).detail).toBe(
+        malformed,
+      );
+    }
+  });
+
   it('aborts a call that runs past its time limit', async () => {
     vi.useFakeTimers();
     try {
@@ -140,6 +223,8 @@ describe('judgeRealPlace', () => {
       status: 'fail',
       detail: 'not a verifiable real place; coordinates inconsistent with the named place',
     });
+    gemini(verdict(false, true));
+    expect((await judgeRealPlace(activity)).detail).toBe('not a verifiable real place');
     gemini(verdict(true, false));
     expect((await judgeRealPlace(activity)).detail).toBe(
       'coordinates inconsistent with the named place',
@@ -200,11 +285,34 @@ describe('judgeDiscoverEvents', () => {
     ) as {
       contents: { parts: { text: string }[] }[];
     };
-    expect(body.contents[0].parts[0].text).toMatch(/^Today is \w+day, /);
+    const prompt = body.contents[0].parts[0].text;
+    expect(prompt).toMatch(/^Today is \w+day, /);
+    expect(prompt).toContain('Judge these 2 events. Return exactly one verdict per index (0..1).');
+    expect(prompt).toContain('\n\n[0] A\n');
+    expect(prompt).toContain('\n\n[1] B\n');
+  });
+
+  it('passes a fraction exactly at the bar', async () => {
+    gemini(
+      reply({
+        verdicts: [
+          { index: 0, plausible: true, issues: [] },
+          { index: 1, plausible: false, issues: ['generic'] },
+        ],
+      }),
+    );
+    expect(await judgeDiscoverEvents({ events: [{ name: 'A' }, { name: 'B' }] }, 0.5)).toEqual({
+      name: 'judge:events',
+      status: 'pass',
+      detail: '1/2 plausible (0.50, need 0.50)',
+    });
   });
 
   it('errors with no events array, passes none, and errors when the judge fails', async () => {
     expect((await judgeDiscoverEvents({}, 0.5)).detail).toBe('no events array in resolver output');
+    expect((await judgeDiscoverEvents(null, 0.5)).detail).toBe(
+      'no events array in resolver output',
+    );
     expect(await judgeDiscoverEvents({ events: [] }, 0.5)).toMatchObject({
       status: 'pass',
       detail: 'no events to judge',
