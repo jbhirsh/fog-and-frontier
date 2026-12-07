@@ -165,182 +165,6 @@ export function TripDetail() {
   // visibility/focus. reload() is the existing useTrip refetch.
   useVisibilityInterval(() => void reload(), TALLY_REFRESH_MS, isVoting);
 
-  // Optimistic voting: castVote writes the optimistic vote straight into the
-  // cache (Apollo optimisticResponse + cache update) so the thumb feels
-  // instant, then persists in the background. No busy-guard (rapid toggles are
-  // fine) and no full reload on success — the 30s poll reconciles other
-  // members' votes. On failure, resync + surface the error.
-  function handleVote(taId: string, value: -1 | 0 | 1) {
-    if (!trip || !isVoting || !email) return;
-    void castVote(trip.id, taId, value, email).catch((err: unknown) => {
-      console.error(err);
-      setActionError("Your vote didn't save — the trip may have changed. We've refreshed it.");
-      void reload();
-    });
-  }
-
-  // A trip activity still in the catalog opens its permalink (#86); one that
-  // has left it (or never had a catalog id) shows the snapshot taken when it
-  // was added, in place.
-  function handleOpenActivity(a: TripActivity) {
-    if (a.activity_id && catalog.some((c) => c.id === a.activity_id)) {
-      openActivity(a.activity_id);
-    } else if (a.snapshot) {
-      setDetail(a.snapshot);
-    }
-  }
-
-  function handleFinalize(keptActivityIds: string[]) {
-    if (!trip) return;
-    setPromoteOpen(false);
-    void runAction(() => transitionToPlanning(trip.id, keptActivityIds));
-  }
-
-  function handleRevert() {
-    if (!trip) return;
-    setConfirmingRevert(false);
-    void runAction(() => revertToVoting(trip.id));
-  }
-
-  // Drag-reorder candidates during voting: rebuild the ordered id list with the
-  // dragged card moved before the drop target, then renumber display_order.
-  function handleReorderCandidate(draggedId: string, targetId: string) {
-    if (!trip || draggedId === targetId) return;
-    const ordered = trip.activities.map((a) => a.id);
-    const from = ordered.indexOf(draggedId);
-    const to = ordered.indexOf(targetId);
-    if (from === -1 || to === -1) return;
-    ordered.splice(from, 1);
-    ordered.splice(ordered.indexOf(targetId), 0, draggedId);
-    void runAction(async () => {
-      for (let i = 0; i < ordered.length; i++) {
-        await setDisplayOrder(ordered[i], i);
-      }
-    });
-  }
-
-  async function handleOpenInvite() {
-    setInviteOpen(true);
-    // Lazy-load the global account list for the picker autocomplete.
-    try {
-      setUsers(await fetchUsers());
-    } catch (err) {
-      console.error(err);
-    }
-  }
-
-  async function handleCreateInvite(inviteEmail: string) {
-    if (!trip) throw new Error('no trip');
-    const invite = await inviteMember(trip.id, inviteEmail);
-    await reload(); // surface the new pending-invite chip
-    return { invite_token: invite.invite_token };
-  }
-
-  function handleRemoveMember(memberEmail: string) {
-    if (!trip) return;
-    void runAction(() => removeMember(trip.id, memberEmail));
-  }
-
-  function handleRevokeInvite(token: string) {
-    if (!trip) return;
-    void runAction(() => revokeInvite(trip.id, token));
-  }
-
-  function handleLeave() {
-    if (!trip || !email) return;
-    const tripEmail = email;
-    void (async () => {
-      try {
-        await removeMember(trip.id, tripEmail);
-        void navigate('/trips');
-      } catch (err) {
-        console.error(err);
-        setActionError("Couldn't leave the trip. Try again.");
-      }
-    })();
-  }
-
-  function handleAssignOrEdit(activity: TripActivity) {
-    if (!trip) return;
-    setSlotDialog({
-      taId: activity.id,
-      activityName: activity.snapshot?.name ?? '(activity)',
-      dayIndex: activity.day_index ?? 0,
-      startTime:
-        activity.start_time ??
-        defaultStartTimeForDay(
-          trip.activities.filter((a) => a.day_index === 0 && a.id !== activity.id && a.start_time),
-        ),
-    });
-  }
-
-  function handleSubmitSlot(dayIndex: number, startTime: string) {
-    if (!slotDialog) return;
-    const taId = slotDialog.taId;
-    setSlotDialog(null);
-    void runAction(() => assignSlot(taId, { day_index: dayIndex, start_time: startTime }));
-  }
-
-  function handleScheduleOnDay(activity: TripActivity, dayIndex: number) {
-    if (!trip) return;
-    const start_time = defaultStartTimeForDay(
-      trip.activities.filter((a) => a.day_index === dayIndex && a.start_time),
-    );
-    void runAction(() => assignSlot(activity.id, { day_index: dayIndex, start_time }));
-  }
-
-  // One write for the move, so a swap never lands half done.
-  function handleMoveWithinDay(times: { id: string; start_time: string }[]) {
-    if (!trip || times.length === 0) return;
-    void runAction(() => setStartTimes(trip.id, times));
-  }
-
-  function handleMoveToUnscheduled(activity: TripActivity) {
-    void runAction(() => assignSlot(activity.id, { day_index: null, start_time: null }));
-  }
-
-  function handleRemove(activity: TripActivity) {
-    void runAction(() => removeTripActivity(activity.id));
-  }
-
-  async function handleSaveHeader(input: HeaderEditInput) {
-    if (!trip) return;
-    // On past trips, title and dates are disabled in the form; only send
-    // the still-editable fields so the server doesn't 409 on the disabled
-    // ones (the patch handler rejects any title/start_date/end_date in the
-    // body when status === 'past', even if the value hasn't changed).
-    const body: PatchTripInput = {
-      description: input.description || null,
-      cover_image_url: input.cover_image_url || null,
-    };
-    if (trip.status !== 'past') {
-      body.title = input.title;
-      body.start_date = input.start_date;
-      body.end_date = input.end_date;
-    }
-    await runAction(() => patchTrip(trip.id, body));
-    setEditingHeader(false);
-  }
-
-  function handleConfirmDelete() {
-    if (!trip) return;
-    setConfirmingDelete(false);
-    void (async () => {
-      try {
-        await deleteTrip(trip.id);
-        void navigate('/trips');
-      } catch (err) {
-        console.error(err);
-      }
-    })();
-  }
-
-  function handleSubmitMarkPast(ids: string[]) {
-    if (!trip) return;
-    setMarkPastOpen(false);
-    void runAction(() => markTripPast(trip.id, ids));
-  }
-
   if (!ownerLoaded || isLoading || claimInProgress) {
     return (
       <section className="py-xl px-margin text-center text-on-surface-variant">Loading…</section>
@@ -398,6 +222,171 @@ export function TripDetail() {
     );
   }
 
+  // Optimistic voting: castVote writes the optimistic vote straight into the
+  // cache (Apollo optimisticResponse + cache update) so the thumb feels
+  // instant, then persists in the background. No busy-guard (rapid toggles are
+  // fine) and no full reload on success — the 30s poll reconciles other
+  // members' votes. On failure, resync + surface the error.
+  const handleVote = (taId: string, value: -1 | 0 | 1) => {
+    if (!email) return;
+    void castVote(trip.id, taId, value, email).catch((err: unknown) => {
+      console.error(err);
+      setActionError("Your vote didn't save — the trip may have changed. We've refreshed it.");
+      void reload();
+    });
+  };
+
+  // A trip activity still in the catalog opens its permalink (#86); one that
+  // has left it (or never had a catalog id) shows the snapshot taken when it
+  // was added, in place.
+  const handleOpenActivity = (a: TripActivity) => {
+    if (a.activity_id && catalog.some((c) => c.id === a.activity_id)) {
+      openActivity(a.activity_id);
+    } else if (a.snapshot) {
+      setDetail(a.snapshot);
+    }
+  };
+
+  const handleFinalize = (keptActivityIds: string[]) => {
+    setPromoteOpen(false);
+    void runAction(() => transitionToPlanning(trip.id, keptActivityIds));
+  };
+
+  const handleRevert = () => {
+    setConfirmingRevert(false);
+    void runAction(() => revertToVoting(trip.id));
+  };
+
+  // Drag-reorder candidates during voting: rebuild the ordered id list with the
+  // dragged card moved before the drop target, then renumber display_order.
+  const handleReorderCandidate = (draggedId: string, targetId: string) => {
+    if (draggedId === targetId) return;
+    const ordered = trip.activities.map((a) => a.id);
+    const from = ordered.indexOf(draggedId);
+    // The target is a card of this trip; the dragged one may not be.
+    if (from === -1) return;
+    ordered.splice(from, 1);
+    ordered.splice(ordered.indexOf(targetId), 0, draggedId);
+    void runAction(async () => {
+      for (let i = 0; i < ordered.length; i++) {
+        await setDisplayOrder(ordered[i], i);
+      }
+    });
+  };
+
+  const handleOpenInvite = async () => {
+    setInviteOpen(true);
+    // Lazy-load the global account list for the picker autocomplete.
+    try {
+      setUsers(await fetchUsers());
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleCreateInvite = async (inviteEmail: string) => {
+    const invite = await inviteMember(trip.id, inviteEmail);
+    await reload(); // surface the new pending-invite chip
+    return { invite_token: invite.invite_token };
+  };
+
+  const handleRemoveMember = (memberEmail: string) => {
+    void runAction(() => removeMember(trip.id, memberEmail));
+  };
+
+  const handleRevokeInvite = (token: string) => {
+    void runAction(() => revokeInvite(trip.id, token));
+  };
+
+  const handleLeave = () => {
+    if (!email) return;
+    const tripEmail = email;
+    void (async () => {
+      try {
+        await removeMember(trip.id, tripEmail);
+        void navigate('/trips');
+      } catch (err) {
+        console.error(err);
+        setActionError("Couldn't leave the trip. Try again.");
+      }
+    })();
+  };
+
+  const handleAssignOrEdit = (activity: TripActivity) => {
+    setSlotDialog({
+      taId: activity.id,
+      activityName: activity.snapshot?.name ?? '(activity)',
+      dayIndex: activity.day_index ?? 0,
+      startTime:
+        activity.start_time ??
+        defaultStartTimeForDay(
+          // It skips the untimed itself.
+          trip.activities.filter((a) => a.day_index === 0 && a.id !== activity.id),
+        ),
+    });
+  };
+
+  const handleSubmitSlot = (taId: string, dayIndex: number, startTime: string) => {
+    setSlotDialog(null);
+    void runAction(() => assignSlot(taId, { day_index: dayIndex, start_time: startTime }));
+  };
+
+  const handleScheduleOnDay = (activity: TripActivity, dayIndex: number) => {
+    const start_time = defaultStartTimeForDay(
+      trip.activities.filter((a) => a.day_index === dayIndex && a.start_time),
+    );
+    void runAction(() => assignSlot(activity.id, { day_index: dayIndex, start_time }));
+  };
+
+  // One write for the move, so a swap never lands half done.
+  const handleMoveWithinDay = (times: { id: string; start_time: string }[]) => {
+    if (times.length === 0) return;
+    void runAction(() => setStartTimes(trip.id, times));
+  };
+
+  const handleMoveToUnscheduled = (activity: TripActivity) => {
+    void runAction(() => assignSlot(activity.id, { day_index: null, start_time: null }));
+  };
+
+  const handleRemove = (activity: TripActivity) => {
+    void runAction(() => removeTripActivity(activity.id));
+  };
+
+  const handleSaveHeader = async (input: HeaderEditInput) => {
+    // On past trips, title and dates are disabled in the form; only send
+    // the still-editable fields so the server doesn't 409 on the disabled
+    // ones (the patch handler rejects any title/start_date/end_date in the
+    // body when status === 'past', even if the value hasn't changed).
+    const body: PatchTripInput = {
+      description: input.description || null,
+      cover_image_url: input.cover_image_url || null,
+    };
+    if (trip.status !== 'past') {
+      body.title = input.title;
+      body.start_date = input.start_date;
+      body.end_date = input.end_date;
+    }
+    await runAction(() => patchTrip(trip.id, body));
+    setEditingHeader(false);
+  };
+
+  const handleConfirmDelete = () => {
+    setConfirmingDelete(false);
+    void (async () => {
+      try {
+        await deleteTrip(trip.id);
+        void navigate('/trips');
+      } catch (err) {
+        console.error(err);
+      }
+    })();
+  };
+
+  const handleSubmitMarkPast = (ids: string[]) => {
+    setMarkPastOpen(false);
+    void runAction(() => markTripPast(trip.id, ids));
+  };
+
   const addFromCurated = () => {
     if (isPast) return;
     void navigate('/', {
@@ -444,15 +433,7 @@ export function TripDetail() {
       onAssign={(a) => handleAssignOrEdit(a)}
       onRemove={(a) => handleRemove(a)}
       onOpen={handleOpenActivity}
-      onAddFromCurated={() => {
-        if (isPast) return;
-        void navigate('/', {
-          state: {
-            target_trip_id: trip.id,
-            target_trip_title: trip.title,
-          },
-        });
-      }}
+      onAddFromCurated={addFromCurated}
     />
   );
   const shared = (
@@ -538,7 +519,7 @@ export function TripDetail() {
           dayCount={dayCount(trip)}
           dayLabelFor={(i) => dayLabel(trip, i)}
           onCancel={() => setSlotDialog(null)}
-          onSubmit={handleSubmitSlot}
+          onSubmit={(dayIndex, startTime) => handleSubmitSlot(slotDialog.taId, dayIndex, startTime)}
         />
       )}
 

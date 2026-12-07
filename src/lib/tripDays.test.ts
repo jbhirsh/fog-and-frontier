@@ -151,6 +151,40 @@ describe('moveWithinDay', () => {
     ]);
   });
 
+  it('moves on each place after it that the new minutes reach', () => {
+    const day = [stop('a', '09:00'), stop('b', '09:00'), stop('c', '09:01'), stop('d', '09:02')];
+    expect(moveWithinDay(day, 0, 1)).toEqual([
+      { id: 'b', start_time: '09:00' },
+      { id: 'a', start_time: '09:01' },
+      { id: 'c', start_time: '09:02' },
+      { id: 'd', start_time: '09:03' },
+    ]);
+  });
+
+  it('leaves places sharing a time before the two moved as they are', () => {
+    const day = [stop('a', '09:00'), stop('b', '09:00'), stop('c', '10:00'), stop('d', '11:00')];
+    expect(moveWithinDay(day, 2, 1)).toEqual([
+      { id: 'c', start_time: '11:00' },
+      { id: 'd', start_time: '10:00' },
+    ]);
+  });
+
+  it('times back from the day’s last minute only as far as it must', () => {
+    const day = [stop('a', '08:00'), stop('b', '08:00'), stop('c', '23:59'), stop('d', '23:59')];
+    expect(moveWithinDay(day, 2, 1)).toEqual([
+      { id: 'd', start_time: '23:58' },
+      { id: 'c', start_time: '23:59' },
+    ]);
+  });
+
+  it('times an untimed first place from the day’s first time', () => {
+    const day = [stop('a', '10:00'), stop('b', null), stop('c', null)];
+    expect(moveWithinDay(day, 1, -1)).toEqual([
+      { id: 'b', start_time: '10:00' },
+      { id: 'a', start_time: '10:01' },
+    ]);
+  });
+
   it('times a tied run back from the day’s last minute', () => {
     const late = [stop('a', '23:59'), stop('b', '23:59'), stop('c', '23:59')];
     expect(moveWithinDay(late, 0, 1)).toEqual([

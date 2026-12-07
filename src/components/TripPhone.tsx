@@ -204,7 +204,7 @@ function Avatars({ trip, onOpen }: { trip: Trip; onOpen: () => void }) {
     >
       {shown.map((name, i) => (
         <span
-          key={name + i}
+          key={i}
           aria-hidden="true"
           className={`inline-flex size-8 items-center justify-center rounded-full border-2 border-surface-container-lowest text-emphasis font-semibold ${
             i === 0 ? '' : '-ml-2'
@@ -248,8 +248,8 @@ function Days({
   // open sheet (votes, other members), and its places come back as new
   // objects. Gone from the day, the sheet goes with it.
   const [actingId, setActingId] = useState<string | null>(null);
+  const acting = places.find((p) => p.id === actingId);
   const actingIndex = places.findIndex((p) => p.id === actingId);
-  const acting = actingIndex >= 0 ? places[actingIndex] : null;
   const [adding, setAdding] = useState(false);
   const { list, dayButtons, held, handle, shift, shown } = useRowDrag({
     places,
@@ -306,8 +306,7 @@ function Days({
             key={a.id}
             activity={a}
             onOpen={() => onOpen(a)}
-            onActions={isPast ? undefined : () => setActingId(a.id)}
-            handle={isPast ? undefined : handle(k)}
+            handle={isPast ? undefined : { ...handle(k), onActions: () => setActingId(a.id) }}
             held={held?.from === k}
             shift={shift(k)}
             busy={busy}
@@ -504,7 +503,8 @@ function useRowDrag({
       const dy = e.clientY - p.y;
       if (!p.rows) {
         if (Math.hypot(dx, dy) < DRAG_SLOP) return;
-        p.rows = [...(list.current?.querySelectorAll('[data-place]') ?? [])].map((el) => {
+        // The list is drawn: the handle pressed is in it.
+        p.rows = [...list.current!.querySelectorAll('[data-place]')].map((el) => {
           const r = el.getBoundingClientRect();
           return { top: r.top, height: r.height };
         });
@@ -542,7 +542,6 @@ function useRowDrag({
 function PlaceRow({
   activity,
   onOpen,
-  onActions,
   handle,
   held,
   shift,
@@ -550,9 +549,8 @@ function PlaceRow({
 }: {
   activity: TripActivity;
   onOpen: () => void;
-  /** Omitted on a past trip, which can't change. */
-  onActions?: () => void;
-  handle?: HandleEvents;
+  /** The handle's pointer and its menu; omitted on a past trip, which can't change. */
+  handle?: HandleEvents & { onActions: () => void };
   /** Its handle is being dragged: the row is lifted and follows the pointer. */
   held?: boolean;
   /** How far it's moved while a row is dragged, in px. */
@@ -562,7 +560,6 @@ function PlaceRow({
   const snapshot = activity.snapshot;
   const name = snapshot?.name ?? '(deleted activity)';
   const when = timeOfDay(activity.start_time);
-  const { dragged, ...pointer } = handle ?? { dragged: () => false };
   return (
     <li
       data-place
@@ -605,25 +602,41 @@ function PlaceRow({
           )}
         </span>
       </button>
-      {onActions && (
-        <button
-          type="button"
-          {...pointer}
-          // A keyboard's click (no pointer, detail 0) always opens the menu.
-          onClick={(e) => {
-            if (e.detail === 0 || !dragged()) onActions();
-          }}
-          disabled={busy}
-          aria-haspopup="dialog"
-          aria-label={`Move or change ${name}`}
-          className={`inline-flex size-11 shrink-0 touch-none items-center justify-center rounded-full text-outline hover:bg-surface-container-low disabled:opacity-40 ${
-            held ? 'cursor-grabbing' : 'cursor-grab'
-          }`}
-        >
-          <Icon name="drag_indicator" className="size-5 overflow-hidden text-[20px]" />
-        </button>
-      )}
+      {handle && <Handle events={handle} name={name} held={held} busy={busy} />}
     </li>
+  );
+}
+
+/** A place's handle: dragged, it moves the place; tapped, it opens what can be done to it. */
+function Handle({
+  events,
+  name,
+  held,
+  busy,
+}: {
+  events: HandleEvents & { onActions: () => void };
+  name: string;
+  held?: boolean;
+  busy?: boolean;
+}) {
+  const { dragged, onActions, ...pointer } = events;
+  return (
+    <button
+      type="button"
+      {...pointer}
+      // A keyboard's click (no pointer, detail 0) always opens the menu.
+      onClick={(e) => {
+        if (e.detail === 0 || !dragged()) onActions();
+      }}
+      disabled={busy}
+      aria-haspopup="dialog"
+      aria-label={`Move or change ${name}`}
+      className={`inline-flex size-11 shrink-0 touch-none items-center justify-center rounded-full text-outline hover:bg-surface-container-low disabled:opacity-40 ${
+        held ? 'cursor-grabbing' : 'cursor-grab'
+      }`}
+    >
+      <Icon name="drag_indicator" className="size-5 overflow-hidden text-[20px]" />
+    </button>
   );
 }
 

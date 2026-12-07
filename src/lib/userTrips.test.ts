@@ -135,6 +135,7 @@ describe('derivedEndTime', () => {
 
   it('returns null for unscheduled activities', () => {
     expect(derivedEndTime(ta({ start_time: null }))).toBeNull();
+    expect(derivedEndTime(ta({ start_time: '' }))).toBeNull();
   });
 });
 
@@ -319,6 +320,19 @@ describe('memberVoteBreakdown', () => {
     expect(result.map((r) => r.value)).toEqual([1, 1, -1, -1]);
   });
 
+  it('keeps the order of emails that differ only by case', () => {
+    const emails = (votes: TripVote[]) =>
+      memberVoteBreakdown(votes, [], ACTIVITY_ID).map((r) => r.email);
+    expect(emails([vote(ACTIVITY_ID, 'Sam@x.com', 1), vote(ACTIVITY_ID, 'sam@x.com', 1)])).toEqual([
+      'Sam@x.com',
+      'sam@x.com',
+    ]);
+    expect(emails([vote(ACTIVITY_ID, 'sam@x.com', 1), vote(ACTIVITY_ID, 'Sam@x.com', 1)])).toEqual([
+      'sam@x.com',
+      'Sam@x.com',
+    ]);
+  });
+
   it('joins members case-insensitively', () => {
     const votes = [vote(ACTIVITY_ID, 'ALICE@X.COM', 1)];
     const members = [member('alice@x.com', 'Alice')];
@@ -365,6 +379,15 @@ describe('tallyFor', () => {
   it('handles all-down votes correctly', () => {
     const votes = [vote('a1', 'alice@x.com', -1), vote('a1', 'bob@x.com', -1)];
     expect(tallyFor(votes, 'a1')).toEqual({ up: 0, down: 2, net: -2 });
+  });
+
+  it('counts a vote that is neither up nor down as neither', () => {
+    const odd = { ...vote('a1', 'alice@x.com', 1), value: 0 } as unknown as TripVote;
+    expect(tallyFor([odd, vote('a1', 'bob@x.com', -1)], 'a1')).toEqual({
+      up: 0,
+      down: 1,
+      net: -1,
+    });
   });
 
   it('ignores votes for other activities', () => {

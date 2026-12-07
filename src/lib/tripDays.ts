@@ -101,7 +101,8 @@ export function moveWithinDay(
     let t = timed[k];
     if (t === null) {
       if (k > last) continue;
-      t = prev !== null ? prev + 1 : (own.slice(k + 1).find((m) => m !== null) ?? 9 * 60);
+      // With nothing before it (the day's first), the day's first time, or nine.
+      t = prev !== null ? prev + 1 : (own.find((m) => m !== null) ?? 9 * 60);
     } else if (prev !== null && t <= prev) {
       t = prev + 1;
     }
@@ -112,7 +113,8 @@ export function moveWithinDay(
     // Back from the day's last minute: each before the next.
     const lastTimed = timed.findLastIndex((m) => m !== null);
     for (let k = lastTimed; k >= 0; k--) {
-      const next = k < lastTimed ? timed[k + 1] : null;
+      // Past the last timed place, null or past the end of the day.
+      const next = timed[k + 1] ?? null;
       // From the times just given, so the two moved stay a minute apart.
       const t = Math.min(timed[k] ?? DAY_END, DAY_END);
       if (next !== null && t >= next) timed[k] = next - 1;
