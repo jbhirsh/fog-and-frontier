@@ -93,7 +93,7 @@ jobs:
       - name: Install Playwright browsers
         # WebKit only, for the iPhone and Desktop Safari (#330): see the
         # projects in playwright.config.ts.
-        run: npx playwright install --with-deps webkit
+        uses: jbhirsh/ci/playwright-install@main
 
       # What a slow or flaky run's report is worth seeing beside its tests:
       # the Playwright release and the browsers it drove, with their
