@@ -6,7 +6,7 @@
 // .github/ci.json's `gif.build`).
 
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
-import { createServer } from 'node:net';
+import { createServer, type AddressInfo } from 'node:net';
 import { join } from 'node:path';
 
 /** The width and height of a PNG, from its header. */
@@ -21,8 +21,8 @@ export function freePort(): Promise<number> {
     const server = createServer();
     server.once('error', failed);
     server.listen(0, () => {
-      const address = server.address();
-      const port = typeof address === 'object' && address ? address.port : 0;
+      // Listening on a TCP port, its address is always an AddressInfo.
+      const { port } = server.address() as AddressInfo;
       server.close(() => done(port));
     });
   });

@@ -51,11 +51,12 @@ export function osmTile(url: string): string | null {
 export async function liveSite(page: Pick<Page, 'route'>, api = LIVE_GRAPHQL): Promise<void> {
   const stubbed = new Set<string>();
   await page.route('**/api/graphql', async (route) => {
-    const body = route.request().postDataJSON() as {
+    // No body (a GET) reads as an empty one.
+    const body = (route.request().postDataJSON() ?? {}) as {
       query?: string;
       operationName?: string;
-    } | null;
-    if (!/^\s*query\b/.test(body?.query ?? '')) return route.fallback();
+    };
+    if (!/^\s*query\b/.test(body.query ?? '')) return route.fallback();
     try {
       const response = await route.fetch({ url: api });
       const json = (await response.json()) as { errors?: unknown[] };
@@ -63,7 +64,7 @@ export async function liveSite(page: Pick<Page, 'route'>, api = LIVE_GRAPHQL): P
     } catch {
       // Unreachable: the stub's answer it is.
     }
-    const name = body?.operationName ?? 'a read';
+    const name = body.operationName ?? 'a read';
     if (!stubbed.has(name)) {
       stubbed.add(name);
       console.warn(`pr-gif: ${api} couldn't answer ${name}, so the stub did`);
@@ -109,7 +110,7 @@ export function pictureSource(
   if (
     ['localhost', '127.0.0.1'].includes(parsed.hostname) ||
     parsed.hostname.endsWith('.test') ||
-    !/^https?:$/.test(parsed.protocol)
+    !['http:', 'https:'].includes(parsed.protocol)
   )
     return null;
   return {

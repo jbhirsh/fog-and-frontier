@@ -38,6 +38,23 @@ describe('production', () => {
       '--production must be an http(s) URL',
     );
   });
+
+  it('takes http as well as https, and drops every trailing slash', () => {
+    expect(production({ production: 'http://localhost:3000//' })).toBe('http://localhost:3000');
+  });
+
+  it('refuses a URL with anything before its scheme, or no host', () => {
+    for (const given of ['see https://x.app', 'https:///x.app', 'https:// x.app']) {
+      expect(() => production({ production: given })).toThrow(
+        '--production must be an http(s) URL',
+      );
+    }
+  });
+
+  it('is the live site for the bare flag, given with no URL', () => {
+    expect(production({ production: true })).toBe(PRODUCTION);
+    expect(production({ production: false })).toBe(PRODUCTION);
+  });
 });
 
 describe('the setup module', () => {

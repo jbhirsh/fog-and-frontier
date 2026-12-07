@@ -20,7 +20,8 @@ import { PHOTO_CACHE, PRODUCTION, cachePhotos, describeFailed, liveSite } from '
 export function production(options: SetupContext['options']): string {
   const given = options.production;
   if (given === undefined || given === true || given === false) return PRODUCTION;
-  if (!/^https?:\/\/[^/\s]+/.test(given)) throw new Error('--production must be an http(s) URL');
+  // A scheme and the first character of a host: the rest isn't checked.
+  if (!/^https?:\/\/[^/\s]/.test(given)) throw new Error('--production must be an http(s) URL');
   return given.replace(/\/+$/, '');
 }
 

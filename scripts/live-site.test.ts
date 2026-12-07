@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -97,6 +97,8 @@ describe('liveSite', () => {
     for (const body of [
       { query: 'mutation SaveActivity { saveActivity { id } }' },
       { query: 'queryless' },
+      // A write that mentions a query further in.
+      { query: 'mutation SaveNote { saveNote(text: "a query") }' },
       {},
       null,
     ]) {
@@ -192,6 +194,8 @@ describe('pictureSource', () => {
     expect(pictureSource('http://127.0.0.1:4173/icon.png')).toBeNull();
     expect(pictureSource('data:image/png;base64,AAAA')).toBeNull();
     expect(pictureSource('not a url.png')).toBeNull();
+    expect(pictureSource('git+https://img.example/a.png')).toBeNull();
+    expect(pictureSource('ftp://img.example/a.png')).toBeNull();
   });
 
   it('leaves a .test host, which never resolves, to the stub: the visual fixtures’ photos', () => {
@@ -262,12 +266,43 @@ describe('waitForPhotos', () => {
       expect(check()).toBe(true);
       box(10, 0);
       expect(check()).toBe(true);
+      // Just touching the view's top or bottom edge is out of it.
+      box(-50);
+      expect(check()).toBe(true);
+      box(innerHeight);
+      expect(check()).toBe(true);
       // No src.
       box(10);
       img.removeAttribute('src');
       expect(check()).toBe(true);
     } finally {
       img.remove();
+    }
+  });
+
+  it('waits while any one photo in view is still loading', async () => {
+    let check: () => boolean = () => false;
+    const waitForFunction = vi.fn((fn: () => boolean) => {
+      check = fn;
+      return Promise.resolve();
+    });
+    await waitForPhotos({ waitForFunction } as unknown as Parameters<typeof waitForPhotos>[0]);
+    const photos = [true, false].map((loaded) => {
+      const img = document.createElement('img');
+      img.setAttribute('src', 'https://upload.wikimedia.org/a.jpg');
+      vi.spyOn(img, 'getBoundingClientRect').mockReturnValue({
+        top: 10,
+        bottom: 60,
+        width: 100,
+      } as DOMRect);
+      Object.defineProperty(img, 'complete', { value: loaded, configurable: true });
+      document.body.append(img);
+      return img;
+    });
+    try {
+      expect(check()).toBe(false);
+    } finally {
+      for (const img of photos) img.remove();
     }
   });
 });
@@ -392,6 +427,16 @@ describe('cachePhotos', () => {
     await handler(r2);
     expect(r2.fulfill).toHaveBeenCalledWith({ response: html });
     expect(failed.get('https://www.nps.gov/b.jpg')).toBe('not an image (text/html)');
+  });
+
+  it('fetches again a photo whose type was never written', async () => {
+    const cache = temp();
+    const { handler } = await setUp(cache);
+    writeFileSync(photoFile(cache, CDN_A), 'half');
+    const r = photoRoute(URL_A, ok('bytes', 'image/png'));
+    await handler(r);
+    expect(r.fetch).toHaveBeenCalledWith({ url: CDN_A });
+    expect(readFileSync(photoFile(cache, CDN_A), 'utf8')).toBe('bytes');
   });
 
   it('assumes a JPEG when the host doesn’t say', async () => {
