@@ -301,10 +301,8 @@ export function CuratedAdventures() {
     submittingTargetRef.current = true;
     setSubmittingTarget(true);
     try {
-      let added = 0;
-      let skipped = 0;
       for (const id of selectedForTrip) {
-        const { alreadyOnTrip, tripPast } = await addActivityToTrip(targetTrip.id, id);
+        const { tripPast } = await addActivityToTrip(targetTrip.id, id);
         if (tripPast) {
           // Trip flipped to past between the navigation and now (e.g. a
           // second tab). Drop the target so the action bar reverts to
@@ -314,15 +312,9 @@ export function CuratedAdventures() {
           setTargetTrip(null);
           return;
         }
-        if (alreadyOnTrip) skipped++;
-        else added++;
       }
-      const parts: string[] = [];
-      if (added > 0) parts.push(`Added ${added} to "${targetTrip.title}"`);
-      if (skipped > 0) parts.push(`${skipped} already on trip`);
-      // Something was selected (the button is disabled until then), so one
-      // part at least.
-      setTripAddedToast(parts.join(' · '));
+      // The trip opens at once and lists what was added, so nothing is said
+      // here: a note on this page would be gone before it could be read.
       void navigate(`/trips/${targetTrip.id}`);
     } catch (err) {
       setTripAddedToast(err instanceof Error ? err.message : 'Failed to add to trip.');

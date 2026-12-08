@@ -202,25 +202,8 @@ describe('Curated Adventures — adding to the trip the user came from', () => {
       ['trip-1', muirWoods.id],
       ['trip-1', completedHike.id],
     ]);
-    expect(path()).toBe('/trips/trip-1');
-    expect(toast()).toHaveTextContent('Added 1 to "Big Sur" · 1 already on trip');
-  });
-
-  it('says only what happened', async () => {
-    trips.addActivityToTrip.mockResolvedValue({ alreadyOnTrip: true, tripPast: false });
-    const { container } = renderPage(TARGET_ENTRY);
-    fireEvent.click(cardButton(container, muirWoods.id));
-    fireEvent.click(addButton('Add to "Big Sur"'));
-    await settled(() => expect(toast()).toHaveTextContent(/^1 already on trip$/));
-    expect(path()).toBe('/trips/trip-1');
-  });
-
-  it('says nothing when nothing was added or skipped', async () => {
-    trips.addActivityToTrip.mockResolvedValue({ alreadyOnTrip: false, tripPast: false });
-    const { container } = renderPage(TARGET_ENTRY);
-    fireEvent.click(cardButton(container, muirWoods.id));
-    fireEvent.click(addButton('Add to "Big Sur"'));
-    await settled(() => expect(toast()).toHaveTextContent(/^Added 1 to "Big Sur"$/));
+    // The trip lists what was added; this page, gone by then, says nothing.
+    expect(toast()).not.toBeInTheDocument();
   });
 
   it('shows the add in progress, and takes one press at a time', async () => {
