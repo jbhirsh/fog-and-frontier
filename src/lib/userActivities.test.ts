@@ -1,7 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createElement, type ReactNode } from 'react';
+import { renderHook, waitFor } from '@testing-library/react';
+import { ApolloProvider } from '@apollo/client/react';
 import type { Activity } from '../data/types';
 import { apolloClient } from './apolloClient';
-import { rowToActivity, saveUserActivity } from './userActivities';
+import {
+  deleteUserActivity,
+  rowToActivity,
+  saveUserActivity,
+  useUserActivities,
+} from './userActivities';
 import { toActivityRow } from '../test/render';
 
 // Boundary-mapper round-trip for the catalog Activity: GraphQL row (camelCase)
@@ -202,5 +210,160 @@ describe('rowToActivity ↔ activityToInput round-trip', () => {
     expect(inputs[1]).toHaveProperty('create', true);
     expect(inputs[1]).not.toHaveProperty('allowDuplicate');
     expect(inputs[2]).toMatchObject({ create: true, allowDuplicate: true });
+  });
+});
+
+describe('activityToInput', () => {
+  it('sends every field the activity holds, as it holds it', async () => {
+    const full: Activity = { ...richActivity, dogFriendly: true, parentId: 'park-1' };
+    let captured: Record<string, unknown> | undefined;
+    installFetch({
+      SaveActivity: (vars) => {
+        captured = (vars as { input: { activity: Record<string, unknown> } }).input.activity;
+        return jsonResponse({
+          data: {
+            saveActivity: {
+              __typename: 'SaveActivityPayload',
+              activity: { __typename: 'Activity', id: full.id },
+            },
+          },
+        });
+      },
+      Activities: () => jsonResponse({ data: { activities: [] } }),
+    });
+    await saveUserActivity(full);
+    expect({ ...captured, id: full.id }).toEqual(full);
+  });
+
+  it('sends each missing optional field as null, so a cleared value is saved', async () => {
+    const bare: Activity = {
+      id: 'bare',
+      name: 'Bare',
+      shortDescription: 'Short',
+      category: 'hiking',
+      region: 'north-bay',
+      location: { city: 'Mill Valley', coords: { lat: 37.9, lng: -122.6 } },
+      duration: 'Half Day',
+      coverImage: 'http://img',
+    };
+    let captured: Record<string, unknown> | undefined;
+    installFetch({
+      SaveActivity: (vars) => {
+        captured = (vars as { input: { activity: Record<string, unknown> } }).input.activity;
+        return jsonResponse({
+          data: {
+            saveActivity: {
+              __typename: 'SaveActivityPayload',
+              activity: { __typename: 'Activity', id: bare.id },
+            },
+          },
+        });
+      },
+      Activities: () => jsonResponse({ data: { activities: [] } }),
+    });
+    await saveUserActivity(bare);
+    const nulls = Object.keys(richActivity).filter((k) => !(k in bare));
+    for (const key of nulls) expect(captured).toHaveProperty(key, null);
+  });
+});
+
+describe('rowToActivity', () => {
+  it('reads a snapshot row with no location as an empty city at 0,0', () => {
+    const row = { ...toActivityRow(richActivity), location: null };
+    expect(rowToActivity(row).location).toEqual({ city: '', coords: { lat: 0, lng: 0 } });
+  });
+});
+
+describe('saveUserActivity', () => {
+  it('resolves only once the catalog has been read again', async () => {
+    const ops: string[] = [];
+    let answerCatalog: () => void = () => {};
+    installFetch({
+      SaveActivity: () => {
+        ops.push('SaveActivity');
+        return jsonResponse({
+          data: {
+            saveActivity: {
+              __typename: 'SaveActivityPayload',
+              activity: { __typename: 'Activity', id: richActivity.id },
+            },
+          },
+        });
+      },
+      Activities: () => {
+        ops.push('Activities');
+        return new Promise<Response>((resolve) => {
+          answerCatalog = () => resolve(jsonResponse({ data: { activities: [] } }));
+        });
+      },
+    });
+    let settled = false;
+    const saving = saveUserActivity(richActivity).then(() => {
+      settled = true;
+    });
+    await vi.waitFor(() => expect(ops).toEqual(['SaveActivity', 'Activities']));
+    expect(settled).toBe(false);
+    answerCatalog();
+    await saving;
+    expect(settled).toBe(true);
+  });
+
+  it('falls back to the activity’s own id when the server sends no data', async () => {
+    installFetch({
+      SaveActivity: () => jsonResponse({ data: null }),
+      Activities: () => jsonResponse({ data: { activities: [] } }),
+    });
+    expect(await saveUserActivity(richActivity)).toBe(richActivity.id);
+  });
+});
+
+describe('deleteUserActivity', () => {
+  it('deletes by id and resolves only once the catalog has been read again', async () => {
+    const ops: string[] = [];
+    let deleted: unknown;
+    let answerCatalog: () => void = () => {};
+    installFetch({
+      DeleteActivity: (vars) => {
+        ops.push('DeleteActivity');
+        deleted = vars;
+        return jsonResponse({
+          data: {
+            deleteActivity: { __typename: 'DeleteActivityPayload', deletedId: 'act-rich' },
+          },
+        });
+      },
+      Activities: () => {
+        ops.push('Activities');
+        return new Promise<Response>((resolve) => {
+          answerCatalog = () => resolve(jsonResponse({ data: { activities: [] } }));
+        });
+      },
+    });
+    let settled = false;
+    const deleting = deleteUserActivity('act-rich').then(() => {
+      settled = true;
+    });
+    await vi.waitFor(() => expect(ops).toEqual(['DeleteActivity', 'Activities']));
+    expect(deleted).toEqual({ input: { id: 'act-rich' } });
+    expect(settled).toBe(false);
+    answerCatalog();
+    await deleting;
+    expect(settled).toBe(true);
+  });
+});
+
+describe('useUserActivities', () => {
+  it('starts empty and loading, then lists the catalog once it lands', async () => {
+    // Nothing cached from an earlier test: this one sees the first load.
+    await apolloClient.clearStore();
+    installFetch({
+      Activities: () => jsonResponse({ data: { activities: [toActivityRow(richActivity)] } }),
+    });
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(ApolloProvider, { client: apolloClient, children });
+    const { result } = renderHook(() => useUserActivities(), { wrapper });
+    expect(result.current).toEqual({ activities: [], error: null, loading: true });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.activities).toEqual([richActivity]);
   });
 });

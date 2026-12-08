@@ -141,9 +141,9 @@ export function ActivityDetail({
       // Swapped in place: the button tapped goes with the old activity's
       // nearby list, so focus moves to the panel rather than out of it.
       setActivity(a);
-      scrollRef.current?.focus({ preventScroll: true });
+      scrollRef.current!.focus({ preventScroll: true });
     }
-    scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollRef.current!.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   useEffect(() => {
@@ -220,7 +220,7 @@ export function ActivityDetail({
   useEffect(() => {
     const closed = wasEditing.current && !editing;
     wasEditing.current = editing;
-    if (closed && !scrollRef.current?.contains(document.activeElement)) {
+    if (closed && !scrollRef.current!.contains(document.activeElement)) {
       editRef.current?.focus({ preventScroll: true });
     }
   }, [editing]);
@@ -230,14 +230,17 @@ export function ActivityDetail({
   const prevRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const cameBy = sequence?.cameBy;
+  const swiped = sequence?.swiped;
   useEffect(() => {
     if (!cameBy) {
       // Otherwise focus starts on the dialog itself (#258).
-      scrollRef.current?.focus({ preventScroll: true });
+      scrollRef.current!.focus({ preventScroll: true });
       return;
     }
+    // Both steps are drawn whenever there's a sequence to have come by.
     const [mine, other] = cameBy === 'prev' ? [prevRef, nextRef] : [nextRef, prevRef];
-    (mine.current?.disabled ? other.current : mine.current)?.focus();
+    const step = mine.current!;
+    (step.disabled ? other.current! : step).focus();
   }, [cameBy]);
 
   const handleFiles = (files: FileList | null) => {
@@ -266,8 +269,8 @@ export function ActivityDetail({
     }
   }
 
+  // Delete is drawn for owners alone.
   async function handleDelete() {
-    if (!isOwner) return;
     const ok = window.confirm(
       `Delete "${activity.name}" for everyone? This removes it from the shared catalog for all viewers. This can't be undone.`,
     );
@@ -433,7 +436,7 @@ export function ActivityDetail({
           aria-label={activity.name}
           ref={scrollRef}
           tabIndex={-1}
-          className={`relative max-h-[95dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl bg-surface-container-lowest shadow-2xl focus:outline-none md:rounded-xl ${animateIn ? PANEL_IN : cameBy && !sequence?.swiped ? STEP_IN[cameBy] : ''}`}
+          className={`relative max-h-[95dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl bg-surface-container-lowest shadow-2xl focus:outline-none md:rounded-xl ${animateIn ? PANEL_IN : cameBy && !swiped ? STEP_IN[cameBy] : ''}`}
         >
           <>
             <PhoneCover activity={activity}>

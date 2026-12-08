@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { act, render, screen, within } from '../test/render';
+import { act, fireEvent, render, screen, within } from '../test/render';
 import type { Activity } from '../data/types';
 import { muirWoods } from '../test/fixtures';
 import { ActivityDetail } from './ActivityDetail';
@@ -562,5 +562,178 @@ describe('a place’s optional parts on a phone', () => {
     expect(prev).not.toHaveClass('left-[calc(100%+16px)]');
     expect(next).toHaveClass('left-[calc(100%+16px)]');
     expect(next).not.toHaveClass('right-[calc(100%+16px)]');
+  });
+});
+
+// What the page keeps, and what it drops, as one activity gives way to
+// another without the page remounting.
+describe('a place’s page as its activity changes', () => {
+  const FALLS: Activity = { ...HIKE, id: 'test-falls', name: 'Test Falls', category: 'water' };
+  const WITH_FALLS = [...ALL, FALLS];
+
+  async function copyLink() {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { ...navigator, share: undefined, clipboard: { writeText } });
+    await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Link copied');
+  }
+
+  it('drops the last note when another activity is handed in', async () => {
+    const { rerender } = render(<ActivityDetail activity={HIKE} onClose={() => {}} />, {
+      activities: ALL,
+    });
+    await copyLink();
+    rerender(<ActivityDetail activity={TACOS} onClose={() => {}} />);
+    expect(screen.getByRole('heading', { name: 'Trailside Tacos', level: 2 })).toBeVisible();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('shows the activity handed in over one a nearby tap swapped in', async () => {
+    const { rerender } = render(<ActivityDetail activity={HIKE} onClose={() => {}} />, {
+      activities: ALL,
+    });
+    const food = screen.getByRole('region', { name: /Nearby food/ });
+    await userEvent.click(within(food).getByRole('button', { name: /Trailside Tacos/ }));
+    expect(screen.getByRole('heading', { name: 'Trailside Tacos', level: 2 })).toBeVisible();
+    rerender(<ActivityDetail activity={PARK} onClose={() => {}} />);
+    expect(screen.getByRole('heading', { name: 'Test Redwoods Park', level: 2 })).toBeVisible();
+  });
+
+  it('drops the last note when a nearby place is tapped', async () => {
+    const { onSelectNearby } = show(HIKE);
+    await copyLink();
+    const food = screen.getByRole('region', { name: /Nearby food/ });
+    await userEvent.click(within(food).getByRole('button', { name: /Trailside Tacos/ }));
+    expect(onSelectNearby).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('moves focus to the top of the page, without jumping, on a swap in place', async () => {
+    const scrollTo = vi.fn();
+    Element.prototype.scrollTo = scrollTo;
+    render(<ActivityDetail activity={HIKE} onClose={() => {}} />, { activities: ALL });
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    onTestFinished(() => focus.mockRestore());
+    const food = screen.getByRole('region', { name: /Nearby food/ });
+    await userEvent.click(within(food).getByRole('button', { name: /Trailside Tacos/ }));
+    const panel = screen.getByRole('dialog', { name: 'Trailside Tacos' });
+    expect(panel).toHaveFocus();
+    expect(focus.mock.contexts.at(-1)).toBe(panel);
+    expect(focus.mock.lastCall).toEqual([{ preventScroll: true }]);
+    expect(scrollTo).toHaveBeenLastCalledWith({
+      top: 0,
+      behavior: 'smooth',
+    });
+  });
+
+  it('opens with focus on the panel, without jumping', () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    onTestFinished(() => focus.mockRestore());
+    show(HIKE);
+    const panel = screen.getByRole('dialog', { name: 'Test Canopy Trail' });
+    expect(panel).toHaveFocus();
+    expect(focus.mock.contexts.at(-1)).toBe(panel);
+    expect(focus.mock.lastCall).toEqual([{ preventScroll: true }]);
+  });
+
+  it('follows a step that arrives without a remount onto its button', () => {
+    const sequence = { index: 1, total: 3, onPrev: () => {}, onNext: () => {} };
+    const { rerender } = render(
+      <ActivityDetail activity={HIKE} onClose={() => {}} sequence={sequence} />,
+      { activities: ALL },
+    );
+    expect(screen.getByRole('dialog', { name: 'Test Canopy Trail' })).toHaveFocus();
+    rerender(
+      <ActivityDetail
+        activity={TACOS}
+        onClose={() => {}}
+        sequence={{ ...sequence, index: 2, cameBy: 'next' }}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Next adventure' })).toHaveFocus();
+  });
+
+  it('opens with its animation unless told not to', () => {
+    const { rerender } = render(<ActivityDetail activity={HIKE} onClose={() => {}} />, {
+      activities: ALL,
+    });
+    const scrim = screen.getByRole('button', { name: 'Close activity details' });
+    expect(scrim).toHaveClass('motion-safe:animate-scrim-in');
+    expect(screen.getByRole('dialog')).toHaveClass('motion-safe:animate-sheet-in');
+    rerender(<ActivityDetail activity={HIKE} onClose={() => {}} animateIn={false} />);
+    expect(scrim).not.toHaveClass('motion-safe:animate-scrim-in');
+    expect(screen.getByRole('dialog')).not.toHaveClass('motion-safe:animate-sheet-in');
+  });
+
+  it('names the park of the activity handed in, not the first one’s', () => {
+    const { rerender } = render(<ActivityDetail activity={HIKE} onClose={() => {}} />, {
+      activities: ALL,
+    });
+    expect(screen.getByRole('button', { name: 'Test Redwoods Park' })).toBeInTheDocument();
+    rerender(<ActivityDetail activity={TACOS} onClose={() => {}} />);
+    expect(screen.queryByRole('button', { name: 'Test Redwoods Park' })).not.toBeInTheDocument();
+  });
+
+  it('lists the hikes and stops of the activity handed in, not the first one’s', () => {
+    const { rerender } = render(<ActivityDetail activity={PARK} onClose={() => {}} />, {
+      activities: ALL,
+    });
+    expect(screen.getByRole('region', { name: 'Hikes & stops here' })).toBeInTheDocument();
+    rerender(<ActivityDetail activity={TACOS} onClose={() => {}} />);
+    expect(screen.queryByRole('region', { name: 'Hikes & stops here' })).not.toBeInTheDocument();
+  });
+
+  it('lists the park’s others for the activity handed in, leaving it out', () => {
+    const { rerender } = render(<ActivityDetail activity={HIKE} onClose={() => {}} />, {
+      activities: WITH_FALLS,
+    });
+    const also = () => screen.getByRole('region', { name: 'Also in Test Redwoods Park' });
+    expect(
+      within(also())
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual([expect.stringMatching(/^Test Falls/)]);
+    rerender(<ActivityDetail activity={FALLS} onClose={() => {}} />);
+    expect(
+      within(also())
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual([expect.stringMatching(/^Test Canopy Trail/)]);
+  });
+});
+
+describe('a swipe on a place’s page', () => {
+  beforeEach(() => {
+    // Reduced motion: a committed swipe acts at once, with no slide to wait out.
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === PHONE_QUERY || query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+  });
+
+  function swipeLeft(target: Element) {
+    const at = (x: number) => ({ touches: [{ clientX: x, clientY: 100 }] });
+    fireEvent.touchStart(target, at(300));
+    for (const x of [250, 200, 100]) fireEvent.touchMove(target, at(x));
+    fireEvent.touchEnd(target, { touches: [], changedTouches: [{ clientX: 100, clientY: 100 }] });
+  }
+
+  it('steps to the next place', () => {
+    const onNext = vi.fn();
+    show(HIKE, { sequence: { index: 1, total: 3, onNext } });
+    swipeLeft(screen.getByRole('dialog', { name: 'Test Canopy Trail' }));
+    expect(onNext).toHaveBeenCalledWith('swipe');
+  });
+
+  it('doesn’t step while the trip picker is open', async () => {
+    ownerState.email = 'friend@example.com';
+    const onNext = vi.fn();
+    show(HIKE, { sequence: { index: 1, total: 3, onNext } });
+    const page = screen.getByRole('dialog', { name: 'Test Canopy Trail' });
+    await userEvent.click(screen.getByRole('button', { name: 'Trip' }));
+    swipeLeft(page);
+    expect(onNext).not.toHaveBeenCalled();
   });
 });

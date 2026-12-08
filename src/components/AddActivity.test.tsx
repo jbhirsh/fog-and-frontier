@@ -558,6 +558,12 @@ describe('AddActivity — a trail’s numbers from its search (#6)', () => {
     expect(lookupSpy).toHaveBeenCalledWith(PICK.url);
   });
 
+  it('looks them up when the pick’s page gave no distance, over Gemini’s guess', async () => {
+    await draft({ ...generated, allTrailsOptions: [{ ...PICK, miles: undefined }] });
+    expect(await saved()).toMatchObject({ allTrailsRating: 4.1, hikeDistanceMiles: 7 });
+    expect(lookupSpy).toHaveBeenCalledWith(PICK.url);
+  });
+
   it('keeps Gemini’s numbers where the pick has none, for the lookup to replace', async () => {
     await draft({
       ...generated,
@@ -2324,6 +2330,18 @@ describe('AddActivity — the pin’s map', () => {
     dropPin(37.6, -122.4 + 1e-7);
     expect(mapView.setView).toHaveBeenCalledTimes(3);
     expect(mapView.setView).toHaveBeenLastCalledWith([37.6, -122.4 + 1e-7], 11);
+  });
+
+  it.each([
+    ['north', 0, 10.5, 1e-6, 10.5],
+    ['east', 45.5, 0, 45.5, 1e-6],
+  ])('follows the pin a whole millionth of a degree %s', (_, lat, lng, toLat, toLng) => {
+    mapView.center = { lat: 60, lng: 60 };
+    open(at(lat, lng));
+    expect(mapView.setView).toHaveBeenCalledTimes(1);
+    dropPin(toLat, toLng);
+    expect(mapView.setView).toHaveBeenCalledTimes(2);
+    expect(mapView.setView).toHaveBeenLastCalledWith([toLat, toLng], 11);
   });
 
   it('moves the pin where it’s dragged to, and saves it there', async () => {
