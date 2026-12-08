@@ -628,13 +628,22 @@ function FormStep({
   onCancel: () => void;
   suggest: boolean;
 }) {
-  // Generate is gone once the drafts are used up; focus goes to what
-  // replaced it, which reads out why.
+  // The form comes back after a draft (failed, or left with Back), and the
+  // button pressed went with it, so focus must land here rather than fall to
+  // the page under the dialog. Generate is gone once the drafts are used up:
+  // focus goes to what replaced it, which reads out why. After any other
+  // failure Generate takes it, reading out the error, to try again; back from
+  // the review, the title. (On first opening, the dialog focuses the title.)
   const byHand = useRef<HTMLButtonElement>(null);
+  const generateButton = useRef<HTMLButtonElement>(null);
   const usedId = useId();
+  const errorId = useId();
+  const failed = useRef(error !== null);
   useEffect(() => {
     if (draftsUsed) byHand.current!.focus();
-  }, [draftsUsed]);
+    else if (failed.current) generateButton.current!.focus();
+    else titleInputRef.current!.focus();
+  }, [draftsUsed, titleInputRef]);
   return (
     <form
       onSubmit={(e) => {
@@ -683,7 +692,11 @@ function FormStep({
         </p>
       )}
 
-      {error && <div className="font-body-md text-error">{error}</div>}
+      {error && (
+        <div id={errorId} className="font-body-md text-error">
+          {error}
+        </div>
+      )}
 
       <div className="flex justify-end gap-sm pt-sm">
         <button
@@ -704,7 +717,9 @@ function FormStep({
           </button>
         ) : (
           <button
+            ref={generateButton}
             type="submit"
+            aria-describedby={error ? errorId : undefined}
             className="flex items-center gap-xs rounded-full bg-primary px-md py-sm font-body-md text-on-primary transition-opacity hover:opacity-90"
           >
             <Icon name="auto_awesome" className="text-icon-md" />
