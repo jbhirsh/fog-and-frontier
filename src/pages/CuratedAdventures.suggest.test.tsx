@@ -91,6 +91,22 @@ describe('Curated Adventures — add or suggest (#73)', () => {
     expect(screen.getByRole('dialog', { name: 'Suggest activity' })).toBeInTheDocument();
   });
 
+  it('puts the suggest dialog away once its account is signed out', async () => {
+    const { rerender } = renderAs(SIGNED_IN);
+    await userEvent.click(screen.getByRole('button', { name: /Suggest activity/ }));
+    expect(screen.getByRole('dialog', { name: 'Suggest activity' })).toBeInTheDocument();
+
+    // Signed out in another tab: the session refetches as this one regains focus.
+    rerender(
+      <AuthCtx.Provider value={SIGNED_OUT}>
+        <MemoryRouter>
+          <CuratedAdventures />
+        </MemoryRouter>
+      </AuthCtx.Provider>,
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('offers "Add activity" to an owner whose email is not known yet', () => {
     // The visual specs force the owner flag alone.
     (window as ForceOwner).__TEST_FORCE_OWNER__ = true;

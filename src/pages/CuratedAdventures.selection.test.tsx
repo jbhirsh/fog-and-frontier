@@ -312,6 +312,25 @@ describe('Curated Adventures — the trip dialog and the per-card control', () =
     expect(screen.getByText('2 selected')).toBeInTheDocument();
   });
 
+  it('puts the dialog away once its account is signed out', () => {
+    const { container, rerender } = renderPage();
+    fireEvent.click(addButton(/Select for trip/));
+    fireEvent.click(cardButton(container, muirWoods.id));
+    fireEvent.click(addButton('Add to trip'));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    // Signed out in another tab: the session refetches as this one regains focus.
+    rerender(
+      <AuthCtx.Provider value={{ ...SIGNED_IN, email: null }}>
+        <MemoryRouter>
+          <CuratedAdventures />
+          <RouteStateProbe />
+        </MemoryRouter>
+      </AuthCtx.Provider>,
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('reports what the dialog added and ends the selection', () => {
     const { container } = renderPage();
     fireEvent.click(addButton(/Select for trip/));
