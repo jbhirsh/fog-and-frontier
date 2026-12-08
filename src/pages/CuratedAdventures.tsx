@@ -237,6 +237,10 @@ export function CuratedAdventures() {
   const [selectionMode, setSelectionMode] = useState(acceptTarget);
   const [selectedForTrip, setSelectedForTrip] = useState<Set<string>>(() => new Set());
   const [tripDialogOpen, setTripDialogOpen] = useState(false);
+  // Signed out with the dialog up (in another tab, the session refetched as
+  // this one regains focus): a signed-out visitor sees neither Add nor
+  // Suggest (#73), so the dialog doesn't stay either.
+  if (adding && !isOwner && !isSignedIn) setAdding(false);
   const [tripAddedToast, setTripAddedToast] = useState<string | null>(null);
   const [targetTrip, setTargetTrip] = useState<TargetTrip | null>(
     acceptTarget ? initialTarget : null,
@@ -245,12 +249,14 @@ export function CuratedAdventures() {
   // changes. The session loads after the first render, so a trip
   // target that arrived with location.state (a reload keeps it) is applied
   // once the user is known; signing out drops any selection, whose
-  // "Cancel select" toggle is hidden from signed-out visitors.
+  // "Cancel select" toggle is hidden from signed-out visitors, and the trip
+  // dialog that was adding it.
   const [prevSignedIn, setPrevSignedIn] = useState(isSignedIn);
   if (prevSignedIn !== isSignedIn) {
     setPrevSignedIn(isSignedIn);
     setSelectionMode(acceptTarget);
     setSelectedForTrip(new Set());
+    setTripDialogOpen(false);
     setTargetTrip(acceptTarget ? initialTarget : null);
   }
   const [submittingTarget, setSubmittingTarget] = useState(false);
