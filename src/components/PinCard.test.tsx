@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StrictMode } from 'react';
 import { fireEvent, render, screen } from '../test/render';
 import userEvent from '@testing-library/user-event';
@@ -11,6 +11,10 @@ function renderCard(activity = muirWoods) {
   render(<PinCard activity={activity} onDetails={onDetails} onClose={onClose} />);
   return { onDetails, onClose };
 }
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('PinCard (#291)', () => {
   it('names the place, what it is, how long and where', () => {
@@ -161,5 +165,50 @@ describe('PinCard (#291)', () => {
     unmount();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe('PinCard’s focus and keys', () => {
+  it('moves focus without scrolling the page, in and back out', async () => {
+    const pin = document.createElement('button');
+    document.body.append(pin);
+    pin.focus();
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    const { unmount } = render(
+      <PinCard activity={muirWoods} onDetails={() => {}} onClose={() => {}} />,
+    );
+    const heading = screen.getByRole('heading', { name: 'Test Muir Woods' });
+    expect(focus.mock.contexts).toEqual([heading]);
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+    await userEvent.click(screen.getByRole('button', { name: 'See details' }));
+    expect(focus.mock.contexts.at(-1)).toBe(pin);
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+    pin.focus();
+    heading.focus();
+    focus.mockClear();
+    unmount();
+    expect(focus.mock.contexts).toEqual([pin]);
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+    pin.remove();
+  });
+
+  it('keeps its heading out of the tab order, focusable only from code', () => {
+    renderCard();
+    expect(screen.getByRole('heading', { name: 'Test Muir Woods' })).toHaveAttribute(
+      'tabindex',
+      '-1',
+    );
+  });
+
+  it('closes on Escape through the latest onClose it was given', () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const { rerender } = render(
+      <PinCard activity={muirWoods} onDetails={() => {}} onClose={first} />,
+    );
+    rerender(<PinCard activity={muirWoods} onDetails={() => {}} onClose={second} />);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
   });
 });

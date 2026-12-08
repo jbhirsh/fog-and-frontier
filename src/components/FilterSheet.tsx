@@ -253,11 +253,12 @@ export function FilterSheet({
     onClose,
     enabled: true,
     reduceMotion,
-    atTop: () => (bodyRef.current?.scrollTop ?? 0) <= 0,
+    // Asked only during a touch on the sheet, so its list is rendered.
+    atTop: () => bodyRef.current!.scrollTop <= 0,
   });
 
   useEffect(() => {
-    dialogRef.current?.focus({ preventScroll: true });
+    dialogRef.current!.focus({ preventScroll: true });
   }, []);
   // Focus follows the page: a list's back button, or the row it came from.
   useEffect(() => {
@@ -380,7 +381,8 @@ export function FilterSheet({
             even
             options={COST_OPTIONS}
             value={values.maxCost}
-            optionLabel={(c) => (c === 'Any' ? 'Any' : c === 'free' ? 'Free' : c)}
+            // Any and the $ signs read as they are.
+            optionLabel={(c) => (c === 'free' ? 'Free' : c)}
             onChange={(maxCost) => onChange({ maxCost })}
           />
         </Section>

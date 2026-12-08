@@ -295,6 +295,21 @@ describe('Curated Adventures — adding to the trip the user came from', () => {
   });
 });
 
+describe('Curated Adventures — trying an add again', () => {
+  it('takes a second press once a failed add is over', async () => {
+    trips.addActivityToTrip
+      .mockRejectedValueOnce(new Error('Network down'))
+      .mockResolvedValueOnce({ alreadyOnTrip: false, tripPast: false });
+    const { container } = renderPage(TARGET_ENTRY);
+    fireEvent.click(cardButton(container, muirWoods.id));
+    fireEvent.click(addButton('Add to "Big Sur"'));
+    await settled(() => expect(toast()).toHaveTextContent('Network down'));
+    fireEvent.click(addButton('Add to "Big Sur"'));
+    await settled(() => expect(path()).toBe('/trips/trip-1'));
+    expect(trips.addActivityToTrip).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('Curated Adventures — the trip dialog and the per-card control', () => {
   it('opens the dialog with the selection, and closes it', () => {
     const { container } = renderPage('/', [muirWoods, completedHike]);

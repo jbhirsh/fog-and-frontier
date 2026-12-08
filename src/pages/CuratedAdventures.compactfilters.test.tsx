@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '../test/render';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { MemoryRouter, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { AuthCtx, type AuthState } from '../lib/authShim';
 import type { Activity } from '../data/types';
 import { completedHike, dogFriendlyTidepools, muirWoods } from '../test/fixtures';
@@ -152,5 +152,48 @@ describe('Curated Adventures — the phone’s Filters sheet', () => {
     );
     expect(shown()).toEqual(['Test Tide Pools']);
     expect(screen.getByRole('button', { name: 'Remove filter: Within 50 mi' })).toBeInTheDocument();
+  });
+});
+
+describe('Curated Adventures — filters held outside the URL', () => {
+  function Where() {
+    const navigate = useNavigate();
+    return (
+      <>
+        <output data-testid="navigation">{useNavigationType()}</output>
+        {/* The header's search box, which writes ?q= from outside the page. */}
+        <button type="button" onClick={() => void navigate('/?q=tide', { replace: true })}>
+          search for tide
+        </button>
+      </>
+    );
+  }
+
+  function renderWithWhere() {
+    return render(
+      <AuthCtx.Provider value={SIGNED_OUT}>
+        <MemoryRouter initialEntries={['/']}>
+          <CuratedAdventures />
+          <Where />
+        </MemoryRouter>
+      </AuthCtx.Provider>,
+      { activities: ACTIVITIES },
+    );
+  }
+
+  it('leaves the router alone for a filter it doesn’t write there', async () => {
+    renderWithWhere();
+    const sheet = await openSheet();
+    await userEvent.click(sheet.getByRole('switch', { name: 'Dogs welcome' }));
+    expect(shown()).toEqual(['Test Completed Hike', 'Test Tide Pools']);
+    // Still the first entry, never replaced.
+    expect(screen.getByTestId('navigation')).toHaveTextContent('POP');
+  });
+
+  it('follows a search the header writes once the page is up', async () => {
+    renderWithWhere();
+    expect(shown()).toHaveLength(3);
+    await userEvent.click(screen.getByRole('button', { name: 'search for tide' }));
+    expect(shown()).toEqual(['Test Tide Pools']);
   });
 });

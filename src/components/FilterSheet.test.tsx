@@ -456,3 +456,66 @@ describe('FilterSheet', () => {
     });
   });
 });
+
+describe('FilterSheet’s rarer choices', () => {
+  it('leaves More unfilled for a main tile’s category', () => {
+    renderSheet({ values: { ...NO_FILTERS, category: 'hiking' } });
+    const more = group('What').getByRole('button', { name: 'More' });
+    expect(more).not.toHaveClass('bg-primary');
+    expect(more).toHaveClass('bg-surface-container-low');
+  });
+
+  it('presses only the rest’s tile in force', () => {
+    renderSheet({ values: { ...NO_FILTERS, category: 'other' } });
+    expect(screen.getByRole('button', { name: 'Other' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Climbing' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
+  it('names any cost Any, free Free, and the rest by their signs', () => {
+    renderSheet();
+    const names = group('How much')
+      .getAllByRole('button')
+      .map((b) => b.textContent);
+    expect(names[0]).toBe('Any');
+    expect(names[1]).toBe('Free');
+    expect(names.slice(2).every((n) => /^\$+$/.test(n ?? ''))).toBe(true);
+  });
+
+  it('says Any on the Park type row while no type is chosen', () => {
+    renderSheet();
+    expect(screen.getByRole('button', { name: /^Park type/ })).toHaveTextContent(/^Park typeAny$/);
+  });
+
+  it('presses and ticks only the park type in force, Any named in a word', async () => {
+    renderSheet({ values: { ...NO_FILTERS, parkType: 'state' } });
+    await userEvent.click(screen.getByRole('button', { name: /^Park type/ }));
+    const types = within(screen.getByRole('group', { name: 'Park type' }));
+    const any = types.getByRole('button', { name: 'Any' });
+    expect(any).toHaveAttribute('aria-pressed', 'false');
+    expect(any.querySelector('[data-icon="check"]')).toBeNull();
+    const state = types.getByRole('button', { name: 'State park' });
+    expect(state.querySelector('[data-icon="check"]')).not.toBeNull();
+    expect(types.getAllByRole('button').filter((b) => b.querySelector('[data-icon]'))).toEqual([
+      state,
+    ]);
+  });
+
+  it('keeps focus on itself as it opens, with Added by to offer', () => {
+    renderSheet({ contributorOptions: ['a@example.com'] });
+    expect(screen.getByRole('dialog', { name: 'Filters' })).toHaveFocus();
+  });
+
+  it('moves focus back to the row a list came from without scrolling the page', async () => {
+    renderSheet({ contributorOptions: ['a@example.com'] });
+    await userEvent.click(screen.getByRole('button', { name: /^Added by/ }));
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    await userEvent.click(screen.getByRole('button', { name: 'Back to filters' }));
+    const row = screen.getByRole('button', { name: /^Added by/ });
+    expect(row).toHaveFocus();
+    expect(focus.mock.contexts.at(-1)).toBe(row);
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+  });
+});

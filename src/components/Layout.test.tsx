@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createPortal } from 'react-dom';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { Layout } from './Layout';
 import { useHeaderSlot } from '../lib/headerSlot';
 
@@ -204,5 +204,86 @@ describe('Layout', () => {
     expect(box).toHaveValue('beach');
     await userEvent.type(box, '{Enter}');
     expect(box).not.toHaveFocus();
+  });
+});
+
+describe('Layout’s search box and nav', () => {
+  beforeEach(() => {
+    ownerState.isOwner = true;
+  });
+
+  // Where the router is, and how it got there.
+  function Where() {
+    const { search } = useLocation();
+    return (
+      <output data-testid="where">
+        {search}|{useNavigationType()}
+      </output>
+    );
+  }
+
+  function renderWithWhere(path: string) {
+    return render(
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="*" element={<Where />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+  }
+
+  it('writes the search into ?q= in place, and drops it once the box is emptied', async () => {
+    renderWithWhere('/?view=list');
+    const box = screen.getByRole('textbox', { name: 'Search adventures' });
+    await userEvent.type(box, 'ab');
+    // Replaced, not pushed: Back doesn't step through each letter.
+    expect(screen.getByTestId('where')).toHaveTextContent('?view=list&q=ab|REPLACE');
+    await userEvent.clear(box);
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\?view=list\|REPLACE$/);
+  });
+
+  it('keeps the search on the page rather than submitting the form', () => {
+    renderAt('/');
+    // dispatchEvent returns false when the handler cancelled the submit.
+    expect(fireEvent.submit(screen.getByRole('search'))).toBe(false);
+  });
+
+  it('sizes the search button’s arrow to the button', () => {
+    renderAt('/');
+    const arrow = screen
+      .getByRole('button', { name: 'Search' })
+      .querySelector('[data-icon="arrow_forward"]');
+    expect(arrow).toHaveStyle({ fontSize: '20px' });
+  });
+
+  it('marks the active link with weight and an underline, the others with neither', () => {
+    renderAt('/trips');
+    const trips = header().getByRole('link', { name: 'Trips' });
+    expect(trips).toHaveClass('text-secondary', 'font-semibold', 'underline');
+    const curated = header().getByRole('link', { name: 'Curated' });
+    expect(curated).toHaveClass('text-on-surface-variant', 'font-medium');
+    expect(curated).not.toHaveClass('underline');
+  });
+
+  it('puts a hidden bar between the nav’s links', () => {
+    renderAt('/');
+    const nav = header().getByRole('navigation');
+    // Curated | Explore | Trips, the bars kept from screen readers.
+    expect(nav).toHaveTextContent('Curated|Explore|Trips');
+    const bars = Array.from(nav.querySelectorAll('[aria-hidden="true"]'));
+    expect(bars.map((b) => b.textContent)).toEqual(['|', '|']);
+  });
+
+  it('collapses the header only on the catalog’s map, not another page’s ?view=map', () => {
+    renderAt('/trips?view=map');
+    expect(header().getByRole('navigation')).toHaveClass('hidden', 'md:flex');
+    expect(header().getByRole('navigation')).not.toHaveClass('lg:flex');
+  });
+
+  it('shows no sign-in in a build that has none', () => {
+    renderAt('/');
+    expect(screen.queryByRole('button', { name: /sign in/i })).not.toBeInTheDocument();
   });
 });
