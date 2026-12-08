@@ -225,6 +225,19 @@ describe('a place’s page on a phone (#293)', () => {
     expect(onNext).toHaveBeenCalledOnce();
   });
 
+  it('puts the trip picker away once its account is signed out', async () => {
+    // Signed out in another tab, the session refetch lands here with the
+    // picker up: a signed-out visitor sees no trip action (#112).
+    ownerState.email = 'friend@example.com';
+    const ui = <ActivityDetail activity={HIKE} onClose={() => {}} />;
+    const { rerender } = render(ui, { activities: ALL });
+    await userEvent.click(screen.getByRole('button', { name: 'Trip' }));
+    expect(screen.getByRole('dialog', { name: 'Add to trip' })).toBeInTheDocument();
+    ownerState.email = null;
+    rerender(<ActivityDetail activity={HIKE} onClose={() => {}} />);
+    expect(screen.queryByRole('dialog', { name: 'Add to trip' })).not.toBeInTheDocument();
+  });
+
   it('adds it to a trip over the page, and says where it went', async () => {
     ownerState.email = 'friend@example.com';
     const { onClose } = show(HIKE);

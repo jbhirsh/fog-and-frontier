@@ -849,6 +849,25 @@ describe('ActivityDetail', () => {
       });
       expect(screen.getByRole('heading', { name: muirWoods.name })).toBeInTheDocument();
     });
+
+    it('puts the edit form away once its owner is signed out, and keeps it away', async () => {
+      // Signed out in another tab, the session refetch lands here with the
+      // form up: a non-owner sees no owner write (#67).
+      const { rerender } = render(<ActivityDetail activity={muirWoods} onClose={() => {}} />);
+      await userEvent.click(screen.getByRole('button', { name: /edit activity/i }));
+      await screen.findByTestId('add-activity-modal');
+      ownerState.isOwner = false;
+      rerender(<ActivityDetail activity={muirWoods} onClose={() => {}} />);
+      expect(screen.queryByTestId('add-activity-modal')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /edit activity/i })).not.toBeInTheDocument();
+      // Edit went with it: the detail keeps focus, not the page under it.
+      expect(screen.getByRole('dialog', { name: muirWoods.name })).toHaveFocus();
+      // Signed back in, the form doesn't spring back unasked.
+      ownerState.isOwner = true;
+      rerender(<ActivityDetail activity={muirWoods} onClose={() => {}} />);
+      expect(screen.queryByTestId('add-activity-modal')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /edit activity/i })).toBeInTheDocument();
+    });
   });
 });
 
