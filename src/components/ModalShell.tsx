@@ -25,7 +25,7 @@ export function ModalShell({
   useFocusTrap(dialog);
   useReturnFocus();
   useEffect(() => {
-    dialog.current?.focus({ preventScroll: true });
+    dialog.current!.focus({ preventScroll: true });
   }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AuthCtx, type AuthState } from '../lib/authShim';
 import { AccountMenu } from './AccountMenu';
 
@@ -45,9 +45,31 @@ function Where() {
   return <span data-testid="at">{pathname + search}</span>;
 }
 
-function show(auth: AuthState = JESS, at = '/trips') {
-  return render(
-    <MemoryRouter initialEntries={[at]}>
+// Every place the router has been, by its key, and a way back and on.
+let visited: string[] = [];
+function Travel() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  if (visited.at(-1) !== location.key) visited.push(location.key);
+  return (
+    <>
+      <button type="button" onClick={() => void navigate(-1)}>
+        Go back
+      </button>
+      <button
+        type="button"
+        onClick={() => void navigate('/map?account=linked&provider=google#top')}
+      >
+        Come back from Google
+      </button>
+    </>
+  );
+}
+
+function tree(auth: AuthState = JESS, at: string | string[] = '/trips', travel = false) {
+  const entries = typeof at === 'string' ? [at] : at;
+  return (
+    <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
       <AuthCtx.Provider value={auth}>
         <header>
           <Routes>
@@ -55,14 +77,20 @@ function show(auth: AuthState = JESS, at = '/trips') {
           </Routes>
         </header>
         <Where />
+        {travel && <Travel />}
       </AuthCtx.Provider>
-    </MemoryRouter>,
+    </MemoryRouter>
   );
+}
+
+function show(auth: AuthState = JESS, at: string | string[] = '/trips', travel = false) {
+  return render(tree(auth, at, travel));
 }
 
 const open = () => fireEvent.click(screen.getByRole('button', { name: /Your account/ }));
 
 beforeEach(() => {
+  visited = [];
   (window as PasskeyWindow).PublicKeyCredential = function PublicKeyCredential() {};
   client.addPasskey.mockResolvedValue({ data: {}, error: null });
   client.deletePasskey.mockResolvedValue({ data: { status: true }, error: null });
@@ -129,6 +157,29 @@ describe('AccountMenu', () => {
       );
       expect(screen.getByRole('alert')).toHaveTextContent('already has its own account here');
       await waitFor(() => expect(screen.getByTestId('at')).toHaveTextContent(/^\/trips$/));
+    });
+
+    it('tidies the address once, in place of the marked one', async () => {
+      show(JESS, ['/before', '/trips?account=linked&provider=apple'], true);
+      await waitFor(() => expect(screen.getByTestId('at')).toHaveTextContent(/^\/trips$/));
+      // One visit for the marked address, one for the tidied: no more.
+      await screen.findByRole('dialog');
+      expect(visited).toHaveLength(2);
+      // Back goes to the page before, not to the marks again.
+      fireEvent.click(screen.getByRole('button', { name: 'Go back' }));
+      expect(screen.getByTestId('at')).toHaveTextContent(/^\/before$/);
+    });
+
+    it('tidies the marks of another connection coming back while it’s open', async () => {
+      show(JESS, '/trips?account=linked&provider=apple', true);
+      await waitFor(() => expect(screen.getByTestId('at')).toHaveTextContent(/^\/trips$/));
+      fireEvent.click(screen.getByRole('button', { name: 'Come back from Google' }));
+      await waitFor(() => expect(screen.getByTestId('at')).toHaveTextContent(/^\/map$/));
+    });
+
+    it('leaves an ordinary visit’s address alone, an error of its own included', () => {
+      show(JESS, '/trips?view=map&error=other');
+      expect(screen.getByTestId('at')).toHaveTextContent(/^\/trips\?view=map&error=other$/);
     });
 
     it('stays closed on an ordinary visit', () => {
@@ -369,6 +420,51 @@ describe('AccountMenu', () => {
       fireEvent.click(screen.getByRole('button', { name: /^Remove iPhone/ }));
       fireEvent.click(screen.getByRole('button', { name: 'Yes, remove iPhone' }));
       await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+    });
+
+    it('copes with the list emptying while a removal fails', async () => {
+      let done: (result: unknown) => void = () => {};
+      const removal = new Promise((resolve) => (done = resolve));
+      client.deletePasskey.mockReturnValue(removal);
+      show();
+      open();
+      fireEvent.click(screen.getByRole('button', { name: /^Remove iPhone/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Yes, remove iPhone' }));
+      // Removed elsewhere meanwhile, as the list's reload says.
+      client.list = { data: [], isPending: false, error: null };
+      await act(async () => {
+        done({ data: null, error: { message: 'nope' } });
+        await removal;
+      });
+      expect(screen.getByRole('region', { name: 'Passkeys' })).toHaveTextContent(
+        'No passkeys yet.',
+      );
+    });
+
+    it('copes with the list emptying before the last one’s removal comes back', async () => {
+      let done: (result: unknown) => void = () => {};
+      const removal = new Promise((resolve) => (done = resolve));
+      client.deletePasskey.mockReturnValue(removal);
+      client.list = { data: [IPHONE], isPending: false, error: null };
+      const { rerender } = show();
+      open();
+      fireEvent.click(screen.getByRole('button', { name: /^Remove iPhone/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Yes, remove iPhone' }));
+      client.list = { data: [], isPending: false, error: null };
+      rerender(tree());
+      expect(screen.getByRole('region', { name: 'Passkeys' })).toHaveTextContent(
+        'No passkeys yet.',
+      );
+      await act(async () => {
+        done({ data: { status: true }, error: null });
+        await removal;
+      });
+      // A reload that still has it, from before the removal, leaves it out.
+      client.list = { data: [IPHONE], isPending: false, error: null };
+      rerender(tree());
+      expect(screen.getByRole('region', { name: 'Passkeys' })).toHaveTextContent(
+        'No passkeys yet.',
+      );
     });
 
     it('offers no Add where the browser has no passkeys', () => {

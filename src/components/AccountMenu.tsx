@@ -33,11 +33,12 @@ function PasskeyList() {
   const [failed, setFailed] = useState(false);
   // The button to give focus to once a row's buttons change under it.
   const list = useRef<HTMLUListElement>(null);
-  const focusNext = useRef<string | null>(null);
+  // Its selector, or '' for none.
+  const focusNext = useRef('');
   useEffect(() => {
     if (!focusNext.current) return;
     list.current?.querySelector<HTMLButtonElement>(focusNext.current)?.focus();
-    focusNext.current = null;
+    focusNext.current = '';
   });
 
   function ask(id: string) {
@@ -73,7 +74,8 @@ function PasskeyList() {
     const at = passkeys.findIndex((passkey) => passkey.id === id);
     const neighbour = passkeys[at + 1] ?? passkeys[at - 1];
     if (neighbour) focusNext.current = `[data-remove="${neighbour.id}"]`;
-    else list.current?.closest<HTMLElement>('[role="dialog"]')?.focus();
+    // The list is always in the account dialog.
+    else list.current?.closest<HTMLElement>('[role="dialog"]')!.focus();
     setRemoved((now) => new Set(now).add(id));
   }
 

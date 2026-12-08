@@ -42,10 +42,13 @@ function isFutureOrToday(e: DiscoverEvent, today: string): boolean {
   return end >= today;
 }
 
-const RANGE_VALUES: readonly string[] = ['today', 'tomorrow', 'weekend', 'week'];
+const RANGE_VALUES: readonly unknown[] = ['today', 'tomorrow', 'weekend', 'week'];
 
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return !!v && typeof v === 'object' && !Array.isArray(v);
+// The cache is parsed JSON, where reading a field of any value but null
+// never throws, and gives something the checks below refuse unless the
+// value is the cache's own object: null is the one value they can't look into.
+function hasFields(v: unknown): v is Record<string, unknown> {
+  return v !== null;
 }
 
 function isOptionalString(v: unknown): boolean {
@@ -54,7 +57,7 @@ function isOptionalString(v: unknown): boolean {
 
 function isDiscoverEvent(v: unknown): v is DiscoverEvent {
   return (
-    isRecord(v) &&
+    hasFields(v) &&
     typeof v.name === 'string' &&
     typeof v.dateText === 'string' &&
     isOptionalString(v.startDate) &&
@@ -66,7 +69,7 @@ function isDiscoverEvent(v: unknown): v is DiscoverEvent {
 }
 
 function isDiscoverSource(v: unknown): v is DiscoverSource {
-  return isRecord(v) && typeof v.uri === 'string' && typeof v.title === 'string';
+  return hasFields(v) && typeof v.uri === 'string' && typeof v.title === 'string';
 }
 
 // The cache is whatever this browser kept, possibly from an older build, and
@@ -75,10 +78,8 @@ function isDiscoverSource(v: unknown): v is DiscoverSource {
 // reads as none.
 function isCacheShape(v: unknown): v is CacheShape {
   return (
-    isRecord(v) &&
-    typeof v.range === 'string' &&
+    hasFields(v) &&
     RANGE_VALUES.includes(v.range) &&
-    typeof v.at === 'number' &&
     Number.isFinite(v.at) &&
     Array.isArray(v.events) &&
     v.events.every(isDiscoverEvent) &&
@@ -88,14 +89,15 @@ function isCacheShape(v: unknown): v is CacheShape {
 }
 
 function readCache(): CacheShape | null {
+  let parsed: unknown = null;
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    if (isCacheShape(parsed)) return parsed;
+    parsed = JSON.parse(raw);
   } catch {
     /* unreadable or not JSON: drop it below */
   }
+  if (isCacheShape(parsed)) return parsed;
   try {
     localStorage.removeItem(CACHE_KEY);
   } catch {
@@ -146,8 +148,11 @@ export function Explore() {
   const [range, setRange] = useState<Range>(initial?.range ?? 'weekend');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [events, setEvents] = useState<DiscoverEvent[] | null>(initial?.events ?? null);
-  const [sources, setSources] = useState<DiscoverSource[]>(initial?.sources ?? []);
+  // The events found and the sources searched for them, or none yet.
+  const [results, setResults] = useState<{
+    events: DiscoverEvent[];
+    sources: DiscoverSource[];
+  } | null>(initial);
   const [lastFetched, setLastFetched] = useState<{ range: Range; at: number } | null>(
     initial?.lastFetched ?? null,
   );
@@ -193,8 +198,7 @@ export function Explore() {
         title: s.title ?? '',
       }));
       const at = Date.now();
-      setEvents(evs);
-      setSources(srcs);
+      setResults({ events: evs, sources: srcs });
       setLastFetched({ range, at });
       writeCache({ range, at, events: evs, sources: srcs });
     } catch (e) {
@@ -240,14 +244,14 @@ export function Explore() {
                 className="inline-flex items-center gap-xs rounded-full bg-primary px-lg py-sm font-body-lg text-on-primary shadow-md transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Icon name="auto_awesome" />
-                {loading ? 'Searching…' : events ? 'Refresh' : 'Discover events'}
+                {loading ? 'Searching…' : results ? 'Refresh' : 'Discover events'}
               </button>
             </div>
           )}
           {lastFetched && !loading && (
             <p className="pt-xs font-body-sm text-on-surface-variant">
               Last refreshed {timeAgo(lastFetched.at)} for{' '}
-              {RANGES.find((r) => r.value === lastFetched.range)?.label}
+              {RANGES.find((r) => r.value === lastFetched.range)!.label}
             </p>
           )}
         </div>
@@ -256,26 +260,26 @@ export function Explore() {
       <section className="mx-auto max-w-screen-2xl py-md px-margin md:py-xl">
         {loading && <LoadingState />}
         {!loading && error && <ErrorState message={error} onRetry={() => void discover()} />}
-        {!loading && !error && !events && <EmptyHero isOwner={isOwner} />}
-        {!loading && !error && events && events.length === 0 && (
+        {!loading && !error && !results && <EmptyHero isOwner={isOwner} />}
+        {!loading && !error && results && results.events.length === 0 && (
           <div className="py-lg text-center text-on-surface-variant md:py-xl">
             Nothing surfaced for that window. Try a different range.
           </div>
         )}
-        {!loading && !error && events && events.length > 0 && (
+        {!loading && !error && results && results.events.length > 0 && (
           <>
             <div className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
-              {events.map((e, i) => (
+              {results.events.map((e, i) => (
                 <EventCard key={`${e.name}-${i}`} event={e} />
               ))}
             </div>
-            {sources.length > 0 && (
+            {results.sources.length > 0 && (
               <div className="mt-xl border-t border-outline-variant/30 pt-md">
                 <p className="mb-xs font-body-sm text-on-surface-variant">
                   Sources Gemini searched
                 </p>
                 <ul className="flex flex-wrap gap-xs">
-                  {sources.slice(0, 12).map((s) => (
+                  {results.sources.slice(0, 12).map((s) => (
                     <li key={s.uri}>
                       <a
                         href={s.uri}
