@@ -54,13 +54,13 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
     setOpening(provider);
     setError(null);
     // Sends the browser to Google or Apple, which come back here signed in.
-    const started = await authClient.signIn
+    const failed = await authClient.signIn
       .social({ provider, callbackURL: window.location.href })
       .then(
-        ({ error: failed }) => !failed,
-        () => false,
+        ({ error }) => Boolean(error),
+        () => true,
       );
-    if (!started) {
+    if (failed) {
       setOpening(null);
       setError(`${NAMES[provider]} sign-in didn’t start. Try again.`);
     }

@@ -48,7 +48,8 @@ export function authorLabel(email: string): string {
   const local = email.split('@')[0].split('+')[0];
   return (
     local
-      .split(/[._-]+/)
+      // Doubled separators leave empty parts, which the filter drops.
+      .split(/[._-]/)
       .filter(Boolean)
       .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
       .join(' ') || email
@@ -157,9 +158,9 @@ export function useActivityReviews(activityId: string): {
   const { data, loading } = useQuery(ACTIVITY_REVIEWS_QUERY, {
     fetchPolicy: 'cache-and-network',
   });
-  const reviews = useMemo(
-    () => reviewsForActivity(data?.activityReviews ?? [], activityId),
-    [data, activityId],
-  );
+  const reviews = useMemo(() => {
+    const all = data?.activityReviews;
+    return all ? reviewsForActivity(all, activityId) : [];
+  }, [data, activityId]);
   return { reviews, loading: loading && !data };
 }

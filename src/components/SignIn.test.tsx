@@ -123,6 +123,15 @@ describe('SignInDialog', () => {
     }
   });
 
+  it('draws Apple’s logo on Apple’s button and Google’s on Google’s', () => {
+    render(<SignInDialog onClose={() => {}} />);
+    const logo = (name: string) => screen.getByRole('button', { name }).querySelector('svg');
+    // Google's is its four-colour G; Apple's takes the text colour.
+    expect(logo('Continue with Google')?.querySelector('path[fill="#4285F4"]')).not.toBeNull();
+    expect(logo('Continue with Apple')?.querySelector('path[fill]')).toBeNull();
+    expect(logo('Continue with Apple')).toHaveClass('fill-current');
+  });
+
   it('stays waiting once a sign-in has started, leaving the page to Google', async () => {
     render(<SignInDialog onClose={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Continue with Google' }));

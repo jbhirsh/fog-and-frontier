@@ -643,6 +643,28 @@ describe('reading what’s missing or odd', () => {
     expect((await fetchMedia(VIDEO(1), 50, () => Promise.resolve(stayed)))?.data.length).toBe(5);
   });
 
+  it('refuses a small file a redirect took off Instagram’s servers', async () => {
+    const moved = new Response(new Uint8Array(5), { headers: { 'content-type': 'video/mp4' } });
+    Object.defineProperty(moved, 'url', { value: 'https://evil.example/v.mp4' });
+    expect(await fetchMedia(VIDEO(1), 50, () => Promise.resolve(moved))).toBeNull();
+  });
+
+  it('gives nothing for a video answer with no body', async () => {
+    const empty = new Response(null, { headers: { 'content-type': 'video/mp4' } });
+    expect(await fetchMedia(VIDEO(1), 50, () => Promise.resolve(empty))).toBeNull();
+  });
+
+  it('gives a media download twice a page’s time limit', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+    try {
+      const ok = new Response(new Uint8Array(5), { headers: { 'content-type': 'video/mp4' } });
+      expect((await fetchMedia(VIDEO(1), 50, () => Promise.resolve(ok)))?.data.length).toBe(5);
+      expect(timeout).toHaveBeenCalledWith(SOURCE_TIMEOUT_MS * 2);
+    } finally {
+      timeout.mockRestore();
+    }
+  });
+
   it('keeps media exactly at the limit, and refuses types that only contain image or video', async () => {
     const exact = new Response(new Uint8Array(50), {
       headers: { 'content-type': 'image/jpeg', 'content-length': '50' },

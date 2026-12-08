@@ -136,6 +136,25 @@ beforeEach(() => {
   put.mockResolvedValue({ pathname: 'whatever' });
 });
 
+// Runs an add on fake timers, firing each retry delay as soon as it's set,
+// so no test sleeps through RECORD_RETRY_MS for real.
+async function addWithRetries(add: () => Promise<void>) {
+  vi.useFakeTimers();
+  try {
+    let done = false;
+    let pending!: Promise<void>;
+    act(() => {
+      pending = add().finally(() => {
+        done = true;
+      });
+    });
+    while (!done) await act(() => vi.runOnlyPendingTimersAsync());
+    await act(() => pending);
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
 afterEach(() => {
   put.mockReset();
   toJpeg.mockReset();
@@ -269,7 +288,7 @@ describe('useActivityPhotos', () => {
       wrapper: wrapperWith([listMock(), uploadMock(), blip, addMock(1)]),
     });
     await waitFor(() => expect(result.current.loading).toBe(false));
-    await act(() => result.current.addPhotos([file('a.heic')]));
+    await addWithRetries(() => result.current.addPhotos([file('a.heic')]));
     expect(put).toHaveBeenCalledTimes(1);
     expect(result.current.saveError).toBeNull();
     await waitFor(() => expect(result.current.photos.map((p) => p.id)).toEqual(['p1']));
@@ -284,10 +303,10 @@ describe('useActivityPhotos', () => {
       wrapper: wrapperWith([listMock(), uploadMock(), blip(), blip(), blip(), addMock(1)]),
     });
     await waitFor(() => expect(result.current.loading).toBe(false));
-    await act(() => result.current.addPhotos([file('a.heic')]));
+    await addWithRetries(() => result.current.addPhotos([file('a.heic')]));
     expect(result.current.saveError).toBe(UPLOAD_FAILED);
     expect(result.current.photos).toEqual([]);
-  }, 10_000);
+  });
 
   it('doesn’t retry a refusal', async () => {
     const full = failing(
@@ -406,6 +425,150 @@ describe('useActivityPhotos', () => {
     expect(result.current.saveError).toBe(UPLOAD_FAILED);
     rerender({ id: 'tam' });
     expect(result.current.saveError).toBeNull();
+  });
+});
+
+describe('useActivityPhotos, more cases', () => {
+  function addMockFor(activityId: string, n: number): MockedResponse {
+    return {
+      request: {
+        query: ADD_ACTIVITY_PHOTO,
+        variables: { input: { activityId, pathname: `photos/${activityId}/p${n}.jpg` } },
+      },
+      result: () => {
+        const added = photo(`p${n}`, activityId);
+        server.push(added);
+        return {
+          data: {
+            addActivityPhoto: {
+              __typename: 'AddActivityPhotoPayload',
+              photo: { __typename: 'ActivityPhoto', ...added },
+            },
+          },
+        };
+      },
+    };
+  }
+
+  function uploadMockFor(activityId: string, n: number): MockedResponse {
+    return {
+      request: { query: PHOTO_UPLOAD, variables: { input: { activityId } } },
+      result: {
+        data: {
+          photoUpload: {
+            __typename: 'PhotoUploadPayload',
+            pathname: `photos/${activityId}/p${n}.jpg`,
+            clientToken: `token-${activityId}`,
+          },
+        },
+      },
+    };
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('retries recording through a dropped connection, not only a server error', async () => {
+    const offline = {
+      request: {
+        query: ADD_ACTIVITY_PHOTO,
+        variables: { input: { activityId: 'muir', pathname: 'photos/muir/p1.jpg' } },
+      },
+      error: new Error('offline'),
+    } satisfies MockedResponse;
+    const { result } = renderHook(() => useActivityPhotos('muir', true), {
+      wrapper: wrapperWith([listMock(), uploadMock(), offline, addMock(1)]),
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await addWithRetries(() => result.current.addPhotos([file('a.heic')]));
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(result.current.saveError).toBeNull();
+    await waitFor(() => expect(result.current.photos.map((p) => p.id)).toEqual(['p1']));
+  });
+
+  it('waits out the first retry delay before recording again', async () => {
+    const blip = failing(ADD_ACTIVITY_PHOTO, {
+      input: { activityId: 'muir', pathname: 'photos/muir/p1.jpg' },
+    });
+    const add = addMock(1);
+    const second = { ...add, result: vi.fn(add.result as () => object) };
+    const { result } = renderHook(() => useActivityPhotos('muir', true), {
+      wrapper: wrapperWith([listMock(), uploadMock(), blip, second]),
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    vi.useFakeTimers();
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.addPhotos([file('a.heic')]);
+    });
+    await act(() => vi.advanceTimersByTimeAsync(RECORD_RETRY_MS[0] - 1));
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(second.result).not.toHaveBeenCalled();
+    await act(() => vi.advanceTimersByTimeAsync(RECORD_RETRY_MS[0]));
+    expect(second.result).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+    await act(() => pending);
+    expect(result.current.saveError).toBeNull();
+  });
+
+  it('records and uploads for the activity now showing after a swap', async () => {
+    const { result, rerender } = renderHook(({ id }) => useActivityPhotos(id, true), {
+      initialProps: { id: 'muir' },
+      wrapper: wrapperWith([
+        listMock(),
+        listMock('tam'),
+        uploadMockFor('tam', 1),
+        addMockFor('tam', 1),
+      ]),
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    rerender({ id: 'tam' });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await act(() => result.current.addPhotos([file('a.heic')]));
+    expect(put).toHaveBeenCalledWith('photos/tam/p1.jpg', expect.any(Blob), {
+      access: 'private',
+      token: 'token-tam',
+      contentType: 'image/jpeg',
+    });
+    expect(result.current.saveError).toBeNull();
+    expect(server.map((p) => [p.id, p.activityId])).toEqual([['p1', 'tam']]);
+  });
+
+  it('clears an earlier failure when the photo being removed was already gone', async () => {
+    server = [photo('a')];
+    put.mockRejectedValueOnce(new Error('blob down'));
+    const gone = {
+      request: { query: REMOVE_ACTIVITY_PHOTO, variables: { input: { id: 'a' } } },
+      result: {
+        errors: [new GraphQLError('photo not found', { extensions: { code: 'NOT_FOUND' } })],
+      },
+    } satisfies MockedResponse;
+    const { result } = renderHook(() => useActivityPhotos('muir', true), {
+      wrapper: wrapperWith([listMock(), uploadMock(), gone]),
+    });
+    await waitFor(() => expect(result.current.photos).toHaveLength(1));
+    await act(() => result.current.addPhotos([file('b.heic')]));
+    expect(result.current.saveError).toBe(UPLOAD_FAILED);
+    await act(() => result.current.removePhoto('a'));
+    expect(result.current.saveError).toBeNull();
+  });
+
+  it('shows a failed removal on the activity now showing after a swap', async () => {
+    server = [photo('t', 'tam')];
+    const { result, rerender } = renderHook(({ id }) => useActivityPhotos(id, true), {
+      initialProps: { id: 'muir' },
+      wrapper: wrapperWith([
+        listMock(),
+        listMock('tam'),
+        failing(REMOVE_ACTIVITY_PHOTO, { input: { id: 't' } }),
+      ]),
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    rerender({ id: 'tam' });
+    await waitFor(() => expect(result.current.photos).toHaveLength(1));
+    await act(() => result.current.removePhoto('t'));
+    expect(result.current.saveError).toBe(REMOVE_FAILED);
   });
 });
 

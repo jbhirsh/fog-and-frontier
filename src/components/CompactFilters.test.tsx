@@ -101,4 +101,53 @@ describe('CompactFilters', () => {
     expect(screen.getByTestId('toolbar')).not.toContainElement(dialog);
     expect(dialog.parentElement?.parentElement).toBe(document.body);
   });
+
+  function Placed(props: { inHeader?: boolean; chipsIn?: HTMLElement | null }) {
+    return (
+      <CompactFilters
+        values={SOME}
+        onChange={() => {}}
+        count={3}
+        originName="you"
+        showCost
+        contributorOptions={[]}
+        {...props}
+      />
+    );
+  }
+
+  function tuneIcon() {
+    return screen
+      .getByRole('button', { name: 'Filters, 3 on' })
+      .querySelector<HTMLElement>('[data-icon="tune"]');
+  }
+
+  it('is a short labelled button in a row of its own by default', () => {
+    render(<Placed />);
+    const button = screen.getByRole('button', { name: 'Filters, 3 on' });
+    expect(button).toHaveClass('h-9');
+    expect(button).not.toHaveClass('size-11');
+    expect(within(button).getByText('Filters')).not.toHaveClass('hidden');
+    expect(tuneIcon()).toHaveStyle({ fontSize: '18px', width: '18px', height: '18px' });
+  });
+
+  it('is the header’s 44px symbol button in the header', () => {
+    render(<Placed inHeader />);
+    const button = screen.getByRole('button', { name: 'Filters, 3 on' });
+    expect(button).toHaveClass('size-11');
+    expect(within(button).getByText('Filters')).toHaveClass('hidden');
+    expect(tuneIcon()).toHaveStyle({ fontSize: '20px', width: '20px', height: '20px' });
+  });
+
+  it('puts the chips on a line of their own in its row, or centred where it’s told', () => {
+    const { unmount } = render(<Placed />);
+    expect(screen.getByRole('list', { name: 'Filters on' })).toHaveClass('order-last', 'w-full');
+    unmount();
+    // Rendered into the body, so testing-library's cleanup takes it away.
+    const row = render(<div />).container;
+    render(<Placed inHeader chipsIn={row} />);
+    const list = within(row).getByRole('list', { name: 'Filters on' });
+    expect(list).toHaveClass('mx-auto', 'max-w-screen-2xl');
+    expect(list).not.toHaveClass('order-last');
+  });
 });
