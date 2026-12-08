@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import {
   MapContainer,
   Marker,
@@ -313,6 +313,18 @@ export function ActivityMap({
   useEffect(() => {
     if (hoverDropped > 0) letGoOfHover();
   }, [hoverDropped]);
+  // The map can go with the pointer still on a pin, when the view is switched
+  // from the keyboard: no mouseout comes, so let go of it as the map goes.
+  const hoveredAtUnmount = useRef(hoveredId);
+  useEffect(() => {
+    hoveredAtUnmount.current = hoveredId;
+  }, [hoveredId]);
+  useEffect(
+    () => () => {
+      if (hoveredAtUnmount.current !== null) letGoOfHover();
+    },
+    [],
+  );
 
   // A carded pin is kept clear of the card over the map's foot. The pan is
   // the map's, not the user's, so the area filter (#95) doesn't take it as

@@ -565,6 +565,23 @@ describe('ActivityMap: groups (#291)', () => {
     expect(onPinHoverChange).toHaveBeenLastCalledWith(null);
   });
 
+  it('lets go of a hovered pin when the map itself goes', () => {
+    // A view switched from the keyboard drops the map with the pointer still
+    // on a pin, and no mouseout ever comes.
+    const onPinHoverChange = vi.fn();
+    const { unmount } = renderMap({ onPinHoverChange });
+    fireEvent.mouseOver(iconOf(pinOf(muir.name)));
+    unmount();
+    expect(onPinHoverChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it('says nothing as it goes with no pin hovered', () => {
+    const onPinHoverChange = vi.fn();
+    const { unmount } = renderMap({ onPinHoverChange });
+    unmount();
+    expect(onPinHoverChange).not.toHaveBeenCalled();
+  });
+
   it('lets go of a hovered pin without a listener', () => {
     renderMap({ activities: close });
     fake.zoom = 13;
