@@ -886,6 +886,30 @@ describe('ActivityDetail — focus around the edit form (#258)', () => {
     expect(close).toHaveFocus();
   });
 
+  it('hands focus back to Edit without scrolling the page to it', async () => {
+    render(<ActivityDetail activity={muirWoods} onClose={() => {}} />);
+    const edit = screen.getByRole('button', { name: /EDIT ACTIVITY/ });
+    await userEvent.click(edit);
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    onTestFinished(() => focus.mockRestore());
+    await userEvent.click(screen.getByRole('button', { name: 'stub-cancel' }));
+    expect(edit).toHaveFocus();
+    const calls = focus.mock.contexts.flatMap((el, i) =>
+      el === edit ? [focus.mock.calls[i]] : [],
+    );
+    expect(calls).toEqual([[{ preventScroll: true }]]);
+  });
+
+  it('never passes focus through Edit as it opens', () => {
+    const focused: EventTarget[] = [];
+    const onFocus = (e: FocusEvent) => focused.push(e.target!);
+    document.addEventListener('focusin', onFocus);
+    onTestFinished(() => document.removeEventListener('focusin', onFocus));
+    render(<ActivityDetail activity={muirWoods} onClose={() => {}} />);
+    // The panel alone: Edit never had it, even for a moment.
+    expect(focused).toEqual([screen.getByRole('dialog', { name: muirWoods.name })]);
+  });
+
   it("doesn't take focus when the form was never opened", () => {
     render(<ActivityDetail activity={muirWoods} onClose={() => {}} />);
     // It starts on the panel, not on Edit.

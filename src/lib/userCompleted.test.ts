@@ -326,6 +326,85 @@ describe('userCompleted', () => {
     await waitFor(() => expect(result.current.completed).toBe(true));
   });
 
+  it('clears the override on its own when the list cannot be read at all', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, opts: { body: string }) => {
+        const body = JSON.parse(opts.body) as {
+          operationName?: string;
+          variables?: { input?: { id: string; value: boolean | null } };
+        };
+        if (body.operationName === 'SetCompleted') {
+          return Promise.resolve(
+            jsonResponse({
+              data: {
+                setCompleted: {
+                  __typename: 'SetCompletedPayload',
+                  id: body.variables?.input?.id,
+                  completed: null,
+                },
+              },
+            }),
+          );
+        }
+        return Promise.resolve(jsonResponse({ errors: [{ message: 'boom' }] }));
+      }),
+    );
+    await setCompleted(muirWoods.id, null);
+    expect(cachedCompleted()).toEqual([]);
+  });
+
+  it('treats a reply that leaves out the value as cleared when the list cannot be read', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, opts: { body: string }) => {
+        const body = JSON.parse(opts.body) as {
+          operationName?: string;
+          variables?: { input?: { id: string } };
+        };
+        if (body.operationName === 'SetCompleted') {
+          return Promise.resolve(
+            jsonResponse({
+              data: {
+                setCompleted: { __typename: 'SetCompletedPayload', id: body.variables?.input?.id },
+              },
+            }),
+          );
+        }
+        return Promise.resolve(jsonResponse({ errors: [{ message: 'boom' }] }));
+      }),
+    );
+    await setCompleted(muirWoods.id, true);
+    expect(cachedCompleted()).toEqual([]);
+  });
+
+  it.each([
+    ['no data', { data: null }],
+    ['no payload', { data: { setCompleted: null } }],
+  ])('a reply with %s changes nothing', async (_name, reply) => {
+    seedCompleted([['other', true]]);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, opts: { body: string }) => {
+        const body = JSON.parse(opts.body) as { operationName?: string };
+        return Promise.resolve(
+          jsonResponse(body.operationName === 'SetCompleted' ? reply : { data: { completed: [] } }),
+        );
+      }),
+    );
+    await expect(setCompleted(muirWoods.id, true)).resolves.toBeUndefined();
+    expect(cachedCompleted()).toEqual([['other', true]]);
+  });
+
+  it('has no overrides before the list has loaded', () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => {})),
+    );
+    const { result } = renderHook(() => useOverrides(), { wrapper });
+    expect(result.current).toStrictEqual({});
+  });
+
   describe('applyCompletionMirror', () => {
     function cachedList() {
       return apolloClient.cache.readQuery({ query: COMPLETED_QUERY })?.completed;

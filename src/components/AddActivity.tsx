@@ -571,7 +571,7 @@ function SentStep({ onDone }: { onDone: () => void }) {
   // isn't reliably announced).
   const done = useRef<HTMLButtonElement>(null);
   const sentId = useId();
-  useEffect(() => done.current?.focus(), []);
+  useEffect(() => done.current!.focus(), []);
   return (
     <div className="space-y-md px-md pt-xl pb-[calc(var(--spacing-xl)+env(safe-area-inset-bottom))] text-center">
       {/* The glyph leaves 4px empty on its left and 1.3px on its right, so a
@@ -633,7 +633,7 @@ function FormStep({
   const byHand = useRef<HTMLButtonElement>(null);
   const usedId = useId();
   useEffect(() => {
-    if (draftsUsed) byHand.current?.focus();
+    if (draftsUsed) byHand.current!.focus();
   }, [draftsUsed]);
   return (
     <form

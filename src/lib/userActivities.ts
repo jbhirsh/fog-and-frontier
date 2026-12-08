@@ -87,7 +87,8 @@ export function activityToInput(a: Activity) {
 
 export const CATALOG_LOAD_ERROR = "Couldn't load activities. Try again in a moment.";
 
-// Public catalog read. cache-first: the first reader in a page load fetches
+// Public catalog read. Apollo's default fetch policy, cache-first (held to
+// one read by catalogReads.test.tsx): the first reader in a page load fetches
 // it, and every later one (each detail step, its neighbours, a trip's
 // catalog) reads the cache. With cache-and-network each of those mounts
 // fetched the whole catalog again, so every swipe through the detail
@@ -102,9 +103,7 @@ export function useUserActivities(): {
   error: string | null;
   loading: boolean;
 } {
-  const { data, error, loading } = useQuery(ACTIVITIES_QUERY, {
-    fetchPolicy: 'cache-first',
-  });
+  const { data, error, loading } = useQuery(ACTIVITIES_QUERY);
   const activities = useMemo(() => (data?.activities ?? []).map(rowToActivity), [data]);
   return {
     activities,

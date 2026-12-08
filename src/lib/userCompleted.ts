@@ -33,9 +33,10 @@ function writeCompletedEntry(
 }
 
 export async function setCompleted(id: string, value: boolean | null): Promise<void> {
-  // Whether the confirmed result made it into the cached list (the update
-  // callback below runs last for the server's response).
-  const written = { current: false };
+  // Whether the confirmed result made it into the cached list. The update
+  // callback below runs last for the server's response, so it's set whenever
+  // there's a result to read it for; unset reads as not written.
+  const written: { current?: boolean } = {};
   const { data } = await apolloClient.mutate({
     mutation: SET_COMPLETED,
     variables: { input: { id, value } },
@@ -117,13 +118,12 @@ export function applyCompletionMirror(completed: string[], uncompleted: string[]
   for (const id of uncompleted) setActivityCompleted(id, false);
 }
 
-// cache-first, like the catalog: every card reads this, and with
-// cache-and-network each card that mounted after the first read fetched it
-// again. Toggles write the cache (setCompleted).
+// Apollo's default fetch policy, cache-first, like the catalog: every card
+// reads this, and with cache-and-network each card that mounted after the
+// first read fetched it again (catalogReads.test.tsx holds it to one read).
+// Toggles write the cache (setCompleted).
 export function useOverrides(): Overrides {
-  const { data } = useQuery(COMPLETED_QUERY, {
-    fetchPolicy: 'cache-first',
-  });
+  const { data } = useQuery(COMPLETED_QUERY);
   return useMemo(() => {
     const out: Overrides = {};
     for (const e of data?.completed ?? []) out[e.id] = e.completed;
