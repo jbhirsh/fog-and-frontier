@@ -306,6 +306,39 @@ describe('ActivityMap: pins', () => {
   });
 });
 
+describe('ActivityMap: icons made once and kept', () => {
+  // The icons are kept for the module's life, so a fresh copy of it shows
+  // what a first render makes rather than what an earlier test left. The
+  // mocked react-leaflet, and so the fake map it draws on, stay as they were.
+  async function fresh() {
+    vi.resetModules();
+    const { render: freshRender } = await import('../test/render');
+    const { ActivityMap: FreshMap } = await import('./ActivityMap');
+    return { freshRender, FreshMap };
+  }
+
+  it('draws a to-do pin with its category’s glyph from the first', async () => {
+    const { freshRender, FreshMap } = await fresh();
+    freshRender(<FreshMap activities={[muir]} onSelect={() => {}} />);
+    const pin = screen.getAllByTestId('tooltip').find((t) => t.textContent === muir.name)!;
+    const marker = pin.closest<HTMLElement>('[data-testid="marker"]')!;
+    expect(iconHtml(markerProps(marker).icon)).toContain('directions_walk');
+  });
+
+  it('keeps a group’s first icon for the next render', async () => {
+    const { freshRender, FreshMap } = await fresh();
+    const near = [muir, { ...muir, id: 'muir-next', name: 'Muir Next' }];
+    const named = () =>
+      screen
+        .getByText('2 places, list them', { selector: '.sr-only' })
+        .closest('[data-testid="marker"]')!;
+    const { rerender } = freshRender(<FreshMap activities={near} onSelect={() => {}} />);
+    const icon = markerProps(named()).icon;
+    rerender(<FreshMap activities={near} onSelect={() => {}} onMapTap={() => {}} />);
+    expect(markerProps(named()).icon).toBe(icon);
+  });
+});
+
 describe('ActivityMap: far places (#109)', () => {
   it('draws a far place as a small dot beside a near one, under the full pins', () => {
     renderMap({ activities: [muir, far] }, { completed: [{ id: muir.id, completed: true }] });
@@ -505,6 +538,31 @@ describe('ActivityMap: groups (#291)', () => {
     fake.zoom = 13;
     fake.emit('zoomend');
     expect(markerProps(pinOf(muir.name)).zIndexOffset).toBe(0);
+  });
+
+  it('lets go of a hovered pin a zoom pulls into a group, whichever of the group it is', () => {
+    const onPinHoverChange = vi.fn();
+    renderMap({ activities: close, onPinHoverChange });
+    fake.zoom = 13;
+    fake.emit('zoomend');
+    fireEvent.mouseOver(iconOf(pinOf(completedHike.name)));
+    expect(onPinHoverChange).toHaveBeenLastCalledWith(completedHike);
+    fake.zoom = 8;
+    fake.emit('zoomend');
+    expect(onPinHoverChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it('lets go of a hovered pin a zoom pulls in beside home', () => {
+    const onPinHoverChange = vi.fn();
+    const nextDoor = place('next-door', 'Next Door', 37.35, -121.9);
+    renderMap({ activities: [nextDoor], onPinHoverChange });
+    fake.zoom = 13;
+    fake.emit('zoomend');
+    fireEvent.mouseOver(iconOf(pinOf(nextDoor.name)));
+    expect(onPinHoverChange).toHaveBeenLastCalledWith(nextDoor);
+    fake.zoom = 8;
+    fake.emit('zoomend');
+    expect(onPinHoverChange).toHaveBeenLastCalledWith(null);
   });
 
   it('lets go of a hovered pin without a listener', () => {

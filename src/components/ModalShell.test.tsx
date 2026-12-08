@@ -1,7 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ModalShell } from './ModalShell';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('ModalShell', () => {
   it('is a dialog named by its title, holding what it’s given', () => {
@@ -71,6 +75,61 @@ describe('ModalShell', () => {
     unmount();
     expect(opener).toHaveFocus();
     opener.remove();
+  });
+
+  it('takes focus without scrolling the page under it', () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    render(
+      <ModalShell title="Members" onCancel={() => {}}>
+        <p>x</p>
+      </ModalShell>,
+    );
+    const call = focus.mock.contexts.indexOf(screen.getByRole('dialog'));
+    expect(focus.mock.calls[call]).toEqual([{ preventScroll: true }]);
+  });
+
+  it('keeps its backdrop out of the Tab order', () => {
+    render(
+      <ModalShell title="Members" onCancel={() => {}}>
+        <p>x</p>
+      </ModalShell>,
+    );
+    expect(screen.getByRole('button', { name: 'Close dialog' })).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('is narrow as a card and wide as a page', () => {
+    const { rerender } = render(
+      <ModalShell title="Sign in" layout="card" onCancel={() => {}}>
+        <p>x</p>
+      </ModalShell>,
+    );
+    expect(screen.getByRole('dialog')).toHaveClass('max-w-100');
+    expect(screen.getByRole('dialog')).not.toHaveClass('max-w-2xl');
+    rerender(
+      <ModalShell title="Members" onCancel={() => {}}>
+        <p>x</p>
+      </ModalShell>,
+    );
+    expect(screen.getByRole('dialog')).toHaveClass('max-w-2xl');
+    expect(screen.getByRole('dialog')).not.toHaveClass('max-w-100');
+  });
+
+  it('closes on Escape through the latest onCancel it was given', async () => {
+    const first = vi.fn();
+    const latest = vi.fn();
+    const { rerender } = render(
+      <ModalShell title="Members" onCancel={first}>
+        <p>x</p>
+      </ModalShell>,
+    );
+    rerender(
+      <ModalShell title="Members" onCancel={latest}>
+        <p>x</p>
+      </ModalShell>,
+    );
+    await userEvent.keyboard('{Escape}');
+    expect(latest).toHaveBeenCalledOnce();
+    expect(first).not.toHaveBeenCalled();
   });
 
   it('stops listening for Escape once closed', async () => {

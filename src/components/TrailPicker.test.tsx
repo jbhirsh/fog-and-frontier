@@ -151,6 +151,14 @@ describe('TrailPicker', () => {
       ['https://alltrails.com/trail/us/california/x', 'X'],
       ['https://www.alltrails.com/', 'AllTrails page'],
       [` http://www.alltrails.com/trail/us/oregon/multnomah-falls `, 'Multnomah falls'],
+      // Pasted with no-break spaces, which an address can't start or end with.
+      [`\u00a0${T}point-reyes\u00a0`, 'Point reyes'],
+      // A slash after the trail's own part of the address.
+      [`${T}mission-peak-trail/`, 'Mission peak trail'],
+      // Only the number on the end is the page's, however many digits.
+      [`${T}mission-peak-trail--12`, 'Mission peak trail'],
+      // Each inner dash is a space: the DOM holds "Lake  2 loop", shown with one.
+      [`${T}lake--2-loop`, 'Lake 2 loop'],
     ] as const) {
       const { unmount } = render(<Field start={link} options={[]} />);
       expect(screen.getByText(name), link).toBeInTheDocument();
@@ -186,6 +194,7 @@ describe('TrailPicker', () => {
       'alltrails',
       'https://example.com/trail/x',
       'https://notalltrails.com/trail/x',
+      'https://www.alltrails.com.example.com/trail/x',
       'javascript://www.alltrails.com/%0aalert(1)',
       'ftp://www.alltrails.com/trail/x',
     ]) {
@@ -220,6 +229,12 @@ describe('TrailPicker', () => {
     expect(numbers).not.toHaveClass('sm:col-start-2');
     // Nor any line for a description it hasn't got.
     expect(document.querySelectorAll('p')).toHaveLength(0);
+  });
+
+  it('draws no line of numbers for a trail without any', () => {
+    render(<Field start={BEAR_VALLEY.url} options={[BEAR_VALLEY]} />);
+    // The name alone in its row.
+    expect(screen.getByText(BEAR_VALLEY.title).parentElement!.children).toHaveLength(1);
   });
 
   it('drops a picture that doesn’t load, keeping the card', () => {

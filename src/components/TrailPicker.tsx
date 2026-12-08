@@ -8,10 +8,11 @@ function allTrailsLink(value: string | undefined): string | null {
   try {
     const url = new URL((value ?? '').trim());
     const onAllTrails = /(^|\.)alltrails\.com$/i.test(url.hostname);
-    return /^https?:$/.test(url.protocol) && onAllTrails ? url.href : null;
+    if (['http:', 'https:'].includes(url.protocol) && onAllTrails) return url.href;
   } catch {
-    return null;
+    // Not a link at all.
   }
+  return null;
 }
 
 // A trail's name from its address, for one typed in by hand:
@@ -112,8 +113,7 @@ export function TrailPicker({
   const group = useId();
   const link = allTrailsLink(url);
   const current = link
-    ? (options.find((o) => o.url === link) ??
-      (typedTrail?.url === link ? typedTrail : null) ?? {
+    ? (options.find((o) => o.url === link) ?? {
         url: link,
         title: nameFromLink(link),
         description: '',
@@ -125,9 +125,9 @@ export function TrailPicker({
   const others = options.length - (current && !typed ? 1 : 0);
   const frame = 'block rounded-lg bg-surface-container-low p-sm';
 
-  function toggle() {
-    if (!open) setTypedTrail(typed ? current : null);
-    setOpen(!open);
+  function openList() {
+    setTypedTrail(typed ? current : null);
+    setOpen(true);
   }
 
   return (
@@ -188,7 +188,7 @@ export function TrailPicker({
         <button
           type="button"
           aria-expanded={open}
-          onClick={toggle}
+          onClick={open ? () => setOpen(false) : openList}
           className="font-body-sm text-on-surface-variant underline underline-offset-2"
         >
           {open

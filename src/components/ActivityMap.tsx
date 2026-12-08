@@ -300,11 +300,12 @@ export function ActivityMap({
   // A hovered pin pulled into a group by a zoom unmounts with no mouseout:
   // let go of it, here and in the list, so its card isn't left outlined.
   const drawnAlone = useMemo(
-    () => new Set(drawn.flatMap((d) => (!d.home && d.ids.length === 1 ? d.ids : []))),
+    () => new Set(drawn.filter((d) => !d.home && d.ids.length === 1).map((d) => d.ids[0])),
     [drawn],
   );
   const [hoverDropped, setHoverDropped] = useState(0);
-  if (hoveredId !== null && map !== null && !drawnAlone.has(hoveredId)) {
+  // Only a drawn pin is hovered, so there's a map whenever one is.
+  if (hoveredId !== null && !drawnAlone.has(hoveredId)) {
     setHoveredId(null);
     setHoverDropped((n) => n + 1);
   }
@@ -363,13 +364,14 @@ export function ActivityMap({
   function pick(a: Activity) {
     // The list's button goes with the popup: keep focus on the map, for the
     // card to hand it back to.
-    map?.getContainer().focus({ preventScroll: true });
-    map?.closePopup();
+    map!.getContainer().focus({ preventScroll: true });
+    map!.closePopup();
     (onActivate ?? onSelect)(a);
   }
 
   function placesOf(d: DrawnPins): Activity[] {
-    return d.ids.flatMap((id) => byId.get(id)?.a ?? []);
+    // Every place drawn is one of these, as both come from `plotted`.
+    return d.ids.map((id) => byId.get(id)!.a);
   }
 
   function renderHome(d: DrawnPins) {
@@ -443,9 +445,7 @@ export function ActivityMap({
   }
 
   function renderPin(id: string) {
-    const entry = byId.get(id);
-    if (!entry) return null;
-    const { a, completed, distance } = entry;
+    const { a, completed, distance } = byId.get(id)!;
     const highlighted = a.id === highlightedId;
     const raised = highlighted || a.id === hoveredId;
     const minor = isMinorPin(distance.miles, raised, nearInView);
