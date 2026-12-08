@@ -2078,6 +2078,29 @@ describe('AddActivity — drafting', () => {
     expect(screen.queryByText('Gemini is busy')).not.toBeInTheDocument();
   });
 
+  it('hands focus to Generate after a failed draft, reading out why', async () => {
+    // The button pressed went with the form while drafting; focus mustn't
+    // fall to the page under the dialog.
+    generateSpy.mockRejectedValue(new Error('Gemini is busy'));
+    render(<AddActivity onClose={() => {}} />);
+    await userEvent.type(screen.getByLabelText('Title'), 'Castle Rock');
+    await userEvent.click(screen.getByRole('button', { name: /Generate/ }));
+    await screen.findByText('Gemini is busy');
+    const again = screen.getByRole('button', { name: /Generate/ });
+    expect(again).toHaveFocus();
+    expect(again).toHaveAccessibleDescription('Gemini is busy');
+  });
+
+  it('hands focus to the title on going Back to the form', async () => {
+    generateSpy.mockResolvedValue(generated);
+    render(<AddActivity onClose={() => {}} />);
+    await userEvent.type(screen.getByLabelText('Title'), 'Castle Rock');
+    await userEvent.click(screen.getByRole('button', { name: /Generate/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Back' }));
+    expect(screen.getByLabelText('Title')).toHaveFocus();
+    expect(screen.getByRole('button', { name: /Generate/ })).not.toHaveAccessibleDescription();
+  });
+
   it('goes Back to the form with the title kept and the review gone', async () => {
     generateSpy.mockResolvedValue(generated);
     render(<AddActivity onClose={() => {}} />);
