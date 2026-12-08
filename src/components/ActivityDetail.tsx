@@ -132,6 +132,12 @@ export function ActivityDetail({
     clearSaveError,
   } = useActivityPhotos(activity.id, isOwner && (completed || !!showUploads));
   const [editing, setEditing] = useState(false);
+  // Signed out with the form up (in another tab, the session refetched as
+  // this one regains focus): a non-owner sees no owner write (#67), and the
+  // form doesn't come back by itself on signing in again. The same for Add to
+  // trip, a signed-in account's (#112).
+  if (editing && !isOwner) setEditing(false);
+  if (addingToTrip && !email) setAddingToTrip(false);
 
   function selectNearby(a: Activity) {
     setNote(null);
@@ -214,14 +220,15 @@ export function ActivityDetail({
   useFocusTrap(scrollRef, !editing && !addingToTrip);
 
   // Closing the edit form takes focus with it, if it was in there; hand it
-  // back to Edit, or the trap would never see the next Tab.
+  // back to Edit, or the trap would never see the next Tab. Closed by a
+  // sign-out, Edit has gone too: the detail itself takes it.
   const editRef = useRef<HTMLButtonElement>(null);
   const wasEditing = useRef(false);
   useEffect(() => {
     const closed = wasEditing.current && !editing;
     wasEditing.current = editing;
     if (closed && !scrollRef.current!.contains(document.activeElement)) {
-      editRef.current?.focus({ preventScroll: true });
+      (editRef.current ?? scrollRef.current!).focus({ preventScroll: true });
     }
   }, [editing]);
 
