@@ -573,6 +573,41 @@ describe('findCoverImage', () => {
     });
   });
 
+  it('skips a geosearch hit whose title isn’t text', async () => {
+    stubFetch((p) =>
+      p.get('list') === 'geosearch'
+        ? {
+            query: {
+              geosearch: [
+                { title: 7, dist: 3 },
+                { title: 'File:Castle Rock a.jpg', dist: 10 },
+              ],
+            },
+          }
+        : pages({ 'File:Castle Rock a.jpg': info('https://u.org/a') }),
+    );
+    expect((await findCoverImage(PLACE))?.url).toBe('https://u.org/a/1280px');
+  });
+
+  it('skips a geosearch hit whose distance isn’t a number', async () => {
+    stubFetch((p) =>
+      p.get('list') === 'geosearch'
+        ? {
+            query: {
+              geosearch: [
+                { title: 'File:Castle Rock near.jpg', dist: '5' },
+                { title: 'File:Castle Rock a.jpg', dist: 10 },
+              ],
+            },
+          }
+        : pages({
+            'File:Castle Rock near.jpg': info('https://u.org/near'),
+            'File:Castle Rock a.jpg': info('https://u.org/a'),
+          }),
+    );
+    expect((await findCoverImage(PLACE))?.url).toBe('https://u.org/a/1280px');
+  });
+
   it('looks up at most 10 Commons candidates', async () => {
     const geosearch = Array.from({ length: 12 }, (_, i) => ({
       title: `File:Castle Rock ${String(i).padStart(2, '0')}.jpg`,

@@ -359,8 +359,9 @@ export async function fetchMedia(
 ): Promise<{ data: Buffer; mimeType: string } | null> {
   if (!isInstagramMedia(url)) return null;
   try {
+    // A response with no body fails at getReader below, caught as null like
+    // any other failure.
     const r = await fetchImpl(url, { signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS * 2) });
-    if (!r.body) return null;
     // Wherever a redirect led, the file must still be Instagram's.
     if (!isInstagramMedia(r.url || url)) {
       await discard(r);

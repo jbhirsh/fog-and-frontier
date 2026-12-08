@@ -246,4 +246,52 @@ describe('ActivityCard', () => {
       expect(check?.className).not.toMatch(/md:/);
     });
   });
+
+  describe('corner overlay and small parts', () => {
+    function root() {
+      return document.querySelector(`[data-activity-id="${muirWoods.id}"]`) as HTMLElement;
+    }
+
+    it('keeps the highlight as focus moves from the card to its corner action', () => {
+      const onHoverChange = vi.fn();
+      render(
+        <ActivityCard
+          activity={muirWoods}
+          onHoverChange={onHoverChange}
+          actionSlot={<button type="button">Trip</button>}
+        />,
+      );
+      const card = screen.getAllByRole('button')[0];
+      act(() => card.focus());
+      act(() => screen.getByRole('button', { name: 'Trip' }).focus());
+      expect(onHoverChange).toHaveBeenCalledWith(true);
+      expect(onHoverChange).not.toHaveBeenCalledWith(false);
+    });
+
+    it('draws nothing in the corner when there’s nothing to show there', () => {
+      render(<ActivityCard activity={muirWoods} />);
+      expect(root().children).toHaveLength(1);
+    });
+
+    it('puts a lone corner action in the corner with no empty badge row above it', () => {
+      render(
+        <ActivityCard activity={muirWoods} actionSlot={<button type="button">Trip</button>} />,
+      );
+      const overlay = root().children[1];
+      expect(Array.from(overlay.children)).toEqual([screen.getByRole('button', { name: 'Trip' })]);
+    });
+
+    it('leaves out the card line’s paragraph when there’s no card line', () => {
+      render(<ActivityCard activity={{ ...muirWoods, cardLine: undefined }} />);
+      expect(screen.getByRole('button').querySelector('p')).toBeNull();
+    });
+
+    it('sizes the rating’s star and the selection check', () => {
+      render(
+        <ActivityCard activity={{ ...muirWoods, allTrailsRating: 4.7 }} selectionMode selected />,
+      );
+      expect(getIcon('star')).toHaveStyle({ fontSize: '12px' });
+      expect(getIcon('check')).toHaveStyle({ fontSize: '20px' });
+    });
+  });
 });

@@ -78,6 +78,7 @@ describe('authorLabel', () => {
     ['jess.hirsh@example.com', 'Jess Hirsh'],
     ['jess.hirsh+trips@example.com', 'Jess Hirsh'],
     ['tarun_k@example.com', 'Tarun K'],
+    ['mary-jo@example.com', 'Mary Jo'],
   ])('renders %s as %s', (email, expected) => {
     expect(authorLabel(email)).toBe(expected);
   });
@@ -238,6 +239,13 @@ describe('useActivityReviews / saveActivityReview / deleteActivityReview', () =>
       await saveActivityReview({ activityId: 'a1', rating: 5, note: '   ' });
     });
     expect(saved).toEqual([{ activityId: 'a1', rating: 5, note: null }]);
+  });
+
+  it('lists no reviews before the first read lands', async () => {
+    listed = [review()];
+    const { result } = renderHook(() => useActivityReviews('a1'), { wrapper });
+    expect(result.current.reviews).toEqual([]);
+    await waitFor(() => expect(result.current.reviews).toHaveLength(1));
   });
 
   it('reports loading only until the first read lands', async () => {
