@@ -31,6 +31,9 @@ vi.mock('../components/ActivityMap', () => ({
       <button onClick={() => onActivate?.(activities.find((a) => a.id === 'spot-14')!)}>
         pin spot-14
       </button>
+      <button onClick={() => onActivate?.(activities.find((a) => a.id === 'spot-7')!)}>
+        pin spot-7
+      </button>
       <button onClick={() => onBoundsChange?.({ north: 90, south: -90, east: 180, west: -180 })}>
         pan world
       </button>
@@ -150,6 +153,18 @@ describe('Curated Adventures — a page of cards at a time (#102)', () => {
       // Exactly once: a later page load doesn't scroll back to it.
       await userEvent.click(screen.getByRole('radio', { name: 'List' }));
       expect(scrolled).toEqual(['spot-14']);
+    });
+  });
+
+  it('scrolls to a pin’s card once, not again as later pages load', async () => {
+    await recordScrolls(async (scrolled) => {
+      const { container } = renderAt('/?view=split');
+      await userEvent.click(await screen.findByRole('button', { name: 'pin spot-7' }));
+      expect(cardIds(container)).toHaveLength(12);
+      expect(scrolled).toEqual(['spot-7']);
+      await userEvent.click(screen.getByRole('button', { name: 'Show more (2 left)' }));
+      expect(cardIds(container)).toHaveLength(14);
+      expect(scrolled).toEqual(['spot-7']);
     });
   });
 

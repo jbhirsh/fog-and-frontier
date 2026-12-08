@@ -36,7 +36,8 @@ export function PinCard({ activity, onDetails, onClose }: Props) {
   });
 
   useEffect(() => {
-    heading.current?.focus({ preventScroll: true });
+    // Rendered with the card, so set by the time this runs.
+    heading.current!.focus({ preventScroll: true });
     return () => {
       // Focus left with the card (✕, Escape): back to the opener.
       const now = document.activeElement;

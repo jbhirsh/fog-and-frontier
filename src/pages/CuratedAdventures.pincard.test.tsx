@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '../test/render';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, useLocation } from 'react-router-dom';
+import { ActivityPermalinkRoutes } from '../components/ActivityPermalinkRoutes';
 import { AuthCtx, type AuthState } from '../lib/authShim';
 import type { Activity } from '../data/types';
 import { completedHike, muirWoods } from '../test/fixtures';
@@ -152,5 +153,33 @@ describe('Curated Adventures — a tapped pin on the mobile map (#291)', () => {
     renderMap();
     const header = screen.getByRole('button', { name: '2 places, see list' }).closest('.flex-wrap');
     expect(header).toContainElement(screen.getByRole('button', { name: /^Filters/ }));
+  });
+});
+
+describe('Curated Adventures — a pin’s card under the detail it opened', () => {
+  it('is put away, with the map still drawn under the detail', async () => {
+    // jsdom has no scrollIntoView; the detail scrolls its card into view.
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      value: vi.fn(),
+      configurable: true,
+    });
+    render(
+      <AuthCtx.Provider value={{ isLoaded: true, email: null, name: null }}>
+        <MemoryRouter initialEntries={['/?view=map']}>
+          <ActivityPermalinkRoutes>
+            <Route path="*" element={<CuratedAdventures />} />
+          </ActivityPermalinkRoutes>
+          <Path />
+        </MemoryRouter>
+      </AuthCtx.Provider>,
+      { activities: [muirWoods, completedHike] },
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'pin Test Muir Woods' }));
+    await userEvent.click(within(card()!).getByRole('button', { name: 'See details' }));
+    expect(screen.getByTestId('path')).toHaveTextContent('/activity/test-muir');
+    // The map is still drawn under the detail, without the card.
+    expect(screen.getByTestId('activity-map')).toBeInTheDocument();
+    expect(card()).not.toBeInTheDocument();
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
   });
 });

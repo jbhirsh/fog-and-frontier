@@ -119,23 +119,19 @@ export function CuratedAdventures() {
   // a `?view=split` link (or a window narrowed while in Split) falls back to
   // List there instead.
   const view: ViewMode = requestedView === 'split' && !isLg ? 'list' : requestedView;
+  // Split is desktop-only, and only asked for there: its toggle shows from
+  // `lg` up, and the review button asks for it only at `lg`. So the URL never
+  // carries a `?view=split` that would silently activate if widened.
   function setView(next: ViewMode) {
-    // Split is desktop-only; below `lg`, store List so the URL never carries a
-    // `?view=split` that would silently activate if the window is widened.
-    const target: ViewMode = next === 'split' && !isLg ? 'list' : next;
     setSearchParams(
       (prev) => {
         const params = new URLSearchParams(prev);
-        params.set('view', target);
+        params.set('view', next);
         return params;
       },
       { replace: true },
     );
   }
-  // Whether Split mode should mount its map column. Below `lg` the split
-  // collapses to list-only, so we skip mounting Leaflet there entirely. Map
-  // mode renders its own map unconditionally.
-  const splitMapVisible = view === 'split' && isLg;
   // Mobile Map mode (#96): a full-screen map with the list riding in a
   // draggable bottom sheet, Apple-Maps style. Only below `lg`; at lg+ Split
   // already pairs the list and the map side by side.
@@ -216,14 +212,11 @@ export function CuratedAdventures() {
   // The toolbar's Review button (#259) asks the queue to show itself. Map
   // has no list header to hold the queue, so it first switches to the view
   // that does: Split on a desktop, keeping the map; the list on a phone,
-  // dropping the map's area filter as Hide map does.
+  // which drops the map's area filter as leaving the phone's map does (below).
   const [revealQueue, setRevealQueue] = useState(false);
   const queueRevealed = useCallback(() => setRevealQueue(false), []);
   function showQueue() {
-    if (view === 'map') {
-      if (!isLg) clearBounds();
-      setView(isLg ? 'split' : 'list');
-    }
+    if (view === 'map') setView(isLg ? 'split' : 'list');
     setRevealQueue(true);
   }
   const [adding, setAdding] = useState(false);
@@ -327,7 +320,9 @@ export function CuratedAdventures() {
       const parts: string[] = [];
       if (added > 0) parts.push(`Added ${added} to "${targetTrip.title}"`);
       if (skipped > 0) parts.push(`${skipped} already on trip`);
-      if (parts.length > 0) setTripAddedToast(parts.join(' · '));
+      // Something was selected (the button is disabled until then), so one
+      // part at least.
+      setTripAddedToast(parts.join(' · '));
       void navigate(`/trips/${targetTrip.id}`);
     } catch (err) {
       setTripAddedToast(err instanceof Error ? err.message : 'Failed to add to trip.');
@@ -350,8 +345,8 @@ export function CuratedAdventures() {
   // filters. `null` = inactive (never moved, or "Clear bounds"). The map keeps
   // plotting `results` (as parks, #269, below); only the list narrows.
   const [bounds, setBounds] = useState<MapBounds | null>(null);
-  // Leaving the phone's map by a tab (#289) drops its area filter, as Hide
-  // map did: the list shouldn't stay narrowed to a map no longer shown.
+  // Leaving the phone's map (Hide map, a tab, #289, or Review) drops its
+  // area filter: the list shouldn't stay narrowed to a map no longer shown.
   // A tablet turned to landscape keeps it: the map is still shown, at lg.
   const [prevMobileMapForBounds, setPrevMobileMapForBounds] = useState(mobileMap);
   if (prevMobileMapForBounds !== mobileMap) {
@@ -388,13 +383,13 @@ export function CuratedAdventures() {
   );
   // The viewport (#95) narrows the list: a card stays while it, or one of
   // its park's own, is in view.
+  // Without bounds every result is in view, which keeps every card.
   const visibleTop = useMemo(() => {
-    if (!bounds) return nested.top;
     const inView = new Set(visibleResults.map((a) => a.id));
     return nested.top.filter(
       (a) => inView.has(a.id) || nested.subItems.get(a.id)?.some((s) => inView.has(s.id)),
     );
-  }, [bounds, nested, visibleResults]);
+  }, [nested, visibleResults]);
   const topIds = useMemo(() => visibleTop.map((a) => a.id), [visibleTop]);
   // Desktop Map mode shows no list, so there's no card to reveal or scroll to.
   const listShown = !(view === 'map' && isLg);
@@ -576,7 +571,8 @@ export function CuratedAdventures() {
   // The cards shown, each park's with its bar, and the open park's section
   // after the last card of its row (#269), so it reads in place.
   const shown = visibleTop.slice(0, revealedCount);
-  const openIndex = opened ? shown.findIndex((a) => a.id === opened.id) : -1;
+  // -1 with no park open: no card's id is undefined.
+  const openIndex = shown.findIndex((a) => a.id === opened?.id);
   const section = opened && (
     <ParkSection
       key={`park-${opened.id}`}
@@ -771,12 +767,8 @@ export function CuratedAdventures() {
         {compactFilters}
         <button
           type="button"
-          // Drop the map-driven viewport filter on the way out: the full-width
-          // list shouldn't stay narrowed to a map the user can no longer see.
-          onClick={() => {
-            clearBounds();
-            setView('list');
-          }}
+          // Leaving the map drops its area filter (see prevMobileMapForBounds).
+          onClick={() => setView('list')}
           // A phone leaves by its Places tab (#289).
           className="hidden h-9 items-center gap-xs rounded-full border border-outline-variant/40 bg-surface-container-low px-sm text-emphasis font-medium text-on-surface transition-colors hover:bg-surface-variant md:inline-flex"
         >
@@ -1001,21 +993,19 @@ export function CuratedAdventures() {
               {listContent}
             </div>
             {/* Map column: sticky at top-20, fills the viewport and stays put as
-              the list scrolls past. Mounted only at lg+ (below it the split
-              collapses to list-only). */}
-            {splitMapVisible && (
-              <div className="hidden p-md lg:sticky lg:top-20 lg:block lg:h-[calc(100vh-80px)]">
-                <ActivityMap
-                  activities={mapActivities}
-                  onSelect={(a) => openFromList(a.id)}
-                  onActivate={handlePinActivate}
-                  highlightedId={hoveredId}
-                  onPinHoverChange={(act) => setPinHoveredId(act?.id ?? null)}
-                  onBoundsChange={handleBoundsChange}
-                  fitSignal={fitSignal}
-                />
-              </div>
-            )}
+              the list scrolls past. Split is only ever shown at lg+ (below it
+              `view` falls back to List), so Leaflet never mounts on a phone. */}
+            <div className="hidden p-md lg:sticky lg:top-20 lg:block lg:h-[calc(100vh-80px)]">
+              <ActivityMap
+                activities={mapActivities}
+                onSelect={(a) => openFromList(a.id)}
+                onActivate={handlePinActivate}
+                highlightedId={hoveredId}
+                onPinHoverChange={(act) => setPinHoveredId(act?.id ?? null)}
+                onBoundsChange={handleBoundsChange}
+                fitSignal={fitSignal}
+              />
+            </div>
           </section>
         </>
       ) : (

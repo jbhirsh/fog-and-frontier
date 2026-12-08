@@ -171,6 +171,54 @@ describe('a park’s hikes and stops in the list (#269)', () => {
     expect(visited).toEqual([...top, ...held]);
   });
 
+  it('steps on to the rows after the open park’s section', async () => {
+    // Two columns, and places far off (sorted after the park): the park's
+    // row, its section, then the row after.
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+      const style = real(el, pseudo);
+      return el instanceof HTMLElement && el.classList.contains('grid')
+        ? { ...style, gridTemplateColumns: '1px 1px' }
+        : style;
+    });
+    const far = (id: string, lat: number): Activity => ({
+      ...dogFriendlyTidepools,
+      id,
+      name: id,
+      location: { city: 'Far, OR', coords: { lat, lng: -123 } },
+    });
+    render(
+      <MemoryRouter initialEntries={['/?view=list']}>
+        <ActivityPermalinkRoutes>
+          <Route path="*" element={<CuratedAdventures />} />
+        </ActivityPermalinkRoutes>
+        <Path />
+      </MemoryRouter>,
+      {
+        activities: [PARK, LIGHTHOUSE, CHIMNEY, far('test-far-1', 44), far('test-far-2', 45)],
+      },
+    );
+    await userEvent.click(screen.getByRole('button', { name: '2 hikes & stops in Test Seashore' }));
+    const order = Array.from(document.querySelectorAll('[data-activity-id]')).map((el) =>
+      el.getAttribute('data-activity-id'),
+    );
+    expect(order).toEqual([
+      PARK.id,
+      'test-far-1',
+      expect.any(String),
+      expect.any(String),
+      'test-far-2',
+    ]);
+    const first = document.querySelector<HTMLElement>(`[data-activity-id="${PARK.id}"]`)!;
+    await userEvent.click(within(first).getAllByRole('button')[0]);
+    const visited = [PARK.id];
+    for (let i = 1; i < order.length; i++) {
+      await userEvent.click(screen.getByRole('button', { name: 'Next adventure' }));
+      visited.push(screen.getByTestId('path').textContent.replace('/activity/', ''));
+    }
+    expect(visited).toEqual(order);
+  });
+
   it('lists everything flat while selecting for a trip', async () => {
     renderList('/?view=list', 'editor@example.com');
     await userEvent.click(screen.getByRole('button', { name: /Select for trip/ }));
@@ -189,6 +237,46 @@ describe('a park’s hikes and stops in the list (#269)', () => {
     renderList();
     expect(screen.getByText(/4 places · sorted/)).toBeInTheDocument();
     expect(screen.getByText(/4 places near/)).toBeInTheDocument();
+  });
+});
+
+describe('a park’s hikes and stops further down the list', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  // Seven places nearer than the park, so it's the eighth card: on List's
+  // first page of twelve, past Split's first page of six.
+  const NEAR: Activity[] = Array.from({ length: 7 }, (_, i) => ({
+    ...dogFriendlyTidepools,
+    id: `test-near-${i + 1}`,
+    name: `Test Near ${i + 1}`,
+    location: { city: 'San Jose, CA', coords: { lat: 37.34 + i * 0.001, lng: -121.89 } },
+  }));
+
+  it('keeps a park opened in List open on a switch back to Split’s smaller page', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    render(
+      <MemoryRouter initialEntries={['/?view=split']}>
+        <CuratedAdventures />
+      </MemoryRouter>,
+      { activities: [...NEAR, PARK, LIGHTHOUSE, CHIMNEY] },
+    );
+    // Split's first page stops short of the park; List's shows it.
+    expect(topLevel()).not.toContain(PARK.id);
+    await userEvent.click(screen.getByRole('radio', { name: 'List' }));
+    expect(topLevel().indexOf(PARK.id)).toBe(7);
+    await userEvent.click(screen.getByRole('button', { name: '2 hikes & stops in Test Seashore' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Split' }));
+    expect(topLevel()).toContain(PARK.id);
+    expect(
+      screen.getByRole('region', { name: 'Hikes & stops in Test Seashore' }),
+    ).toBeInTheDocument();
   });
 });
 

@@ -2,7 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { render, screen, within } from '../test/render';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, useLocation, type InitialEntry, type Location } from 'react-router-dom';
+import {
+  MemoryRouter,
+  useLocation,
+  useNavigationType,
+  type InitialEntry,
+  type Location,
+} from 'react-router-dom';
 import { AuthCtx, type AuthState } from '../lib/authShim';
 import type { MapBounds } from '../lib/mapBounds';
 import { muirWoods } from '../test/fixtures';
@@ -33,7 +39,12 @@ afterEach(() => {
 
 function State() {
   const location: Location<unknown> = useLocation();
-  return <output data-testid="state">{JSON.stringify(location.state)}</output>;
+  return (
+    <>
+      <output data-testid="state">{JSON.stringify(location.state)}</output>
+      <output data-testid="navigation">{useNavigationType()}</output>
+    </>
+  );
 }
 
 function renderAt(entry: InitialEntry, email: string | null = null) {
@@ -148,6 +159,30 @@ describe('Curated Adventures — the phone’s tab bar (#289)', () => {
     renderAt(ADD, 'owner@example.com');
     expect(await screen.findByRole('dialog', { name: 'Add activity' })).toBeInTheDocument();
     // The ask is dropped, so a reload or Back doesn't open it again.
+    expect(screen.getByTestId('state')).toHaveTextContent('null');
+  });
+
+  it('drops the ask in place, so Back doesn’t step onto it', async () => {
+    (window as ForceOwner).__TEST_FORCE_OWNER__ = true;
+    renderAt(ADD, 'owner@example.com');
+    await screen.findByRole('dialog', { name: 'Add activity' });
+    expect(screen.getByTestId('state')).toHaveTextContent('null');
+    expect(screen.getByTestId('navigation')).toHaveTextContent('REPLACE');
+  });
+
+  it('drops the ask once the session loads, after the first render', async () => {
+    const page = (email: string | null) => (
+      <AuthCtx.Provider value={{ isLoaded: email !== null, email, name: null }}>
+        <MemoryRouter initialEntries={[ADD]}>
+          <CuratedAdventures />
+          <State />
+        </MemoryRouter>
+      </AuthCtx.Provider>
+    );
+    const { rerender } = render(page(null), { activities: [muirWoods] });
+    expect(screen.getByTestId('state')).toHaveTextContent('{"add":true}');
+    rerender(page('friend@example.com'));
+    expect(await screen.findByRole('dialog', { name: 'Suggest activity' })).toBeInTheDocument();
     expect(screen.getByTestId('state')).toHaveTextContent('null');
   });
 

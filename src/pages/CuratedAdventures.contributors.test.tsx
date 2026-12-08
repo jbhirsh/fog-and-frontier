@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen, within } from '../test/render';
+import { act, render, screen, within } from '../test/render';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { AuthCtx, type AuthState } from '../lib/authShim';
@@ -7,6 +7,7 @@ import type { Activity } from '../data/types';
 import { completedHike, dogFriendlyTidepools, muirWoods } from '../test/fixtures';
 
 import { CuratedAdventures } from './CuratedAdventures';
+import { ACTIVITIES_QUERY } from '../lib/gqlDocs';
 
 // The Contributors filter (#9): signed-in only, URL-synced as ?contributors=,
 // matching an activity any chosen account added.
@@ -111,5 +112,39 @@ describe('Curated Adventures — contributors filter (#9)', () => {
         name: /^Added by/,
       }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('Curated Adventures — contributors as the catalog changes', () => {
+  it('offers someone who adds their first place once it arrives', async () => {
+    const { cache } = render(
+      <AuthCtx.Provider value={SIGNED_IN}>
+        <MemoryRouter>
+          <CuratedAdventures />
+        </MemoryRouter>
+      </AuthCtx.Provider>,
+      // The background fetch is held, so it can't undo the edit below.
+      { activities: [muirWoods, completedHike], activitiesDelay: Infinity },
+    );
+    await userEvent.click(screen.getByRole('button', { name: /^Filters/ }));
+    const sheet = within(screen.getByRole('dialog', { name: 'Filters' }));
+    expect(sheet.queryByRole('button', { name: /^Added by/ })).not.toBeInTheDocument();
+    act(() => {
+      const data = cache.readQuery({ query: ACTIVITIES_QUERY })!;
+      cache.writeQuery({
+        query: ACTIVITIES_QUERY,
+        data: {
+          activities: data.activities.map((a) =>
+            a.id === muirWoods.id ? { ...a, contributors: [TARUN] } : a,
+          ),
+        },
+      });
+    });
+    await userEvent.click(await sheet.findByRole('button', { name: /^Added by/ }));
+    expect(
+      within(screen.getByRole('group', { name: 'Added by' })).getByRole('checkbox', {
+        name: /Tarun/,
+      }),
+    ).toBeInTheDocument();
   });
 });

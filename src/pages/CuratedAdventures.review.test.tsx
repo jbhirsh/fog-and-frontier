@@ -222,6 +222,23 @@ describe('Curated Adventures — the review count (#259)', () => {
       expect(scroll).toHaveBeenCalledTimes(1);
     });
 
+    it('stays in a desktop’s List, where the queue already shows', async () => {
+      stubViewport(true);
+      renderAt('/?view=list');
+      await userEvent.click(await review(1));
+      expect(search()).toBe('?view=list');
+      expect(screen.getByRole('heading', { name: /Waiting for review/ })).toHaveFocus();
+    });
+
+    it('says Review in words in the map sheet, without a tooltip', async () => {
+      stubViewport(false);
+      renderAt('/?view=map');
+      const sheet = screen.getByRole('region', { name: 'Activities on the map' });
+      const button = await within(sheet).findByRole('button', { name: 'Review 1 suggestion' });
+      expect(textWithIcons(button)).toBe('Review1');
+      expect(button).not.toHaveAttribute('title');
+    });
+
     it('shows nothing when nothing is waiting', async () => {
       waiting = [];
       renderAt('/');
