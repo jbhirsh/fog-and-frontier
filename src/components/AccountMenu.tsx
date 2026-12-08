@@ -35,10 +35,15 @@ function PasskeyList() {
   const list = useRef<HTMLUListElement>(null);
   // Its selector, or '' for none.
   const focusNext = useRef('');
+  // Where focus goes when that button is gone by then (a reload of the list
+  // landed first, without it): the dialog, rather than the page under it.
+  const focusElse = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!focusNext.current) return;
-    list.current?.querySelector<HTMLButtonElement>(focusNext.current)?.focus();
+    const next = list.current?.querySelector<HTMLButtonElement>(focusNext.current);
+    (next ?? focusElse.current)?.focus();
     focusNext.current = '';
+    focusElse.current = null;
   });
 
   function ask(id: string) {
@@ -56,6 +61,10 @@ function PasskeyList() {
   async function remove(id: string) {
     setRemoving(id);
     setFailed(false);
+    // Found now, while the row that asked is still in the list: by the
+    // answer, a reload may have emptied it. The list is always in the
+    // account dialog.
+    const dialog = list.current!.closest<HTMLElement>('[role="dialog"]')!;
     const result = await authClient.passkey.deletePasskey({ id });
     setRemoving(null);
     setConfirming((now) => (now === id ? null : now));
@@ -73,9 +82,10 @@ function PasskeyList() {
     // none left, to the dialog, rather than to the page under it.
     const at = passkeys.findIndex((passkey) => passkey.id === id);
     const neighbour = passkeys[at + 1] ?? passkeys[at - 1];
-    if (neighbour) focusNext.current = `[data-remove="${neighbour.id}"]`;
-    // The list is always in the account dialog.
-    else list.current?.closest<HTMLElement>('[role="dialog"]')!.focus();
+    if (neighbour) {
+      focusNext.current = `[data-remove="${neighbour.id}"]`;
+      focusElse.current = dialog;
+    } else dialog.focus();
     setRemoved((now) => new Set(now).add(id));
   }
 

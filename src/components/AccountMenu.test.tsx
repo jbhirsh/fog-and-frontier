@@ -467,6 +467,43 @@ describe('AccountMenu', () => {
       );
     });
 
+    it('gives the dialog focus when the list empties before the last removal comes back', async () => {
+      let done: (result: unknown) => void = () => {};
+      const removal = new Promise((resolve) => (done = resolve));
+      client.deletePasskey.mockReturnValue(removal);
+      client.list = { data: [IPHONE], isPending: false, error: null };
+      const { rerender } = show();
+      open();
+      fireEvent.click(screen.getByRole('button', { name: /^Remove iPhone/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Yes, remove iPhone' }));
+      // The reload lands first, and the button that had focus goes with the list.
+      client.list = { data: [], isPending: false, error: null };
+      rerender(tree());
+      await act(async () => {
+        done({ data: { status: true }, error: null });
+        await removal;
+      });
+      expect(screen.getByRole('dialog', { name: 'Your account' })).toHaveFocus();
+    });
+
+    it('gives the dialog focus when the next one went too before the removal came back', async () => {
+      let done: (result: unknown) => void = () => {};
+      const removal = new Promise((resolve) => (done = resolve));
+      client.deletePasskey.mockReturnValue(removal);
+      const { rerender } = show();
+      open();
+      fireEvent.click(screen.getByRole('button', { name: /^Remove iPhone/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Yes, remove iPhone' }));
+      // Both removed elsewhere meanwhile, as the reload says.
+      client.list = { data: [], isPending: false, error: null };
+      rerender(tree());
+      await act(async () => {
+        done({ data: { status: true }, error: null });
+        await removal;
+      });
+      expect(screen.getByRole('dialog', { name: 'Your account' })).toHaveFocus();
+    });
+
     it('offers no Add where the browser has no passkeys', () => {
       delete (window as PasskeyWindow).PublicKeyCredential;
       client.list = { data: [], isPending: false, error: null };
