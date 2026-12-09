@@ -19,7 +19,7 @@ vi.mock('../api/_instagram.ts', async (importActual) => ({
   fetchMedia: mocks.fetchMedia,
 }));
 
-const { CANARY_POSTS, judge, readAll } = await import('./instagram-check.ts');
+const { CANARY_POSTS, debug, judge, readAll, recheck } = await import('./instagram-check.ts');
 const { MAX_IMAGE_BYTES, MAX_VIDEO_BYTES } = await import('../api/_instagram.ts');
 
 const REEL = 'https://www.instagram.com/reel/Ddl9QKSv0D7/';
@@ -168,6 +168,114 @@ describe('readAll', () => {
   });
 });
 
+describe('judge, with blips', () => {
+  it('lists the posts that passed only when read again', () => {
+    const { failures, report } = judge(
+      [{ url: REEL, post: reel, steps: OK }],
+      [{ url: REEL, first: ['x: the embed page gave no caption (HTTP 500)'] }],
+    );
+    expect(failures).toEqual([]);
+    expect(report).toContain(
+      `Read again, at once, and fine the second time:\n\n- ${REEL}: first x: the embed page gave no caption (HTTP 500)\n`,
+    );
+  });
+});
+
+describe('recheck', () => {
+  beforeEach(() => {
+    mocks.readInstagramPost.mockReset();
+    mocks.fetchMedia.mockReset();
+  });
+  const bad: ReadSteps = { embed: 'no post on the embed page', page: 'ok' };
+
+  it('reads a failing post once more, keeping a pass as a blip', async () => {
+    mocks.readInstagramPost.mockResolvedValue({ post: photo, steps: OK });
+    const { reads, blips } = await recheck([
+      { url: REEL, post: reel, steps: OK },
+      { url: PHOTO, post: photo, steps: bad },
+    ]);
+    expect(mocks.readInstagramPost).toHaveBeenCalledOnce();
+    expect(reads[1]).toEqual({ url: PHOTO, post: photo, steps: OK });
+    expect(blips).toEqual([
+      {
+        url: PHOTO,
+        first: [`${PHOTO}: the embed page gave no caption (no post on the embed page)`],
+      },
+    ]);
+    expect(mocks.fetchMedia).not.toHaveBeenCalled();
+  });
+
+  it('keeps a failure that lasts, fetching the first post’s media again', async () => {
+    mocks.readInstagramPost.mockResolvedValue({ post: reel, steps: bad });
+    mocks.fetchMedia.mockResolvedValue(null);
+    const { reads, blips } = await recheck([
+      { url: REEL, post: reel, steps: bad, image: true, video: true },
+    ]);
+    expect(blips).toEqual([]);
+    expect(reads).toEqual([{ url: REEL, post: reel, steps: bad, image: false, video: false }]);
+    expect(judge(reads, blips).failures).toHaveLength(3);
+  });
+
+  it('reads every post again when no post page read', async () => {
+    const noPage: ReadSteps = { embed: 'ok', page: 'HTTP 429' };
+    mocks.readInstagramPost.mockResolvedValue({ post: photo, steps: OK });
+    const { blips } = await recheck([
+      { url: PHOTO, post: photo, steps: noPage },
+      { url: PHOTO, post: photo, steps: noPage },
+    ]);
+    expect(mocks.readInstagramPost).toHaveBeenCalledTimes(2);
+    expect(blips).toEqual([
+      {
+        url: 'every post',
+        first: ['The post page could not be read for any post, so no video or geotag is read'],
+      },
+    ]);
+    mocks.readInstagramPost.mockResolvedValue({ post: photo, steps: noPage });
+    expect((await recheck([{ url: PHOTO, post: photo, steps: noPage }])).blips).toEqual([]);
+  });
+});
+
+describe('debug', () => {
+  const page = (html: string, url: string, init: ResponseInit = {}) => {
+    const r = new Response(html, { headers: { 'content-type': 'text/html' }, ...init });
+    Object.defineProperty(r, 'url', { value: url });
+    return r;
+  };
+  it('says what each page answered, never its text', async () => {
+    const context = JSON.stringify({
+      gql_data: {
+        shortcode_media: {
+          edge_media_to_caption: { edges: [{ node: { text: 'SECRET CAPTION' } }] },
+        },
+      },
+    });
+    const embed = `<script>x = {"contextJSON":${JSON.stringify(context)}};</script>`;
+    const fetchImpl = vi.fn<typeof fetch>((input) => {
+      const url = input as string;
+      if (url.endsWith('/embed/captioned/')) return Promise.resolve(page(embed, url));
+      if (url === 'https://www.instagram.com/')
+        return Promise.resolve(page('', url, { headers: { 'set-cookie': 'csrftoken=a; Path=/' } }));
+      return Promise.resolve(
+        page('<html>login SECRET</html>', 'https://www.instagram.com/accounts/login/'),
+      );
+    });
+    const text = await debug([PHOTO], fetchImpl);
+    expect(text).not.toContain('SECRET');
+    expect(text).toContain('embed page: HTTP 200, ended at /p/Dc1X4T0mPon/embed/captioned/');
+    expect(text).toContain('"contextJSON":": yes, gql_data: yes');
+    expect(text).toContain('parsed: caption');
+    expect(text).toContain('cookies from the home page: 1');
+    expect(text).toContain('post page: HTTP 200, ended at /accounts/login/');
+    expect(text).toContain('parsed: no post');
+  });
+  it('says when a page could not be fetched', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(() => Promise.reject(new Error('offline')));
+    const text = await debug([PHOTO], fetchImpl);
+    expect(text).toContain('  embed page: offline');
+    expect(text).toContain('  post page: offline');
+  });
+});
+
 describe('the script', () => {
   const main = () => {
     expect(mocks.script).toEqual([
@@ -211,5 +319,23 @@ describe('the script', () => {
     expect(readFileSync(out, 'utf8')).toBe(log.mock.calls[0][0]);
     expect(readFileSync(out, 'utf8')).toContain('Failed:');
     expect(process.exitCode).toBe(1);
+  });
+
+  it('adds the debug section with --debug', async () => {
+    reads(reel);
+    vi.stubEnv('INSTAGRAM_REPORT', '');
+    const argv = process.argv;
+    process.argv = [...argv, '--debug'];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('', { status: 404 }))),
+    );
+    try {
+      await main();
+    } finally {
+      process.argv = argv;
+      vi.unstubAllGlobals();
+    }
+    expect(String(log.mock.calls[0][0])).toContain('## Debug');
   });
 });
