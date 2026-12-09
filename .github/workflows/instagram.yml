@@ -7,6 +7,13 @@
 # a PR gate: Instagram changing isn't a PR's fault. The run fails when the
 # reader stops working, so GitHub's failed-run email is the alert; the report
 # is the job summary.
+#
+# A post that fails is read once more at once (the script's header), so a
+# blip passes. A failure that lasts goes to Claude (#419): `fix` runs
+# jbhirsh/ci's scheduled autofix, read-only, with the task in
+# .github/autofix/instagram.md, and `publish`, with no Claude, turns what it
+# left into a draft PR or an issue labelled instagram-canary, or comments on
+# the one already open.
 name: Instagram canary
 
 on:
@@ -31,6 +38,9 @@ jobs:
     name: Read Instagram posts
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      # true when the check failed after its re-read, or crashed.
+      lasting: ${{ steps.read.outputs.lasting }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -39,6 +49,7 @@ jobs:
       # Node built-ins only (the reader has no imports), so no install. Reads
       # public posts: no secrets.
       - name: Read posts
+        id: read
         env:
           INSTAGRAM_REPORT: instagram-report.md
         run: |
@@ -49,6 +60,67 @@ jobs:
             cat instagram-report.md >> "$GITHUB_STEP_SUMMARY"
           else
             echo "::error::Instagram canary crashed (exit $status) before writing a report; see the log."
-            echo "Instagram canary crashed (exit $status) before writing a report; see the log." >> "$GITHUB_STEP_SUMMARY"
+            echo "Instagram canary crashed (exit $status) before writing a report; see the log." | tee instagram-report.md >> "$GITHUB_STEP_SUMMARY"
           fi
+          if [ "$status" -ne 0 ]; then echo "lasting=true" >> "$GITHUB_OUTPUT"; fi
           exit $status
+      - uses: actions/upload-artifact@v7
+        if: failure() && steps.read.outputs.lasting == 'true'
+        with:
+          name: instagram-report
+          path: instagram-report.md
+
+  fix:
+    name: Find why with Claude
+    needs: instagram
+    # failure(): a job `if:` without a status check means success(), and
+    # this is only for a failed canary.
+    if: failure() && needs.instagram.outputs.lasting == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      open: ${{ steps.fix.outputs.open }}
+    # Read-only: Claude reads Instagram's pages here. id-token for the
+    # federated Claude sign-in, which jbhirsh/ci keeps from Claude itself.
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      id-token: write
+    steps:
+      - id: fix
+        uses: jbhirsh/ci/autofix/scheduled@main
+        with:
+          name: instagram
+          task: .github/autofix/instagram.md
+          report_artifact: instagram-report
+          report_file: instagram-report.md
+          label: instagram-canary
+          # As claude-autofix.yml: workload identity federation, no stored
+          # secret. These IDs aren't secret.
+          anthropic_federation_rule_id: fdrl_011yy4LgkpgNokhLaLnYCdhF
+          anthropic_organization_id: 22970ab4-b9f2-4f4b-a7d7-d2e0bab4fcac
+          anthropic_service_account_id: svac_012datm3gmcLfqiZFCNtjUX3
+          anthropic_workspace_id: wrkspc_01BGBfmbM5MmdUCtdd3FDzWY
+
+  publish:
+    name: Open a PR or an issue
+    needs: [instagram, fix]
+    # After fix, even when it failed: a pass that died still gets an issue.
+    if: failure() && needs.instagram.outputs.lasting == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: jbhirsh/ci/autofix/scheduled/publish@main
+        with:
+          name: instagram
+          label: instagram-canary
+          open: ${{ needs.fix.outputs.open }}
+          # What .github/autofix/instagram.md lets a fix change.
+          allowed: api/_instagram*.ts
+          # Pushes the branch and opens the PR, so the PR's workflows run.
+          bot_token: ${{ secrets.BOT_PR_TOKEN }}
