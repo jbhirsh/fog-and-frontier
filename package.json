@@ -36,6 +36,7 @@
     "regions:gen": "node --experimental-strip-types scripts/gen-regions.ts",
     "icons:gen": "node --experimental-strip-types scripts/gen-icons.ts",
     "links:check": "node scripts/check-links.mjs",
+    "links:fixes": "node --experimental-strip-types --import ./scripts/ts-resolve.ts scripts/link-fixes.ts",
     "instagram:check": "node --experimental-strip-types scripts/instagram-check.ts",
     "gif": "node scripts/gif.mjs",
     "cards": "node --experimental-strip-types scripts/card-copy.ts",

@@ -8,6 +8,16 @@
 # GitHub's failed-run email is the alert; the report is the job summary.
 # Links a script can't judge (AllTrails answers every script with 403) are
 # listed for checking by hand and don't fail the run.
+#
+# A dead link is fetched once more at once, so a blip doesn't count. Links
+# dead both times go to Claude (#421), whose read-only pass (jbhirsh/ci's
+# autofix/scheduled, with the web and the task in .github/autofix/link-audit.md)
+# leaves data/link-fixes.json as a patch, never committed: the owner chose to
+# have a link Claude proves written straight to production, with no PR. The
+# apply job, in a job Claude never ran in, applies that patch (held to that one
+# file) to a fresh checkout, proves each entry with `npm run links:fixes --
+# check`, and only then writes it to Turso, with the old links in the summary
+# to put back by hand. A link with no successor is in the summary's findings.
 name: Link audit
 
 on:
@@ -34,6 +44,10 @@ jobs:
     name: Check links
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      # true when a link was dead both times (not when the audit crashed:
+      # that's the log's, not Claude's).
+      dead: ${{ steps.check.outputs.dead }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -42,12 +56,15 @@ jobs:
       # Node built-ins only, so no install. Reads production's public
       # `activities` query: no secrets.
       - name: Check links
+        id: check
         env:
           LINKS_REPORT: links-report.md
+          LINKS_DEAD: links-dead.json
         run: |
           set +e
           node scripts/check-links.mjs
           status=$?
+          if [ "$status" -eq 1 ] && [ -f links-dead.json ]; then echo "dead=true" >> "$GITHUB_OUTPUT"; fi
           if [ -f links-report.md ]; then
             cat links-report.md >> "$GITHUB_STEP_SUMMARY"
           else
@@ -55,3 +72,92 @@ jobs:
             echo "Link audit crashed (exit $status) before writing a report; see the log." >> "$GITHUB_STEP_SUMMARY"
           fi
           exit $status
+      - uses: actions/upload-artifact@v7
+        if: failure() && steps.check.outputs.dead == 'true'
+        with:
+          name: links-report
+          path: |
+            links-report.md
+            links-dead.json
+
+  fix:
+    name: Find replacements with Claude
+    needs: links
+    # failure(): a job `if:` without a status check means success(), and
+    # this is only for links dead both times.
+    if: failure() && needs.links.outputs.dead == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      open: ${{ steps.fix.outputs.open }}
+    # Read-only: id-token only for the federated Claude sign-in, which
+    # jbhirsh/ci's autofix/sdk.ts keeps from Claude's own process.
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      id-token: write
+    steps:
+      - id: fix
+        uses: jbhirsh/ci/autofix/scheduled@main
+        with:
+          name: links
+          label: link-audit
+          task: .github/autofix/link-audit.md
+          report_artifact: links-report
+          report_file: links-report.md
+          web: "true"
+          max_searches: "40"
+          recheck: npm run links:fixes -- check data/link-fixes.json
+          anthropic_federation_rule_id: fdrl_011yy4LgkpgNokhLaLnYCdhF
+          anthropic_organization_id: 22970ab4-b9f2-4f4b-a7d7-d2e0bab4fcac
+          anthropic_service_account_id: svac_012datm3gmcLfqiZFCNtjUX3
+          anthropic_workspace_id: wrkspc_01BGBfmbM5MmdUCtdd3FDzWY
+
+  apply:
+    name: Apply proven link fixes
+    needs: fix
+    # Also after a fixer that failed past its upload: the recheck then says
+    # there's no patch, and the job fails.
+    if: ${{ !cancelled() && needs.fix.result != 'skipped' && needs.fix.outputs.open == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Vercel's own environment, which deploys only from main: its
+    # TURSO_LINK_FIXES_TOKEN can only read and update the activities table
+    # (`a`). Set it up once (CONTRIBUTING.md, Link fixes).
+    environment: Production
+    permissions:
+      contents: read
+    steps:
+      # No secret here: the patch may change only data/link-fixes.json, so
+      # what runs is main's own code, and the check reads production's
+      # public `activities` query.
+      - id: recheck
+        uses: jbhirsh/ci/autofix/scheduled/recheck@main
+        with:
+          name: links
+          recheck: npm run links:fixes -- check data/link-fixes.json
+          allowed: data/link-fixes.json
+      - name: Show Claude's findings
+        if: always()
+        run: |
+          findings="$RUNNER_TEMP/autofix-fix/findings.md"
+          if [ -s "$findings" ]; then
+            { echo "## Links Claude couldn't replace"; echo; cat "$findings"; echo; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      # The token is on this step alone, and only after the check passed.
+      - name: Apply
+        if: steps.recheck.outputs.result != '' && fromJSON(steps.recheck.outputs.result).status == 'passed'
+        env:
+          TURSO_HOST: fog-and-frontier-prod-vercel-icfg-fwnp4f4ps1mnl8jpl96tb57b.aws-us-east-1.turso.io
+          TURSO_LINK_FIXES_TOKEN: ${{ secrets.TURSO_LINK_FIXES_TOKEN }}
+        run: npm run links:fixes -- apply data/link-fixes.json
+      # Failing the job makes GitHub's failed-run email say so.
+      - name: Fail when nothing was proved
+        if: steps.recheck.outputs.result != '' && fromJSON(steps.recheck.outputs.result).status != 'passed'
+        env:
+          RESULT: ${{ steps.recheck.outputs.result }}
+        run: |
+          echo "::error::No link changed: the fix wasn't proved."
+          node -e 'const r = JSON.parse(process.env.RESULT); console.log(`Recheck: ${r.status}`); if (r.output) console.log(r.output)'
+          exit 1

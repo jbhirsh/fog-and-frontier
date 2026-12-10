@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { checkAll, failure, fetchCatalog, main, probe } from './check-links.mjs';
+import { checkAll, failure, fetchCatalog, main, probe, recheckDead } from './check-links.mjs';
 import { HOST_STRIKES } from './link-check.mjs';
 
 // What the module handed runAsScript as it loaded.
@@ -213,6 +213,44 @@ describe('checkAll', () => {
   });
 });
 
+describe('recheckDead', () => {
+  const dead = (id, url) => ({
+    id,
+    name: id,
+    field: 'menuUrl',
+    url,
+    image: false,
+    verdict: 'dead',
+    reason: 'HTTP 404',
+  });
+
+  it('fetches each dead link once more, keeping it dead only when it fails again', async () => {
+    const net = fakeNet((url) => response('', { status: url.includes('back') ? 200 : 404 }));
+    const ok = {
+      id: 'c',
+      name: 'c',
+      field: 'menuUrl',
+      url: 'https://c.example/x',
+      verdict: 'ok',
+      reason: 'HTTP 200',
+    };
+    const results = await recheckDead(
+      [
+        dead('a', 'https://a.example/back'),
+        dead('b', 'https://b.example/gone'),
+        ok,
+        dead('d', 'not a url'),
+      ],
+      net,
+    );
+    expect(results.map((r) => r.verdict)).toEqual(['ok', 'dead', 'ok', 'dead']);
+    expect(net.fetch.mock.calls.map(([url]) => String(url))).toEqual([
+      'https://a.example/back',
+      'https://b.example/gone',
+    ]);
+  });
+});
+
 describe('main', () => {
   it('hands its main to runAsScript', () => {
     expect(script).toEqual([[expect.stringMatching(/\/scripts\/check-links\.mjs$/), main]]);
@@ -227,6 +265,26 @@ describe('main', () => {
           ])
         : response('', { status: url.includes('gone') ? 404 : 200 });
     expect(await main([], { env: {}, net: fakeNet(mixed), write: vi.fn() })).toBe(1);
+  });
+
+  it('writes the links dead both times where LINKS_DEAD says, and passes a blip', async () => {
+    const out = join(mkdtempSync(join(tmpdir(), 'links-')), 'dead.json');
+    let blips = 0;
+    const once = (url) => {
+      if (url.endsWith('/api/graphql'))
+        return catalog([
+          { id: 'a', name: 'A', menuUrl: 'https://a.example/gone' },
+          { id: 'b', name: 'B', menuUrl: 'https://b.example/blip' },
+        ]);
+      if (url.includes('blip')) return response('', { status: blips++ === 0 ? 404 : 200 });
+      return response('', { status: 404 });
+    };
+    expect(await main([], { env: { LINKS_DEAD: out }, net: fakeNet(once), write: vi.fn() })).toBe(
+      1,
+    );
+    expect(JSON.parse(readFileSync(out, 'utf8'))).toEqual([
+      { id: 'a', name: 'A', field: 'menuUrl', url: 'https://a.example/gone', reason: 'HTTP 404' },
+    ]);
   });
 
   const answer = (url) =>

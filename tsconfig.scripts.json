@@ -5,7 +5,12 @@
     // DOM too: scripts/live-site.ts hands Playwright a function that runs in the page.
     "lib": ["ES2023", "DOM"],
     "module": "esnext",
-    "types": ["node"],
+    // vite/client: scripts/link-fixes.ts imports src/lib/imageCdn.ts's CDN_HOSTS,
+    // whose module reads import.meta.env.
+    "types": ["node", "vite/client"],
+    // A script may import one of the .mjs scripts (link-fixes.ts reads the link
+    // audit's probe): their types come from their JSDoc, not checked here.
+    "allowJs": true,
     "skipLibCheck": true,
 
     "moduleResolution": "bundler",

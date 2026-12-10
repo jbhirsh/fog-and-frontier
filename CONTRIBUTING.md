@@ -231,6 +231,21 @@ typescript-eslint and type-coverage take TypeScript 7); their red PRs aren't stu
   PRs see only Dependabot secrets): the owner's Claude subscription token, from
   `claude setup-token`. Claude Review retries a pass the API refuses for credit or a limit on it,
   once; without it, such a stop fails the check (jbhirsh/ci#57).
+- **Link fixes** (#421): the weekly link audit (`links.yml`) writes each replacement Claude proves
+  straight to production, with no PR, using a Turso token that can only read and update the activities table. Make
+  it in the organization Vercel made, for a year:
+
+  ```sh
+  turso org switch <the vercel-icfg organization>
+  turso db tokens create fog-and-frontier-prod -p a:data_read,data_update -e 365d
+  ```
+
+  Then Settings → Environments → `Production` (the one Vercel's deployments use): check its
+  Deployment branches are "Selected branches and tags" with the one rule `main` (not "Protected
+  branches", which admits any protected branch, nor none, which admits every branch), and add the
+  token as its secret `TURSO_LINK_FIXES_TOKEN`. When it expires, the apply
+  job fails saying so; make a new one the same way.
+
 - **Pages:** Settings → Pages: Deploy from a branch, `job-reports`, `/ (root)`, for each job's
   report. `job-reports.yml` publishes them when CI finishes, so a PR's checks list shows no row
   for it.
