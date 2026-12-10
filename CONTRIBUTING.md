@@ -79,7 +79,10 @@ tests check the built CSS.
   review compares a PR's screenshots with main's of the commit it's built on, puts a
   before/after table in the PR's description, and sets the `Visual changes` status (CLAUDE.md
   says what accepts a change). `Visual changes` is a required check. A changed screen stops
-  only a PR that merges itself, but it also fails when the screenshots are missing. Nothing is
+  only a PR that merges itself, but it also fails when the screenshots are missing. The `visual`
+  job skips, and so passes, on a PR whose every changed file is one no browser loads (the API, scripts,
+  unit tests, documents: jbhirsh/ci's `ui-scope/scope.ts` lists them, for every app), and visual
+  review then reads the PR as "No screens taken". Nothing is
   committed: no baselines, and nothing to update by hand. The PR template is jbhirsh/ci's shared
   one: it has no "No visible UI change" box, since visual review decides whether a screen
   changed.

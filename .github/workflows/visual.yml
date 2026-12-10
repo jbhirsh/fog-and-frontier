@@ -44,7 +44,26 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Whether the PR can change a screen (jbhirsh/ci's ui-scope: false only when
+  # every file it changes is one no browser loads, such as the API, a script,
+  # a unit test or a document). The job below skips on false; a skipped job
+  # passes its required check, which a trigger-level `paths:` filter would
+  # leave waiting forever. A push to main and a run by hand always run.
+  scope:
+    name: Does the PR touch the UI
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      ui: ${{ steps.scope.outputs.ui }}
+    steps:
+      - id: scope
+        uses: jbhirsh/ci/ui-scope@main
+
   visual:
+    needs: scope
+    if: needs.scope.outputs.ui != 'false'
     runs-on: ubuntu-latest
     # actions: read lets the job summary read the run's steps and earlier runs.
     permissions:
