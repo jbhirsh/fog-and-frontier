@@ -5,12 +5,15 @@
  *
  * Usage:
  *   node scripts/check-links.mjs [baseUrl]   (default: production)
- *   LINKS_REPORT=report.md node scripts/check-links.mjs
+ *   LINKS_REPORT=report.md LINKS_DEAD=dead.json node scripts/check-links.mjs
  *
  * Reads the catalog through the public `activities` query, so it audits what
  * visitors actually see (rows added in the app included) and needs no
- * credentials. Exits 1 when any link is dead, 0 otherwise: links to review
- * by hand (bot blocks, server errors) don't fail it.
+ * credentials. A link found dead is fetched once more at once (recheckDead),
+ * so a blip doesn't count, as the Instagram canary re-reads a post. Exits 1
+ * when any link is dead both times, 0 otherwise: links to review by hand (bot
+ * blocks, server errors) don't fail it. LINKS_DEAD gets the dead links as
+ * JSON, for Claude's pass (#421, .github/autofix/link-audit.md).
  */
 
 import { writeFileSync } from 'node:fs';
@@ -169,6 +172,27 @@ export async function checkAll(links, net = NET) {
 }
 
 /**
+ * The results with each dead link fetched once more: one that answers now
+ * takes its new verdict, so only a link dead both times stays dead. At once,
+ * with no pause (jbhirsh/ci#58), as the first fetch was.
+ * @param {Awaited<ReturnType<typeof checkAll>>} results
+ * @param {Net} net
+ */
+export async function recheckDead(results, net = NET) {
+  // One at a time: the dead links are few, and several on one host at once
+  // could be the rate-limiting that made them look dead.
+  const out = [];
+  for (const r of results) {
+    out.push(
+      r.verdict !== 'dead' || !URL.canParse(r.url)
+        ? r
+        : { ...r, ...judge(r, await probe(r.url, net)) },
+    );
+  }
+  return out;
+}
+
+/**
  * Checks the catalog's links, prints the report and resolves to the exit
  * code: 1 when any link is dead.
  * @param {readonly string[]} argv `[baseUrl]`
@@ -180,11 +204,16 @@ export async function main(
 ) {
   const baseUrl = argv[0] ?? env.LINKS_BASE_URL ?? PRODUCTION;
   const activities = await fetchCatalog(baseUrl, net);
-  const results = await checkAll(collectLinks(activities), net);
+  const results = await recheckDead(await checkAll(collectLinks(activities), net), net);
   const markdown = report(results);
   write(markdown);
   if (env.LINKS_REPORT) writeFileSync(env.LINKS_REPORT, markdown);
-  return results.some((r) => r.verdict === 'dead') ? 1 : 0;
+  const dead = results.filter((r) => r.verdict === 'dead');
+  if (env.LINKS_DEAD) {
+    const list = dead.map(({ id, name, field, url, reason }) => ({ id, name, field, url, reason }));
+    writeFileSync(env.LINKS_DEAD, `${JSON.stringify(list, null, 2)}\n`);
+  }
+  return dead.length > 0 ? 1 : 0;
 }
 
 runAsScript(import.meta.url, main);
