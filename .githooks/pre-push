@@ -6,11 +6,28 @@
 # surfaced a TS2550 `Error.cause` error a warm local typecheck hid — see
 # tsconfig.api.json's lib), so building here closes that gap before it reaches CI.
 #
+# Type coverage (`npm run typecov`, 100%, a CI gate) runs beside them, not
+# after: it only reads the tsconfig projects, so it overlaps them rather than adding to them.
+#
 # No-op in CI (see pre-commit).
 [ -n "$CI" ] && exit 0
 
 set -e
+typecov_log=$(mktemp)
+typecov_pid=
+trap 'rm -f "$typecov_log"; [ -n "$typecov_pid" ] && kill "$typecov_pid" 2>/dev/null || true' EXIT
+echo "▶ pre-push: type coverage (in parallel)"
+npm run typecov >"$typecov_log" 2>&1 &
+typecov_pid=$!
 echo "▶ pre-push: vitest --coverage"
 npm run test:coverage
 echo "▶ pre-push: production build"
 npm run build
+if ! wait "$typecov_pid"; then
+  typecov_pid=
+  cat "$typecov_log"
+  echo "✖ pre-push: type coverage failed: an identifier is typed any (listed above)"
+  exit 1
+fi
+typecov_pid=
+echo "✔ pre-push: type coverage"
