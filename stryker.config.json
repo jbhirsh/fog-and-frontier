@@ -28,8 +28,8 @@
     "excludedMutations": ["StringLiteral"]
   },
   "thresholds": {
-    "high": 95,
-    "low": 90,
-    "break": 90
+    "high": 99,
+    "low": 97,
+    "break": 97
   }
 }
