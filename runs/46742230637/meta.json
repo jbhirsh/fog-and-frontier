@@ -1,0 +1,12 @@
+{
+  "id": 46742230637,
+  "number": 605,
+  "workflow": "CI",
+  "branch": "claude/audit-fix",
+  "sha": "a3e6c42ff3033a5bb321d10a6e81c8117eafed17",
+  "created": "2026-12-01T20:50:37Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/46742230637",
+  "jobs": [
+    "test"
+  ]
+}

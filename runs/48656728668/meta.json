@@ -1,0 +1,12 @@
+{
+  "id": 48656728668,
+  "number": 705,
+  "workflow": "CI",
+  "branch": "main",
+  "sha": "f6cef8c2ebd889f2820ef2a1c2030ddca1ce42f5",
+  "created": "2026-12-10T21:55:20Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/48656728668",
+  "jobs": [
+    "test"
+  ]
+}
