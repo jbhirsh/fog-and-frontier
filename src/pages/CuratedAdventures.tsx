@@ -876,6 +876,18 @@ export function CuratedAdventures() {
       <InlineError message={loadError} />
     </div>
   );
+  // The map of the Map and Split views, which differ only in their wrapper.
+  const desktopMap = (
+    <ActivityMap
+      activities={mapActivities}
+      onSelect={(a) => openFromList(a.id)}
+      onActivate={handlePinActivate}
+      highlightedId={hoveredId}
+      onPinHoverChange={(act) => setPinHoveredId(act?.id ?? null)}
+      onBoundsChange={handleBoundsChange}
+      fitSignal={fitSignal}
+    />
+  );
   const filterToolbar = inHeader ? (
     <>
       <div
@@ -964,17 +976,7 @@ export function CuratedAdventures() {
               and the map can't slide under the sticky header. */}
           <section className="min-h-0 flex-1 px-gutter py-md">
             <h1 className="sr-only">Curated Adventures — map</h1>
-            <div className="size-full">
-              <ActivityMap
-                activities={mapActivities}
-                onSelect={(a) => openFromList(a.id)}
-                onActivate={handlePinActivate}
-                highlightedId={hoveredId}
-                onPinHoverChange={(act) => setPinHoveredId(act?.id ?? null)}
-                onBoundsChange={handleBoundsChange}
-                fitSignal={fitSignal}
-              />
-            </div>
+            <div className="size-full">{desktopMap}</div>
           </section>
         </div>
       ) : view === 'split' ? (
@@ -994,15 +996,7 @@ export function CuratedAdventures() {
               the list scrolls past. Split is only ever shown at lg+ (below it
               `view` falls back to List), so Leaflet never mounts on a phone. */}
             <div className="hidden p-md lg:sticky lg:top-20 lg:block lg:h-[calc(100vh-80px)]">
-              <ActivityMap
-                activities={mapActivities}
-                onSelect={(a) => openFromList(a.id)}
-                onActivate={handlePinActivate}
-                highlightedId={hoveredId}
-                onPinHoverChange={(act) => setPinHoveredId(act?.id ?? null)}
-                onBoundsChange={handleBoundsChange}
-                fitSignal={fitSignal}
-              />
+              {desktopMap}
             </div>
           </section>
         </>
