@@ -73,7 +73,6 @@ export function CompactFilters({
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        aria-label={on.length > 0 ? `Filters, ${on.length} on` : 'Filters'}
         className={`inline-flex shrink-0 items-center gap-xs rounded-full border border-primary bg-surface-container-lowest text-emphasis font-semibold text-primary transition-colors hover:bg-surface-container-low ${
           inHeader ? 'relative size-11 justify-center lg:w-auto lg:px-sm' : 'h-9 px-sm'
         }`}
@@ -87,16 +86,16 @@ export function CompactFilters({
               : { fontSize: 18, width: 18, height: 18, marginLeft: glyphBleed('tune') }
           }
         />
-        <span className={inHeader ? 'hidden lg:inline' : undefined}>Filters</span>
+        <span className={inHeader ? 'max-lg:sr-only' : undefined}>Filters</span>
+        {on.length > 0 && ' '}
         {on.length > 0 && (
           <span
-            aria-hidden="true"
             className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-[5px] leading-none text-on-primary tabular-nums ${
               // On the symbol alone, below lg, its count sits on the corner.
               inHeader ? 'max-lg:absolute max-lg:-top-1 max-lg:-right-1' : ''
             }`}
           >
-            {on.length}
+            {on.length} <span className="sr-only">on</span>
           </span>
         )}
       </button>

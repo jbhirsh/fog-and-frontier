@@ -17,7 +17,7 @@ import { BoundsWatcher, FitToActivities, ViewportWatcher } from './MapViewport';
 import { HOME_LOCATION } from '../data/home';
 import { useDistanceOrigin } from '../lib/distanceOrigin';
 import { formatMiles, useDistanceTo } from '../lib/drivingMiles';
-import type { Activity, Category } from '../data/types';
+import type { Activity } from '../data/types';
 import { isEffectivelyCompleted, useOverrides } from '../lib/userCompleted';
 import { createMoveGate, fitPaddingFor, isInsidePadding, type MapBounds } from '../lib/mapBounds';
 import { drawPins, type DrawnPins } from '../lib/pinGroups';
@@ -44,37 +44,20 @@ const COLORS = {
 // Status carries meaning via color: home (red), completed (green), pending
 // (blue). The glyph reinforces it — a house for home, a check for completed,
 // and the activity's category icon for pending (so you see what's still to do).
-const completedIcon = glyphPin(COLORS.completed, { icon: 'check' });
-
-const pendingIcons: Partial<Record<Category, L.DivIcon>> = {};
-function pendingIcon(category: Category): L.DivIcon {
-  return (pendingIcons[category] ??= glyphPin(COLORS.pending, {
-    icon: CATEGORY_ICON[category],
-  }));
-}
-
-// Far-away activities are minor dots in their status color (#109): one shared
-// icon per status.
-const minorCompletedIcon = minorPin(COLORS.completed);
-const minorPendingIcon = minorPin(COLORS.pending);
-
-// Pick the icon for an activity pin. The common (un-highlighted) cases reuse the
-// memoized icons above; the highlighted variant is rare (one at a time) so a
-// fresh `glyphPin` per render is fine and avoids polluting the shared cache
-// (#94).
+// Pick the icon for an activity pin, named by its place for a screen reader. One icon is made for
+// each activity and state, and kept (the `icon` cache below): a new icon rewrites its marker.
 function activityIcon(
   a: Activity,
   completed: boolean,
   highlighted: boolean,
   minor: boolean,
 ): L.DivIcon {
-  if (minor) return completed ? minorCompletedIcon : minorPendingIcon;
-  if (!highlighted) {
-    return completed ? completedIcon : pendingIcon(a.category);
-  }
+  const key = `pin:${a.id}:${completed}:${highlighted}:${minor}`;
+  if (minor)
+    return icon(key, () => minorPin(completed ? COLORS.completed : COLORS.pending, a.name));
   const color = completed ? COLORS.completed : COLORS.pending;
   const glyph = completed ? { icon: 'check' as const } : { icon: CATEGORY_ICON[a.category] };
-  return glyphPin(color, glyph, { highlighted });
+  return icon(key, () => glyphPin(color, glyph, { highlighted, name: a.name }));
 }
 
 interface Props {
@@ -159,7 +142,7 @@ function icon(key: string, make: () => L.DivIcon): L.DivIcon {
 }
 
 // Home alone, as it is most of the time.
-const plainHomeIcon = homePin(COLORS.home, 0);
+const plainHomeIcon = homePin(COLORS.home, 0, 'Home');
 
 function plural(n: number): string {
   return `${n} ${n === 1 ? 'place' : 'places'}`;

@@ -134,6 +134,21 @@ describe('pinZIndex', () => {
   });
 });
 
+describe('pin names', () => {
+  it('gives a glyph pin its place name for a screen reader', () => {
+    const html = glyphPin('#0ea5e9', { icon: 'landscape' }, { name: 'Mt Rainier' }).options.html;
+    expect(html).toContain('Mt Rainier');
+    expect(html).toContain('sr-only');
+    expect(glyphPin('#0ea5e9', { icon: 'landscape' }).options.html).not.toContain('sr-only');
+  });
+
+  it('gives a minor pin and the home pin their names too', () => {
+    expect(minorPin('#0ea5e9', 'Lake Ann').options.html).toContain('Lake Ann');
+    expect(minorPin('#0ea5e9').options.html).not.toContain('sr-only');
+    expect(homePin('#0ea5e9', 0, 'Home').options.html).toContain('Home');
+  });
+});
+
 describe('minorPin', () => {
   it('draws a small dot in the status color, with no glyph', () => {
     const icon = minorPin('#16a34a');

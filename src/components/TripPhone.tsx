@@ -196,12 +196,8 @@ function Avatars({ trip, onOpen }: { trip: Trip; onOpen: () => void }) {
   const shown = names.slice(0, 3);
   const more = names.length - shown.length;
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-label={`Members: ${names.join(', ')}`}
-      className="flex min-h-11 items-center"
-    >
+    <button type="button" onClick={onOpen} className="flex min-h-11 items-center">
+      <span className="sr-only">{`Members: ${names.join(', ')}`}</span>
       {shown.map((name, i) => (
         <span
           key={i}

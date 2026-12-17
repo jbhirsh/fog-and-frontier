@@ -73,7 +73,6 @@ function ThumbButton({
   return (
     <button
       type="button"
-      aria-label={label}
       aria-pressed={active}
       disabled={disabled}
       title={disabled ? disabledTooltip : undefined}
@@ -86,6 +85,7 @@ function ThumbButton({
       {/* The thumb glyphs sit low in their box; a 1px lift centres them on
           the count's digits. */}
       <Icon name={icon} fill={active} className="relative -top-px" style={{ fontSize: 18 }} />
+      <span className="sr-only">{label}</span>
       <span>{count}</span>
     </button>
   );

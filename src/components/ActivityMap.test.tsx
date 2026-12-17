@@ -97,6 +97,14 @@ function settle() {
   });
 }
 
+/** The legend's own label: the home pin on the map also carries "Home" for a screen reader. */
+const legendLabel = (text: string) =>
+  screen
+    .getAllByText(text)
+    .find(
+      (el) => el.firstElementChild !== null && !el.closest('[data-testid="marker-icon"]'),
+    ) as HTMLElement;
+
 describe('ActivityMap: the map', () => {
   it('is a world map of CARTO tiles opening on home, with its zoom, credit and legend', () => {
     renderMap();
@@ -117,21 +125,22 @@ describe('ActivityMap: the map', () => {
       top: '12px',
     });
     expect(screen.getByRole('button', { name: 'Map credits' })).toBeInTheDocument();
-    for (const label of ['Home', 'Completed', 'To do', '100+ mi']) {
+    for (const label of ['Completed', 'To do', '100+ mi']) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
+    expect(legendLabel('Home')).toBeInTheDocument();
   });
 
   it('frames itself, or runs edge to edge in full bleed with its controls clear of the header and sheet', () => {
     const { container, rerender } = renderMap();
     const frame = container.firstElementChild;
     expect(frame).toHaveClass('rounded-xl');
-    const legend = screen.getByText('Home').parentElement;
+    const legend = legendLabel('Home').parentElement;
     expect(legend).toHaveStyle({ bottom: '12px', left: '12px' });
     expect(screen.getByText('100+ mi').firstElementChild).toHaveClass('size-1.5');
     expect(screen.getByText('100+ mi').firstElementChild).not.toHaveClass('size-3');
-    expect(screen.getByText('Home').firstElementChild).toHaveClass('size-3');
-    const dot = (label: string) => screen.getByText(label).firstElementChild;
+    expect(legendLabel('Home').firstElementChild).toHaveClass('size-3');
+    const dot = (label: string) => legendLabel(label).firstElementChild;
     expect(dot('Home')).toHaveAttribute('style', 'background: rgb(220, 38, 38);');
     expect(dot('Completed')).toHaveAttribute('style', 'background: rgb(22, 163, 74);');
     expect(dot('To do')).toHaveAttribute('style', 'background: rgb(14, 165, 233);');
@@ -183,10 +192,11 @@ describe('ActivityMap: pins', () => {
     expect(htmlOf(tidePin)).toContain('data-icon="check"');
   });
 
-  it('shares one icon among pins alike, render after render', () => {
+  it('keeps each place’s own named icon, render after render', () => {
     const twin = place('twin', 'Twin', 36.6, -121.9);
     const { rerender } = renderMap({ activities: [muir, tide, twin] });
-    expect(markerProps(pinOf(muir.name)).icon).toBe(markerProps(pinOf('Twin')).icon);
+    expect(markerProps(pinOf(muir.name)).icon.options.html).toContain(muir.name);
+    expect(markerProps(pinOf('Twin')).icon.options.html).toContain('Twin');
     const before = markers().map((m) => markerProps(m).icon);
     rerender({ highlightedId: 'nothing' });
     expect(markers().map((m) => markerProps(m).icon)).toEqual(before);
