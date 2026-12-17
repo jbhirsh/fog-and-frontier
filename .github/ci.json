@@ -36,7 +36,7 @@
   "visual-review": {
     "workflow": "visual.yml",
     "job": "visual",
-    "folders": ["tests/visual/shots/*-snapshots"],
+    "folders": ["tests/visual/shots/*-snapshots", "tests/visual/shots/coverage/*-snapshots"],
     "columns": [
       {
         "label": "Mobile",
@@ -102,6 +102,7 @@
       "shared/isoRegions.ts: generated from ISO 3166 by npm run regions:gen",
       "src/lib/iconPaths.ts: generated from Material Symbols by npm run icons:gen",
       "codegen.ts: graphql-codegen config, not app code",
+      "tests/visual/coverage/**: the visual coverage check's crawl and generated shots, synced byte for byte from jbhirsh/ci's visual-coverage, whose own tests cover them; Playwright runs them here",
       "src/main.tsx: the DOM entry, run only in the browser, by the visual tests",
       "api/_schema.ts: an SDL string with no code to run",
       "src/test/**: test helpers and setup for the unit tests",

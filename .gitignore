@@ -17,6 +17,8 @@ dist-ssr/
 
 # Test artifacts
 coverage/
+# The coverage check's spec and crawl (jbhirsh/ci's visual-coverage), synced here.
+!/tests/visual/coverage/
 
 # Vercel
 .vercel/

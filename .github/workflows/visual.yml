@@ -148,6 +148,14 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
+      # Does the run shoot everything the app offers (jbhirsh/ci's
+      # visual-coverage, ci#317)? It reads what the crawl found and which
+      # page each shot is of, and prints the gaps in the job summary. It only
+      # reports for now; ci switches it to failing, for every app at once.
+      - name: Visual coverage
+        if: ${{ !cancelled() && !(github.event_name == 'workflow_dispatch' && inputs.mockup_patch != '') }}
+        uses: jbhirsh/ci/visual-coverage@main
+
       # The job's summary and report (jbhirsh/ci's job-summary): its steps
       # and screenshot tests (each named with its Playwright project, desktop
       # or mobile) beside its recent runs, published
