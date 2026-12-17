@@ -1269,7 +1269,7 @@ const pickerIcon = L.divIcon({
     border-radius: 50% 50% 50% 0;
     transform: rotate(-45deg);
     box-shadow: 0 2px 6px rgba(0,0,0,0.35);
-  "></div>`,
+  "></div><span class="sr-only">Activity location</span>`,
   className: '',
   iconSize: [28, 28],
   iconAnchor: [14, 28],

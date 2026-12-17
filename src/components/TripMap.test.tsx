@@ -44,8 +44,8 @@ describe('TripMap', () => {
     expect(markers()).toHaveLength(2);
     expect(markerProps(a).position).toEqual([37.1, -122.1]);
     expect(markerProps(b).position).toEqual([37.2, -122.2]);
-    expect(within(a).getByTestId('marker-icon')).toHaveTextContent(/^1$/);
-    expect(within(b).getByTestId('marker-icon')).toHaveTextContent(/^3$/);
+    expect(within(a).getByTestId('marker-icon')).toHaveTextContent(/^1Place a$/);
+    expect(within(b).getByTestId('marker-icon')).toHaveTextContent(/^3Place b$/);
     expect(within(a).getByTestId('popup')).toHaveTextContent('Place aDay 1 · Fri, Aug 7 · 9:30 AM');
     expect(within(b).getByTestId('popup')).toHaveTextContent('Place bDay 3 · Sun, Aug 9 · 2:05 PM');
   });
@@ -84,7 +84,7 @@ describe('TripMap', () => {
       />,
     );
     expect(markers()).toHaveLength(1);
-    expect(screen.getByText('Place last-day')).toBeInTheDocument();
+    expect(within(markers()[0]).getByTestId('popup')).toHaveTextContent('Place last-day');
   });
 
   it('redraws for a changed trip', () => {

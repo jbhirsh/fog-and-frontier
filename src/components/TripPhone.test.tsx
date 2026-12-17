@@ -134,7 +134,7 @@ describe('a trip’s page on a phone (#294)', () => {
     const { props } = show();
     const avatars = screen.getByRole('button', { name: 'Members: Jess, Tarun' });
     // Two members: no count of more.
-    expect(avatars).toHaveTextContent(/^JT$/);
+    expect(avatars).toHaveTextContent(/^Members: Jess, TarunJT$/);
     await userEvent.click(avatars);
     const dialog = screen.getByRole('dialog', { name: 'Members' });
     expect(within(dialog).getByText('the members strip')).toBeInTheDocument();
@@ -152,7 +152,7 @@ describe('a trip’s page on a phone (#294)', () => {
       },
     });
     expect(screen.getByRole('button', { name: 'Members: a, b, c, d, e' })).toHaveTextContent(
-      'ABC+2',
+      'Members: a, b, c, d, eABC+2',
     );
   });
 
@@ -161,7 +161,9 @@ describe('a trip’s page on a phone (#294)', () => {
       trip: { ...TRIP, members: ['a', 'b', 'c'].map((x) => member(`${x}@example.com`, x)) },
     });
     const initials = [
-      ...screen.getByRole('button', { name: 'Members: a, b, c' }).querySelectorAll('span'),
+      ...screen
+        .getByRole('button', { name: 'Members: a, b, c' })
+        .querySelectorAll('span[aria-hidden]'),
     ];
     expect(initials.map((span) => span.classList.contains('-ml-2'))).toEqual([false, true, true]);
     expect(initials.map((span) => span.classList.contains('bg-primary-fixed'))).toEqual([

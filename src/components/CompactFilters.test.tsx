@@ -41,7 +41,7 @@ describe('CompactFilters', () => {
 
   it('counts the filters on, and shows each as a chip', () => {
     render(<Live />);
-    expect(screen.getByRole('button', { name: 'Filters, 3 on' })).toHaveTextContent('Filters3');
+    expect(screen.getByRole('button', { name: 'Filters 3 on' })).toHaveTextContent('Filters 3 on');
     expect(chip('Hiking')).toBeInTheDocument();
     expect(chip('Within 25 mi')).toBeInTheDocument();
     expect(chip('Dogs welcome')).toBeInTheDocument();
@@ -87,7 +87,7 @@ describe('CompactFilters', () => {
     expect(free).toHaveFocus();
     await userEvent.click(screen.getByRole('button', { name: 'Show 3 places' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Filters, 1 on' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Filters 1 on' })).toHaveFocus();
   });
 
   it('opens the sheet on <body>, out of any frosted box around the button', async () => {
@@ -118,24 +118,24 @@ describe('CompactFilters', () => {
 
   function tuneIcon() {
     return screen
-      .getByRole('button', { name: 'Filters, 3 on' })
+      .getByRole('button', { name: 'Filters 3 on' })
       .querySelector<HTMLElement>('[data-icon="tune"]');
   }
 
   it('is a short labelled button in a row of its own by default', () => {
     render(<Placed />);
-    const button = screen.getByRole('button', { name: 'Filters, 3 on' });
+    const button = screen.getByRole('button', { name: 'Filters 3 on' });
     expect(button).toHaveClass('h-9');
     expect(button).not.toHaveClass('size-11');
-    expect(within(button).getByText('Filters')).not.toHaveClass('hidden');
+    expect(within(button).getByText('Filters')).not.toHaveClass('max-lg:sr-only');
     expect(tuneIcon()).toHaveStyle({ fontSize: '18px', width: '18px', height: '18px' });
   });
 
   it('is the header’s 44px symbol button in the header', () => {
     render(<Placed inHeader />);
-    const button = screen.getByRole('button', { name: 'Filters, 3 on' });
+    const button = screen.getByRole('button', { name: 'Filters 3 on' });
     expect(button).toHaveClass('size-11');
-    expect(within(button).getByText('Filters')).toHaveClass('hidden');
+    expect(within(button).getByText('Filters')).toHaveClass('max-lg:sr-only');
     expect(tuneIcon()).toHaveStyle({ fontSize: '20px', width: '20px', height: '20px' });
   });
 

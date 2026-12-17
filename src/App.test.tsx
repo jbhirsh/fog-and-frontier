@@ -45,7 +45,7 @@ describe('App', () => {
     window.history.replaceState(null, '', '/?completed=1');
     render(<App />, { activities: [muirWoods] });
     const banner = screen.getByRole('banner');
-    expect(within(banner).getByRole('button', { name: 'Filters, 1 on' })).toBeInTheDocument();
+    expect(within(banner).getByRole('button', { name: 'Filters 1 on' })).toBeInTheDocument();
     const chip = screen.getByRole('button', { name: "Remove filter: Places we've done" });
     expect(banner).not.toContainElement(chip);
     expect(chip.closest('ul')).toHaveClass('mx-auto', 'max-w-screen-2xl');

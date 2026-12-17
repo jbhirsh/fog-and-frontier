@@ -48,8 +48,8 @@ describe('VotingCandidateCard', () => {
     renderCard();
     expect(screen.getByText('Test Muir Woods')).toBeInTheDocument();
     expect(screen.getByText('Mill Valley, CA · Half Day')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Upvote' })).toHaveTextContent('2');
-    expect(screen.getByRole('button', { name: 'Downvote' })).toHaveTextContent('1');
+    expect(screen.getByRole('button', { name: /^Upvote/ })).toHaveTextContent('2');
+    expect(screen.getByRole('button', { name: /^Downvote/ })).toHaveTextContent('1');
     expect(screen.queryByText('Original activity was deleted.')).not.toBeInTheDocument();
     expect(document.querySelector('img')).toHaveAttribute('src', muirWoods.coverImage);
   });
@@ -78,7 +78,7 @@ describe('VotingCandidateCard', () => {
   it('votes while voting is open', async () => {
     const onVote = vi.fn();
     renderCard({ myVote: 1, onVote });
-    const up = screen.getByRole('button', { name: 'Upvote' });
+    const up = screen.getByRole('button', { name: /^Upvote/ });
     expect(up).toBeEnabled();
     expect(up).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(up);
@@ -88,7 +88,7 @@ describe('VotingCandidateCard', () => {
   it('closes the vote once voting is closed', async () => {
     const onVote = vi.fn();
     renderCard({ votingOpen: false, onVote });
-    const up = screen.getByRole('button', { name: 'Upvote' });
+    const up = screen.getByRole('button', { name: /^Upvote/ });
     expect(up).toBeDisabled();
     expect(up).toHaveAttribute('title', 'Voting is closed');
     await userEvent.click(up);

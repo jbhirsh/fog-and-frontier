@@ -54,6 +54,8 @@ export type PinGlyph = { icon: PinIconName } | { text: string };
 // its shadow so the pin matching a hovered/focused card stands out.
 export interface PinOptions {
   highlighted?: boolean;
+  /** What a screen reader reads for the pin: its place's name. A marker is a button, so it needs one. */
+  name?: string;
 }
 
 // Past this many miles from the distance origin (home, or the visitor), an
@@ -151,7 +153,7 @@ function glyphPinHtml(color: string, glyph: PinGlyph, opts: PinOptions = {}): st
 // already use.
 export function glyphPin(color: string, glyph: PinGlyph, opts: PinOptions = {}): L.DivIcon {
   const size = opts.highlighted ? PIN_SIZE_HIGHLIGHTED : PIN_SIZE;
-  const html = glyphPinHtml(color, glyph, opts);
+  const html = glyphPinHtml(color, glyph, opts) + (opts.name ? label(opts.name) : '');
   return L.divIcon({
     html,
     // Custom class so Leaflet's default `.leaflet-div-icon` white box/border is
@@ -169,7 +171,7 @@ export function glyphPin(color: string, glyph: PinGlyph, opts: PinOptions = {}):
  * thin white ring and no glyph, centred in a larger transparent hit box, so
  * the map doesn't read as a wall of equal pins. See {@link isMinorPin}.
  */
-export function minorPin(color: string): L.DivIcon {
+export function minorPin(color: string, name = ''): L.DivIcon {
   const html = `<div style="
     width:${MINOR_HIT_SIZE}px;height:${MINOR_HIT_SIZE}px;
     display:flex;align-items:center;justify-content:center;
@@ -179,7 +181,7 @@ export function minorPin(color: string): L.DivIcon {
     background:${color};
     border:1.5px solid #fff;
     box-shadow:0 1px 2px rgba(0,0,0,0.30);
-  "></div></div>`;
+  "></div>${name ? label(name) : ''}</div>`;
   return L.divIcon({
     html,
     className: 'glyph-pin',
@@ -268,7 +270,7 @@ export function homePin(
   name = '',
   opts: PinOptions = {},
 ): L.DivIcon {
-  const pin = glyphPin(color, { icon: 'home' });
+  const pin = glyphPin(color, { icon: 'home' }, { name: name || undefined });
   if (nearby === 0) return pin;
   const house = glyphPinHtml(color, { icon: 'home' });
   const badge = `<span aria-hidden="true" style="

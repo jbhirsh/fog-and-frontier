@@ -62,7 +62,7 @@ describe('Curated Adventures — the phone’s Filters sheet', () => {
     expect(shown()).toEqual(['Test Completed Hike', 'Test Tide Pools']);
     expect(sheet.getByRole('button', { name: 'Show 2 places' })).toBeInTheDocument();
     await userEvent.click(sheet.getByRole('button', { name: 'Show 2 places' }));
-    expect(screen.getByRole('button', { name: 'Filters, 1 on' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Filters 1 on' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Remove filter: Dogs welcome' })).toBeInTheDocument();
   });
 

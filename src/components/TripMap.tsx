@@ -74,7 +74,11 @@ export function TripMap({ trip }: Props) {
               <Marker
                 key={activity.id}
                 position={[coords.lat, coords.lng]}
-                icon={glyphPin(colorForDay(dayIndex), { text: String(dayIndex + 1) })}
+                icon={glyphPin(
+                  colorForDay(dayIndex),
+                  { text: String(dayIndex + 1) },
+                  { name: activity.snapshot?.name },
+                )}
               >
                 <Popup>
                   <div className="min-w-[180px] space-y-xs">

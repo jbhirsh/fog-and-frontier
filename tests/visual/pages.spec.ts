@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { axeAfterEach } from './axe-check';
 import {
   TRIP_VIEWS,
   dateFieldsMask,
@@ -21,6 +22,8 @@ import { waitForMapTiles, waitForStill } from '../../scripts/page-waits.ts';
 // has no dark theme, so every screen is shot once.) Each snapshot targets a
 // regression risk: filter wrapping, hero scaling, the dvh fix, dialog touch
 // targets, form stacking, the LocationPicker map.
+
+axeAfterEach(test);
 
 const COMPLETED_FIXTURE_ID = 'fixture-completed-scenic';
 
@@ -145,7 +148,10 @@ const SCREENS: Screen[] = [
       await waitForVisualReady(page);
       // Open the first card (the long-name fixture). Clicking its button-shaped
       // card opens the ActivityDetail dialog.
-      await page.getByRole('button', { name: /Deliberately Long Activity Name/ }).click();
+      await page
+        .locator('button')
+        .filter({ hasText: /Deliberately Long Activity Name/ })
+        .click();
       await page.getByRole('dialog').waitFor();
       await waitForVisualReady(page);
       // On desktop the Split map behind the dialog loads its tiles late.
@@ -183,7 +189,10 @@ const SCREENS: Screen[] = [
       // "Completed only" filter.
       await page.goto('/?completed=1');
       await waitForVisualReady(page);
-      await page.getByRole('button', { name: /Completed Scenic Drive/ }).click();
+      await page
+        .locator('button')
+        .filter({ hasText: /Completed Scenic Drive/ })
+        .click();
       await page.getByRole('dialog').waitFor();
       await waitForVisualReady(page);
       // Scroll the photos heading into view so the snapshot frames it, once the
