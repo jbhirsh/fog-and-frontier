@@ -67,7 +67,7 @@ export async function axeViolations(page: Page): Promise<Violation[]> {
 }
 
 /** A scan's findings as the text a failing test shows: each rule once, then its elements. */
-export function describe(found: readonly Violation[]): string {
+export function describeViolations(found: readonly Violation[]): string {
   return found
     .map((v) => {
       const std = v.wcag.length ? `WCAG ${v.wcag.join(', ')}` : 'best practice';
@@ -98,6 +98,6 @@ export function axeAfterEach(test: AxeTest): void {
     if (info.status !== info.expectedStatus) return;
     const found = await axeViolations(page);
     if (found.length)
-      throw new Error(`axe found ${found.length} broken rule(s):\n${describe(found)}`);
+      throw new Error(`axe found ${found.length} broken rule(s):\n${describeViolations(found)}`);
   });
 }
