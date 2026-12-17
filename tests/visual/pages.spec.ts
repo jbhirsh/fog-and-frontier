@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { test, expect } from './test';
 import { axeAfterEach } from './axe-check';
 import {
   TRIP_VIEWS,
@@ -85,27 +86,6 @@ const SCREENS: Screen[] = [
       await waitForVisualReady(page);
       if (mobile) await assertNoHorizontalOverflow(page);
       else await waitForMapTiles(page);
-    },
-  },
-  {
-    name: 'curated-filter-sheet',
-    only: 'mobile',
-    open: async (page) => {
-      await page.goto('/');
-      await waitForVisualReady(page);
-      await page.getByRole('button', { name: /^Filters/ }).click();
-      await page.getByRole('dialog', { name: 'Filters' }).waitFor();
-      // Past the sheet's rise.
-      await waitForStill(page);
-    },
-  },
-  {
-    name: 'explore-empty',
-    open: async (page, mobile) => {
-      await asOwner(page);
-      await page.goto('/explore');
-      await waitForVisualReady(page);
-      if (mobile) await assertNoHorizontalOverflow(page);
     },
   },
   {
@@ -228,6 +208,22 @@ const SCREENS: Screen[] = [
   },
 ];
 
+/**
+ * Why a handwritten shot exists beside the generated ones (the visual
+ * coverage check, jbhirsh/ci#317): the crawl shoots every route and pop-up it
+ * can open, so a shot here is a state it can't reach, which its name says
+ * (empty, not found), or else one that needs data or a run of taps first
+ * ("filled").
+ */
+function why(name: string) {
+  const description = name.includes('empty')
+    ? 'empty'
+    : name.includes('not-found')
+      ? 'error'
+      : 'filled';
+  return { type: 'why', description };
+}
+
 // After each test in the file: nothing it asked for went outside unanswered.
 test.afterEach(({ page }) => expectNoOffsiteRequests(page));
 
@@ -243,8 +239,9 @@ test.describe('visual regression', () => {
     };
     // A phone-only state is tagged, and the desktop project leaves out what
     // carries the tag (playwright.config.ts).
-    if (screen.only === 'mobile') test(screen.name, { tag: '@mobile' }, shot);
-    else test(screen.name, shot);
+    const annotation = why(screen.name);
+    if (screen.only === 'mobile') test(screen.name, { tag: '@mobile', annotation }, shot);
+    else test(screen.name, { annotation }, shot);
   }
 });
 
@@ -256,7 +253,7 @@ test.describe('visual regression — trips', () => {
   });
 
   for (const view of TRIP_VIEWS) {
-    test(view.name, async ({ page, isMobile }) => {
+    test(view.name, { annotation: why(view.name) }, async ({ page, isMobile }) => {
       await page.goto(view.path);
       await settleTripView(page, view);
       if (isMobile) await assertNoHorizontalOverflow(page);

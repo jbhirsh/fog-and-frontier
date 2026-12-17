@@ -66,7 +66,7 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      testMatch: /(pages|dialog-title\.desktop)\.spec\.ts/,
+      testMatch: /(pages|coverage|dialog-title\.desktop)\.spec\.ts/,
       // What exists on a phone alone (a screen's `only: 'mobile'`).
       grepInvert: /@mobile/,
       use: {
@@ -77,7 +77,7 @@ export default defineConfig({
     },
     {
       name: 'mobile',
-      testMatch: /pages\.spec\.ts/,
+      testMatch: /(pages|coverage)\.spec\.ts/,
       use: { ...devices['iPhone 17 Pro'] },
     },
   ],
