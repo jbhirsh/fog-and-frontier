@@ -32,13 +32,6 @@ updates:
       # to all-updates.) Autofix leaves their red checks alone: jbhirsh/ci's
       # autofix/action.yml passes over a branch matching
       # dependabot/*/blocked-*, so keep the blocked- prefix.
-      #
-      # graphql 17: @apollo/server 5.5.1 (and its @apollo/* deps) still takes
-      # only graphql 16 (peer "^16.11.0"), so `npm ci` fails ERESOLVE with
-      # graphql@17.0.2.
-      blocked-graphql:
-        update-types: ["major"]
-        patterns: [graphql]
       # TypeScript 7 (the native compiler) exports no compiler API, which the
       # lint and type-coverage gates load: ESLint stops on "typescript-eslint
       # does not support TS 7.0" (8.72's peer range is <6.1.0) and
