@@ -1,5 +1,5 @@
 // The app's accessibility scan in real WebKit (ci#317). jbhirsh/ci's sync puts this one file into
-// each web app's test folder; edit it here, never there. It runs axe-core's whole rule set (the WCAG
+// each web app's test folder (sync/manifest.json): edit it here, never there. It runs axe-core's whole rule set (the WCAG
 // A and AA rules and axe's best-practice rules, plus `target-size`, WCAG 2.5.8's 24px floor, which axe
 // leaves off unless it is named) on the page a visual test ends on, so every state the
 // visual run already opens is scanned in its own theme and viewport, and fails that test with every
@@ -17,7 +17,7 @@
 // version. The scan runs in afterEach, after the test's screenshot, so a failing scan never stops the
 // shots the visual run uploads. It makes the page steady first: a paused clock is resumed (axe runs on
 // timers of its own), smooth scrolling is turned off (axe scrolls what it measures and read a line
-// mid-glide), and running animations finish.
+// mid-glide), running animations finish, and sticky bars go back to their place in the page.
 
 import axe from 'axe-core';
 import type { Page } from '@playwright/test';
@@ -42,6 +42,7 @@ export function criterion(tag: string): string | null {
 // Both run inside the page, so each is an expression as text: a function sent into the page would
 // be run through coverage and mutation instrumentation that the page does not have.
 const SETTLE = `Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined)))`;
+const UNSTICK = `document.querySelectorAll('*').forEach((e) => { if (getComputedStyle(e).position === 'sticky') e.style.position = 'static'; })`;
 const RUN = `window.axe.run(document, { rules: { 'target-size': { enabled: true } } }).then((r) => r.violations.map((v) => ({
   rule: v.id,
   impact: v.impact ?? 'unknown',
@@ -56,6 +57,9 @@ async function steady(page: Page): Promise<void> {
   await page.clock.resume();
   await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
   await page.evaluate(SETTLE);
+  // A sticky bar sits over whatever the state was scrolled to, and axe reads that as a control hidden
+  // under it; at rest in the page the bar overlaps nothing.
+  await page.evaluate(UNSTICK);
 }
 
 /** Runs axe's whole rule set on the page as it is, and returns what it found. */
@@ -78,13 +82,9 @@ export function describeViolations(found: readonly Violation[]): string {
 }
 
 /** The part of Playwright's `test` this file needs: its afterEach, which also gets the test's info. */
+type TestInfo = { status?: string; expectedStatus: string };
 export type AxeTest = {
-  afterEach: (
-    hook: (
-      fixtures: { page: Page },
-      info: { status?: string; expectedStatus: string },
-    ) => Promise<void>,
-  ) => void;
+  afterEach: (hook: (fixtures: { page: Page }, info: TestInfo) => Promise<void>) => void;
 };
 
 /**
@@ -97,7 +97,8 @@ export function axeAfterEach(test: AxeTest): void {
     // error on top would hide the real one.
     if (info.status !== info.expectedStatus) return;
     const found = await axeViolations(page);
-    if (found.length)
-      throw new Error(`axe found ${found.length} broken rule(s):\n${describeViolations(found)}`);
+    if (!found.length) return;
+    const list = describeViolations(found);
+    throw new Error(`axe found ${found.length} broken rule(s):\n${list}`);
   });
 }
