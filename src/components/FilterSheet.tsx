@@ -49,7 +49,7 @@ const MORE_TILES: readonly { category: Category; label: string }[] = [
 ];
 
 const TILE =
-  'flex h-17 flex-col items-center justify-center gap-1.5 rounded-[14px] text-subtext font-medium transition-colors';
+  'flex h-17 flex-col items-center justify-center gap-2 rounded-[14px] text-subtext font-medium transition-colors';
 const TILE_ON = 'bg-primary text-on-primary';
 const TILE_OFF = 'bg-surface-container-low text-on-surface hover:bg-surface-container';
 
@@ -109,7 +109,7 @@ function Segments<T extends string | number>({
     <div
       role="group"
       aria-label={label}
-      className={`${even ? 'grid grid-cols-5' : 'flex'} gap-0.5 rounded-[14px] bg-surface-container-low p-[3px]`}
+      className={`${even ? 'grid grid-cols-5' : 'flex'} gap-1 rounded-[14px] bg-surface-container-low p-[3px]`}
     >
       {options.map((option) => {
         const on = option === value;

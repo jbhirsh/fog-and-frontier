@@ -1,8 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMap, useMapEvents } from 'react-leaflet';
 import * as L from 'leaflet';
 import { fillZoom } from '../lib/mapFit';
 import { Icon } from './Icon';
+
+// Stop clicks/scrolls on the buttons from reaching the map underneath (would
+// otherwise pan or box-zoom). Leaflet's own helpers handle this cleanly. A
+// module-level ref callback is stable, so it runs once on mount (and gets null
+// on unmount).
+function stopPropagation(el: HTMLDivElement | null) {
+  if (!el) return;
+  L.DomEvent.disableClickPropagation(el);
+  L.DomEvent.disableScrollPropagation(el);
+}
 
 // Custom frosted zoom controls, replacing Leaflet's default `zoomControl`. The
 // MapContainer is mounted with `zoomControl={false}` and renders this as a
@@ -32,15 +42,6 @@ export function MapZoomControls({ topInset = 12 }: { topInset?: number }) {
   const atMax = zoom >= map.getMaxZoom();
   const atMin = zoom <= map.getMinZoom();
 
-  // Stop clicks/scrolls on the buttons from reaching the map underneath (would
-  // otherwise pan or box-zoom). Leaflet's own helpers handle this cleanly. A
-  // stable ref callback, so it runs once on mount (and gets null on unmount).
-  const stopPropagation = useCallback((el: HTMLDivElement | null) => {
-    if (!el) return;
-    L.DomEvent.disableClickPropagation(el);
-    L.DomEvent.disableScrollPropagation(el);
-  }, []);
-
   return (
     <div
       ref={stopPropagation}
@@ -48,7 +49,7 @@ export function MapZoomControls({ topInset = 12 }: { topInset?: number }) {
       // Positioning is inline (not Tailwind utilities) on purpose: Leaflet's
       // stylesheet is imported unlayered, and unlayered rules beat Tailwind v4's
       // layered utilities, so a layered `absolute`/`z-` would lose. Inline wins.
-      style={{ position: 'absolute', right: 12, top: topInset, zIndex: 1000 }}
+      style={{ position: 'absolute', right: 16, top: topInset, zIndex: 1000 }}
       className="flex flex-col overflow-hidden rounded-lg border border-white/50 bg-white/70 shadow-md backdrop-blur-sm"
     >
       <button
