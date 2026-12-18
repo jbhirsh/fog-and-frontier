@@ -1,6 +1,7 @@
 import { type Page } from '@playwright/test';
 import { test, expect } from './test';
 import { axeAfterEach } from './axe-check';
+import { motionAfterEach } from './motion-check';
 import {
   TRIP_VIEWS,
   dateFieldsMask,
@@ -25,6 +26,7 @@ import { waitForMapTiles, waitForStill } from '../../scripts/page-waits.ts';
 // targets, form stacking, the LocationPicker map.
 
 axeAfterEach(test);
+motionAfterEach(test);
 
 const COMPLETED_FIXTURE_ID = 'fixture-completed-scenic';
 
