@@ -244,11 +244,21 @@ describe('useReturnFocus', () => {
     expect(close).toHaveFocus();
   });
 
-  it('leaves focus alone when nothing had it', () => {
+  it('leaves focus alone when nothing had it and the page has no main region', () => {
     const blur = vi.spyOn(document.body, 'focus');
     const { unmount } = render(<Returner />);
     // Focus came from the body, which isn't handed anything back.
     unmount();
     expect(blur).not.toHaveBeenCalled();
+  });
+
+  it("gives focus to the page's main region when nothing had it, as a dialog the page opened itself", () => {
+    const { rerender } = render(
+      <main>
+        <Returner />
+      </main>,
+    );
+    rerender(<main />);
+    expect(document.querySelector('main')).toHaveFocus();
   });
 });
