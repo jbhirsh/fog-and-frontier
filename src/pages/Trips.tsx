@@ -115,7 +115,7 @@ function TripCard({ trip }: { trip: TripListItem }) {
         <StatusBadge status={trip.status} markedPastAt={trip.marked_past_at} />
       </div>
       <div className="space-y-sm p-md">
-        <h2 className="font-headline-md text-h2 text-on-surface transition-colors group-hover:text-primary-container">
+        <h2 className="font-headline-md text-h2 text-on-surface transition-colors group-hover:text-primary-container motion-reduce:transition-none">
           {trip.title}
         </h2>
         <p className="font-body-md text-body text-on-surface-variant">
