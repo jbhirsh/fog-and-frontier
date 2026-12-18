@@ -123,7 +123,7 @@ export function NewTrip() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
-            className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-md py-sm font-body-md focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 focus:outline-none"
+            className="w-full rounded-lg border border-outline bg-surface-container-lowest px-md py-sm font-body-md focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 focus:outline-none"
             placeholder="Weekend on the coast"
           />
         </Field>
@@ -136,7 +136,7 @@ export function NewTrip() {
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
               required
-              className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-md py-sm font-body-md focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 focus:outline-none"
+              className="w-full rounded-lg border border-outline bg-surface-container-lowest px-md py-sm font-body-md focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 focus:outline-none"
             />
           </Field>
           <Field label="End date" htmlFor="trip-end" required>
@@ -147,7 +147,7 @@ export function NewTrip() {
               onChange={(e) => setEndDate(e.target.value)}
               required
               min={startDate || undefined}
-              className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-md py-sm font-body-md focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 focus:outline-none"
+              className="w-full rounded-lg border border-outline bg-surface-container-lowest px-md py-sm font-body-md focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 focus:outline-none"
             />
           </Field>
         </div>
@@ -158,7 +158,7 @@ export function NewTrip() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
-            className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-md py-sm font-body-md focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 focus:outline-none"
+            className="w-full rounded-lg border border-outline bg-surface-container-lowest px-md py-sm font-body-md focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 focus:outline-none"
             placeholder="Optional"
           />
         </Field>
@@ -176,7 +176,7 @@ export function NewTrip() {
             type="url"
             value={coverImageUrl}
             onChange={(e) => setCoverImageUrl(e.target.value)}
-            className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-md py-sm font-body-md focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 focus:outline-none"
+            className="w-full rounded-lg border border-outline bg-surface-container-lowest px-md py-sm font-body-md focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 focus:outline-none"
             placeholder="https://…"
           />
         </Field>
