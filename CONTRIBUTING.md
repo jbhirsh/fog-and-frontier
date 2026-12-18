@@ -208,8 +208,8 @@ When a grouped npm PR is stuck, read the failing check: usually one package's ma
 waits on another package's peer range, give it a `blocked-<package>` group in `dependabot.yml`
 naming what it waits on; it gets a PR of its own, red until that package catches up, and merges
 itself once green. If it needs code changes, upgrade it in its own PR. The blocked groups today are
-`blocked-graphql` (until Apollo Server takes graphql 17) and `blocked-typescript` (until
-typescript-eslint and type-coverage take TypeScript 7); their red PRs aren't stuck.
+`blocked-typescript` (until typescript-eslint and type-coverage take TypeScript 7); its red PR
+isn't stuck.
 
 ## One-time setup
 
