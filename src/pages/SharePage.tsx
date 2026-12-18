@@ -37,7 +37,7 @@ const PRIMARY =
 const SECONDARY =
   'inline-flex items-center justify-center gap-xs min-h-11 px-md rounded-full font-body-md text-primary-container border border-outline-variant hover:bg-surface-container transition-colors disabled:opacity-50';
 const INPUT =
-  'w-full min-h-11 px-sm rounded-lg border border-outline-variant bg-surface-container-lowest font-body-md text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container';
+  'w-full min-h-11 px-sm rounded-lg border border-outline bg-surface-container-lowest font-body-md text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container';
 
 export function SharePage() {
   const [params, setParams] = useSearchParams();

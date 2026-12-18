@@ -670,7 +670,7 @@ function FormStep({
           onChange={(e) => onChangeTitle(e.target.value)}
           ref={titleInputRef}
           placeholder="e.g. Año Nuevo elephant seal walk"
-          className="w-full rounded-md border border-outline-variant bg-surface-container-low p-sm focus:border-primary focus:outline-none"
+          className="w-full rounded-md border border-outline bg-surface-container-low p-sm focus:border-primary focus:outline-none"
         />
       </Field>
 
@@ -1248,7 +1248,7 @@ function ReviewStep({
 }
 
 const inputCls =
-  'w-full bg-surface-container-low rounded-md px-sm py-sm border border-outline-variant focus:border-primary focus:outline-none';
+  'w-full bg-surface-container-low rounded-md px-sm py-sm border border-outline focus:border-primary focus:outline-none';
 
 // A select drawn like the text inputs beside it. The native control indents
 // its text ~3.5px further and stands 2px shorter, and its arrow ignores the
