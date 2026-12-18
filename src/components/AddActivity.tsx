@@ -18,6 +18,7 @@ import { appCodeOf } from '../lib/gqlError';
 import { hasUsableCoords } from '../lib/nearbyActivities';
 import { COST_TIERS, costLabel } from '../lib/cost';
 import { useOwner } from '../lib/useOwner';
+import { useReturnFocus } from '../lib/focusTrap';
 import { fetchUsers } from '../lib/userTrips';
 import { ContributorsField } from './ContributorsField';
 import { RegionPicker } from './RegionPicker';
@@ -161,6 +162,8 @@ export function AddActivity({
   seed,
   source,
 }: Props) {
+  // The button that opened the dialog gets focus back when it closes, so a keyboard user isn't dropped at the top of the page.
+  useReturnFocus();
   const titleInputRef = useRef<HTMLInputElement>(null);
   const mode: 'create' | 'edit' = editActivity ? 'edit' : 'create';
   const [step, setStep] = useState<'form' | 'generating' | 'review' | 'sent'>(

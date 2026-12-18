@@ -200,6 +200,19 @@ beforeEach(() => {
   ]);
 });
 
+describe('AddActivity — focus', () => {
+  it('hands focus back to what opened it when it closes', () => {
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    opener.focus();
+    const { unmount } = render(<AddActivity onClose={() => {}} />);
+    expect(opener).not.toHaveFocus();
+    unmount();
+    expect(opener).toHaveFocus();
+    opener.remove();
+  });
+});
+
 describe('AddActivity — edit mode', () => {
   it('opens straight to the review step with the "Edit activity" header', () => {
     render(<AddActivity onClose={() => {}} editActivity={baseActivity} />);

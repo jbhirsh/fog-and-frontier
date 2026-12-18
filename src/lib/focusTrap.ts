@@ -67,14 +67,20 @@ export function useFocusTrap(dialog: RefObject<HTMLElement | null>, enabled = tr
 /**
  * Hands focus back, on unmount, to the element that had it when the caller
  * first rendered (the card or pin that opened a dialog), if it's still on the
- * page. Without scrolling: the page under the dialog hasn't moved.
+ * page. Without scrolling: the page under the dialog hasn't moved. A dialog
+ * the page opened itself (a link straight to one) has no opener: focus goes to
+ * the page's main region, so closing it doesn't drop focus to the document.
  */
 export function useReturnFocus(): void {
   const [opener] = useState(() => document.activeElement);
   useEffect(
     () => () => {
-      if (opener instanceof HTMLElement && opener !== document.body && opener.isConnected) {
-        opener.focus({ preventScroll: true });
+      if (opener instanceof HTMLElement && opener !== document.body) {
+        if (opener.isConnected) opener.focus({ preventScroll: true });
+      } else {
+        const main = document.querySelector<HTMLElement>('main');
+        main?.setAttribute('tabindex', '-1');
+        main?.focus({ preventScroll: true });
       }
     },
     [opener],
