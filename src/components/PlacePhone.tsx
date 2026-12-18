@@ -101,7 +101,7 @@ export function PhoneHeading({
       {formatMiles(distance)} mi<span className="sr-only"> away</span>
     </>,
     activity.allTrailsRating != null && (
-      <span className="inline-flex items-center gap-0.5">
+      <span className="inline-flex items-center gap-1">
         <Icon name="star" fill className="size-3.5 overflow-hidden text-[14px]" />
         <span className="sr-only">Rated </span>
         {activity.allTrailsRating.toFixed(1)}
@@ -135,11 +135,11 @@ export function PhoneHeading({
         {park && ' · '}
         {activity.location.city}
       </p>
-      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-xs pt-xs text-emphasis text-on-surface">
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-xs pt-xs text-emphasis text-on-surface">
         {facts.map((fact, i) => (
           // Each after the first carries its dot, so a wrapped line never
           // ends on one.
-          <span key={i} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <span key={i} className="inline-flex items-center gap-2 whitespace-nowrap">
             {i > 0 && DOT}
             {fact}
           </span>

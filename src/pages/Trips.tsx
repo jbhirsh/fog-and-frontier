@@ -36,7 +36,7 @@ export function Trips() {
             <h1 className="font-display text-h1 text-primary md:leading-[1.1] md:font-bold md:tracking-[-0.02em]">
               Trips
             </h1>
-            <p className="font-body-md text-on-surface-variant">
+            <p className="max-w-[576px] font-body-md text-on-surface-variant">
               Plan a multi-day outing — shortlist activities, slot them into a per-day itinerary,
               see the map.
             </p>

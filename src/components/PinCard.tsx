@@ -100,7 +100,7 @@ export function PinCard({ activity, onDetails, onClose }: Props) {
                 {activity.location.city} · {formatMiles(distance)} mi
               </span>
               {activity.allTrailsRating != null && (
-                <span className="flex items-center gap-0.5">
+                <span className="flex items-center gap-1">
                   <Icon
                     name="star"
                     fill

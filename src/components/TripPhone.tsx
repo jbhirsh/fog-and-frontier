@@ -110,7 +110,7 @@ export function TripPhone(props: Props) {
         <div className="flex items-center justify-between">
           <Link
             to="/trips"
-            className="-ml-1.5 inline-flex min-h-11 items-center gap-0.5 text-body font-medium text-primary"
+            className="-ml-1.5 inline-flex min-h-11 items-center gap-1 text-body font-medium text-primary"
           >
             <Icon name="chevron_left" className="size-5 overflow-hidden text-[20px]" />
             Trips
@@ -136,7 +136,7 @@ export function TripPhone(props: Props) {
             type="button"
             onClick={onInvite}
             data-lint-ok="tap-area: already on main before #397, fixed in #399"
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-sm text-emphasis font-medium text-primary hover:bg-surface-container-low"
+            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-sm text-emphasis font-medium text-primary hover:bg-surface-container-low"
           >
             <Icon name="person_add" className="size-4 overflow-hidden text-[16px]" />
             Invite
@@ -145,7 +145,7 @@ export function TripPhone(props: Props) {
         <div
           role="group"
           aria-label="Show"
-          className="grid grid-cols-3 gap-0.5 rounded-[14px] bg-surface-container-low p-[3px]"
+          className="grid grid-cols-3 gap-1 rounded-[14px] bg-surface-container-low p-[3px]"
         >
           {(
             [
@@ -313,7 +313,7 @@ function Days({
             <button
               type="button"
               onClick={() => (unscheduled.length > 0 ? setAdding(true) : onBrowse())}
-              className="flex h-12 w-full items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-dashed border-outline-variant text-body font-medium text-primary hover:bg-surface-container-low"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-outline-variant text-body font-medium text-primary hover:bg-surface-container-low"
             >
               <Icon name="add" className="size-4.5 overflow-hidden text-[18px]" />
               Add a place to {dayName(trip, day)}
@@ -584,7 +584,7 @@ function PlaceRow({
             />
           )}
         </span>
-        <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="flex min-w-0 flex-col gap-1">
           {when && (
             <span className="text-subtext font-semibold tracking-[0.02em] text-secondary uppercase">
               {when}

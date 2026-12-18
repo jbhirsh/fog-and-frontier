@@ -55,7 +55,7 @@ export function PlaceRow({
           className="size-full object-cover"
         />
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-body leading-snug font-semibold text-on-surface">
           {a.cardName ?? a.name}
         </span>
