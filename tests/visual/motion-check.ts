@@ -8,12 +8,16 @@
 //   import { motionAfterEach } from './motion-check';
 //   motionAfterEach(test);
 //
-// Moving is an animation the browser is playing on an element a person can see: a CSS animation
-// or transition, or one a script started (Element.animate), that loops for ever or runs longer
-// than a frame. An app that honors the setting ends its animations at once (the usual rule gives
+// Moving is an animation the browser is playing, at the moment the test ends, on an element a
+// person can see: a CSS animation or transition, or one a script started (Element.animate), that
+// loops for ever or runs longer than a frame. So it finds what is still playing in the state the
+// test shot (a spinner that never stops, a slide that runs for seconds), not a short fade that
+// ended before the test did, and an app that reads the setting in script only when it starts is
+// judged on how it started. A state the visual run reaches under reduced motion (BoardGames'
+// projects set it) is checked fully. An app that honors the setting ends its animations at once (the usual rule gives
 // them a 0.01ms duration and one turn), so none is left to find. One that must move for a reason
 // (a spinner that is the only sign of work) is one element with a reason, marked in the app's code
-// with `data-motion-ok="why"` after the owner approved that element; it is never a rule switched
+// with `data-motion-ok="why"` (a reason, not blank; it covers what is inside) after the owner approved that element; it is never a rule switched
 // off. Only what the browser reports is seen: a script that moves things by hand, frame by
 // frame, is not.
 //
@@ -50,7 +54,9 @@ const MOVING = `(() => {
     if (timing.iterations !== Infinity && timing.endTime <= 1) continue;
     const box = target.getBoundingClientRect();
     if (box.width === 0 || box.height === 0 || getComputedStyle(target).visibility === 'hidden') continue;
-    if (target.closest('[data-motion-ok]:not([data-motion-ok=""])')) continue;
+    let excused = false;
+    for (let p = target; p; p = p.parentElement) if ((p.getAttribute('data-motion-ok') || '').trim()) excused = true;
+    if (excused) continue;
     const kind = a.animationName ? 'animation "' + a.animationName + '"' : a.transitionProperty ? 'transition of ' + a.transitionProperty : 'a scripted animation';
     const key = describe(target) + kind;
     if (seen.has(key)) continue;
