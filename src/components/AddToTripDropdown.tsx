@@ -135,7 +135,9 @@ function DropdownMenu({
             onClick={(e) => void handleAddTo(trip.id, trip.title, e)}
             className="w-full px-md py-sm text-left font-body-md hover:bg-surface-variant disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <span className="block text-on-surface">{trip.title}</span>
+            <span className="block text-on-surface" data-lint-input>
+              {trip.title}
+            </span>
             <span className="block text-emphasis leading-5 text-on-surface-variant">
               {trip.start_date} – {trip.end_date}
             </span>

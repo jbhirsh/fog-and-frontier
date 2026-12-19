@@ -111,7 +111,9 @@ function ReviewCard({
         )}
       </div>
       {review.note && (
-        <p className="font-body-md text-body whitespace-pre-line text-on-surface">{review.note}</p>
+        <p className="font-body-md text-body whitespace-pre-line text-on-surface" data-lint-input>
+          {review.note}
+        </p>
       )}
       <div className="font-body-sm text-on-surface-variant">
         {formatReviewDate(review.updatedAt)}

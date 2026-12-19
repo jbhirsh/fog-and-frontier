@@ -114,7 +114,9 @@ export function AddToTripDialog({ activityIds, onClose, onAdded }: Props) {
                     disabled={busy}
                     className="w-full rounded-lg border border-outline-variant/30 bg-surface-container-low px-md py-sm text-left transition-colors hover:bg-surface-variant disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    <span className="block font-body-md text-on-surface">{trip.title}</span>
+                    <span className="block font-body-md text-on-surface" data-lint-input>
+                      {trip.title}
+                    </span>
                     <span className="block font-body-md text-emphasis leading-5 text-on-surface-variant">
                       {trip.start_date} – {trip.end_date}
                     </span>
