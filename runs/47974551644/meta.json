@@ -1,0 +1,12 @@
+{
+  "id": 47974551644,
+  "number": 901,
+  "workflow": "Visual regression",
+  "branch": "claude/project-thread-pfmbql",
+  "sha": "8354830f51fba1ca6b4f50f5adeec20cda3816d1",
+  "created": "2026-12-08T02:54:15Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/47974551644",
+  "jobs": [
+    "visual"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": 46746714765,
+  "number": 841,
+  "workflow": "Visual regression",
+  "branch": "claude/project-thread-iwtkms",
+  "sha": "74ebf7b95310b7e0f81d450d17bdb81cd21f9f12",
+  "created": "2026-12-01T21:14:56Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/46746714765",
+  "jobs": [
+    "visual"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": 49624600619,
+  "number": 942,
+  "workflow": "Visual regression",
+  "branch": "autofix/audit-jscpd-49623169999",
+  "sha": "0fd6f39e8e093c7b906d53829808ad08930e463e",
+  "created": "2026-12-15T19:13:47Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/49624600619",
+  "jobs": [
+    "visual"
+  ]
+}

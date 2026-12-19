@@ -1,0 +1,12 @@
+{
+  "id": 50363775305,
+  "number": 971,
+  "workflow": "Visual regression",
+  "branch": "claude/reduced-motion",
+  "sha": "a2f4d438e2add13fc9cb8e172f60cd864bdd986c",
+  "created": "2026-12-18T18:44:44Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/50363775305",
+  "jobs": [
+    "visual"
+  ]
+}
