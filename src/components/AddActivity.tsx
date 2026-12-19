@@ -753,7 +753,11 @@ function GeneratingStep({ title }: { title: string }) {
     <div className="space-y-md px-md pt-xl pb-[calc(var(--spacing-xl)+env(safe-area-inset-bottom))] text-center">
       <div className="mx-auto size-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
       <div className="font-body-lg text-on-surface">
-        Researching <span className="font-bold">{title}</span>…
+        Researching{' '}
+        <span className="font-bold" data-lint-input>
+          {title}
+        </span>
+        …
       </div>
       <p className="mx-auto max-w-112 font-body-md text-on-surface-variant">
         Gemini is pulling together a description, location, duration, photo, and trail details. This

@@ -1039,7 +1039,10 @@ export function CuratedAdventures() {
             <div className="font-body-md text-on-surface">
               {targetTrip ? (
                 <>
-                  Adding to <span className="font-bold">&quot;{targetTrip.title}&quot;</span>
+                  Adding to{' '}
+                  <span className="font-bold">
+                    &quot;<span data-lint-input>{targetTrip.title}</span>&quot;
+                  </span>
                   {' · '}
                   {selectedForTrip.size} selected
                 </>

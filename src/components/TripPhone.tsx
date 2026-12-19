@@ -118,7 +118,7 @@ export function TripPhone(props: Props) {
           {menu}
         </div>
         <div className="space-y-xs">
-          <h1 className="font-display text-h2 leading-tight font-bold text-primary">
+          <h1 className="font-display text-h2 leading-tight font-bold text-primary" data-lint-input>
             {trip.title}
           </h1>
           <p className="text-emphasis text-on-surface-variant">
