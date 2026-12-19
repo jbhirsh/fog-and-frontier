@@ -383,7 +383,7 @@ export async function getTripActivities(tripId: string): Promise<TripActivity[]>
             added_at ASC`,
     args: [tripId],
   });
-  return rs.rows.map((r) => rowToTripActivity(r as Row));
+  return rs.rows.map((r) => rowToTripActivity(r));
 }
 
 export async function getTripMembers(tripId: string, creatorEmail: string): Promise<TripMember[]> {

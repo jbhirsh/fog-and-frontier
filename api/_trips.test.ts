@@ -878,7 +878,7 @@ describe('patchTrip: validation', () => {
     ['a start after the end', { startDate: '2025-07-11' }, 'endDate must be on or after startDate'],
   ])('refuses %s, writing nothing', async (_label, patch, message) => {
     stub();
-    await expect(patchTrip(TRIP_ID, patch as never)).rejects.toMatchObject(badInputMsg(message));
+    await expect(patchTrip(TRIP_ID, patch)).rejects.toMatchObject(badInputMsg(message));
     expect(batch).not.toHaveBeenCalled();
   });
 
