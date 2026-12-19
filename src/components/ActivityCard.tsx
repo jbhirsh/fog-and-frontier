@@ -208,7 +208,7 @@ export function ActivityCard({
         <div className="flex flex-1 flex-col px-0.5 pt-base">
           {/* The name whole, wrapping, or its shorter card name (#295);
               never an ellipsis. */}
-          <h2 className="text-body leading-snug font-semibold tracking-[-0.015em] text-on-surface transition-colors group-hover:text-primary-container">
+          <h2 className="text-body leading-snug font-semibold tracking-[-0.015em] text-on-surface transition-colors group-hover:text-primary-container motion-reduce:transition-none">
             {activity.cardName ?? activity.name}
           </h2>
           {/* Its card line (#295), shown whole; the facts are on the photo. */}

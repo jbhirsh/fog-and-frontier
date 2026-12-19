@@ -857,7 +857,7 @@ export function CuratedAdventures() {
           aria-label={isOwner ? 'Add activity' : 'Suggest activity'}
           title={isOwner ? 'Add activity' : 'Suggest activity'}
           // A phone adds from its tab bar (#289).
-          className="hidden size-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary transition-opacity hover:opacity-90 md:inline-flex"
+          className="hidden size-11 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary transition-opacity hover:opacity-90 motion-reduce:transition-none md:inline-flex"
         >
           <Icon
             name={isOwner ? 'add' : 'lightbulb'}
@@ -1019,7 +1019,7 @@ export function CuratedAdventures() {
           type="button"
           onClick={() => setView('map')}
           // A phone has its Map tab instead (#289); a tablet keeps this.
-          className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 z-40 hidden -translate-x-1/2 items-center gap-xs rounded-full bg-primary px-md py-sm text-emphasis font-semibold text-on-primary shadow-lg transition-opacity hover:opacity-90 md:inline-flex"
+          className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 z-40 hidden -translate-x-1/2 items-center gap-xs rounded-full bg-primary px-md py-sm text-emphasis font-semibold text-on-primary shadow-lg transition-opacity hover:opacity-90 motion-reduce:transition-none md:inline-flex"
         >
           <Icon
             name="map"
