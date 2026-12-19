@@ -102,7 +102,7 @@ describe('MapZoomControls', () => {
   it('sits top right, lower when told to', () => {
     const { rerender } = render(<MapZoomControls />);
     const box = zoomIn().parentElement;
-    expect(box).toHaveStyle({ position: 'absolute', right: '12px', top: '12px', zIndex: '1000' });
+    expect(box).toHaveStyle({ position: 'absolute', right: '16px', top: '12px', zIndex: '1000' });
     rerender(<MapZoomControls topInset={88} />);
     expect(box).toHaveStyle({ top: '88px' });
   });

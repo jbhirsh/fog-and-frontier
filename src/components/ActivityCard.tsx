@@ -183,7 +183,7 @@ export function ActivityCard({
                 {activity.duration} · {formatMiles(distance)} mi
               </span>
               {activity.allTrailsRating != null && (
-                <span className="inline-flex items-center gap-0.5">
+                <span className="inline-flex items-center gap-1">
                   <Icon name="star" fill style={{ fontSize: 12 }} />
                   {activity.allTrailsRating.toFixed(1)}
                 </span>
@@ -247,7 +247,7 @@ export function ActivityCard({
                   aria-expanded={stack.open}
                   aria-controls={stack.controls}
                   aria-label={`${subItemsLabel(stack.count)} in ${activity.name}`}
-                  className={`inline-flex h-5.5 items-center gap-0.5 rounded-full px-2 text-subtext font-semibold ${
+                  className={`inline-flex h-5.5 items-center gap-1 rounded-full px-2 text-subtext font-semibold ${
                     stack.open ? 'bg-primary-fixed text-primary' : 'bg-primary text-on-primary'
                   }`}
                 >
