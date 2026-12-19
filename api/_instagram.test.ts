@@ -471,16 +471,14 @@ describe('fetchMedia', () => {
     const said = vi.fn(() =>
       Promise.resolve(stream([1], 'video/mp4', { 'content-length': '100' })),
     );
-    expect(await fetchMedia(VIDEO(1), 50, said as unknown as typeof fetch)).toBeNull();
+    expect(await fetchMedia(VIDEO(1), 50, said)).toBeNull();
     const unsaid = vi.fn(() => Promise.resolve(stream([30, 30])));
-    expect(await fetchMedia(VIDEO(1), 50, unsaid as unknown as typeof fetch)).toBeNull();
+    expect(await fetchMedia(VIDEO(1), 50, unsaid)).toBeNull();
   });
 
   it('fetches nothing that isn’t Instagram media', async () => {
     const impl = vi.fn();
-    expect(
-      await fetchMedia('https://example.com/a.mp4', 50, impl as unknown as typeof fetch),
-    ).toBeNull();
+    expect(await fetchMedia('https://example.com/a.mp4', 50, impl)).toBeNull();
     expect(impl).not.toHaveBeenCalled();
   });
 
@@ -493,13 +491,13 @@ describe('fetchMedia', () => {
       () => Promise.reject(new Error('reset')),
     ];
     for (const answer of answers) {
-      expect(await fetchMedia(VIDEO(1), 50, vi.fn(answer) as unknown as typeof fetch)).toBeNull();
+      expect(await fetchMedia(VIDEO(1), 50, vi.fn(answer))).toBeNull();
     }
     expect(
       await fetchMedia(
         IMAGE,
         50,
-        vi.fn(() => Promise.resolve(stream([2], 'image/jpeg'))) as unknown as typeof fetch,
+        vi.fn(() => Promise.resolve(stream([2], 'image/jpeg'))),
       ),
     ).toMatchObject({ mimeType: 'image/jpeg' });
   });
