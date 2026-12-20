@@ -790,7 +790,8 @@ export function CuratedAdventures() {
               onClick={() => setSheetSnap('full')}
               // No ^ beside it: the grab bar above already says the sheet
               // slides up, and the count opens it all the same.
-              className="inline-flex h-9 items-center rounded-full px-sm transition-colors hover:bg-surface-variant"
+              // 36px drawn, 44px to tap: the tap area reaches 4px past it above and below
+              className="relative inline-flex h-9 items-center rounded-full px-sm transition-colors after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:bg-surface-variant"
             >
               <span>{countText}</span>
             </button>

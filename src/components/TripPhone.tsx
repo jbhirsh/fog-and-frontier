@@ -315,7 +315,7 @@ function Days({
               onClick={() => (unscheduled.length > 0 ? setAdding(true) : onBrowse())}
               className="flex h-12 w-full items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-outline-variant text-body font-medium text-primary hover:bg-surface-container-low"
             >
-              <Icon name="add" className="size-4.5 overflow-hidden text-[18px]" />
+              <Icon name="add" className="size-4.5 shrink-0 overflow-hidden text-[18px]" />
               Add a place to {dayName(trip, day)}
             </button>
           </li>

@@ -91,6 +91,7 @@ export function Layout() {
           {showSearch && (
             <form
               role="search"
+              aria-label="Search places"
               // The list filters as it's typed; Search or Enter puts the
               // keyboard away, so a phone can see what it found.
               onSubmit={(e) => {
