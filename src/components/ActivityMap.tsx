@@ -235,8 +235,8 @@ export function ActivityMap({
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   // Keep fitted pins clear of the header and the zoom controls above and of
   // the legend below. Full bleed, the legend sits above the peeking sheet and
-  // the attribution (bottom 112px, about 36px tall).
-  const padding = fullBleed ? { top: 100, bottom: 160 } : { top: 48, bottom: 56 };
+  // the attribution (bottom 128px, about 36px tall).
+  const padding = fullBleed ? { top: 100, bottom: 176 } : { top: 48, bottom: 56 };
 
   const plotted = useMemo(
     () =>
@@ -540,10 +540,10 @@ export function ActivityMap({
           return renderPin(d.ids[0]);
         })}
       </MapContainer>
-      {/* In full bleed the list sheet covers the bottom 4.5rem even at peek:
+      {/* In full bleed the list sheet covers the bottom 5.5rem even at peek:
           the credit and the legend sit above it. */}
-      <MapCredit bottom={fullBleed ? 'calc(4.5rem + 8px)' : 8} />
-      <MapLegend bottomInset={fullBleed ? 80 : 12} />
+      <MapCredit bottom={fullBleed ? 'calc(5.5rem + 8px)' : 8} />
+      <MapLegend bottomInset={fullBleed ? 96 : 12} />
     </div>
   );
 }
