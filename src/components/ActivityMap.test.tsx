@@ -148,7 +148,7 @@ describe('ActivityMap: the map', () => {
 
     rerender({ fullBleed: true });
     expect(frame).not.toHaveClass('rounded-xl');
-    expect(legend).toHaveStyle({ bottom: '80px' });
+    expect(legend).toHaveStyle({ bottom: '96px' });
     expect(screen.getByRole('button', { name: 'Zoom in' }).parentElement).toHaveStyle({
       top: '88px',
     });
@@ -439,7 +439,7 @@ describe('ActivityMap: groups (#291)', () => {
     fireEvent.click(iconOf(markerNamed('2 places, zoom in')));
     expect(fake.map.flyToBounds).toHaveBeenCalledWith(expect.anything(), {
       paddingTopLeft: [48, 100],
-      paddingBottomRight: [48, 160],
+      paddingBottomRight: [48, 176],
       maxZoom: 18,
       animate: false,
     });
@@ -687,7 +687,7 @@ describe('ActivityMap: the viewport', () => {
     rerender({ fullBleed: true, fitSignal: 1 });
     expect(fake.map.flyToBounds).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ paddingTopLeft: [48, 100], paddingBottomRight: [48, 160] }),
+      expect.objectContaining({ paddingTopLeft: [48, 100], paddingBottomRight: [48, 176] }),
     );
   });
 

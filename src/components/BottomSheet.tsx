@@ -153,9 +153,9 @@ export function BottomSheet({ snap, onSnapChange, header, children, label }: Pro
           dragging || reduceMotion ? 'none' : 'height 0.3s cubic-bezier(0.32, 0.72, 0, 1)',
       }}
     >
-      {/* A full-width grab bar, 28px tall (over the 24px a target needs):
-          the pill alone is far too small to hit, and the header beside it
-          drags too, so a taller bar would only leave the peek emptier. */}
+      {/* A full-width grab bar, 44px tall, as every phone control is: the
+          pill alone is far too small to hit. The peek is 16px taller to keep
+          the header's row in it. */}
       <button
         type="button"
         aria-label={`Resize list, currently ${snap}`}
@@ -163,7 +163,7 @@ export function BottomSheet({ snap, onSnapChange, header, children, label }: Pro
         onPointerDown={(event) => startDrag(event, true)}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
-        className="flex min-h-7 w-full shrink-0 cursor-grab touch-none flex-col items-center justify-center active:cursor-grabbing"
+        className="flex min-h-11 w-full shrink-0 cursor-grab touch-none flex-col items-center justify-center active:cursor-grabbing"
       >
         <span aria-hidden="true" className="h-1.5 w-10 rounded-full bg-on-surface-variant/30" />
       </button>
