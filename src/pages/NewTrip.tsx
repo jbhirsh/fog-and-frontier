@@ -111,6 +111,7 @@ export function NewTrip() {
       </div>
 
       <form
+        aria-label="New trip"
         onSubmit={(e) => {
           void onSubmit(e);
         }}
