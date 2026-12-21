@@ -8,11 +8,7 @@ export type LinkProvider = 'google' | 'apple';
 export const PROVIDER_NAMES: Record<LinkProvider, string> = { google: 'Google', apple: 'Apple' };
 
 /** Where a linking comes back to: `href`, marked with its provider and outcome. */
-export function linkReturnURL(
-  href: string,
-  provider: LinkProvider,
-  outcome: 'linked' | 'link-failed',
-): string {
+export function linkReturnURL(href: string, provider: LinkProvider, outcome: 'linked' | 'link-failed'): string {
   const url = new URL(href);
   url.searchParams.set('account', outcome);
   url.searchParams.set('provider', provider);

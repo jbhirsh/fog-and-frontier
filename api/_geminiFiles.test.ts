@@ -1,11 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  DELETE_TIMEOUT_MS,
-  POLL_MS,
-  UPLOAD_TIMEOUT_MS,
-  deleteFile,
-  uploadFile,
-} from './_geminiFiles.js';
+import { DELETE_TIMEOUT_MS, POLL_MS, UPLOAD_TIMEOUT_MS, deleteFile, uploadFile } from './_geminiFiles.js';
 
 const UPLOAD_URL = 'https://generativelanguage.googleapis.com/upload/v1beta/files';
 const SESSION_URL = 'https://generativelanguage.googleapis.com/upload/v1beta/files?upload_id=xyz';
@@ -92,11 +86,7 @@ describe('uploadFile', () => {
   it('waits between checks on its own clock when not given one', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     try {
-      const { fetchImpl, calls } = scripted(
-        started(),
-        json({ file: file('PROCESSING') }),
-        json(file('ACTIVE')),
-      );
+      const { fetchImpl, calls } = scripted(started(), json({ file: file('PROCESSING') }), json(file('ACTIVE')));
       const result = uploadFile(VIDEO, 'video/mp4', 'key', { fetchImpl });
       await vi.advanceTimersByTimeAsync(POLL_MS - 1);
       expect(calls).toHaveLength(2);
@@ -129,17 +119,11 @@ describe('uploadFile', () => {
       [[started(), json({ file: { name: 'files/abc' } })], 'no file in the answer'],
       [[started(), json({ file: { ...file('ACTIVE'), name: 7 } })], 'no file in the answer'],
       [[started(), json({ file: { ...file('ACTIVE'), uri: null } })], 'no file in the answer'],
-      [
-        [started(), json({ file: { ...file('ACTIVE'), mimeType: undefined } })],
-        'no file in the answer',
-      ],
+      [[started(), json({ file: { ...file('ACTIVE'), mimeType: undefined } })], 'no file in the answer'],
       // Answers with no body to let go of.
       [[new Response(null, { status: 403 })], 'start HTTP 403'],
       [[started(), new Response(null, { status: 413 })], 'upload HTTP 413'],
-      [
-        [started(), json({ file: file('PROCESSING') }), new Response(null, { status: 404 })],
-        'check HTTP 404',
-      ],
+      [[started(), json({ file: file('PROCESSING') }), new Response(null, { status: 404 })], 'check HTTP 404'],
       [[started(), json({ file: file('FAILED') })], 'processing failed'],
       [[started(), json({ file: file('PROCESSING') }), json({}, 404)], 'check HTTP 404'],
       [[started(), json({ file: file('PROCESSING') }), json({ oops: 1 })], 'no file in the answer'],
@@ -166,11 +150,7 @@ describe('uploadFile', () => {
       [[json({ file: file('PROCESSING') }), new DOMException('slow', 'TimeoutError')], 'timed out'],
     ];
     for (const [answers, error] of afterUpload) {
-      const { fetchImpl, calls } = scripted(
-        started(),
-        ...answers,
-        new Response(null, { status: 200 }),
-      );
+      const { fetchImpl, calls } = scripted(started(), ...answers, new Response(null, { status: 200 }));
       expect(await uploadFile(VIDEO, 'video/mp4', 'key', { fetchImpl, sleep })).toEqual({ error });
       const last = calls[calls.length - 1];
       expect(last.url).toBe(FILE_URL);
@@ -234,11 +214,7 @@ describe('uploadFile', () => {
     expect([start.cancelled(), upload.cancelled()]).toEqual([true, true]);
 
     const check = tracked();
-    const second = scripted(
-      started(),
-      json({ file: file('PROCESSING') }),
-      new Response(check.body, { status: 503 }),
-    );
+    const second = scripted(started(), json({ file: file('PROCESSING') }), new Response(check.body, { status: 503 }));
     await uploadFile(VIDEO, 'video/mp4', 'key', {
       fetchImpl: second.fetchImpl,
       sleep: () => Promise.resolve(),
@@ -260,8 +236,6 @@ describe('deleteFile', () => {
 
   it('says so when it couldn’t, and never throws', async () => {
     expect(await deleteFile('files/abc', 'key', scripted(json({}, 404)).fetchImpl)).toBe(false);
-    expect(await deleteFile('files/abc', 'key', scripted(new Error('reset')).fetchImpl)).toBe(
-      false,
-    );
+    expect(await deleteFile('files/abc', 'key', scripted(new Error('reset')).fetchImpl)).toBe(false);
   });
 });

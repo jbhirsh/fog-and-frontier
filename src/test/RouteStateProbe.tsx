@@ -8,9 +8,7 @@ export function RouteStateProbe() {
   const location: Location<unknown> = useLocation();
   return (
     <>
-      <div data-testid="route-state">
-        {`${location.pathname}${location.search} ${JSON.stringify(location.state)}`}
-      </div>
+      <div data-testid="route-state">{`${location.pathname}${location.search} ${JSON.stringify(location.state)}`}</div>
       <div data-testid="route-navigation">{useNavigationType()}</div>
     </>
   );

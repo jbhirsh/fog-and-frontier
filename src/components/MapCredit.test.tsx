@@ -24,10 +24,7 @@ describe('MapCredit', () => {
     expect(osm).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
     expect(osm).toHaveAttribute('target', '_blank');
     expect(osm).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(screen.getByRole('link', { name: 'CARTO' })).toHaveAttribute(
-      'href',
-      'https://carto.com/attributions',
-    );
+    expect(screen.getByRole('link', { name: 'CARTO' })).toHaveAttribute('href', 'https://carto.com/attributions');
     await userEvent.click(button);
     expect(button).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('link')).not.toBeInTheDocument();

@@ -10,9 +10,7 @@ export function Trips() {
   const { trips, isLoading, error } = useTripsList();
 
   if (!isLoaded) {
-    return (
-      <section className="py-xl px-margin text-center text-on-surface-variant">Loading…</section>
-    );
+    return <section className="py-xl px-margin text-center text-on-surface-variant">Loading…</section>;
   }
 
   // Trips are visible to any signed-in member (owner or invited editor); the
@@ -37,8 +35,7 @@ export function Trips() {
               Trips
             </h1>
             <p className="max-w-[576px] font-body-md text-on-surface-variant">
-              Plan a multi-day outing — shortlist activities, slot them into a per-day itinerary,
-              see the map.
+              Plan a multi-day outing — shortlist activities, slot them into a per-day itinerary, see the map.
             </p>
           </div>
           {isOwner && (
@@ -57,26 +54,18 @@ export function Trips() {
         {isLoading ? (
           <div className="text-center text-on-surface-variant">Loading…</div>
         ) : error ? (
-          <div className="text-center text-on-surface-variant">
-            Couldn&apos;t load trips. Try again in a moment.
-          </div>
+          <div className="text-center text-on-surface-variant">Couldn&apos;t load trips. Try again in a moment.</div>
         ) : trips.length === 0 ? (
           <div className="space-y-md py-lg text-center md:py-xl">
             <p className="font-body-lg text-on-surface-variant">
-              {isOwner
-                ? 'No trips yet — plan one.'
-                : "No trips yet. You'll see trips here once you're invited to one."}
+              {isOwner ? 'No trips yet — plan one.' : "No trips yet. You'll see trips here once you're invited to one."}
             </p>
             {isOwner && (
               <Link
                 to="/trips/new"
                 className="inline-flex items-center gap-xs rounded-full bg-primary px-md py-sm font-body-md text-on-primary transition-opacity hover:opacity-90"
               >
-                <Icon
-                  name="add"
-                  className="text-icon-md"
-                  style={{ marginLeft: glyphBleed('add') }}
-                />
+                <Icon name="add" className="text-icon-md" style={{ marginLeft: glyphBleed('add') }} />
                 New trip
               </Link>
             )}
@@ -101,12 +90,7 @@ function TripCard({ trip }: { trip: TripListItem }) {
     >
       <div className="relative aspect-video bg-surface-variant">
         {trip.cover_image_url ? (
-          <img
-            alt=""
-            src={trip.cover_image_url}
-            className="size-full object-cover"
-            loading="lazy"
-          />
+          <img alt="" src={trip.cover_image_url} className="size-full object-cover" loading="lazy" />
         ) : (
           <div className="flex size-full items-center justify-center text-outline">
             <Icon name="landscape" style={{ fontSize: 48 }} />
@@ -139,13 +123,7 @@ function TripCard({ trip }: { trip: TripListItem }) {
   );
 }
 
-function StatusBadge({
-  status,
-  markedPastAt,
-}: {
-  status: TripStatus;
-  markedPastAt: number | null;
-}) {
+function StatusBadge({ status, markedPastAt }: { status: TripStatus; markedPastAt: number | null }) {
   if (status === 'past') {
     const date = markedPastAt
       ? new Date(markedPastAt).toLocaleDateString('en-US', {

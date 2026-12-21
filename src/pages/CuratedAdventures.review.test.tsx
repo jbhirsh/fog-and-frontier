@@ -12,10 +12,7 @@ import { PENDING_SUGGESTIONS } from '../lib/gqlDocs';
 vi.mock('../components/ActivityMap', () => ({
   ActivityMap: ({ onBoundsChange }: { onBoundsChange?: (b: MapBounds) => void }) => (
     <div data-testid="activity-map">
-      <button
-        type="button"
-        onClick={() => onBoundsChange?.({ north: 1, south: 0, east: 1, west: 0 })}
-      >
+      <button type="button" onClick={() => onBoundsChange?.({ north: 1, south: 0, east: 1, west: 0 })}>
         pan empty
       </button>
     </div>
@@ -109,8 +106,7 @@ function stubViewport(isLg: boolean) {
   );
 }
 
-const review = (count: number, noun = 'suggestion') =>
-  screen.findByRole('button', { name: `Review ${count} ${noun}` });
+const review = (count: number, noun = 'suggestion') => screen.findByRole('button', { name: `Review ${count} ${noun}` });
 const bounded = () => screen.queryByRole('button', { name: /Clear bounds/ });
 const queue = () => screen.queryByRole('region', { name: /Waiting for review/ });
 const search = () => screen.getByTestId('search').textContent;
@@ -162,9 +158,7 @@ describe('Curated Adventures — the review count (#259)', () => {
     it('unfolds a queue that was folded away', async () => {
       renderAt('/');
       await userEvent.click(await screen.findByRole('button', { name: 'Waiting for review 1' }));
-      expect(
-        within(queue()!).queryByRole('heading', { name: 'Fort Funston' }),
-      ).not.toBeInTheDocument();
+      expect(within(queue()!).queryByRole('heading', { name: 'Fort Funston' })).not.toBeInTheDocument();
       await userEvent.click(await review(1));
       expect(within(queue()!).getByRole('heading', { name: 'Fort Funston' })).toBeInTheDocument();
     });

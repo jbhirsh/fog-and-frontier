@@ -96,9 +96,7 @@ describe('ActivityCard', () => {
   });
 
   it('shows both the completed check and the actionSlot without dropping either', () => {
-    render(
-      <ActivityCard activity={completedHike} actionSlot={<button type="button">Trip</button>} />,
-    );
+    render(<ActivityCard activity={completedHike} actionSlot={<button type="button">Trip</button>} />);
     expect(screen.getByText('Completed')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Trip' })).toBeInTheDocument();
   });
@@ -134,9 +132,7 @@ describe('ActivityCard', () => {
     it('shows the card line whole in place of the short description', () => {
       const { rerender } = render(<ActivityCard activity={muirWoods} />);
       expect(screen.queryByText('Redwoods in a quiet canyon.')).not.toBeInTheDocument();
-      rerender(
-        <ActivityCard activity={{ ...muirWoods, cardLine: 'Redwoods in a quiet canyon.' }} />,
-      );
+      rerender(<ActivityCard activity={{ ...muirWoods, cardLine: 'Redwoods in a quiet canyon.' }} />);
       const line = screen.getByText('Redwoods in a quiet canyon.');
       expect(line.className).not.toMatch(/line-clamp|truncate|hidden/);
     });
@@ -152,9 +148,7 @@ describe('ActivityCard', () => {
         />,
       );
       expect(screen.getByRole('heading', { name: 'Castle Rock State Park' })).toBeInTheDocument();
-      expect(
-        screen.queryByText('Castle Rock State Park (Saratoga Gap & Ridge Loop)'),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText('Castle Rock State Park (Saratoga Gap & Ridge Loop)')).not.toBeInTheDocument();
     });
 
     it('wraps the name rather than cutting it off', () => {
@@ -215,9 +209,10 @@ describe('ActivityCard', () => {
       // Two of its places, as the cards behind it, back to front.
       const behind = box?.querySelectorAll(':scope > span[aria-hidden="true"]');
       expect(behind).toHaveLength(2);
-      expect(
-        Array.from(behind ?? []).map((el) => el.querySelector('img')?.getAttribute('src')),
-      ).toEqual(['https://example.com/b.jpg', 'https://example.com/a.jpg']);
+      expect(Array.from(behind ?? []).map((el) => el.querySelector('img')?.getAttribute('src'))).toEqual([
+        'https://example.com/b.jpg',
+        'https://example.com/a.jpg',
+      ]);
       expect(behind?.[0]).toHaveClass('ring-2', 'ring-surface');
       await userEvent.click(count);
       expect(onToggle).toHaveBeenCalledOnce();
@@ -274,9 +269,7 @@ describe('ActivityCard', () => {
     });
 
     it('puts a lone corner action in the corner with no empty badge row above it', () => {
-      render(
-        <ActivityCard activity={muirWoods} actionSlot={<button type="button">Trip</button>} />,
-      );
+      render(<ActivityCard activity={muirWoods} actionSlot={<button type="button">Trip</button>} />);
       const overlay = root().children[1];
       expect(Array.from(overlay.children)).toEqual([screen.getByRole('button', { name: 'Trip' })]);
     });
@@ -287,9 +280,7 @@ describe('ActivityCard', () => {
     });
 
     it('sizes the rating’s star and the selection check', () => {
-      render(
-        <ActivityCard activity={{ ...muirWoods, allTrailsRating: 4.7 }} selectionMode selected />,
-      );
+      render(<ActivityCard activity={{ ...muirWoods, allTrailsRating: 4.7 }} selectionMode selected />);
       expect(getIcon('star')).toHaveStyle({ fontSize: '12px' });
       expect(getIcon('check')).toHaveStyle({ fontSize: '20px' });
     });

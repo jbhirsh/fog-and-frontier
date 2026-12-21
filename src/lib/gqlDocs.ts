@@ -655,9 +655,7 @@ type TripActivityRow = TripRow['activities'][number];
 type SnapshotRow = NonNullable<TripActivityRow['snapshot']>;
 // A catalog row also says which park it's part of (#269); a snapshot doesn't.
 export type ActivityLike = Omit<SnapshotRow, '__typename'> & { parentId?: string | null };
-export type PendingSuggestionRow = DocumentType<
-  typeof PENDING_SUGGESTIONS
->['pendingSuggestions'][number];
+export type PendingSuggestionRow = DocumentType<typeof PENDING_SUGGESTIONS>['pendingSuggestions'][number];
 
 type ActivityReviewsData = DocumentType<typeof ACTIVITY_REVIEWS_QUERY>;
 export type ActivityReviewRow = ActivityReviewsData['activityReviews'][number];
@@ -665,9 +663,7 @@ export type ActivityReviewRow = ActivityReviewsData['activityReviews'][number];
 type TripListData = DocumentType<typeof TRIPS_QUERY>;
 export type TripListRow = TripListData['trips'][number];
 
-export type GeneratedActivityRow = DocumentType<
-  typeof GENERATE_ACTIVITY
->['generateActivity']['activity'];
+export type GeneratedActivityRow = DocumentType<typeof GENERATE_ACTIVITY>['generateActivity']['activity'];
 
 // Road miles from the distance origin to each activity (#66). Variables are
 // the coarse (~1 km) origin; see src/lib/drivingMiles.ts.

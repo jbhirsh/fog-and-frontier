@@ -10,16 +10,7 @@ import { MapCredit } from './MapCredit';
 import { WORLD_BOUNDS } from '../lib/mapFit';
 
 // A hue for each day's pins, cycling past eight days.
-const DAY_COLORS = [
-  '#0ea5e9',
-  '#f97316',
-  '#16a34a',
-  '#a855f7',
-  '#dc2626',
-  '#0891b2',
-  '#ca8a04',
-  '#db2777',
-];
+const DAY_COLORS = ['#0ea5e9', '#f97316', '#16a34a', '#a855f7', '#dc2626', '#0891b2', '#ca8a04', '#db2777'];
 
 function colorForDay(dayIndex: number): string {
   return DAY_COLORS[dayIndex % DAY_COLORS.length];
@@ -39,9 +30,7 @@ export function TripMap({ trip }: Props) {
     const days = dayCount(trip);
     return trip.activities.flatMap((activity) => {
       const dayIndex = activity.day_index;
-      return dayIndex !== null && dayIndex < days && activity.start_time
-        ? [{ activity, dayIndex }]
-        : [];
+      return dayIndex !== null && dayIndex < days && activity.start_time ? [{ activity, dayIndex }] : [];
     });
   }, [trip]);
 

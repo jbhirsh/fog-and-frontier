@@ -56,10 +56,7 @@ function Travel() {
       <button type="button" onClick={() => void navigate(-1)}>
         Go back
       </button>
-      <button
-        type="button"
-        onClick={() => void navigate('/map?account=linked&provider=google#top')}
-      >
+      <button type="button" onClick={() => void navigate('/map?account=linked&provider=google#top')}>
         Come back from Google
       </button>
     </>
@@ -120,9 +117,7 @@ describe('AccountMenu', () => {
 
   it('falls back to the email with no name', () => {
     show({ isLoaded: true, email: 'sam@example.com', name: null });
-    expect(screen.getByRole('button', { name: 'Your account: sam@example.com' })).toHaveTextContent(
-      /^S$/,
-    );
+    expect(screen.getByRole('button', { name: 'Your account: sam@example.com' })).toHaveTextContent(/^S$/);
     open();
     expect(screen.getByText('sam@example.com')).toBeInTheDocument();
     // The card's own initial, capitalised like the header's.
@@ -135,9 +130,7 @@ describe('AccountMenu', () => {
   it('shows its sign-in methods', () => {
     show();
     open();
-    expect(screen.getByRole('region', { name: 'Sign-in methods' })).toHaveTextContent(
-      'The sign-in methods',
-    );
+    expect(screen.getByRole('region', { name: 'Sign-in methods' })).toHaveTextContent('The sign-in methods');
   });
 
   describe('back from connecting Google or Apple', () => {
@@ -145,16 +138,11 @@ describe('AccountMenu', () => {
       show(JESS, '/trips?view=map&account=linked&provider=apple');
       expect(screen.getByRole('dialog', { name: 'Your account' })).toBeInTheDocument();
       expect(screen.getByRole('status')).toHaveTextContent('Apple is connected.');
-      await waitFor(() =>
-        expect(screen.getByTestId('at')).toHaveTextContent(/^\/trips\?view=map$/),
-      );
+      await waitFor(() => expect(screen.getByTestId('at')).toHaveTextContent(/^\/trips\?view=map$/));
     });
 
     it('opens, and says why it wasn’t', async () => {
-      show(
-        JESS,
-        '/trips?account=link-failed&provider=google&error=account_already_linked_to_different_user',
-      );
+      show(JESS, '/trips?account=link-failed&provider=google&error=account_already_linked_to_different_user');
       expect(screen.getByRole('alert')).toHaveTextContent('already has its own account here');
       await waitFor(() => expect(screen.getByTestId('at')).toHaveTextContent(/^\/trips$/));
     });
@@ -252,9 +240,7 @@ describe('AccountMenu', () => {
     show();
     open();
     fireEvent.click(screen.getByRole('button', { name: 'Add a passkey' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'This device already has a passkey for your account',
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('This device already has a passkey for your account');
   });
 
   describe('its passkeys', () => {
@@ -306,9 +292,7 @@ describe('AccountMenu', () => {
       expect(screen.getByRole('button', { name: 'Yes, remove iPhone' })).toBeDisabled();
       expect(screen.getByRole('button', { name: 'Keep iPhone' })).toBeDisabled();
       done({ data: { status: true }, error: null });
-      await waitFor(() =>
-        expect(screen.queryByRole('button', { name: /iPhone/ })).not.toBeInTheDocument(),
-      );
+      await waitFor(() => expect(screen.queryByRole('button', { name: /iPhone/ })).not.toBeInTheDocument());
     });
 
     it('drops a removed one at once, before the list reloads', async () => {
@@ -325,9 +309,7 @@ describe('AccountMenu', () => {
       open();
       fireEvent.click(screen.getByRole('button', { name: /^Remove iPhone/ }));
       fireEvent.click(screen.getByRole('button', { name: 'Yes, remove iPhone' }));
-      await waitFor(() =>
-        expect(screen.getByRole('button', { name: /^Remove Passkey/ })).toHaveFocus(),
-      );
+      await waitFor(() => expect(screen.getByRole('button', { name: /^Remove Passkey/ })).toHaveFocus());
     });
 
     it('moves focus to the dialog once the last is removed', async () => {
@@ -336,12 +318,8 @@ describe('AccountMenu', () => {
       open();
       fireEvent.click(screen.getByRole('button', { name: /^Remove iPhone/ }));
       fireEvent.click(screen.getByRole('button', { name: 'Yes, remove iPhone' }));
-      await waitFor(() =>
-        expect(screen.getByRole('dialog', { name: 'Your account' })).toHaveFocus(),
-      );
-      expect(screen.getByRole('region', { name: 'Passkeys' })).toHaveTextContent(
-        'No passkeys yet.',
-      );
+      await waitFor(() => expect(screen.getByRole('dialog', { name: 'Your account' })).toHaveFocus());
+      expect(screen.getByRole('region', { name: 'Passkeys' })).toHaveTextContent('No passkeys yet.');
     });
 
     it('moves focus to the one before once the last in the list is removed', async () => {
@@ -349,9 +327,7 @@ describe('AccountMenu', () => {
       open();
       fireEvent.click(screen.getByRole('button', { name: /^Remove Passkey/ }));
       fireEvent.click(screen.getByRole('button', { name: 'Yes, remove Passkey' }));
-      await waitFor(() =>
-        expect(screen.getByRole('button', { name: /^Remove iPhone/ })).toHaveFocus(),
-      );
+      await waitFor(() => expect(screen.getByRole('button', { name: /^Remove iPhone/ })).toHaveFocus());
     });
 
     it('keeps another’s confirmation open while one is being removed', async () => {
@@ -375,9 +351,7 @@ describe('AccountMenu', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Yes, remove iPhone' }));
       await screen.findByRole('alert');
       // Focus moves in an effect, just after the alert shows.
-      await waitFor(() =>
-        expect(screen.getByRole('button', { name: /^Remove iPhone/ })).toHaveFocus(),
-      );
+      await waitFor(() => expect(screen.getByRole('button', { name: /^Remove iPhone/ })).toHaveFocus());
     });
 
     it('gives focus back to Remove when it had dropped to the page meanwhile', async () => {
@@ -392,9 +366,7 @@ describe('AccountMenu', () => {
       done({ data: null, error: { message: 'nope' } });
       await screen.findByRole('alert');
       // Focus moves in an effect, just after the alert shows.
-      await waitFor(() =>
-        expect(screen.getByRole('button', { name: /^Remove iPhone/ })).toHaveFocus(),
-      );
+      await waitFor(() => expect(screen.getByRole('button', { name: /^Remove iPhone/ })).toHaveFocus());
     });
 
     it('leaves focus where it went if a failed removal comes back late', async () => {
@@ -436,9 +408,7 @@ describe('AccountMenu', () => {
         done({ data: null, error: { message: 'nope' } });
         await removal;
       });
-      expect(screen.getByRole('region', { name: 'Passkeys' })).toHaveTextContent(
-        'No passkeys yet.',
-      );
+      expect(screen.getByRole('region', { name: 'Passkeys' })).toHaveTextContent('No passkeys yet.');
     });
 
     it('copes with the list emptying before the last one’s removal comes back', async () => {
@@ -452,9 +422,7 @@ describe('AccountMenu', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Yes, remove iPhone' }));
       client.list = { data: [], isPending: false, error: null };
       rerender(tree());
-      expect(screen.getByRole('region', { name: 'Passkeys' })).toHaveTextContent(
-        'No passkeys yet.',
-      );
+      expect(screen.getByRole('region', { name: 'Passkeys' })).toHaveTextContent('No passkeys yet.');
       await act(async () => {
         done({ data: { status: true }, error: null });
         await removal;
@@ -462,9 +430,7 @@ describe('AccountMenu', () => {
       // A reload that still has it, from before the removal, leaves it out.
       client.list = { data: [IPHONE], isPending: false, error: null };
       rerender(tree());
-      expect(screen.getByRole('region', { name: 'Passkeys' })).toHaveTextContent(
-        'No passkeys yet.',
-      );
+      expect(screen.getByRole('region', { name: 'Passkeys' })).toHaveTextContent('No passkeys yet.');
     });
 
     it('gives the dialog focus when the list empties before the last removal comes back', async () => {
@@ -536,11 +502,7 @@ describe('AccountMenu', () => {
       ['while loading', { data: null, isPending: true, error: null }, 'Loading your passkeys…'],
       ['with none', { data: [], isPending: false, error: null }, 'No passkeys yet.'],
       ['with no list at all', { data: null, isPending: false, error: null }, 'No passkeys yet.'],
-      [
-        'when the list fails',
-        { data: null, isPending: false, error: { message: 'x' } },
-        'couldn’t be loaded',
-      ],
+      ['when the list fails', { data: null, isPending: false, error: { message: 'x' } }, 'couldn’t be loaded'],
     ])('says what there is %s', (_, state, text) => {
       client.list = state;
       show();

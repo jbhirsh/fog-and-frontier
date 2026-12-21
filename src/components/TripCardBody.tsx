@@ -49,9 +49,7 @@ export function TripCardBody({
           </div>
         )}
         {orphaned && (
-          <div className="font-body-md text-subtext leading-4 text-error">
-            Original activity was deleted.
-          </div>
+          <div className="font-body-md text-subtext leading-4 text-error">Original activity was deleted.</div>
         )}
       </div>
     </>

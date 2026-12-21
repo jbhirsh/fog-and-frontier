@@ -101,11 +101,7 @@ export function PinCard({ activity, onDetails, onClose }: Props) {
               </span>
               {activity.allTrailsRating != null && (
                 <span className="flex items-center gap-1">
-                  <Icon
-                    name="star"
-                    fill
-                    className="size-4 overflow-hidden text-[16px] text-secondary"
-                  />
+                  <Icon name="star" fill className="size-4 overflow-hidden text-[16px] text-secondary" />
                   <span className="sr-only">Rated </span>
                   {activity.allTrailsRating.toFixed(1)}
                 </span>

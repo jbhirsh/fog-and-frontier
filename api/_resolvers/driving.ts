@@ -203,10 +203,7 @@ async function claimLookup(signedIn: boolean): Promise<boolean> {
     sql: `INSERT INTO ors_usage (hour, n) VALUES (?, 1)
           ON CONFLICT (hour) DO UPDATE SET n = n + 1 WHERE n < ?
           RETURNING n`,
-    args: [
-      new Date().toISOString().slice(0, 13),
-      signedIn ? ORS_HOURLY_BUDGET : ANON_HOURLY_BUDGET,
-    ],
+    args: [new Date().toISOString().slice(0, 13), signedIn ? ORS_HOURLY_BUDGET : ANON_HOURLY_BUDGET],
   });
   return rs.rows.length > 0;
 }

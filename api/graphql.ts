@@ -1,9 +1,4 @@
-import express, {
-  type NextFunction,
-  type Request,
-  type RequestHandler,
-  type Response,
-} from 'express';
+import express, { type NextFunction, type Request, type RequestHandler, type Response } from 'express';
 import cors from 'cors';
 import { GraphQLError } from 'graphql';
 import { ApolloServer } from '@apollo/server';
@@ -48,8 +43,7 @@ const server = new ApolloServer<GqlContext>({
     const code = formatted.extensions?.code;
     const isLogged = typeof code !== 'string' || !NON_LOGGED_CODES.has(code);
     if (isLogged) {
-      const original =
-        error instanceof GraphQLError && error.originalError ? error.originalError : error;
+      const original = error instanceof GraphQLError && error.originalError ? error.originalError : error;
       logServerError(original, {
         route: '/api/graphql',
         method: 'POST',
@@ -70,10 +64,7 @@ const server = new ApolloServer<GqlContext>({
           willSendResponse({ response, contextValue }) {
             const execMs = performance.now() - start;
             const { schemaMs = 0, authMs = 0 } = contextValue.timing ?? {};
-            response.http.headers.set(
-              'server-timing',
-              serverTimingHeader({ schemaMs, authMs, execMs }),
-            );
+            response.http.headers.set('server-timing', serverTimingHeader({ schemaMs, authMs, execMs }));
             return Promise.resolve();
           },
         });

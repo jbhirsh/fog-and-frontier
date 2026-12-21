@@ -8,10 +8,7 @@ import { toRegion } from './_regions.js';
 // draft), so it must hold for anything sent (#274). Example tests are in
 // _regions.test.ts.
 
-const REGIONS = new Set<string>([
-  ...CALIFORNIA_REGIONS.map(([id]) => id),
-  ...ISO_REGIONS.map(([id]) => id),
-]);
+const REGIONS = new Set<string>([...CALIFORNIA_REGIONS.map(([id]) => id), ...ISO_REGIONS.map(([id]) => id)]);
 
 // Real ids in any case and spacing, old ones, object keys, and junk.
 const value = fc.oneof(

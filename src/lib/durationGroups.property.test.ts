@@ -2,25 +2,13 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import type { Duration } from '../data/types';
 import { DURATION_OPTIONS } from './catalogFilterOptions';
-import {
-  DURATION_GROUPS,
-  matchesDuration,
-  type DurationFilter,
-  type DurationGroup,
-} from './useCatalogFilters';
+import { DURATION_GROUPS, matchesDuration, type DurationFilter, type DurationGroup } from './useCatalogFilters';
 
 // The filter's four time choices (#292): each duration in exactly one
 // group, and a group keeping exactly its own durations. Examples are in
 // useCatalogFilters.test.ts.
 
-const DURATIONS: readonly Duration[] = [
-  '1-2 Hours',
-  '2-3 Hours',
-  'Half Day',
-  'Full Day',
-  'Weekend',
-  'Multi-Day',
-];
+const DURATIONS: readonly Duration[] = ['1-2 Hours', '2-3 Hours', 'Half Day', 'Full Day', 'Weekend', 'Multi-Day'];
 const GROUPS = Object.keys(DURATION_GROUPS) as DurationGroup[];
 
 describe('duration groups, for any duration', () => {

@@ -97,13 +97,9 @@ export function AddToTripDialog({ activityIds, onClose, onAdded }: Props) {
         <div className="space-y-xs">
           <h3 className="font-headline-md text-body text-on-surface">Or add to an existing trip</h3>
           {isLoading ? (
-            <p className="font-body-md text-emphasis leading-5 text-on-surface-variant">
-              Loading trips…
-            </p>
+            <p className="font-body-md text-emphasis leading-5 text-on-surface-variant">Loading trips…</p>
           ) : activeTrips.length === 0 ? (
-            <p className="font-body-md text-emphasis leading-5 text-on-surface-variant">
-              No active trips yet.
-            </p>
+            <p className="font-body-md text-emphasis leading-5 text-on-surface-variant">No active trips yet.</p>
           ) : (
             <ul className="space-y-xs">
               {activeTrips.map((trip) => (
@@ -128,9 +124,7 @@ export function AddToTripDialog({ activityIds, onClose, onAdded }: Props) {
         </div>
 
         {error && (
-          <div className="rounded-lg bg-error-container px-md py-sm font-body-md text-on-error-container">
-            {error}
-          </div>
+          <div className="rounded-lg bg-error-container px-md py-sm font-body-md text-on-error-container">{error}</div>
         )}
 
         <div className="flex items-center justify-end">

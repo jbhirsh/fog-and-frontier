@@ -323,11 +323,7 @@ ${context}
 GENERATED RECORD (judge its shortDescription and longDescription against the facts above):
 ${JSON.stringify(activity, null, 2)}`;
 
-  const res = await callJudge<DescriptionsVerdict>(
-    DESCRIPTIONS_SYSTEM_PROMPT,
-    userPrompt,
-    DESCRIPTIONS_SCHEMA,
-  );
+  const res = await callJudge<DescriptionsVerdict>(DESCRIPTIONS_SYSTEM_PROMPT, userPrompt, DESCRIPTIONS_SCHEMA);
   if (!res.ok) {
     return { name: DESCRIPTIONS_CHECK, status: 'error', detail: res.detail };
   }
@@ -363,11 +359,7 @@ export async function judgeRealPlace(value: unknown): Promise<CheckResult> {
   const userPrompt = `GENERATED RECORD:
 ${JSON.stringify(activity, null, 2)}`;
 
-  const res = await callJudge<RealPlaceVerdict>(
-    REAL_PLACE_SYSTEM_PROMPT,
-    userPrompt,
-    REAL_PLACE_SCHEMA,
-  );
+  const res = await callJudge<RealPlaceVerdict>(REAL_PLACE_SYSTEM_PROMPT, userPrompt, REAL_PLACE_SCHEMA);
   if (!res.ok) {
     return { name: REAL_PLACE_CHECK, status: 'error', detail: res.detail };
   }
@@ -422,10 +414,7 @@ export function describeEvent(event: unknown, index: number): string {
   ].join('\n');
 }
 
-export async function judgeDiscoverEvents(
-  value: unknown,
-  minPlausibleFraction: number,
-): Promise<CheckResult> {
+export async function judgeDiscoverEvents(value: unknown, minPlausibleFraction: number): Promise<CheckResult> {
   const events = unwrapEvents(value);
   if (!events) {
     return {

@@ -50,14 +50,7 @@ describe('CompactFilters', () => {
   it('takes a filter off from its chip', async () => {
     const onChange = vi.fn<(patch: Partial<FilterValues>) => void>();
     render(
-      <CompactFilters
-        values={SOME}
-        onChange={onChange}
-        count={3}
-        originName="you"
-        showCost
-        contributorOptions={[]}
-      />,
+      <CompactFilters values={SOME} onChange={onChange} count={3} originName="you" showCost contributorOptions={[]} />,
     );
     await userEvent.click(chip('Within 25 mi'));
     expect(onChange).toHaveBeenCalledWith({ maxDistance: Infinity });
@@ -117,9 +110,7 @@ describe('CompactFilters', () => {
   }
 
   function tuneIcon() {
-    return screen
-      .getByRole('button', { name: 'Filters 3 on' })
-      .querySelector<HTMLElement>('[data-icon="tune"]');
+    return screen.getByRole('button', { name: 'Filters 3 on' }).querySelector<HTMLElement>('[data-icon="tune"]');
   }
 
   it('is a short labelled button in a row of its own by default', () => {

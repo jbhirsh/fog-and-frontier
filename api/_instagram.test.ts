@@ -46,9 +46,7 @@ const EMBED_MEDIA = {
 // the post deep inside one of many JSON data blocks.
 function postPage(media: Record<string, unknown>, extraBlocks: string[] = []): string {
   const block = JSON.stringify({
-    require: [
-      ['ScheduledServerJS', 'handle', null, [{ __bbox: { result: { data: { items: [media] } } } }]],
-    ],
+    require: [['ScheduledServerJS', 'handle', null, [{ __bbox: { result: { data: { items: [media] } } } }]]],
   });
   return [
     '<html>',
@@ -142,9 +140,7 @@ describe('parseEmbedPage', () => {
   });
 
   it('keeps a video link when the embed page gives one', () => {
-    expect(
-      parseEmbedPage(embedPage({ ...EMBED_MEDIA, video_url: VIDEO(9) }), REEL)?.videoUrls,
-    ).toEqual([VIDEO(9)]);
+    expect(parseEmbedPage(embedPage({ ...EMBED_MEDIA, video_url: VIDEO(9) }), REEL)?.videoUrls).toEqual([VIDEO(9)]);
   });
 
   it('leaves out what it lacks or can’t use', () => {
@@ -196,20 +192,14 @@ describe('parsePostPage', () => {
   });
 
   it('reads a photo post, and a reel whose video files it doesn’t give', () => {
-    const photo = parsePostPage(
-      postPage({ code: REEL.shortcode, media_type: 1, caption: null, location: null }),
-      REEL,
-    );
+    const photo = parsePostPage(postPage({ code: REEL.shortcode, media_type: 1, caption: null, location: null }), REEL);
     expect(photo).toMatchObject({
       caption: undefined,
       isVideo: undefined,
       videoUrls: undefined,
       geotag: undefined,
     });
-    const reel = parsePostPage(
-      postPage({ code: REEL.shortcode, media_type: 2, caption: { text: 'x' } }),
-      REEL,
-    );
+    const reel = parsePostPage(postPage({ code: REEL.shortcode, media_type: 2, caption: { text: 'x' } }), REEL);
     expect(reel?.isVideo).toBe(true);
     expect(reel?.videoUrls).toBeUndefined();
   });
@@ -230,9 +220,7 @@ describe('parsePostPage', () => {
       video_versions: [{ url: VIDEO(1) }, { type: 2 }, { url: '' }],
     });
     expect(parsePostPage(page, REEL)?.videoUrls).toEqual([VIDEO(1)]);
-    expect(
-      parsePostPage(postPage({ ...PAGE_MEDIA, video_versions: [] }), REEL)?.videoUrls,
-    ).toBeUndefined();
+    expect(parsePostPage(postPage({ ...PAGE_MEDIA, video_versions: [] }), REEL)?.videoUrls).toBeUndefined();
   });
 
   it('finds nothing on a page without the post', () => {
@@ -291,12 +279,7 @@ function fakeFetch(routes: Record<string, (init?: RequestInit) => Response | Pro
   });
   return { impl: impl as unknown as typeof fetch, calls };
 }
-function html(
-  body: string,
-  url = '',
-  status = 200,
-  headers: Record<string, string> = {},
-): Response {
+function html(body: string, url = '', status = 200, headers: Record<string, string> = {}): Response {
   const r = new Response(body, { status, headers });
   if (url) Object.defineProperty(r, 'url', { value: url });
   return r;
@@ -341,8 +324,7 @@ describe('readInstagramPost', () => {
     const { impl } = fakeFetch({
       [EMBED_URL]: () => html('gone', '', 404),
       [HOME_URL]: () => html(''),
-      [REEL.url]: () =>
-        html('<html>Log in</html>', 'https://www.instagram.com/accounts/login/?next=x'),
+      [REEL.url]: () => html('<html>Log in</html>', 'https://www.instagram.com/accounts/login/?next=x'),
     });
     expect(await readInstagramPost(REEL, impl)).toEqual({
       post: REEL,
@@ -458,9 +440,7 @@ describe('fetchMedia', () => {
   }
 
   it('reads Instagram media up to its size limit', async () => {
-    const impl = vi.fn(() =>
-      Promise.resolve(stream([3, 4], 'video/mp4; codecs=avc1')),
-    ) as unknown as typeof fetch;
+    const impl = vi.fn(() => Promise.resolve(stream([3, 4], 'video/mp4; codecs=avc1'))) as unknown as typeof fetch;
     const media = await fetchMedia(VIDEO(1), 7, impl);
     expect(media?.mimeType).toBe('video/mp4');
     expect(media?.data.length).toBe(7);
@@ -468,9 +448,7 @@ describe('fetchMedia', () => {
   });
 
   it('drops a file over the limit, whether it says so or not', async () => {
-    const said = vi.fn(() =>
-      Promise.resolve(stream([1], 'video/mp4', { 'content-length': '100' })),
-    );
+    const said = vi.fn(() => Promise.resolve(stream([1], 'video/mp4', { 'content-length': '100' })));
     expect(await fetchMedia(VIDEO(1), 50, said)).toBeNull();
     const unsaid = vi.fn(() => Promise.resolve(stream([30, 30])));
     expect(await fetchMedia(VIDEO(1), 50, unsaid)).toBeNull();
@@ -506,9 +484,7 @@ describe('fetchMedia', () => {
 // Edges each parser has to get right, which the tests above don't reach.
 describe('reading what’s missing or odd', () => {
   it('finds an http link in shared text too', () => {
-    expect(findInstagramUrl('see http://instagram.com/p/Ddl9QKSv0D7 now')?.shortcode).toBe(
-      'Ddl9QKSv0D7',
-    );
+    expect(findInstagramUrl('see http://instagram.com/p/Ddl9QKSv0D7 now')?.shortcode).toBe('Ddl9QKSv0D7');
   });
 
   it('reads an embed page whose data opens it, and a caption with quotes in it', () => {
@@ -534,16 +510,11 @@ describe('reading what’s missing or odd', () => {
 
   it('reads an embed post without a caption, or with an empty one', () => {
     for (const edge of [undefined, {}, { edges: [] }, { edges: [{}] }]) {
-      const post = parseEmbedPage(
-        embedPage({ display_url: IMAGE, edge_media_to_caption: edge }),
-        REEL,
-      );
+      const post = parseEmbedPage(embedPage({ display_url: IMAGE, edge_media_to_caption: edge }), REEL);
       expect(post?.imageUrl).toBe(IMAGE);
       expect(post?.caption).toBeUndefined();
     }
-    expect(
-      parseEmbedPage(embedPage('gone' as unknown as Record<string, unknown>), REEL),
-    ).toBeNull();
+    expect(parseEmbedPage(embedPage('gone' as unknown as Record<string, unknown>), REEL)).toBeNull();
   });
 
   it('keeps the first post with the shortcode on a page', () => {

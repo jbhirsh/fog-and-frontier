@@ -81,15 +81,9 @@ describe('PendingSuggestions (#73)', () => {
     expect(section).toHaveTextContent('San Francisco · Scenic · Half Day');
     expect(section).toHaveTextContent('Notes: Great for dogs');
     expect(screen.getAllByText(/Suggested by Sam/)).toHaveLength(2);
-    expect(screen.getAllByText('Mar 2, 2026')[0]).toHaveAttribute(
-      'datetime',
-      '2026-03-02T12:00:00.000Z',
-    );
+    expect(screen.getAllByText('Mar 2, 2026')[0]).toHaveAttribute('datetime', '2026-03-02T12:00:00.000Z');
     // Focusable from script only, so it can take focus as an item leaves.
-    expect(screen.getByRole('heading', { name: /Waiting for review/ })).toHaveAttribute(
-      'tabindex',
-      '-1',
-    );
+    expect(screen.getByRole('heading', { name: /Waiting for review/ })).toHaveAttribute('tabindex', '-1');
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
     expect(screen.getAllByText(/Notes:/)).toHaveLength(1);
 
@@ -109,14 +103,10 @@ describe('PendingSuggestions (#73)', () => {
 
   it('accepts one, says so, and offers to open it', async () => {
     const onOpenActivity = vi.fn();
-    const { rerender } = render(
-      <PendingSuggestions suggestions={[FF, LANDS_END]} onOpenActivity={onOpenActivity} />,
-    );
+    const { rerender } = render(<PendingSuggestions suggestions={[FF, LANDS_END]} onOpenActivity={onOpenActivity} />);
     await userEvent.click(screen.getByRole('button', { name: 'Accept Fort Funston' }));
     expect(acceptSpy).toHaveBeenCalledWith('s1', { allowDuplicate: false });
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'Added Fort Funston to the catalog.',
-    );
+    expect(await screen.findByRole('status')).toHaveTextContent('Added Fort Funston to the catalog.');
     // Focus stays in the section as the accepted one leaves the list.
     expect(screen.getByRole('heading', { name: /Waiting for review/ })).toHaveFocus();
     rerender(<PendingSuggestions suggestions={[LANDS_END]} onOpenActivity={onOpenActivity} />);
@@ -131,9 +121,7 @@ describe('PendingSuggestions (#73)', () => {
     rerender(<PendingSuggestions suggestions={[]} />);
     expect(screen.getByRole('status')).toHaveTextContent('Added Fort Funston to the catalog.');
     // No count or toggle for an empty queue.
-    expect(
-      screen.getByRole('heading', { name: 'Nothing else waiting for review' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Nothing else waiting for review' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Waiting for review/ })).not.toBeInTheDocument();
     // No way to open it without somewhere to open it.
     expect(screen.queryByRole('button', { name: 'Open it' })).not.toBeInTheDocument();
@@ -144,9 +132,7 @@ describe('PendingSuggestions (#73)', () => {
     acceptSpy.mockRejectedValueOnce(duplicateError('looks like a duplicate of Fort Funston'));
     render(<PendingSuggestions suggestions={[FF]} />);
     await userEvent.click(screen.getByRole('button', { name: 'Accept Fort Funston' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'This looks like a duplicate of Fort Funston.',
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('This looks like a duplicate of Fort Funston.');
     await userEvent.click(screen.getByRole('button', { name: 'Accept anyway' }));
     expect(acceptSpy).toHaveBeenLastCalledWith('s1', { allowDuplicate: true });
     expect(await screen.findByText('Added Fort Funston to the catalog.')).toBeInTheDocument();
@@ -185,18 +171,14 @@ describe('PendingSuggestions (#73)', () => {
     expect(screen.getAllByRole('listitem')[0]).toHaveAttribute('aria-busy', 'true');
     expect(screen.getAllByRole('listitem')[1]).toHaveAttribute('aria-busy', 'false');
     finish('fort-funston');
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Accept Lands End' })).toBeEnabled(),
-    );
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Accept Lands End' })).toBeEnabled());
   });
 
   it('rejects only once confirmed', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false);
     render(<PendingSuggestions suggestions={[FF]} />);
     await userEvent.click(screen.getByRole('button', { name: 'Reject Fort Funston' }));
-    expect(confirm).toHaveBeenCalledWith(
-      'Reject "Fort Funston"? It leaves the queue and isn\'t added.',
-    );
+    expect(confirm).toHaveBeenCalledWith('Reject "Fort Funston"? It leaves the queue and isn\'t added.');
     expect(rejectSpy).not.toHaveBeenCalled();
 
     confirm.mockReturnValueOnce(true);
@@ -207,9 +189,7 @@ describe('PendingSuggestions (#73)', () => {
   });
 
   it("clears one suggestion's error without touching another's", async () => {
-    acceptSpy
-      .mockRejectedValueOnce(new Error('First down'))
-      .mockRejectedValueOnce(new Error('Second down'));
+    acceptSpy.mockRejectedValueOnce(new Error('First down')).mockRejectedValueOnce(new Error('Second down'));
     render(<PendingSuggestions suggestions={[FF, LANDS_END]} />);
     await userEvent.click(screen.getByRole('button', { name: 'Accept Fort Funston' }));
     await screen.findByText('First down');
@@ -251,9 +231,7 @@ describe('PendingSuggestions (#73)', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     render(<PendingSuggestions suggestions={[FF, LANDS_END]} />);
     await userEvent.click(screen.getByRole('button', { name: 'Accept Fort Funston' }));
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'Fort Funston was already decided.',
-    );
+    expect(await screen.findByRole('status')).toHaveTextContent('Fort Funston was already decided.');
     expect(refreshSpy).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Reject Lands End' }));
@@ -317,17 +295,12 @@ describe('PendingSuggestions (#73)', () => {
 
     it('unfolds, scrolls into view and takes focus, then says it has', async () => {
       const onRevealed = vi.fn();
-      const { rerender } = render(
-        <PendingSuggestions suggestions={[FF]} onRevealed={onRevealed} />,
-      );
+      const { rerender } = render(<PendingSuggestions suggestions={[FF]} onRevealed={onRevealed} />);
       await userEvent.click(screen.getByRole('button', { name: 'Waiting for review 1' }));
       expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
 
       rerender(<PendingSuggestions suggestions={[FF]} reveal onRevealed={onRevealed} />);
-      expect(screen.getByRole('button', { name: 'Waiting for review 1' })).toHaveAttribute(
-        'aria-expanded',
-        'true',
-      );
+      expect(screen.getByRole('button', { name: 'Waiting for review 1' })).toHaveAttribute('aria-expanded', 'true');
       expect(screen.getByRole('listitem')).toHaveTextContent('Fort Funston');
       const section = screen.getByRole('region', { name: /Waiting for review/ });
       expect(scroll).toHaveBeenCalledTimes(1);
@@ -339,9 +312,7 @@ describe('PendingSuggestions (#73)', () => {
 
     it('copes with being asked when nothing is waiting', () => {
       const onRevealed = vi.fn();
-      const { container } = render(
-        <PendingSuggestions suggestions={[]} reveal onRevealed={onRevealed} />,
-      );
+      const { container } = render(<PendingSuggestions suggestions={[]} reveal onRevealed={onRevealed} />);
       expect(container).toBeEmptyDOMElement();
       expect(scroll).not.toHaveBeenCalled();
       expect(onRevealed).toHaveBeenCalledTimes(1);
@@ -355,10 +326,7 @@ describe('PendingSuggestions (#73)', () => {
 
     it('clears the way below the sticky header', () => {
       render(<PendingSuggestions suggestions={[FF]} />);
-      expect(screen.getByRole('region', { name: /Waiting for review/ })).toHaveClass(
-        'scroll-mt-20',
-        'md:scroll-mt-24',
-      );
+      expect(screen.getByRole('region', { name: /Waiting for review/ })).toHaveClass('scroll-mt-20', 'md:scroll-mt-24');
     });
   });
 });

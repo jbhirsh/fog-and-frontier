@@ -7,10 +7,7 @@ export const HOME_LOCATION = {
 };
 
 // Haversine distance in miles between two lat/lng points.
-export function distanceMiles(
-  a: { lat: number; lng: number },
-  b: { lat: number; lng: number },
-): number {
+export function distanceMiles(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
   const R = 3958.8; // Earth radius in miles
   const dLat = toRad(b.lat - a.lat);

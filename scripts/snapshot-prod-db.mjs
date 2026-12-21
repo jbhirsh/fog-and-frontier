@@ -78,9 +78,7 @@ export async function main(
 
   // Schema mirrors what api/activities.ts and api/completed.ts create on first
   // run. Keep in sync if those schemas change.
-  await target.execute(
-    'CREATE TABLE IF NOT EXISTS a (id TEXT PRIMARY KEY, j TEXT NOT NULL, t INTEGER NOT NULL)',
-  );
+  await target.execute('CREATE TABLE IF NOT EXISTS a (id TEXT PRIMARY KEY, j TEXT NOT NULL, t INTEGER NOT NULL)');
   await target.execute('CREATE TABLE IF NOT EXISTS c (id TEXT PRIMARY KEY, v INTEGER NOT NULL)');
 
   /**

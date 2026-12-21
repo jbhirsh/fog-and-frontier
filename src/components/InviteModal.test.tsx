@@ -184,10 +184,7 @@ describe('InviteModal', () => {
   });
 
   it('offers to try again after a failure, with a generic message for a non-Error', async () => {
-    const onCreateInvite = vi
-      .fn()
-      .mockRejectedValueOnce('nope')
-      .mockResolvedValueOnce({ invite_token: 'tok' });
+    const onCreateInvite = vi.fn().mockRejectedValueOnce('nope').mockResolvedValueOnce({ invite_token: 'tok' });
     render(<InviteModal {...defaultProps({ onCreateInvite })} />);
     await userEvent.type(screen.getByLabelText('Email address'), 'bad@example.com');
     await userEvent.click(screen.getByRole('button', { name: 'Create invite link' }));
@@ -310,9 +307,7 @@ describe('InviteModal', () => {
       const copy = await linkReady();
       stubClipboard(undefined);
       await clickAndSettle(copy);
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        'Clipboard not available — please copy the link manually.',
-      );
+      expect(screen.getByRole('alert')).toHaveTextContent('Clipboard not available — please copy the link manually.');
       fireEvent.click(screen.getByRole('button', { name: 'Invite someone else' }));
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });

@@ -15,9 +15,7 @@ describe('mutation scope', () => {
     expect(exclude.length).toBeGreaterThan(0);
 
     const mutateInclude = mutate.filter((g) => !g.startsWith('!'));
-    const mutateExclude = mutate
-      .filter((g) => g.startsWith('!') && g !== '!**/*.d.ts')
-      .map((g) => g.slice(1));
+    const mutateExclude = mutate.filter((g) => g.startsWith('!') && g !== '!**/*.d.ts').map((g) => g.slice(1));
 
     expect([...mutateInclude].sort()).toEqual([...include].sort());
     expect([...mutateExclude].sort()).toEqual([...exclude].sort());

@@ -45,11 +45,7 @@ export function useRevealedCount(total: number, pageSize: number) {
  * No-op where IntersectionObserver is missing: a "Show more" button covers
  * that.
  */
-export function useWhenVisible<T extends Element>(
-  onVisible: () => void,
-  watchKey: string,
-  margin = 600,
-) {
+export function useWhenVisible<T extends Element>(onVisible: () => void, watchKey: string, margin = 600) {
   const [el, setEl] = useState<T | null>(null);
   const callback = useRef(onVisible);
   useEffect(() => {

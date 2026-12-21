@@ -58,9 +58,7 @@ function discoverResult(
 // apolloClient.query is generic; its stand-in answers with whatever the test
 // gives, as the network would.
 function mockQuery() {
-  return vi.spyOn(apolloClient, 'query') as unknown as MockInstance<
-    (options: unknown) => Promise<unknown>
-  >;
+  return vi.spyOn(apolloClient, 'query') as unknown as MockInstance<(options: unknown) => Promise<unknown>>;
 }
 
 function discoverButton() {
@@ -92,15 +90,9 @@ describe('Explore page: cached suggestions', () => {
     expect(screen.getByText('Sat')).toBeInTheDocument();
     expect(screen.getByText('Santa Cruz')).toBeInTheDocument();
     expect(screen.getByText('Boats and music.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Harbor Festival/ })).toHaveAttribute(
-      'href',
-      'https://example.com/fest',
-    );
+    expect(screen.getByRole('link', { name: /Harbor Festival/ })).toHaveAttribute('href', 'https://example.com/fest');
     expect(screen.getByText('Sources Gemini searched')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Example' })).toHaveAttribute(
-      'href',
-      'https://example.com',
-    );
+    expect(screen.getByRole('link', { name: 'Example' })).toHaveAttribute('href', 'https://example.com');
     // A source without a title shows its address.
     expect(screen.getByRole('link', { name: 'https://untitled.example.com' })).toBeInTheDocument();
     expect(screen.getByText('Last refreshed 30s ago for This weekend')).toBeInTheDocument();
@@ -156,12 +148,7 @@ describe('Explore page: cached suggestions', () => {
     expect(screen.queryByText('Ended yesterday')).not.toBeInTheDocument();
     expect(screen.queryByText('Started yesterday')).not.toBeInTheDocument();
     const stored = storedCache() as { events: { name: string }[]; at: number; range: string };
-    expect(stored.events.map((e) => e.name)).toEqual([
-      'Ends today',
-      'Starts today',
-      'Ends later',
-      'Undated',
-    ]);
+    expect(stored.events.map((e) => e.name)).toEqual(['Ends today', 'Starts today', 'Ends later', 'Undated']);
     expect(stored.at).toBe(NOW);
     expect(stored.range).toBe('weekend');
   });
@@ -202,10 +189,7 @@ describe('Explore page: cached suggestions', () => {
         { range: 'weekend', at: 1, events: [{ ...event, [field]: 3 }], sources: [] },
       ],
     ),
-    [
-      'one bad event among good ones',
-      { range: 'weekend', at: 1, events: [event, { ...event, name: 3 }], sources: [] },
-    ],
+    ['one bad event among good ones', { range: 'weekend', at: 1, events: [event, { ...event, name: 3 }], sources: [] }],
     [
       'one bad source among good ones',
       {
@@ -239,10 +223,7 @@ describe('Explore page: cached suggestions', () => {
   });
 
   it('drops a cache whose time is not finite', () => {
-    localStorage.setItem(
-      CACHE_KEY,
-      `{"range":"weekend","at":1e999,"events":${JSON.stringify([event])},"sources":[]}`,
-    );
+    localStorage.setItem(CACHE_KEY, `{"range":"weekend","at":1e999,"events":${JSON.stringify([event])},"sources":[]}`);
     render(<Explore />);
     expect(screen.getByText(/No events have been discovered/)).toBeInTheDocument();
     expect(localStorage.getItem(CACHE_KEY)).toBeNull();
@@ -484,9 +465,7 @@ describe('Explore page: an owner discovering events', () => {
     expect(screen.queryByText('Harbor Festival')).not.toBeInTheDocument();
     expect(screen.queryByText(/to see what's happening/)).not.toBeInTheDocument();
     // The failed search left the cache as it was.
-    expect((storedCache() as { events: { name: string }[] }).events[0]?.name).toBe(
-      'Harbor Festival',
-    );
+    expect((storedCache() as { events: { name: string }[] }).events[0]?.name).toBe('Harbor Festival');
 
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Retried')).toBeInTheDocument();

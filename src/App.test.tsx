@@ -34,9 +34,7 @@ describe('App', () => {
     expect(window.location.pathname).toBe('/');
     expect(window.location.search).toBe('?completed=1');
     // Its chip under Filters says so.
-    expect(
-      screen.getByRole('button', { name: "Remove filter: Places we've done" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "Remove filter: Places we've done" })).toBeInTheDocument();
   });
 
   // One header row (#289): the catalog's Filters sit in it, beside the

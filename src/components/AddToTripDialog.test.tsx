@@ -29,10 +29,7 @@ const voting = tripListItem({
 const added = { alreadyOnTrip: false, tripPast: false };
 const already = { alreadyOnTrip: true, tripPast: false };
 
-function renderDialog(
-  activityIds = ['a1', 'a2'],
-  onAdded?: Parameters<typeof AddToTripDialog>[0]['onAdded'],
-) {
+function renderDialog(activityIds = ['a1', 'a2'], onAdded?: Parameters<typeof AddToTripDialog>[0]['onAdded']) {
   const onClose = vi.fn();
   const { unmount } = render(
     <MemoryRouter>
@@ -100,11 +97,7 @@ describe('AddToTripDialog', () => {
   });
 
   it('offers every trip not yet past, with its dates', () => {
-    trips.list.trips = [
-      bigSur,
-      tripListItem({ id: 'p', title: 'Old trip', status: 'past' }),
-      voting,
-    ];
+    trips.list.trips = [bigSur, tripListItem({ id: 'p', title: 'Old trip', status: 'past' }), voting];
     renderDialog();
     expect(tripButton(/Big Sur/)).toHaveTextContent('2026-03-03 – 2026-03-05');
     expect(tripButton(/Tahoe/)).toHaveTextContent('2026-07-01 – 2026-07-04');
@@ -139,9 +132,7 @@ describe('AddToTripDialog', () => {
     const { onClose } = renderDialog();
     await userEvent.click(screen.getByRole('button', { name: /New trip from selection/ }));
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId('route-state')).toHaveTextContent(
-      '/trips/new {"initial_activity_ids":["a1","a2"]}',
-    );
+    expect(screen.getByTestId('route-state')).toHaveTextContent('/trips/new {"initial_activity_ids":["a1","a2"]}');
   });
 
   it('adds each activity in turn, counting those already on the trip, then closes', async () => {
@@ -167,15 +158,11 @@ describe('AddToTripDialog', () => {
   });
 
   it('stops at a trip just marked past, saying so, and stays open', async () => {
-    trips.add
-      .mockResolvedValueOnce(added)
-      .mockResolvedValueOnce({ alreadyOnTrip: false, tripPast: true });
+    trips.add.mockResolvedValueOnce(added).mockResolvedValueOnce({ alreadyOnTrip: false, tripPast: true });
     const onAdded = vi.fn();
     const { onClose } = renderDialog(['a1', 'a2', 'a3'], onAdded);
     await userEvent.click(tripButton(/Big Sur/));
-    expect(
-      screen.getByText('"Big Sur" was just marked past — refresh and pick a different trip.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('"Big Sur" was just marked past — refresh and pick a different trip.')).toBeInTheDocument();
     expect(trips.add).toHaveBeenCalledTimes(2);
     expect(onAdded).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();

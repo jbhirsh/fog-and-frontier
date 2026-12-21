@@ -36,8 +36,7 @@ describe('card copy, for anything sent (#295)', () => {
     fc.assert(
       fc.property(value, value, value, (name, cardLine, cardName) => {
         const out = draftCardCopy({ name, cardLine, cardName });
-        if (out.cardLine !== null)
-          expect(copyLength(out.cardLine)).toBeLessThanOrEqual(CARD_LINE_MAX);
+        if (out.cardLine !== null) expect(copyLength(out.cardLine)).toBeLessThanOrEqual(CARD_LINE_MAX);
         if (out.cardName !== null) {
           expect(copyLength(out.cardName)).toBeLessThanOrEqual(CARD_NAME_MAX);
           expect(typeof name === 'string' && copyLength(name.trim()) > CARD_NAME_MAX).toBe(true);

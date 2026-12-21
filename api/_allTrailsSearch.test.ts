@@ -40,16 +40,7 @@ const listed = (url: string, title: string, snippet: string) => ({
 });
 // The same trail as the form is offered it.
 const option = (url: string, title: string, description: string) => {
-  const {
-    url: u,
-    title: t,
-    description: d,
-    image,
-    rating,
-    reviews,
-    miles,
-    feet,
-  } = listed(url, title, description);
+  const { url: u, title: t, description: d, image, rating, reviews, miles, feet } = listed(url, title, description);
   return { url: u, title: t, description: d, image, rating, reviews, miles, feet };
 };
 const NONE = { image: 0, ownDescription: 0, rating: 0, reviews: 0, miles: 0, feet: 0 };
@@ -91,17 +82,13 @@ describe('trailQuestion', () => {
         shortDescription: null,
         longDescription: undefined,
       }),
-    ).toBe(
-      'Place: Dragon Mountain Peak (Thiên Long Sơn)\nTown: Milpitas\nCoordinates: 37.4524, -121.8505',
-    );
+    ).toBe('Place: Dragon Mountain Peak (Thiên Long Sơn)\nTown: Milpitas\nCoordinates: 37.4524, -121.8505');
   });
 
   it('passes on the draft’s own trail page as a lead to check, and nothing else', () => {
     const asked = (allTrailsUrl: unknown) =>
       trailQuestion({ name: 'X', lat: 1, lng: 2, allTrailsUrl }).split('\n').slice(2);
-    expect(asked(`${STAIRS}?ref=x`)).toEqual([
-      `A web search suggested ${STAIRS}; search for it to check.`,
-    ]);
+    expect(asked(`${STAIRS}?ref=x`)).toEqual([`A web search suggested ${STAIRS}; search for it to check.`]);
     for (const link of [null, '', 'https://www.alltrails.com/parks/us/california/x', 42]) {
       expect(asked(link), String(link)).toEqual([]);
     }
@@ -139,8 +126,7 @@ describe('trailRequest', () => {
             properties: {
               url: {
                 type: 'string',
-                description:
-                  "The trail's url, exactly as a search returned it; omit if none matches",
+                description: "The trail's url, exactly as a search returned it; omit if none matches",
               },
               others: {
                 type: 'array',
@@ -230,11 +216,7 @@ describe('trailPage', () => {
 });
 
 // An Agent Search result for a web page.
-const result = (
-  link: unknown,
-  title: unknown = 'Dragon Mountain Stairs',
-  snippet: unknown = 'Milpitas',
-) => ({
+const result = (link: unknown, title: unknown = 'Dragon Mountain Stairs', snippet: unknown = 'Milpitas') => ({
   document: { derivedStructData: { link, title, snippets: [{ snippet }] } },
 });
 
@@ -290,13 +272,7 @@ describe('trailResults', () => {
     expect(trail?.title).toBe('Alamere Falls Trail');
     // The words the search matched come marked; the marks go, the words stay.
     const [marked] = trailResults({
-      results: [
-        result(
-          STAIRS,
-          'Stairs',
-          'Head out on this <b>0.9</b>-mile trail near <B>Milpitas</B> &lt;b&gt;',
-        ),
-      ],
+      results: [result(STAIRS, 'Stairs', 'Head out on this <b>0.9</b>-mile trail near <B>Milpitas</B> &lt;b&gt;')],
     });
     // Markup written as entities is no less markup, and goes the same way.
     expect(marked?.snippet).toBe('Head out on this 0.9-mile trail near Milpitas');
@@ -306,18 +282,11 @@ describe('trailResults', () => {
     });
     expect(rebuilt?.snippet).toBe('a alert(1) b c');
     expect(marked?.miles).toBe(0.9);
-    expect(trail?.snippet).toBe(
-      'Head out on this 8.4-mi out-and-back & enjoy the "tidefall" \'s view &copy;',
-    );
+    expect(trail?.snippet).toBe('Head out on this 8.4-mi out-and-back & enjoy the "tidefall" \'s view &copy;');
     // An address's own number isn't part of the name.
     expect(
       trailResults({
-        results: [
-          result(
-            'https://www.alltrails.com/trail/us/california/alamere-falls-trail--2',
-            ' | AllTrails',
-          ),
-        ],
+        results: [result('https://www.alltrails.com/trail/us/california/alamere-falls-trail--2', ' | AllTrails')],
       })[0]?.title,
     ).toBe('Alamere falls trail');
   });
@@ -332,13 +301,7 @@ describe('trailResults', () => {
     expect(pictured({ metatags: [{ 'og:image': OG }], cse_thumbnail: [{ src: THUMB }] })).toBe(OG);
     expect(pictured({ metatags: [{}], cse_thumbnail: [{ src: THUMB }] })).toBe(THUMB);
     expect(pictured({ metatags: [{ 'og:image': 'https://evil.example/x.jpg' }] })).toBeNull();
-    for (const pagemap of [
-      undefined,
-      null,
-      {},
-      { metatags: 'x', cse_thumbnail: {} },
-      { metatags: [] },
-    ]) {
+    for (const pagemap of [undefined, null, {}, { metatags: 'x', cse_thumbnail: {} }, { metatags: [] }]) {
       expect(pictured(pagemap), JSON.stringify(pagemap)).toBeNull();
     }
   });
@@ -398,26 +361,18 @@ describe('trailStats', () => {
     expect(trailStats(undefined, '')).toEqual(none);
     expect(trailStats({}, 'A walk by the sea, 2 km.')).toEqual(none);
     for (const rating of ['0', '5.5', '-1', 'x', '', null]) {
-      expect(
-        trailStats({ aggregaterating: [{ ratingvalue: rating }] }, '').rating,
-        String(rating),
-      ).toBeNull();
+      expect(trailStats({ aggregaterating: [{ ratingvalue: rating }] }, '').rating, String(rating)).toBeNull();
     }
     expect(trailStats({ aggregaterating: [{ ratingvalue: '5' }] }, '').rating).toBe(5);
     for (const count of ['1.5', '-3', 'many', '']) {
-      expect(
-        trailStats({ aggregaterating: [{ reviewcount: count }] }, '').reviews,
-        count,
-      ).toBeNull();
+      expect(trailStats({ aggregaterating: [{ reviewcount: count }] }, '').reviews, count).toBeNull();
     }
     expect(trailStats({ aggregaterating: [{ reviewcount: '0' }] }, '').reviews).toBe(0);
     expect(trailStats(undefined, 'a 0-mile stroll').miles).toBeNull();
     // A fraction of a foot is rounded off.
     expect(trailStats(undefined, 'elevation gain 1,640.5 ft').feet).toBe(1641);
     // A comma alone is no number.
-    expect(
-      trailStats(undefined, 'Find trail maps, reviews, and photos. Elevation gain, ft.'),
-    ).toEqual(none);
+    expect(trailStats(undefined, 'Find trail maps, reviews, and photos. Elevation gain, ft.')).toEqual(none);
     // Nor is one no trail could have, which GraphQL's Int couldn't carry either.
     expect(trailStats(undefined, 'elevation gain 99999999999 ft').feet).toBeNull();
     expect(trailStats(undefined, 'elevation gain 30,001 ft').feet).toBeNull();
@@ -438,9 +393,7 @@ describe('trailStats', () => {
     });
     expect(trailStats({ aggregaterating: [{ ratingvalue: ['4.5'] }] }, '').rating).toBeNull();
     // A blank count is no count, so the count of ratings is read instead.
-    expect(
-      trailStats({ aggregaterating: [{ reviewcount: '  ', ratingcount: '12' }] }, '').reviews,
-    ).toBe(12);
+    expect(trailStats({ aggregaterating: [{ reviewcount: '  ', ratingcount: '12' }] }, '').reviews).toBe(12);
   });
 
   it('gives no elevation when the words give none', () => {
@@ -459,9 +412,7 @@ describe('trailImage', () => {
       expect(trailImage(` ${ok} `), ok).toBe(new URL(ok).href);
     }
     // Any space around it goes, a no-break space too.
-    expect(trailImage('\u00a0https://images.alltrails.com/x.jpg\u00a0')).toBe(
-      'https://images.alltrails.com/x.jpg',
-    );
+    expect(trailImage('\u00a0https://images.alltrails.com/x.jpg\u00a0')).toBe('https://images.alltrails.com/x.jpg');
   });
 
   it('turns down anything else', () => {
@@ -493,12 +444,7 @@ describe('HttpError', () => {
   it('names the status it failed with', () => {
     const err = new HttpError(503);
     expect(err).toBeInstanceOf(Error);
-    expect([err.name, err.message, err.status, err.detail]).toEqual([
-      'HttpError',
-      'HTTP 503',
-      503,
-      '',
-    ]);
+    expect([err.name, err.message, err.status, err.detail]).toEqual(['HttpError', 'HTTP 503', 503, '']);
     expect(new HttpError(400, 'bad query').detail).toBe('bad query');
   });
 });
@@ -549,9 +495,7 @@ describe('findAllTrailsUrl', () => {
     return () =>
       info.mock.calls.map((c) =>
         Object.fromEntries(
-          Object.entries(JSON.parse(String(c[0])) as Record<string, unknown>).filter(
-            ([key]) => !unstamped.has(key),
-          ),
+          Object.entries(JSON.parse(String(c[0])) as Record<string, unknown>).filter(([key]) => !unstamped.has(key)),
         ),
       );
   }
@@ -560,10 +504,7 @@ describe('findAllTrailsUrl', () => {
     const events = logged();
     // Started at 1,000 ms, done at 1,250.
     vi.spyOn(Date, 'now').mockReturnValueOnce(1000).mockReturnValue(1250);
-    const t = tools(
-      [replying(search(' dragon mountain stairs ')), replying(choose(STAIRS))],
-      STAIRS_FOUND,
-    );
+    const t = tools([replying(search(' dragon mountain stairs ')), replying(choose(STAIRS))], STAIRS_FOUND);
     expect(await linkFound(DRAGON, t)).toBe(STAIRS);
     expect(t.search.mock.calls).toEqual([['dragon mountain stairs']]);
     const asked = [{ role: 'user', parts: [{ text: trailQuestion(DRAGON) }] }];
@@ -582,9 +523,7 @@ describe('findAllTrailsUrl', () => {
                 functionResponse: {
                   name: 'search_alltrails',
                   response: {
-                    results: [
-                      { url: STAIRS, title: 'Dragon Mountain Stairs', snippet: 'Milpitas' },
-                    ],
+                    results: [{ url: STAIRS, title: 'Dragon Mountain Stairs', snippet: 'Milpitas' }],
                   },
                 },
               },
@@ -641,24 +580,15 @@ describe('findAllTrailsUrl', () => {
 
   it('keeps the clean link of a trail a search returned, however it was chosen', async () => {
     logged();
-    for (const chosen of [
-      `${STAIRS}?ref=x`,
-      'https://alltrails.com/de/trail/us/california/dragon-mountain-stairs/',
-    ]) {
-      const t = tools(
-        [replying(search('dragon mountain stairs')), replying(choose(chosen))],
-        STAIRS_FOUND,
-      );
+    for (const chosen of [`${STAIRS}?ref=x`, 'https://alltrails.com/de/trail/us/california/dragon-mountain-stairs/']) {
+      const t = tools([replying(search('dragon mountain stairs')), replying(choose(chosen))], STAIRS_FOUND);
       expect(await linkFound(DRAGON, t), chosen).toBe(STAIRS);
     }
   });
 
   it('turns down a trail no search returned, as one it may have made up', async () => {
     const events = logged();
-    const t = tools(
-      [replying(search('dragon mountain stairs')), replying(choose(OTHER))],
-      STAIRS_FOUND,
-    );
+    const t = tools([replying(search('dragon mountain stairs')), replying(choose(OTHER))], STAIRS_FOUND);
     expect(await linkFound(DRAGON, t)).toBeNull();
     // Nor one it chose without searching at all.
     expect(await linkFound(DRAGON, tools([replying(choose(STAIRS))]))).toBeNull();
@@ -670,17 +600,8 @@ describe('findAllTrailsUrl', () => {
 
   it('finds nothing when Gemini chose nothing, or anything but a trail page', async () => {
     const events = logged();
-    for (const url of [
-      undefined,
-      null,
-      '',
-      'https://www.alltrails.com/parks/us/california/x',
-      42,
-    ]) {
-      const t = tools(
-        [replying(search('dragon mountain stairs')), replying(choose(url))],
-        STAIRS_FOUND,
-      );
+    for (const url of [undefined, null, '', 'https://www.alltrails.com/parks/us/california/x', 42]) {
+      const t = tools([replying(search('dragon mountain stairs')), replying(choose(url))], STAIRS_FOUND);
       expect(await linkFound(DRAGON, t), String(url)).toBeNull();
     }
     expect(events().every((e) => e.chosen === false && e.kept === false)).toBe(true);
@@ -689,12 +610,7 @@ describe('findAllTrailsUrl', () => {
   it('finds nothing when Gemini answers without choosing', async () => {
     const events = logged();
     // A call that isn't one is no call.
-    const parts = [
-      { text: STAIRS },
-      { functionCall: 'choose_trail' },
-      { functionCall: null },
-      null,
-    ];
+    const parts = [{ text: STAIRS }, { functionCall: 'choose_trail' }, { functionCall: null }, null];
     const text = { candidates: [{ content: { role: 'model', parts } }] };
     const t = tools([replying(search('dragon mountain stairs')), text], STAIRS_FOUND);
     expect(await linkFound(DRAGON, t)).toBeNull();
@@ -715,8 +631,7 @@ describe('findAllTrailsUrl', () => {
     expect(await linkFound(DRAGON, chooses)).toBe(STAIRS);
     const modes = chooses.gemini.mock.calls.map(
       (c) =>
-        (c[0] as { toolConfig: { functionCallingConfig: { mode: string } } }).toolConfig
-          .functionCallingConfig.mode,
+        (c[0] as { toolConfig: { functionCallingConfig: { mode: string } } }).toolConfig.functionCallingConfig.mode,
     );
     expect(modes).toEqual([...rounds.map(() => 'AUTO'), 'ANY']);
     // A last reply that searches anyway ends it, unsearched.
@@ -728,12 +643,7 @@ describe('findAllTrailsUrl', () => {
   it(`runs at most ${MAX_SEARCHES} searches, and only the searches it offered`, async () => {
     logged();
     const many = Array.from({ length: MAX_SEARCHES + 2 }, (_, i) => search(`q${i}`));
-    const odd: Call[] = [
-      { name: 'browse', args: { query: 'x' } },
-      search(''),
-      search(7),
-      { name: 'search_alltrails' },
-    ];
+    const odd: Call[] = [{ name: 'browse', args: { query: 'x' } }, search(''), search(7), { name: 'search_alltrails' }];
     const t = tools([replying(...many, ...odd), replying(choose(STAIRS))], {
       q0: [result(STAIRS)],
     });
@@ -763,12 +673,8 @@ describe('findAllTrailsUrl', () => {
       });
     expect(await failing(() => Promise.reject(new HttpError(503)))).toBeUndefined();
     const searching = () => Promise.resolve(replying(search('x')));
-    expect(
-      await failing(searching, () => Promise.reject(new HttpError(400, 'Datastore not ready'))),
-    ).toBeUndefined();
-    expect(
-      await failing(searching, () => Promise.reject(new TypeError('fetch failed'))),
-    ).toBeUndefined();
+    expect(await failing(searching, () => Promise.reject(new HttpError(400, 'Datastore not ready')))).toBeUndefined();
+    expect(await failing(searching, () => Promise.reject(new TypeError('fetch failed')))).toBeUndefined();
     // Something thrown that isn't an Error.
     const thrown = { then: (_: unknown, reject: (reason: unknown) => void) => reject('reset') };
     expect(await failing(() => thrown as unknown as Promise<unknown>)).toBeUndefined();
@@ -848,10 +754,7 @@ describe('findAllTrailsUrl', () => {
     const pick = (args: unknown) =>
       findAllTrailsUrl(
         DRAGON,
-        tools(
-          [replying(search('dragon mountain stairs')), replying({ name: 'choose_trail', args })],
-          STAIRS_FOUND,
-        ),
+        tools([replying(search('dragon mountain stairs')), replying({ name: 'choose_trail', args })], STAIRS_FOUND),
       );
     expect(await pick({ others: [STAIRS] })).toEqual({
       url: null,
@@ -863,10 +766,7 @@ describe('findAllTrailsUrl', () => {
     // A search Gemini answered without choosing offers nothing either.
     const text = { candidates: [{ content: { role: 'model', parts: [{ text: STAIRS }] } }] };
     expect(
-      await findAllTrailsUrl(
-        DRAGON,
-        tools([replying(search('dragon mountain stairs')), text], STAIRS_FOUND),
-      ),
+      await findAllTrailsUrl(DRAGON, tools([replying(search('dragon mountain stairs')), text], STAIRS_FOUND)),
     ).toEqual({ url: null, options: [] });
     expect(events()[0]).toEqual(expect.objectContaining({ others: 1, kept: false }));
   });
@@ -874,8 +774,7 @@ describe('findAllTrailsUrl', () => {
   it('offers each trail with what its page gave, counts what came, and keeps Gemini to the words', async () => {
     const events = logged();
     const IMG = 'https://images.alltrails.com/stairs.jpg';
-    const OWN =
-      'Head out on this 0.9-mile out-and-back trail near Milpitas. Elevation gain 583 ft. 128 reviews.';
+    const OWN = 'Head out on this 0.9-mile out-and-back trail near Milpitas. Elevation gain 583 ft. 128 reviews.';
     const full = {
       document: {
         derivedStructData: {
@@ -930,9 +829,7 @@ describe('findAllTrailsUrl', () => {
     const events = logged();
     const replies = [replying(search('x'))];
     const t = {
-      gemini: vi.fn(() =>
-        replies.length ? Promise.resolve(replies.shift()) : Promise.reject(new HttpError(500)),
-      ),
+      gemini: vi.fn(() => (replies.length ? Promise.resolve(replies.shift()) : Promise.reject(new HttpError(500)))),
       search: vi.fn(() => Promise.resolve({ results: [] })),
     };
     expect(await linkFound(DRAGON, t)).toBeUndefined();

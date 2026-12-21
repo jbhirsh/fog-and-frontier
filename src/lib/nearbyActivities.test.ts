@@ -73,10 +73,7 @@ describe('rankNearby', () => {
     const mid = north('mid', 'hiking', 5);
     const ranked = rankNearby(origin, [far, origin, near, mid]);
     expect(ids(ranked)).toEqual(['near', 'mid', 'far']);
-    expect(ranked[0].miles).toBeCloseTo(
-      distanceMiles(origin.location.coords, near.location.coords),
-      10,
-    );
+    expect(ranked[0].miles).toBeCloseTo(distanceMiles(origin.location.coords, near.location.coords), 10);
     expect(ranked[0].activity).toBe(near);
   });
 
@@ -132,10 +129,7 @@ describe('groupNearby', () => {
   });
 
   it('groups by category, keeping nearest-first order within each group', () => {
-    const groups = groupNearby(
-      [at('s1', 'scenic', 1), at('c1', 'culture', 2), at('s2', 'scenic', 3)],
-      'hiking',
-    );
+    const groups = groupNearby([at('s1', 'scenic', 1), at('c1', 'culture', 2), at('s2', 'scenic', 3)], 'hiking');
     expect(groups.map((g) => g.category)).toEqual(['scenic', 'culture']);
     expect(ids(groups[0].items)).toEqual(['s1', 's2']);
     expect(ids(groups[1].items)).toEqual(['c1']);
@@ -144,13 +138,7 @@ describe('groupNearby', () => {
 
   it(`caps each category at ${NEARBY_PER_CATEGORY} by default, keeping the nearest`, () => {
     const groups = groupNearby(
-      [
-        at('h1', 'hiking', 1),
-        at('h2', 'hiking', 2),
-        at('h3', 'hiking', 3),
-        at('h4', 'hiking', 4),
-        at('f1', 'food', 5),
-      ],
+      [at('h1', 'hiking', 1), at('h2', 'hiking', 2), at('h3', 'hiking', 3), at('h4', 'hiking', 4), at('f1', 'food', 5)],
       'scenic',
     );
     expect(ids(groups.find((g) => g.category === 'hiking')!.items)).toEqual(['h1', 'h2', 'h3']);
@@ -159,11 +147,7 @@ describe('groupNearby', () => {
   });
 
   it('honours a custom per-category cap', () => {
-    const groups = groupNearby(
-      [at('h1', 'hiking', 1), at('h2', 'hiking', 2), at('s1', 'scenic', 3)],
-      'food',
-      1,
-    );
+    const groups = groupNearby([at('h1', 'hiking', 1), at('h2', 'hiking', 2), at('s1', 'scenic', 3)], 'food', 1);
     expect(groups.map((g) => ids(g.items))).toEqual([['h1'], ['s1']]);
   });
 
@@ -176,10 +160,7 @@ describe('groupNearby', () => {
   });
 
   it('orders purely by nearest member when the origin is food', () => {
-    const groups = groupNearby(
-      [at('h1', 'hiking', 1), at('f1', 'food', 2), at('s1', 'scenic', 3)],
-      'food',
-    );
+    const groups = groupNearby([at('h1', 'hiking', 1), at('f1', 'food', 2), at('s1', 'scenic', 3)], 'food');
     expect(groups.map((g) => g.category)).toEqual(['hiking', 'food', 'scenic']);
   });
 

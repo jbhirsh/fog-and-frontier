@@ -68,9 +68,7 @@ export function isWithinBounds(lat: number, lng: number, bounds: MapBounds): boo
   if (!withinLat) return false;
 
   const withinLng =
-    bounds.west <= bounds.east
-      ? lng >= bounds.west && lng <= bounds.east
-      : lng >= bounds.west || lng <= bounds.east;
+    bounds.west <= bounds.east ? lng >= bounds.west && lng <= bounds.east : lng >= bounds.west || lng <= bounds.east;
 
   return withinLng;
 }
@@ -199,12 +197,7 @@ export function isInsidePadding(
   size: { x: number; y: number },
   pad: { top: number; bottom: number; side: number },
 ): boolean {
-  return (
-    point.x >= pad.side &&
-    point.x <= size.x - pad.side &&
-    point.y >= pad.top &&
-    point.y <= size.y - pad.bottom
-  );
+  return point.x >= pad.side && point.x <= size.x - pad.side && point.y >= pad.top && point.y <= size.y - pad.bottom;
 }
 
 /**

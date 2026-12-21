@@ -87,9 +87,7 @@ describe('main', () => {
     const turso = fakeTurso({});
     expect(await main([], { env: {}, cwd, connect: turso.connect, ask: vi.fn() })).toBe(2);
     expect(turso.connect).not.toHaveBeenCalled();
-    expect(error).toHaveBeenCalledWith(
-      'TURSO_DATABASE_URL not set. Run `vercel env pull .env.local` first.',
-    );
+    expect(error).toHaveBeenCalledWith('TURSO_DATABASE_URL not set. Run `vercel env pull .env.local` first.');
   });
 
   it('asks before overwriting a snapshot, and keeps it unless told yes', async () => {

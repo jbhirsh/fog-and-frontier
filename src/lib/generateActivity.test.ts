@@ -42,9 +42,7 @@ function bareRow(over: Record<string, unknown> = {}) {
 }
 
 function stubActivity(activity: unknown) {
-  return vi
-    .spyOn(apolloClient, 'mutate')
-    .mockResolvedValue({ data: { generateActivity: { activity } } });
+  return vi.spyOn(apolloClient, 'mutate').mockResolvedValue({ data: { generateActivity: { activity } } });
 }
 
 afterEach(() => {

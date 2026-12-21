@@ -69,11 +69,11 @@ describe('locateVisitor', () => {
     const store = memoryStore();
     const onOrigin = vi.fn();
     locateVisitor(geo, store, onOrigin);
-    expect(geo.getCurrentPosition).toHaveBeenCalledWith(
-      expect.any(Function),
-      expect.any(Function),
-      { enableHighAccuracy: false, maximumAge: 600_000, timeout: 10_000 },
-    );
+    expect(geo.getCurrentPosition).toHaveBeenCalledWith(expect.any(Function), expect.any(Function), {
+      enableHighAccuracy: false,
+      maximumAge: 600_000,
+      timeout: 10_000,
+    });
     expect(POSITION_OPTIONS).toEqual({
       enableHighAccuracy: false,
       maximumAge: 600_000,
@@ -115,18 +115,15 @@ describe('locateVisitor', () => {
     expect(store.set).toHaveBeenCalledExactlyOnceWith('granted');
   });
 
-  it.each(['prompt', 'denied'] as const)(
-    'keeps a stored "no" while the browser reports %s',
-    async (state) => {
-      const geo = geolocation({ coords: HERE });
-      const query = vi.fn(() => Promise.resolve({ state } as PermissionStatus));
-      locateVisitor(geo, memoryStore('denied'), vi.fn(), { query });
-      await Promise.resolve();
-      await Promise.resolve();
-      expect(query).toHaveBeenCalledOnce();
-      expect(geo.getCurrentPosition).not.toHaveBeenCalled();
-    },
-  );
+  it.each(['prompt', 'denied'] as const)('keeps a stored "no" while the browser reports %s', async (state) => {
+    const geo = geolocation({ coords: HERE });
+    const query = vi.fn(() => Promise.resolve({ state } as PermissionStatus));
+    locateVisitor(geo, memoryStore('denied'), vi.fn(), { query });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(query).toHaveBeenCalledOnce();
+    expect(geo.getCurrentPosition).not.toHaveBeenCalled();
+  });
 
   it('keeps a stored "no" when the Permissions API fails', async () => {
     const geo = geolocation({ coords: HERE });

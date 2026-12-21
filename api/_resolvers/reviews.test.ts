@@ -212,9 +212,7 @@ describe('Query.activityReviews (public)', () => {
       { authorEmail: 'x@example.com', authorName: null },
     ]);
     const sql = (execute.mock.calls.at(-1)?.[0] as string | { sql: string }) ?? '';
-    expect(typeof sql === 'string' ? sql : sql.sql).toMatch(
-      /LEFT JOIN users u ON u\.email = r\.author_email/,
-    );
+    expect(typeof sql === 'string' ? sql : sql.sql).toMatch(/LEFT JOIN users u ON u\.email = r\.author_email/);
     // A first name another account shares is left out, so they stay apart.
     expect(typeof sql === 'string' ? sql : sql.sql).toContain(
       'CASE WHEN (SELECT COUNT(*) FROM users o WHERE o.display_name = u.display_name) = 1',
@@ -260,11 +258,7 @@ describe('Mutation.saveActivityReview', () => {
   it('upserts an edit in place, preserving createdAt and moving updatedAt', async () => {
     await run(SAVE, { input: { activityId: 'a1', rating: 5 } }, JESS);
     vi.setSystemTime(new Date('2026-03-02T00:00:00Z'));
-    const res = await run(
-      SAVE,
-      { input: { activityId: 'a1', rating: 2, note: 'Downgraded' } },
-      JESS,
-    );
+    const res = await run(SAVE, { input: { activityId: 'a1', rating: 2, note: 'Downgraded' } }, JESS);
     const review = (res.data?.saveActivityReview as { review: ReviewRow }).review;
     expect(review.createdAt).toBe('2026-03-01T00:00:00.000Z');
     expect(review.updatedAt).toBe('2026-03-02T00:00:00.000Z');
@@ -277,9 +271,7 @@ describe('Mutation.saveActivityReview', () => {
     execute.mockResolvedValueOnce({ rows: [] }); // the read-back
     const res = await run(SAVE, { input: { activityId: 'a1', rating: 4 } }, JESS);
     const review = (res.data?.saveActivityReview as { review: ReviewRow }).review;
-    expect(review).toEqual(
-      expect.objectContaining({ activityId: 'a1', authorEmail: 'jess@example.com', rating: 4 }),
-    );
+    expect(review).toEqual(expect.objectContaining({ activityId: 'a1', authorEmail: 'jess@example.com', rating: 4 }));
   });
 
   it.each([
@@ -308,11 +300,7 @@ describe('Mutation.saveActivityReview', () => {
   });
 
   it('rejects a note longer than the cap', async () => {
-    const res = await run(
-      SAVE,
-      { input: { activityId: 'a1', note: 'x'.repeat(MAX_NOTE_LENGTH + 1) } },
-      JESS,
-    );
+    const res = await run(SAVE, { input: { activityId: 'a1', note: 'x'.repeat(MAX_NOTE_LENGTH + 1) } }, JESS);
     expect(code(res)).toBe('BAD_USER_INPUT');
   });
 
@@ -345,8 +333,6 @@ describe('Mutation.deleteActivityReview', () => {
       authorEmail: 'jess@example.com',
     });
     const rows = list(await run(LIST));
-    expect(rows).toEqual([
-      expect.objectContaining({ authorEmail: 'tarun@example.com', rating: 3 }),
-    ]);
+    expect(rows).toEqual([expect.objectContaining({ authorEmail: 'tarun@example.com', rating: 3 })]);
   });
 });

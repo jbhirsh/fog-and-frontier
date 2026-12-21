@@ -100,10 +100,7 @@ export interface AppliedFilter {
  * the change that turns it off. A contributor is one each, so any of them
  * can go on its own; `personLabel` names them.
  */
-export function appliedFilters(
-  values: FilterValues,
-  personLabel: (email: string) => string,
-): AppliedFilter[] {
+export function appliedFilters(values: FilterValues, personLabel: (email: string) => string): AppliedFilter[] {
   const on: AppliedFilter[] = [];
   if (values.category !== 'Any') {
     on.push({

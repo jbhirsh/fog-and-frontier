@@ -89,10 +89,7 @@ export async function liveSite(page: Pick<Page, 'route'>, api = LIVE_GRAPHQL): P
  * production's CDN can't serve it (a host it doesn't allow, or a production
  * without the CDN yet).
  */
-export function pictureSource(
-  url: string,
-  production = PRODUCTION,
-): { url: string; direct?: string } | null {
+export function pictureSource(url: string, production = PRODUCTION): { url: string; direct?: string } | null {
   const tile = osmTile(url);
   if (tile) return { url: tile };
   let parsed: URL;
@@ -198,9 +195,7 @@ export function describeFailed(failed: ReadonlyMap<string, string>): string {
     entry.why.add(why);
     byHost.set(host, entry);
   }
-  return [...byHost]
-    .map(([host, { count, why }]) => `${count} from ${host} (${[...why].join(', ')})`)
-    .join('; ');
+  return [...byHost].map(([host, { count, why }]) => `${count} from ${host} (${[...why].join(', ')})`).join('; ');
 }
 
 /**
@@ -210,10 +205,7 @@ export function describeFailed(failed: ReadonlyMap<string, string>): string {
  * cachePhotos says which failed. Ones further down load as they're scrolled
  * to.
  */
-export async function waitForPhotos(
-  page: Pick<Page, 'waitForFunction'>,
-  timeoutMs = 20_000,
-): Promise<boolean> {
+export async function waitForPhotos(page: Pick<Page, 'waitForFunction'>, timeoutMs = 20_000): Promise<boolean> {
   try {
     await page.waitForFunction(
       () =>

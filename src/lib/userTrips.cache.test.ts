@@ -252,12 +252,8 @@ describe('castVote (optimistic + cache rewrite)', () => {
     await castVote('trip1', 'ta1', 1, 'alice@x.com');
 
     const votes = readVotes();
-    const aliceTa1 = votes.filter(
-      (v) => v.tripActivityId === 'ta1' && v.memberEmail.toLowerCase() === 'alice@x.com',
-    );
-    expect(aliceTa1).toEqual([
-      { __typename: 'TripVote', tripActivityId: 'ta1', memberEmail: 'alice@x.com', value: 1 },
-    ]);
+    const aliceTa1 = votes.filter((v) => v.tripActivityId === 'ta1' && v.memberEmail.toLowerCase() === 'alice@x.com');
+    expect(aliceTa1).toEqual([{ __typename: 'TripVote', tripActivityId: 'ta1', memberEmail: 'alice@x.com', value: 1 }]);
     // Other member + the same member's vote on another candidate are untouched.
     expect(votes).toContainEqual(voteJson('ta1', 'bob@x.com', 1));
     expect(votes).toContainEqual(voteJson('ta2', 'alice@x.com', 1));
@@ -301,11 +297,7 @@ describe('castVote (optimistic + cache rewrite)', () => {
     await castVote('trip1', 'ta1', 0, 'alice@x.com');
 
     const votes = readVotes();
-    expect(
-      votes.some(
-        (v) => v.tripActivityId === 'ta1' && v.memberEmail.toLowerCase() === 'alice@x.com',
-      ),
-    ).toBe(false);
+    expect(votes.some((v) => v.tripActivityId === 'ta1' && v.memberEmail.toLowerCase() === 'alice@x.com')).toBe(false);
     expect(votes).toContainEqual(voteJson('ta1', 'bob@x.com', 1));
   });
 
@@ -416,8 +408,7 @@ describe('addActivityToTrip appCode branching', () => {
 
   it("409 CONFLICT appCode 'trip_past' → { tripPast:true }", async () => {
     installFetch({
-      AddTripActivity: () =>
-        gqlErrorResponse('trip is past', { code: 'CONFLICT', appCode: 'trip_past' }),
+      AddTripActivity: () => gqlErrorResponse('trip is past', { code: 'CONFLICT', appCode: 'trip_past' }),
     });
     expect(await addActivityToTrip('trip1', 'act1')).toEqual({
       alreadyOnTrip: false,
@@ -427,8 +418,7 @@ describe('addActivityToTrip appCode branching', () => {
 
   it("409 CONFLICT appCode 'duplicate' → { alreadyOnTrip:true }", async () => {
     installFetch({
-      AddTripActivity: () =>
-        gqlErrorResponse('already on trip', { code: 'CONFLICT', appCode: 'duplicate' }),
+      AddTripActivity: () => gqlErrorResponse('already on trip', { code: 'CONFLICT', appCode: 'duplicate' }),
     });
     expect(await addActivityToTrip('trip1', 'act1')).toEqual({
       alreadyOnTrip: true,
@@ -492,9 +482,7 @@ describe('boundary mappers — rowToTrip + createTrip input', () => {
       invited_by_email: 'alice@x.com',
       invited_at: Date.parse('2025-06-03T00:00:00.000Z'),
     });
-    expect(trip.votes).toEqual([
-      { trip_activity_id: 'ta1', member_email: 'alice@x.com', value: 1 },
-    ]);
+    expect(trip.votes).toEqual([{ trip_activity_id: 'ta1', member_email: 'alice@x.com', value: 1 }]);
   });
 
   it('createTrip: snake_case dates → camelCase input unchanged (no day-shift)', async () => {
@@ -839,13 +827,13 @@ describe('createTrip input', () => {
 
   it('throws when the server returned no id', async () => {
     stubMutate({ createTrip: { trip: { id: '' } } });
-    await expect(
-      createTrip({ title: 'T', start_date: '2025-07-01', end_date: '2025-07-03' }),
-    ).rejects.toThrow('create trip failed');
+    await expect(createTrip({ title: 'T', start_date: '2025-07-01', end_date: '2025-07-03' })).rejects.toThrow(
+      'create trip failed',
+    );
     stubMutate(null);
-    await expect(
-      createTrip({ title: 'T', start_date: '2025-07-01', end_date: '2025-07-03' }),
-    ).rejects.toThrow('create trip failed');
+    await expect(createTrip({ title: 'T', start_date: '2025-07-01', end_date: '2025-07-03' })).rejects.toThrow(
+      'create trip failed',
+    );
   });
 });
 
@@ -1154,8 +1142,6 @@ describe('castVote request', () => {
         data: { castVote: { vote: voteJson('ta1', 'alice@x.com', 1) } },
       }),
     ).not.toThrow();
-    expect(
-      apolloClient.cache.readQuery({ query: TRIP_QUERY, variables: { id: 'trip1' } }),
-    ).toBeNull();
+    expect(apolloClient.cache.readQuery({ query: TRIP_QUERY, variables: { id: 'trip1' } })).toBeNull();
   });
 });

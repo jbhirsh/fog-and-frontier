@@ -70,23 +70,13 @@ export function ActivityReviews({ activityId }: { activityId: string }) {
       ))}
 
       {reviews.length === 0 && !editing && (
-        <p className="font-body-md text-on-surface-variant">
-          No reviews yet — say what you thought of it.
-        </p>
+        <p className="font-body-md text-on-surface-variant">No reviews yet — say what you thought of it.</p>
       )}
     </section>
   );
 }
 
-function ReviewCard({
-  review,
-  isOwn,
-  onEdit,
-}: {
-  review: ActivityReview;
-  isOwn?: boolean;
-  onEdit?: () => void;
-}) {
+function ReviewCard({ review, isOwn, onEdit }: { review: ActivityReview; isOwn?: boolean; onEdit?: () => void }) {
   const personLabel = usePersonLabel();
   return (
     <article className="space-y-xs rounded-lg bg-surface-container-low p-md">
@@ -115,19 +105,14 @@ function ReviewCard({
           {review.note}
         </p>
       )}
-      <div className="font-body-sm text-on-surface-variant">
-        {formatReviewDate(review.updatedAt)}
-      </div>
+      <div className="font-body-sm text-on-surface-variant">{formatReviewDate(review.updatedAt)}</div>
     </article>
   );
 }
 
 function StarDisplay({ rating }: { rating: number }) {
   return (
-    <span
-      className="flex items-center text-secondary"
-      aria-label={`${rating} out of ${MAX_RATING} stars`}
-    >
+    <span className="flex items-center text-secondary" aria-label={`${rating} out of ${MAX_RATING} stars`}>
       {STARS.map((star) => (
         <Icon name="star" fill={star <= rating} key={star} style={{ fontSize: 18 }} />
       ))}
@@ -135,13 +120,7 @@ function StarDisplay({ rating }: { rating: number }) {
   );
 }
 
-function StarPicker({
-  rating,
-  onChange,
-}: {
-  rating: number | null;
-  onChange: (value: number | null) => void;
-}) {
+function StarPicker({ rating, onChange }: { rating: number | null; onChange: (value: number | null) => void }) {
   return (
     <div role="group" aria-label="Rating" className="flex items-center">
       {STARS.map((star) => {

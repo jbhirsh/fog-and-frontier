@@ -31,18 +31,13 @@ const OUT = 'shared/isoRegions.ts';
  * Every first-level subdivision but California, then each country with none,
  * by country and then by name, so a country's own list reads in order.
  */
-export function regionRows(
-  countries: readonly Country[],
-  subdivisions: readonly Subdivision[],
-): Row[] {
+export function regionRows(countries: readonly Country[], subdivisions: readonly Subdivision[]): Row[] {
   const firstLevel = subdivisions.filter((s) => !s.parent && s.code !== 'US-CA');
   const countryName = new Map(countries.map((c) => [c.alpha_2, c.common_name ?? c.name]));
   const divided = new Set(firstLevel.map((s) => s.code.split('-')[0]));
   const rows: Row[] = [
     ...firstLevel.map((s): Row => [s.code, s.name, countryName.get(s.code.split('-')[0]) ?? '']),
-    ...countries
-      .filter((c) => !divided.has(c.alpha_2))
-      .map((c): Row => [c.alpha_2, c.common_name ?? c.name, '']),
+    ...countries.filter((c) => !divided.has(c.alpha_2)).map((c): Row => [c.alpha_2, c.common_name ?? c.name, '']),
   ];
   const sortKey = (r: Row) => `${r[2] || r[1]}\u0000${r[1]}`;
   return rows.sort((a, b) => sortKey(a).localeCompare(sortKey(b), 'en'));
@@ -89,10 +84,7 @@ export function main(argv: readonly string[], out = OUT): Promise<void> {
   };
   // In a promise, so a refusal rejects the one runAsScript waits on.
   return Promise.resolve().then(() => {
-    const rows = regionRows(
-      read<Country>('iso_3166-1.json', '3166-1'),
-      read<Subdivision>('iso_3166-2.json', '3166-2'),
-    );
+    const rows = regionRows(read<Country>('iso_3166-1.json', '3166-1'), read<Subdivision>('iso_3166-2.json', '3166-2'));
     writeFileSync(out, renderRegions(rows));
     console.log(`${rows.length} regions`);
   });

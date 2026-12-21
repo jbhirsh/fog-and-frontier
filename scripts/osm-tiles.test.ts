@@ -4,9 +4,7 @@ import { osmTileUrl, tileOf } from './osm-tiles.ts';
 describe('tileOf', () => {
   it('reads a CARTO tile, at either density and with a key', () => {
     expect(tileOf('https://a.basemaps.cartocdn.com/light_all/8/40/98.png')).toBe('8/40/98');
-    expect(tileOf('https://d.basemaps.cartocdn.com/light_all/11/327/791@2x.png?key=k')).toBe(
-      '11/327/791',
-    );
+    expect(tileOf('https://d.basemaps.cartocdn.com/light_all/11/327/791@2x.png?key=k')).toBe('11/327/791');
   });
 
   it('reads an OpenStreetMap tile, with or without a subdomain', () => {

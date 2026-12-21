@@ -39,16 +39,12 @@ describe('deviceName', () => {
 
 describe('passkeyAddError', () => {
   it('says a duplicate is one, a cancel a cancel, and anything else failed', () => {
-    expect(passkeyAddError({ code: 'ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED' })).toMatch(
-      /already has/,
-    );
+    expect(passkeyAddError({ code: 'ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED' })).toMatch(/already has/);
     // A dismissed Face ID sheet (NotAllowedError, passed through), and an abort.
     expect(passkeyAddError({ code: 'ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY' })).toBe(
       'Adding the passkey was cancelled or timed out.',
     );
-    expect(passkeyAddError({ code: 'ERROR_CEREMONY_ABORTED' })).toBe(
-      'Adding the passkey was cancelled or timed out.',
-    );
+    expect(passkeyAddError({ code: 'ERROR_CEREMONY_ABORTED' })).toBe('Adding the passkey was cancelled or timed out.');
     expect(passkeyAddError({ code: 'SOMETHING_ELSE' })).toBe('No passkey was added. Try again.');
     expect(passkeyAddError({})).toBe('No passkey was added. Try again.');
   });

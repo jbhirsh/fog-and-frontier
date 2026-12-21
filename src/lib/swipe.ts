@@ -240,14 +240,7 @@ export function useSwipe(
         { width: el!.offsetWidth, height: el!.offsetHeight },
         context(),
       );
-      const act =
-        outcome === 'close'
-          ? onClose
-          : outcome === 'next'
-            ? onNext
-            : outcome === 'prev'
-              ? onPrev
-              : undefined;
+      const act = outcome === 'close' ? onClose : outcome === 'next' ? onNext : outcome === 'prev' ? onPrev : undefined;
       if (!act) {
         place(0, 0, true);
         return;
@@ -259,9 +252,7 @@ export function useSwipe(
       // Away the way it was going (a step lands on the neighbour riding
       // beside it, or else goes off the screen), then act; the detail that
       // replaces it (or the page below) takes over from there.
-      const across = track?.current
-        ? el!.offsetWidth + PEEK_GAP
-        : Math.max(el!.offsetWidth, window.innerWidth);
+      const across = track?.current ? el!.offsetWidth + PEEK_GAP : Math.max(el!.offsetWidth, window.innerWidth);
       if (outcome === 'close') place(0, Math.max(el!.offsetHeight, window.innerHeight), true);
       else place(outcome === 'next' ? -across : across, 0, true);
       leaving = setTimeout(() => {

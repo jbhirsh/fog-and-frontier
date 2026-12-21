@@ -43,11 +43,7 @@ async function revokeInviteResolver(
   return { revokedToken };
 }
 
-async function claimInviteResolver(
-  _parent: unknown,
-  { input }: { input: { inviteToken: string } },
-  ctx: GqlContext,
-) {
+async function claimInviteResolver(_parent: unknown, { input }: { input: { inviteToken: string } }, ctx: GqlContext) {
   const user = requireUserCtx(ctx);
   const tripId = await claimInvite(input.inviteToken, user);
   return { tripId };

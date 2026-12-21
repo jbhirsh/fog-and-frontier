@@ -75,17 +75,11 @@ describe('renderScorecard', () => {
             check('name', 'error', 'judge timed out'),
           ]),
           caseResult('gen-k2', 'known-failure', [check('expectedfailure', 'skipped', 'no dash')]),
-          caseResult('gen-k3', 'known-failure', [
-            check('expected failure', 'skipped', 'with a space'),
-          ]),
+          caseResult('gen-k3', 'known-failure', [check('expected failure', 'skipped', 'with a space')]),
           caseResult(
             'disc-err',
             'error',
-            [
-              check('resolved', 'error', 'HTTP 503'),
-              check('shape', 'fail', 'no places'),
-              check('ok', 'pass', 'fine'),
-            ],
+            [check('resolved', 'error', 'HTTP 503'), check('shape', 'fail', 'no places'), check('ok', 'pass', 'fine')],
             '  padded\t text  ',
             'discover',
           ),
@@ -151,14 +145,10 @@ describe('renderScorecard', () => {
 
   it('heads the card with the run, tables each surface, and passes a score over the bar', () => {
     const card = renderScorecard(buildResults([caseResult('gen-ok', 'pass')], OPTS));
-    expect(card).toContain(
-      'model test-model   commit 0123456   started 2026-07-18T00:00:00.000Z   threshold 90%',
-    );
+    expect(card).toContain('model test-model   commit 0123456   started 2026-07-18T00:00:00.000Z   threshold 90%');
     expect(card).toContain('generateActivity         1       1       0        0   100.0%');
     expect(card).toContain('discover                 0       0       0        0     0.0%');
-    expect(card.trimEnd().split('\n').at(-1)).toBe(
-      'SCORE: 100.0% (1/1 graded, threshold 90%) → PASS',
-    );
+    expect(card.trimEnd().split('\n').at(-1)).toBe('SCORE: 100.0% (1/1 graded, threshold 90%) → PASS');
     expect(card).not.toContain('FINDINGS');
     expect(card).not.toContain('⚠');
   });
@@ -179,21 +169,16 @@ describe('renderScorecard', () => {
       buildResults(
         [
           caseResult('gen-ok', 'pass'),
-          caseResult(
-            'gen-bad',
-            'fail',
-            [check('city', 'fail', 'expected Oakland'), check('name', 'pass', 'ok')],
-            { name: 'Lake\n  Merritt' },
-          ),
+          caseResult('gen-bad', 'fail', [check('city', 'fail', 'expected Oakland'), check('name', 'pass', 'ok')], {
+            name: 'Lake\n  Merritt',
+          }),
           caseResult('gen-surprise', 'unexpected-pass', [check('name', 'pass', 'ok')]),
           caseResult('gen-silent', 'fail', []),
         ],
         OPTS,
       ),
     );
-    expect(card).toContain(
-      'FINDINGS\n\n✗ gen-bad [generateActivity]\n  ✗ city: expected Oakland\n',
-    );
+    expect(card).toContain('FINDINGS\n\n✗ gen-bad [generateActivity]\n  ✗ city: expected Oakland\n');
     expect(card).toContain('  output: {"name":"Lake\\n Merritt"}');
     expect(card).toContain(
       '✗ gen-surprise [generateActivity]\n  ✗ unexpected pass — case was expected to fail; golden set needs review',
@@ -206,22 +191,15 @@ describe('renderScorecard', () => {
     const reasons = (checks: CheckResult[]) =>
       renderScorecard(buildResults([caseResult('gen-x', 'known-failure', checks)], OPTS));
     expect(
-      reasons([
-        check('city', 'fail', 'wrong city'),
-        check('expected-failure', 'skipped', 'schema forces a record'),
-      ]),
+      reasons([check('city', 'fail', 'wrong city'), check('expected-failure', 'skipped', 'schema forces a record')]),
     ).toContain('KNOWN FINDING (expected failure): gen-x — schema forces a record');
-    expect(reasons([check('ok', 'pass', ''), check('city', 'fail', 'wrong city')])).toContain(
-      '— wrong city',
-    );
-    expect(reasons([check('ok', 'pass', 'fine'), check('city', 'fail', 'wrong city')])).toContain(
-      '— wrong city',
-    );
+    expect(reasons([check('ok', 'pass', ''), check('city', 'fail', 'wrong city')])).toContain('— wrong city');
+    expect(reasons([check('ok', 'pass', 'fine'), check('city', 'fail', 'wrong city')])).toContain('— wrong city');
     // The marker is found by its name, however it's spelled, ahead of a failing check.
     for (const name of ['expectedfailure', 'expected failure', 'Expected-Failure', 'known']) {
-      expect(
-        reasons([check('city', 'fail', 'wrong city'), check(name, 'skipped', 'the reason')]),
-      ).toContain('— the reason');
+      expect(reasons([check('city', 'fail', 'wrong city'), check(name, 'skipped', 'the reason')])).toContain(
+        '— the reason',
+      );
     }
     expect(reasons([check('ok', 'pass', 'resolver returned')])).toContain('— resolver returned');
     expect(reasons([])).toContain('— (reason not recorded)');
@@ -234,13 +212,7 @@ describe('renderScorecard', () => {
       buildResults(
         [
           caseResult('gen-ok', 'pass'),
-          caseResult(
-            'disc-1',
-            'error',
-            [check('resolved', 'error', 'HTTP 503')],
-            circular,
-            'discover',
-          ),
+          caseResult('disc-1', 'error', [check('resolved', 'error', 'HTTP 503')], circular, 'discover'),
           // Nothing JSON can write: printed as it is.
           caseResult('disc-2', 'error', [], Symbol('no output'), 'discover'),
           caseResult('disc-3', 'error', [], 'x'.repeat(600), 'discover'),
@@ -250,9 +222,7 @@ describe('renderScorecard', () => {
     );
     expect(card).toContain('⚠ 3 case(s) errored (infrastructure) — excluded from score');
     expect(card).toContain('✖ RUN INCONCLUSIVE: only 1/4 cases graded (< 80%)');
-    expect(card).toContain(
-      '• disc-1 [discover]\n  ✗ resolved: HTTP 503\n  output: [object Object]',
-    );
+    expect(card).toContain('• disc-1 [discover]\n  ✗ resolved: HTTP 503\n  output: [object Object]');
     expect(card).toContain('• disc-2 [discover]\n  output: Symbol(no output)');
     expect(card).toContain(`  output: "${'x'.repeat(499)}…`);
     // A perfect ratio still fails an inconclusive run.

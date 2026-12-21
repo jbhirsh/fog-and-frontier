@@ -189,9 +189,7 @@ describe('createTrip (atomic)', () => {
     expect(mode).toBe('write');
     expect(stmts.some((s) => /INSERT INTO trips/.test(s.sql))).toBe(true);
     expect(stmts.some((s) => /INSERT OR IGNORE INTO trip_members/.test(s.sql))).toBe(true);
-    const activityInserts = stmts.filter((s) =>
-      /INSERT OR IGNORE INTO trip_activities/.test(s.sql),
-    );
+    const activityInserts = stmts.filter((s) => /INSERT OR IGNORE INTO trip_activities/.test(s.sql));
     expect(activityInserts).toHaveLength(1); // deduped
     expect(activityInserts[0].args[2]).toBe('act-1'); // activity_id column
 
@@ -302,9 +300,9 @@ describe('setStartTimes (atomic)', () => {
     ['past', 'trip_past'],
     ['voting', 'voting_locked'],
   ] as const)('refuses a %s trip before touching the db', async (status, appCode) => {
-    await expect(
-      setStartTimes({ ...tripRow, status }, [{ taId: 'a', startTime: '09:00' }]),
-    ).rejects.toMatchObject({ extensions: { code: 'CONFLICT', appCode } });
+    await expect(setStartTimes({ ...tripRow, status }, [{ taId: 'a', startTime: '09:00' }])).rejects.toMatchObject({
+      extensions: { code: 'CONFLICT', appCode },
+    });
     expect(execute).not.toHaveBeenCalled();
     expect(batch).not.toHaveBeenCalled();
   });
@@ -374,9 +372,9 @@ describe('setStartTimes (atomic)', () => {
 
   it('refuses a place on no day, writing nothing', async () => {
     execute.mockResolvedValueOnce({ rows: [onDay('a', '09:00', null)] });
-    await expect(setStartTimes(tripRow, [{ taId: 'a', startTime: '10:00' }])).rejects.toMatchObject(
-      { extensions: { code: 'BAD_USER_INPUT' } },
-    );
+    await expect(setStartTimes(tripRow, [{ taId: 'a', startTime: '10:00' }])).rejects.toMatchObject({
+      extensions: { code: 'BAD_USER_INPUT' },
+    });
     expect(batch).not.toHaveBeenCalled();
   });
 });
@@ -416,8 +414,7 @@ function taRow(overrides: Record<string, unknown> = {}): Record<string, unknown>
   };
 }
 
-const ta = (overrides: Record<string, unknown> = {}): TripActivity =>
-  rowToTripActivity(taRow(overrides));
+const ta = (overrides: Record<string, unknown> = {}): TripActivity => rowToTripActivity(taRow(overrides));
 
 const conflictWith = (appCode?: string) => ({
   extensions: appCode ? { code: 'CONFLICT', appCode } : { code: 'CONFLICT' },
@@ -426,15 +423,11 @@ const badInputMsg = (message: string) => ({ message, extensions: { code: 'BAD_US
 
 describe('isIsoDate / isHHMM', () => {
   // The shape only, YYYY-MM-DD: whether the day exists isn't checked here.
-  it.each(['2025-07-01', '0000-00-00'])('%s has a date’s format', (v) =>
-    expect(isIsoDate(v)).toBe(true),
-  );
+  it.each(['2025-07-01', '0000-00-00'])('%s has a date’s format', (v) => expect(isIsoDate(v)).toBe(true));
   it.each(['2025-7-01', ' 2025-07-01', '2025-07-01x', 20250701, null])('%s has not', (v) =>
     expect(isIsoDate(v)).toBe(false),
   );
-  it.each(['00:00', '09:30', '19:59', '23:59'])('%s is a time', (v) =>
-    expect(isHHMM(v)).toBe(true),
-  );
+  it.each(['00:00', '09:30', '19:59', '23:59'])('%s is a time', (v) => expect(isHHMM(v)).toBe(true));
   it.each(['24:00', '9:30', '09:60', ' 09:30', '09:30 ', 930, undefined])('%s is not', (v) =>
     expect(isHHMM(v)).toBe(false),
   );
@@ -615,9 +608,7 @@ describe('getTripDetail', () => {
       ],
     });
     for (const table of ['trip_activities', 'trip_members', 'trip_invites', 'trip_votes']) {
-      const read = execute.mock.calls.find(([q]: unknown[]) =>
-        sqlOf([q]).includes(`FROM ${table}`),
-      );
+      const read = execute.mock.calls.find(([q]: unknown[]) => sqlOf([q]).includes(`FROM ${table}`));
       expect((read?.[0] as Stmt).args).toEqual([TRIP_ID]);
     }
   });
@@ -713,11 +704,7 @@ describe('createTrip: validation', () => {
     ['a blank title', { title: '   ' }, 'missing or invalid title'],
     ['a title over 200 characters', { title: 'x'.repeat(201) }, 'missing or invalid title'],
     ['no start', { startDate: null }, 'startDate and endDate must be ISO dates (YYYY-MM-DD)'],
-    [
-      'a bad end',
-      { endDate: '2025/07/03' },
-      'startDate and endDate must be ISO dates (YYYY-MM-DD)',
-    ],
+    ['a bad end', { endDate: '2025/07/03' }, 'startDate and endDate must be ISO dates (YYYY-MM-DD)'],
     ['an end before the start', { endDate: '2025-06-30' }, 'endDate must be on or after startDate'],
     ['a blank description', { description: ' ' }, 'invalid description'],
     ['a description over 2000', { description: 'x'.repeat(2001) }, 'invalid description'],
@@ -730,9 +717,7 @@ describe('createTrip: validation', () => {
     ],
   ])('refuses %s, writing nothing', async (_label, override, message) => {
     answer([]);
-    await expect(createTrip({ ...valid, ...override }, CREATOR_EMAIL)).rejects.toMatchObject(
-      badInputMsg(message),
-    );
+    await expect(createTrip({ ...valid, ...override }, CREATOR_EMAIL)).rejects.toMatchObject(badInputMsg(message));
     expect(batch).not.toHaveBeenCalled();
     expect(execute).not.toHaveBeenCalled();
   });
@@ -773,20 +758,11 @@ describe('createTrip: validation', () => {
     ['past', 'planning'],
     [null, 'planning'],
     ['planning', 'planning'],
-  ] as const)(
-    'opens a trip asked to be %s in %s, with no description or cover',
-    async (status, expected) => {
-      answer([[/SELECT \* FROM trips WHERE id = \?/, [tripRow]]]);
-      await createTrip({ ...valid, status, description: null, coverImageUrl: null }, CREATOR_EMAIL);
-      expect(batched()[0]?.args.slice(3, 8)).toEqual([
-        null,
-        '2025-07-01',
-        '2025-07-03',
-        null,
-        expected,
-      ]);
-    },
-  );
+  ] as const)('opens a trip asked to be %s in %s, with no description or cover', async (status, expected) => {
+    answer([[/SELECT \* FROM trips WHERE id = \?/, [tripRow]]]);
+    await createTrip({ ...valid, status, description: null, coverImageUrl: null }, CREATOR_EMAIL);
+    expect(batched()[0]?.args.slice(3, 8)).toEqual([null, '2025-07-01', '2025-07-03', null, expected]);
+  });
 
   it('skips an initial activity that is not in the catalog', async () => {
     answer([
@@ -804,14 +780,7 @@ describe('createTrip: validation', () => {
     ]);
     await createTrip({ ...valid, initialActivityIds: ['act-1', 'act-2'] }, CREATOR_EMAIL);
     const [trip, , a1, a2] = batched();
-    expect(a1?.args).toEqual([
-      expect.any(String),
-      trip?.args[0],
-      'act-1',
-      '{"n":1}',
-      CREATOR_EMAIL,
-      trip?.args[8],
-    ]);
+    expect(a1?.args).toEqual([expect.any(String), trip?.args[0], 'act-1', '{"n":1}', CREATOR_EMAIL, trip?.args[8]]);
     expect(a2?.args[2]).toBe('act-2');
     expect(a1?.args[0]).not.toBe(a2?.args[0]);
   });
@@ -959,17 +928,15 @@ describe('deleteTripById', () => {
 describe('addCandidate', () => {
   it('refuses a past trip before reading anything', async () => {
     answer([]);
-    await expect(
-      addCandidate({ ...tripRow, status: 'past' }, 'act-1', EDITOR_EMAIL),
-    ).rejects.toMatchObject(conflictWith('trip_past'));
+    await expect(addCandidate({ ...tripRow, status: 'past' }, 'act-1', EDITOR_EMAIL)).rejects.toMatchObject(
+      conflictWith('trip_past'),
+    );
     expect(execute).not.toHaveBeenCalled();
   });
 
   it('refuses an activity already on the trip', async () => {
     answer([[/SELECT id FROM trip_activities/, [{ id: 'ta-1' }]]]);
-    await expect(addCandidate(tripRow, 'act-1', EDITOR_EMAIL)).rejects.toMatchObject(
-      conflictWith('duplicate'),
-    );
+    await expect(addCandidate(tripRow, 'act-1', EDITOR_EMAIL)).rejects.toMatchObject(conflictWith('duplicate'));
     expect(execute.mock.calls[0]?.[0]).toEqual({
       sql: 'SELECT id FROM trip_activities WHERE trip_id = ? AND activity_id = ?',
       args: [TRIP_ID, 'act-1'],
@@ -1006,9 +973,7 @@ describe('addCandidate', () => {
 
   it('fails when the new candidate can’t be read back', async () => {
     answer([[/SELECT j FROM a/, [{ j: '{}' }]]]);
-    await expect(addCandidate(tripRow, 'act-1', EDITOR_EMAIL)).rejects.toThrow(
-      'failed to load created candidate',
-    );
+    await expect(addCandidate(tripRow, 'act-1', EDITOR_EMAIL)).rejects.toThrow('failed to load created candidate');
   });
 });
 
@@ -1022,9 +987,9 @@ describe('patchTripActivity', () => {
 
   it('refuses a past trip', async () => {
     stubReload();
-    await expect(
-      patchTripActivity(ta(), { ...tripRow, status: 'past' }, { displayOrder: 1 }),
-    ).rejects.toMatchObject(conflictWith('trip_past'));
+    await expect(patchTripActivity(ta(), { ...tripRow, status: 'past' }, { displayOrder: 1 })).rejects.toMatchObject(
+      conflictWith('trip_past'),
+    );
     expect(writes()).toEqual([]);
   });
 
@@ -1032,9 +997,7 @@ describe('patchTripActivity', () => {
     'locks scheduling while voting (%o)',
     async (patch) => {
       stubReload();
-      await expect(patchTripActivity(ta(), voting, patch)).rejects.toMatchObject(
-        conflictWith('voting_locked'),
-      );
+      await expect(patchTripActivity(ta(), voting, patch)).rejects.toMatchObject(conflictWith('voting_locked'));
       expect(writes()).toEqual([]);
     },
   );
@@ -1092,9 +1055,7 @@ describe('patchTripActivity', () => {
   ])('refuses %s, writing nothing', async (_label, patch) => {
     stubReload();
     await expect(patchTripActivity(ta(), tripRow, patch)).rejects.toMatchObject(
-      badInputMsg(
-        'dayIndex and startTime must be set together (both null, or dayIndex in 0..9 and startTime HH:MM)',
-      ),
+      badInputMsg('dayIndex and startTime must be set together (both null, or dayIndex in 0..9 and startTime HH:MM)'),
     );
     expect(writes()).toEqual([]);
   });
@@ -1102,23 +1063,11 @@ describe('patchTripActivity', () => {
   it('treats a trip with unreadable dates as one day long', async () => {
     stubReload();
     const odd = { ...tripRow, start_date: 'soon', end_date: '2025-07-10' };
-    await expect(
-      patchTripActivity(ta(), odd, { dayIndex: 1, startTime: '09:00' }),
-    ).rejects.toMatchObject(
-      badInputMsg(
-        'dayIndex and startTime must be set together (both null, or dayIndex in 0..0 and startTime HH:MM)',
-      ),
+    await expect(patchTripActivity(ta(), odd, { dayIndex: 1, startTime: '09:00' })).rejects.toMatchObject(
+      badInputMsg('dayIndex and startTime must be set together (both null, or dayIndex in 0..0 and startTime HH:MM)'),
     );
-    await patchTripActivity(
-      ta(),
-      { ...tripRow, end_date: 'later' },
-      { dayIndex: 0, startTime: '09:00' },
-    );
-    await patchTripActivity(
-      ta(),
-      { ...tripRow, end_date: '2025-06-01' },
-      { dayIndex: 0, startTime: '09:00' },
-    );
+    await patchTripActivity(ta(), { ...tripRow, end_date: 'later' }, { dayIndex: 0, startTime: '09:00' });
+    await patchTripActivity(ta(), { ...tripRow, end_date: '2025-06-01' }, { dayIndex: 0, startTime: '09:00' });
     expect(writes()).toHaveLength(2);
   });
 
@@ -1142,16 +1091,16 @@ describe('removeCandidate', () => {
   const member = { email: EDITOR_EMAIL, role: 'editor' as const, isCreator: false };
 
   it('refuses a past trip', async () => {
-    await expect(
-      removeCandidate(ta(), { ...tripRow, status: 'past' }, member),
-    ).rejects.toMatchObject(conflictWith('trip_past'));
+    await expect(removeCandidate(ta(), { ...tripRow, status: 'past' }, member)).rejects.toMatchObject(
+      conflictWith('trip_past'),
+    );
     expect(batch).not.toHaveBeenCalled();
   });
 
   it('refuses a member who neither added it nor created the trip', async () => {
-    await expect(
-      removeCandidate(ta(), tripRow, { ...member, email: 'other@example.com' }),
-    ).rejects.toMatchObject({ extensions: { code: 'FORBIDDEN', appCode: 'not_adder' } });
+    await expect(removeCandidate(ta(), tripRow, { ...member, email: 'other@example.com' })).rejects.toMatchObject({
+      extensions: { code: 'FORBIDDEN', appCode: 'not_adder' },
+    });
     expect(batch).not.toHaveBeenCalled();
   });
 
@@ -1224,23 +1173,13 @@ describe('castVote', () => {
 describe('transitionToPlanning', () => {
   it.each(['planning', 'past'] as const)('refuses a %s trip', async (status) => {
     answer([]);
-    await expect(transitionToPlanning({ ...tripRow, status }, [])).rejects.toMatchObject(
-      conflictWith('not_voting'),
-    );
+    await expect(transitionToPlanning({ ...tripRow, status }, [])).rejects.toMatchObject(conflictWith('not_voting'));
     expect(batch).not.toHaveBeenCalled();
   });
 
   it('keeps the chosen candidates in the order chosen, drops the rest with their votes', async () => {
-    answer([
-      [/FROM trip_activities/, [taRow({ id: 'a' }), taRow({ id: 'b' }), taRow({ id: 'c' })]],
-    ]);
-    const out = await transitionToPlanning({ ...tripRow, status: 'voting' }, [
-      'c',
-      7,
-      'zzz',
-      'a',
-      'c',
-    ]);
+    answer([[/FROM trip_activities/, [taRow({ id: 'a' }), taRow({ id: 'b' }), taRow({ id: 'c' })]]]);
+    const out = await transitionToPlanning({ ...tripRow, status: 'voting' }, ['c', 7, 'zzz', 'a', 'c']);
     expect(out).toEqual({ kept: 2 });
     expect(batch.mock.calls[0]).toEqual([
       [
@@ -1292,34 +1231,19 @@ describe('transitionToPast: what counts', () => {
         ],
       ],
     ]);
-    const out = await transitionToPast(tripRow, [
-      5,
-      'unscheduled',
-      'on-day',
-      'on-day',
-      'elsewhere',
-    ]);
+    const out = await transitionToPast(tripRow, [5, 'unscheduled', 'on-day', 'on-day', 'elsewhere']);
     expect(out.completedActivityIds).toEqual(['on-day']);
     expect(out.uncompletedActivityIds).toEqual(['also-on-day']);
-    expect(batched().map((s) => s.args)).toEqual([
-      [out.markedPastAt, TRIP_ID],
-      ['on-day'],
-      ['also-on-day'],
-    ]);
+    expect(batched().map((s) => s.args)).toEqual([[out.markedPastAt, TRIP_ID], ['on-day'], ['also-on-day']]);
   });
 });
 
 describe('inviteMember', () => {
-  it.each(['not-an-email', 'a@b', '', 'a b@c.d', 'a@b.c d', 5 as unknown as string])(
-    'refuses %s',
-    async (email) => {
-      answer([]);
-      await expect(inviteMember(TRIP_ID, email, CREATOR_EMAIL)).rejects.toMatchObject(
-        badInputMsg('invalid email'),
-      );
-      expect(execute).not.toHaveBeenCalled();
-    },
-  );
+  it.each(['not-an-email', 'a@b', '', 'a b@c.d', 'a@b.c d', 5 as unknown as string])('refuses %s', async (email) => {
+    answer([]);
+    await expect(inviteMember(TRIP_ID, email, CREATOR_EMAIL)).rejects.toMatchObject(badInputMsg('invalid email'));
+    expect(execute).not.toHaveBeenCalled();
+  });
 
   it('refuses someone already a member', async () => {
     answer([[/SELECT 1 FROM trip_members/, [{ 1: 1 }]]]);
@@ -1357,9 +1281,7 @@ describe('removeMember', () => {
   const editor = { email: EDITOR_EMAIL, role: 'editor' as const, isCreator: false };
 
   it.each([' ', null as unknown as string])('refuses no email (%o)', async (email) => {
-    await expect(removeMember(TRIP_ID, email, creator)).rejects.toMatchObject(
-      badInputMsg('missing email'),
-    );
+    await expect(removeMember(TRIP_ID, email, creator)).rejects.toMatchObject(badInputMsg('missing email'));
     expect(execute).not.toHaveBeenCalled();
   });
 
@@ -1443,26 +1365,23 @@ describe('invites: revoke and claim', () => {
   it.each([
     ['their first name', user, 'Nia'],
     ['no name', { email: user.email, role: user.role }, null],
-  ])(
-    'makes the account (%s), adds the member and consumes the invite in one batch',
-    async (_label, who, name) => {
-      answer([
-        [/FROM trip_invites/, [invite]],
-        [/SELECT \* FROM trips/, [tripRow]],
-      ]);
-      expect(await claimInvite('tok', who)).toBe(TRIP_ID);
-      // One atomic write: a failure partway can't leave a member added with
-      // the invite still open.
-      expect(writes()).toEqual([]);
-      expect(batch).toHaveBeenCalledTimes(1);
-      expect(batch.mock.calls[0]?.[1]).toBe('write');
-      const [account, membership, consume, ...rest] = batched();
-      expect(account?.sql).toMatch(/INSERT INTO users/);
-      expect(account?.args.slice(0, 2)).toEqual([user.email, name]);
-      expect(membership?.sql).toMatch(/INSERT OR IGNORE INTO trip_members/);
-      expect(membership?.args).toEqual([TRIP_ID, user.email, CREATOR_EMAIL, expect.any(Number)]);
-      expect(consume).toEqual(consumed);
-      expect(rest).toEqual([]);
-    },
-  );
+  ])('makes the account (%s), adds the member and consumes the invite in one batch', async (_label, who, name) => {
+    answer([
+      [/FROM trip_invites/, [invite]],
+      [/SELECT \* FROM trips/, [tripRow]],
+    ]);
+    expect(await claimInvite('tok', who)).toBe(TRIP_ID);
+    // One atomic write: a failure partway can't leave a member added with
+    // the invite still open.
+    expect(writes()).toEqual([]);
+    expect(batch).toHaveBeenCalledTimes(1);
+    expect(batch.mock.calls[0]?.[1]).toBe('write');
+    const [account, membership, consume, ...rest] = batched();
+    expect(account?.sql).toMatch(/INSERT INTO users/);
+    expect(account?.args.slice(0, 2)).toEqual([user.email, name]);
+    expect(membership?.sql).toMatch(/INSERT OR IGNORE INTO trip_members/);
+    expect(membership?.args).toEqual([TRIP_ID, user.email, CREATOR_EMAIL, expect.any(Number)]);
+    expect(consume).toEqual(consumed);
+    expect(rest).toEqual([]);
+  });
 });

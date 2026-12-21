@@ -1,10 +1,5 @@
 import { test, expect } from './test';
-import {
-  expectNoOffsiteRequests,
-  mockApis,
-  stubGenerateActivity,
-  waitForVisualReady,
-} from './helpers';
+import { expectNoOffsiteRequests, mockApis, stubGenerateActivity, waitForVisualReady } from './helpers';
 
 // Desktop only (the `desktop` project, its window resized below): not a
 // screenshot, a hit test, so it sits beside the shared screen list
@@ -45,8 +40,7 @@ test.describe('add activity dialog — desktop', () => {
       const bar = title.getBoundingClientRect();
       d.scrollTop += map.getBoundingClientRect().top - (bar.top + bar.height / 2);
       const style = document.createElement('style');
-      style.textContent =
-        '.leaflet-container, .leaflet-container * { pointer-events: auto !important; }';
+      style.textContent = '.leaflet-container, .leaflet-container * { pointer-events: auto !important; }';
       document.head.append(style);
       const r = title.getBoundingClientRect();
       const x = r.left + r.width / 2;

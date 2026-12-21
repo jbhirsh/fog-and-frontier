@@ -21,9 +21,7 @@ describe('TripCardBody', () => {
   });
 
   it('shows the landscape glyph without a cover, and no city line without a city', () => {
-    const { container } = render(
-      <TripCardBody cover={null} name="Creek Trail" cityLine="" orphaned={false} />,
-    );
+    const { container } = render(<TripCardBody cover={null} name="Creek Trail" cityLine="" orphaned={false} />);
     expect(container.querySelector('img')).toBeNull();
     expect(queryIcon('landscape')).not.toBeNull();
     expect(screen.getByText('Creek Trail').parentElement?.children).toHaveLength(1);
@@ -43,9 +41,7 @@ describe('TripCardBody', () => {
   });
 
   it('wraps the name and city on a phone, one line from md, when asked', () => {
-    render(
-      <TripCardBody cover={null} name="Creek Trail" cityLine="Campbell" orphaned={false} wrap />,
-    );
+    render(<TripCardBody cover={null} name="Creek Trail" cityLine="Campbell" orphaned={false} wrap />);
     for (const text of ['Creek Trail', 'Campbell']) {
       expect(screen.getByText(text)).toHaveClass('wrap-break-word', 'md:line-clamp-1');
       expect(screen.getByText(text)).not.toHaveClass('line-clamp-1');

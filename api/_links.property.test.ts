@@ -42,8 +42,7 @@ describe('keepSavableLinks, for any suggestion', () => {
         if (out.coverImage !== '') expect(isSavableUrl(out.coverImage, null)).toBe(true);
         else expect(out.coverCredit ?? null).toBeNull();
         if (Array.isArray(out.galleryImages)) {
-          for (const image of out.galleryImages as unknown[])
-            expect(isSavableUrl(image, null)).toBe(true);
+          for (const image of out.galleryImages as unknown[]) expect(isSavableUrl(image, null)).toBe(true);
         }
       }),
     );

@@ -98,9 +98,7 @@ export function Layout() {
                 e.preventDefault();
                 e.currentTarget.querySelector('input')?.blur();
               }}
-              className={`order-1 min-w-0 flex-1 md:order-2 md:max-w-140 ${
-                isMapView ? 'md:max-lg:hidden' : ''
-              }`}
+              className={`order-1 min-w-0 flex-1 md:order-2 md:max-w-140 ${isMapView ? 'md:max-lg:hidden' : ''}`}
             >
               <label className="flex h-11 items-center gap-sm rounded-full border border-outline bg-surface-container-lowest pr-xs pl-gutter shadow-sm transition-all focus-within:border-primary-container focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary-container">
                 <Icon name="search" className="text-outline" />

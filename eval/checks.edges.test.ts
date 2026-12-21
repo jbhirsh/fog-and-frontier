@@ -93,22 +93,17 @@ describe('the enum fields', () => {
     ['duration', '3 Hours'],
     ['priceRange', 'cheap'],
   ])('holds %s to its values', (field, value) => {
-    expect(
-      happy({ [field]: value }, {}, 'schema:enums')?.[1]?.startsWith(
-        `${field}="${value}" not in [`,
-      ),
-    ).toBe(true);
+    expect(happy({ [field]: value }, {}, 'schema:enums')?.[1]?.startsWith(`${field}="${value}" not in [`)).toBe(true);
   });
 });
 
 describe('the city', () => {
   it('matches however either side is spaced or cased', () => {
-    expect(
-      happy({ city: ' Los Gatos ' }, { city: ['Campbell', 'los gatos'] }, 'expect:city'),
-    ).toEqual(['pass', 'city= Los Gatos ']);
-    expect(happy({ city: 'los gatos' }, { city: [' LOS GATOS '] }, 'expect:city')?.[0]).toBe(
+    expect(happy({ city: ' Los Gatos ' }, { city: ['Campbell', 'los gatos'] }, 'expect:city')).toEqual([
       'pass',
-    );
+      'city= Los Gatos ',
+    ]);
+    expect(happy({ city: 'los gatos' }, { city: [' LOS GATOS '] }, 'expect:city')?.[0]).toBe('pass');
   });
 });
 
@@ -122,9 +117,10 @@ describe('the coordinates', () => {
   });
 
   it('passes a place exactly at the tolerance', () => {
-    expect(
-      happy({ lat: 0, lng: 1 }, { geo: { lat: 0, lng: 1, toleranceKm: 0 } }, 'expect:geo'),
-    ).toEqual(['pass', '0 km from expected (≤ 0 km)']);
+    expect(happy({ lat: 0, lng: 1 }, { geo: { lat: 0, lng: 1, toleranceKm: 0 } }, 'expect:geo')).toEqual([
+      'pass',
+      '0 km from expected (≤ 0 km)',
+    ]);
   });
 
   it.each([
@@ -153,20 +149,16 @@ describe('a restaurant’s fields', () => {
 
 describe('the AllTrails link', () => {
   const trails = { allTrailsTrails: ['us/california/castle-rock-loop', 'us/california/other'] };
-  const link = (allTrailsUrl: unknown) =>
-    happy({ allTrailsUrl }, trails, 'expect:allTrailsUrl')?.[1];
+  const link = (allTrailsUrl: unknown) => happy({ allTrailsUrl }, trails, 'expect:allTrailsUrl')?.[1];
 
   it('calls a blank or absent link missing, not a bad URL', () => {
-    const missing =
-      'allTrailsUrl missing; expected one of [us/california/castle-rock-loop, us/california/other]';
+    const missing = 'allTrailsUrl missing; expected one of [us/california/castle-rock-loop, us/california/other]';
     expect(link('  ')).toBe(missing);
     expect(link(undefined)).toBe(missing);
   });
 
   it('wants alltrails.com itself, not a host ending in it', () => {
-    expect(link('https://fakealltrails.com/trail/us/california/castle-rock-loop')).toMatch(
-      /, expected one of/,
-    );
+    expect(link('https://fakealltrails.com/trail/us/california/castle-rock-loop')).toMatch(/, expected one of/);
     expect(link('https://alltrails.com/trail/us/california/castle-rock-loop')).toBe(
       'allTrailsUrl=https://alltrails.com/trail/us/california/castle-rock-loop',
     );
@@ -201,10 +193,7 @@ describe('a graceful rejection', () => {
 
   it('passes any of the allowed codes', () => {
     expect(
-      checkGenerateGraceful(
-        threw(badGateway('no such place')),
-        graceful(['BAD_USER_INPUT', 'BAD_GATEWAY']),
-      )[0],
+      checkGenerateGraceful(threw(badGateway('no such place')), graceful(['BAD_USER_INPUT', 'BAD_GATEWAY']))[0],
     ).toEqual({
       name: 'graceful:error',
       status: 'pass',
@@ -226,9 +215,7 @@ describe('the AllTrails lookup', () => {
     const results = checkAlltrails(ok({ lookup: {} }), {
       lookup: { allTrailsRating: { nullable: true } },
     });
-    expect(results).toEqual([
-      { name: 'alltrails:allTrailsRating', status: 'pass', detail: 'null (allowed)' },
-    ]);
+    expect(results).toEqual([{ name: 'alltrails:allTrailsRating', status: 'pass', detail: 'null (allowed)' }]);
   });
 
   it('fails a number that is not finite', () => {
@@ -283,16 +270,10 @@ describe('discover’s structure', () => {
     expect(check([], 'structural:count')).toEqual(['fail', '0 events, expected 1-2']);
   });
 
-  it.each(['name', 'startDate', 'sourceUrl'])(
-    'counts an event with a blank or no %s as thin',
-    (key) => {
-      expect(check([event({ [key]: '  ' })], 'structural:field-coverage')).toEqual([
-        'fail',
-        '0/1 (0%) < 100%',
-      ]);
-      expect(check([event({ [key]: undefined })], 'structural:field-coverage')?.[0]).toBe('fail');
-    },
-  );
+  it.each(['name', 'startDate', 'sourceUrl'])('counts an event with a blank or no %s as thin', (key) => {
+    expect(check([event({ [key]: '  ' })], 'structural:field-coverage')).toEqual(['fail', '0/1 (0%) < 100%']);
+    expect(check([event({ [key]: undefined })], 'structural:field-coverage')?.[0]).toBe('fail');
+  });
 
   it.each(['2026-07-15x', 'x2026-07-15', '0050-07-15', '2026-13-01', '2026-04-31'])(
     'fails the date %s',
@@ -313,44 +294,39 @@ describe('discover’s structure', () => {
   });
 
   it('takes tomorrow as one day', () => {
-    expect(
-      check([event({ startDate: '2026-07-17' })], 'structural:date-window', 'tomorrow'),
-    ).toEqual(['pass', 'all 1 dated events overlap 2026-07-16..2026-07-16 (±1d)']);
-    expect(
-      check([event({ startDate: '2026-07-18' })], 'structural:date-window', 'tomorrow')?.[1],
-    ).toBe('1/1 events outside 2026-07-16..2026-07-16 (±1d): 2026-07-18');
+    expect(check([event({ startDate: '2026-07-17' })], 'structural:date-window', 'tomorrow')).toEqual([
+      'pass',
+      'all 1 dated events overlap 2026-07-16..2026-07-16 (±1d)',
+    ]);
+    expect(check([event({ startDate: '2026-07-18' })], 'structural:date-window', 'tomorrow')?.[1]).toBe(
+      '1/1 events outside 2026-07-16..2026-07-16 (±1d): 2026-07-18',
+    );
   });
 
   it('passes an event ending the day before the window, and fails one ending earlier', () => {
-    expect(
-      check(
-        [event({ startDate: '2026-07-10', endDate: '2026-07-14' })],
-        'structural:date-window',
-      )?.[0],
-    ).toBe('pass');
-    expect(
-      check(
-        [event({ startDate: '2026-07-10', endDate: '2026-07-13' })],
-        'structural:date-window',
-      )?.[1],
-    ).toBe('1/1 events outside 2026-07-15..2026-07-22 (±1d): 2026-07-10..2026-07-13');
+    expect(check([event({ startDate: '2026-07-10', endDate: '2026-07-14' })], 'structural:date-window')?.[0]).toBe(
+      'pass',
+    );
+    expect(check([event({ startDate: '2026-07-10', endDate: '2026-07-13' })], 'structural:date-window')?.[1]).toBe(
+      '1/1 events outside 2026-07-15..2026-07-22 (±1d): 2026-07-10..2026-07-13',
+    );
   });
 
   it('takes an http link as well as https', () => {
-    expect(
-      check([event({ sourceUrl: 'http://market.example' })], 'structural:source-urls'),
-    ).toEqual(['pass', 'all present sourceUrls are http(s)']);
+    expect(check([event({ sourceUrl: 'http://market.example' })], 'structural:source-urls')).toEqual([
+      'pass',
+      'all present sourceUrls are http(s)',
+    ]);
   });
 
   it('folds names to lower case, so ß and ss stay apart as they do there', () => {
-    expect(
-      check([event({ name: 'Straße Fest' }), event({ name: 'Strasse Fest' })], 'structural:dedupe'),
-    ).toEqual(['pass', 'no duplicate event names']);
+    expect(check([event({ name: 'Straße Fest' }), event({ name: 'Strasse Fest' })], 'structural:dedupe')).toEqual([
+      'pass',
+      'no duplicate event names',
+    ]);
   });
 
   it('skips names with no letters or digits, leaving them to the coverage check', () => {
-    expect(check([event({ name: '...' }), event({ name: '!!!' })], 'structural:dedupe')?.[0]).toBe(
-      'pass',
-    );
+    expect(check([event({ name: '...' }), event({ name: '!!!' })], 'structural:dedupe')?.[0]).toBe('pass');
   });
 });

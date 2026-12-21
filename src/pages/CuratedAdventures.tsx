@@ -242,9 +242,7 @@ export function CuratedAdventures() {
   // Suggest (#73), so the dialog doesn't stay either.
   if (adding && !isOwner && !isSignedIn) setAdding(false);
   const [tripAddedToast, setTripAddedToast] = useState<string | null>(null);
-  const [targetTrip, setTargetTrip] = useState<TargetTrip | null>(
-    acceptTarget ? initialTarget : null,
-  );
+  const [targetTrip, setTargetTrip] = useState<TargetTrip | null>(acceptTarget ? initialTarget : null);
   // Selection is a signed-in mode (#112), so restart it whenever sign-in
   // changes. The session loads after the first render, so a trip
   // target that arrived with location.state (a reload keeps it) is applied
@@ -367,10 +365,7 @@ export function CuratedAdventures() {
     setBounds(null);
     setFitSignal((n) => n + 1);
   }, []);
-  const visibleResults = useMemo(
-    () => (bounds ? filterByBounds(results, bounds) : results),
-    [bounds, results],
-  );
+  const visibleResults = useMemo(() => (bounds ? filterByBounds(results, bounds) : results), [bounds, results]);
   // A park's hikes and stops (#269) sit under its card, and open below its
   // row. Which park holds what is decided from the filtered catalog, not the
   // map's viewport, so panning can't unfold a park. Not while selecting for a
@@ -384,9 +379,7 @@ export function CuratedAdventures() {
   // Without bounds every result is in view, which keeps every card.
   const visibleTop = useMemo(() => {
     const inView = new Set(visibleResults.map((a) => a.id));
-    return nested.top.filter(
-      (a) => inView.has(a.id) || nested.subItems.get(a.id)?.some((s) => inView.has(s.id)),
-    );
+    return nested.top.filter((a) => inView.has(a.id) || nested.subItems.get(a.id)?.some((s) => inView.has(s.id)));
   }, [nested, visibleResults]);
   const topIds = useMemo(() => visibleTop.map((a) => a.id), [visibleTop]);
   // Desktop Map mode shows no list, so there's no card to reveal or scroll to.
@@ -401,10 +394,7 @@ export function CuratedAdventures() {
     showMore,
     revealTo,
   } = useRevealedCount(visibleTop.length, view === 'list' && isLg ? 12 : 6);
-  const endOfListRef = useWhenVisible<HTMLDivElement>(
-    showMore,
-    `${revealedCount}/${visibleTop.length}`,
-  );
+  const endOfListRef = useWhenVisible<HTMLDivElement>(showMore, `${revealedCount}/${visibleTop.length}`);
   const [gridRef, columns] = useGridColumns<HTMLDivElement>();
   const [openPark, setOpenPark] = useState<string | null>(null);
   // Open only while its card is on screen with something to hold: a filter,
@@ -436,11 +426,7 @@ export function CuratedAdventures() {
     (park: OpenPark | null, shownCount: number) => {
       if (!park) return topIds;
       const after = rowEnd(topIds.indexOf(park.id), columns, shownCount);
-      return [
-        ...topIds.slice(0, after + 1),
-        ...park.held.map((a) => a.id),
-        ...topIds.slice(after + 1),
-      ];
+      return [...topIds.slice(0, after + 1), ...park.held.map((a) => a.id), ...topIds.slice(after + 1)];
     },
     [columns, topIds],
   );
@@ -448,10 +434,7 @@ export function CuratedAdventures() {
     () => (listShown ? idsShowing(opened, revealedCount) : visibleResults.map((a) => a.id)),
     [idsShowing, listShown, revealedCount, opened, visibleResults],
   );
-  const openFromList = useCallback(
-    (id: string) => openActivity(id, visibleIds),
-    [openActivity, visibleIds],
-  );
+  const openFromList = useCallback((id: string) => openActivity(id, visibleIds), [openActivity, visibleIds]);
   // Which cards the list holds, for a scroll asked of it to still apply.
   const visibleKey = useMemo(() => topIds.join('|'), [topIds]);
 
@@ -526,9 +509,7 @@ export function CuratedAdventures() {
   // An open park's hikes and stops sit smaller, one more to a row. (The
   // mobile map's sheet is never wide enough for Split's third column.)
   const parkGridClass =
-    view === 'list'
-      ? 'grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6'
-      : 'grid-cols-2 xl:grid-cols-3';
+    view === 'list' ? 'grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6' : 'grid-cols-2 xl:grid-cols-3';
 
   function card(a: Activity, stack?: ParkStack) {
     return (
@@ -612,9 +593,7 @@ export function CuratedAdventures() {
   const listContent =
     visibleResults.length === 0 ? (
       <div className="py-xl text-center text-on-surface-variant">
-        {bounds && results.length > 0
-          ? 'No activities in this area.'
-          : 'No activities match those filters.'}
+        {bounds && results.length > 0 ? 'No activities in this area.' : 'No activities match those filters.'}
       </div>
     ) : (
       <>
@@ -645,16 +624,13 @@ export function CuratedAdventures() {
       <div>
         {/* A phone's tab bar says where this is (#289): the heading stays
             for screen readers, and the count takes one short line. */}
-        <h1 className="sr-only font-display text-h2 text-primary md:not-sr-only">
-          Curated Adventures
-        </h1>
+        <h1 className="sr-only font-display text-h2 text-primary md:not-sr-only">Curated Adventures</h1>
         <p className="font-body-sm text-emphasis text-on-surface-variant md:mt-xs">
           <span className="md:hidden">
             {results.length} place{results.length === 1 ? '' : 's'} near {origin.name}
           </span>
           <span className="hidden md:inline">
-            {results.length} place{results.length === 1 ? '' : 's'} · sorted by distance from{' '}
-            {origin.label}
+            {results.length} place{results.length === 1 ? '' : 's'} · sorted by distance from {origin.label}
           </span>
         </p>
       </div>
@@ -891,17 +867,12 @@ export function CuratedAdventures() {
   );
   const filterToolbar = inHeader ? (
     <>
-      <div
-        ref={setChipsRow}
-        className="border-b border-outline-variant/20 py-sm px-margin empty:hidden"
-      />
+      <div ref={setChipsRow} className="border-b border-outline-variant/20 py-sm px-margin empty:hidden" />
       {loadErrorRow}
     </>
   ) : (
     <section className="border-b border-outline-variant/20 bg-surface py-sm px-margin">
-      <div className="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-sm">
-        {pageControls}
-      </div>
+      <div className="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-sm">{pageControls}</div>
       {loadErrorRow}
     </section>
   );
@@ -987,18 +958,14 @@ export function CuratedAdventures() {
             {/* List column flows in the normal page scroll (Airbnb-style): the
               page's own scrollbar moves the cards while the map stays pinned —
               no separate inner scrollbar. */}
-            <div
-              className={`py-md px-margin ${selectionMode && selectedForTrip.size > 0 ? 'pb-32' : ''}`}
-            >
+            <div className={`py-md px-margin ${selectionMode && selectedForTrip.size > 0 ? 'pb-32' : ''}`}>
               {listHeader}
               {listContent}
             </div>
             {/* Map column: sticky at top-20, fills the viewport and stays put as
               the list scrolls past. Split is only ever shown at lg+ (below it
               `view` falls back to List), so Leaflet never mounts on a phone. */}
-            <div className="hidden p-md lg:sticky lg:top-20 lg:block lg:h-[calc(100vh-80px)]">
-              {desktopMap}
-            </div>
+            <div className="hidden p-md lg:sticky lg:top-20 lg:block lg:h-[calc(100vh-80px)]">{desktopMap}</div>
           </section>
         </>
       ) : (
@@ -1076,11 +1043,7 @@ export function CuratedAdventures() {
                 title={overBulkCap ? `Pick at most ${MAX_BULK_ADD}` : undefined}
                 className="inline-flex min-h-11 items-center gap-xs rounded-full bg-primary px-md py-sm font-body-md text-on-primary hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {submittingTarget
-                  ? 'Adding…'
-                  : targetTrip
-                    ? `Add to "${targetTrip.title}"`
-                    : 'Add to trip'}
+                {submittingTarget ? 'Adding…' : targetTrip ? `Add to "${targetTrip.title}"` : 'Add to trip'}
               </button>
             </div>
           </div>

@@ -1,8 +1,7 @@
 export type Category =
   'hiking' | 'cycling' | 'water' | 'food' | 'culture' | 'scenic' | 'climbing' | 'camping' | 'other';
 
-export type Duration =
-  '1-2 Hours' | '2-3 Hours' | 'Half Day' | 'Full Day' | 'Weekend' | 'Multi-Day';
+export type Duration = '1-2 Hours' | '2-3 Hours' | 'Half Day' | 'Full Day' | 'Weekend' | 'Multi-Day';
 
 export type Difficulty = 'easy' | 'moderate' | 'advanced';
 

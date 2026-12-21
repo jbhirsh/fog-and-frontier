@@ -22,13 +22,7 @@ import { GraphQLError } from 'graphql';
 // are Apollo built-ins; NOT_FOUND / CONFLICT / BAD_GATEWAY are custom codes we
 // add for a faithful mapping of the REST status codes (404 / 409 / 502).
 type ErrorCategory =
-  | 'UNAUTHENTICATED'
-  | 'FORBIDDEN'
-  | 'NOT_FOUND'
-  | 'CONFLICT'
-  | 'BAD_USER_INPUT'
-  | 'BAD_GATEWAY'
-  | 'INTERNAL';
+  'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'CONFLICT' | 'BAD_USER_INPUT' | 'BAD_GATEWAY' | 'INTERNAL';
 
 // The REST discriminator carried on `extensions.appCode`. Mirrors the `code`
 // field the old JSON error bodies set, so the client can branch on it exactly

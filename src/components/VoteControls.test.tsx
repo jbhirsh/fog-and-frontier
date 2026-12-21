@@ -53,53 +53,28 @@ describe('VoteControls', () => {
   it('aria-pressed reflects myVote for upvote', () => {
     const { rerender } = render(<VoteControls tally={baseTally} myVote={1} />);
     expect(screen.getByRole('button', { name: /^Upvote/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: /^Downvote/ })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
+    expect(screen.getByRole('button', { name: /^Downvote/ })).toHaveAttribute('aria-pressed', 'false');
 
     rerender(<VoteControls tally={baseTally} myVote={-1} />);
-    expect(screen.getByRole('button', { name: /^Upvote/ })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
-    expect(screen.getByRole('button', { name: /^Downvote/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(screen.getByRole('button', { name: /^Upvote/ })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: /^Downvote/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('aria-pressed is false on both when myVote is 0', () => {
     render(<VoteControls tally={baseTally} myVote={0} />);
-    expect(screen.getByRole('button', { name: /^Upvote/ })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
-    expect(screen.getByRole('button', { name: /^Downvote/ })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
+    expect(screen.getByRole('button', { name: /^Upvote/ })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: /^Downvote/ })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('disabled renders both buttons disabled', () => {
-    render(
-      <VoteControls tally={baseTally} myVote={0} disabled disabledTooltip="Voting is closed" />,
-    );
+    render(<VoteControls tally={baseTally} myVote={0} disabled disabledTooltip="Voting is closed" />);
     expect(screen.getByRole('button', { name: /^Upvote/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /^Downvote/ })).toBeDisabled();
   });
 
   it('disabled — clicking does not call onVote', async () => {
     const onVote = vi.fn();
-    render(
-      <VoteControls
-        tally={baseTally}
-        myVote={0}
-        disabled
-        disabledTooltip="Voting is closed"
-        onVote={onVote}
-      />,
-    );
+    render(<VoteControls tally={baseTally} myVote={0} disabled disabledTooltip="Voting is closed" onVote={onVote} />);
     // userEvent.click on a disabled button does not fire click events
     await userEvent.click(screen.getByRole('button', { name: /^Upvote/ }));
     await userEvent.click(screen.getByRole('button', { name: /^Downvote/ }));
@@ -107,17 +82,9 @@ describe('VoteControls', () => {
   });
 
   it('disabled buttons carry the disabledTooltip as title', () => {
-    render(
-      <VoteControls tally={baseTally} myVote={0} disabled disabledTooltip="Voting is closed" />,
-    );
-    expect(screen.getByRole('button', { name: /^Upvote/ })).toHaveAttribute(
-      'title',
-      'Voting is closed',
-    );
-    expect(screen.getByRole('button', { name: /^Downvote/ })).toHaveAttribute(
-      'title',
-      'Voting is closed',
-    );
+    render(<VoteControls tally={baseTally} myVote={0} disabled disabledTooltip="Voting is closed" />);
+    expect(screen.getByRole('button', { name: /^Upvote/ })).toHaveAttribute('title', 'Voting is closed');
+    expect(screen.getByRole('button', { name: /^Downvote/ })).toHaveAttribute('title', 'Voting is closed');
   });
 
   it('takes a click with no onVote to call without an error', async () => {
@@ -154,14 +121,8 @@ describe('VoteControls', () => {
     expect(up).toHaveClass('text-primary', 'font-medium', 'hover:bg-surface-variant');
     expect(down).toHaveClass('text-on-surface-variant');
     expect(down).not.toHaveClass('text-error');
-    expect(getIcon('thumb_up', up).querySelector('path')).toHaveAttribute(
-      'd',
-      FILLED_ICONS.thumb_up,
-    );
-    expect(getIcon('thumb_down', down).querySelector('path')).toHaveAttribute(
-      'd',
-      ICONS.thumb_down,
-    );
+    expect(getIcon('thumb_up', up).querySelector('path')).toHaveAttribute('d', FILLED_ICONS.thumb_up);
+    expect(getIcon('thumb_down', down).querySelector('path')).toHaveAttribute('d', ICONS.thumb_down);
 
     rerender(<VoteControls tally={baseTally} myVote={-1} disabled />);
     expect(down).toHaveClass('text-error', 'font-medium');

@@ -44,9 +44,7 @@ describe('mapPool', () => {
 
   it('rejects with the first task that throws', async () => {
     await expect(
-      mapPool([1, 2, 3], 2, (n) =>
-        n === 2 ? Promise.reject(new Error('case 2')) : Promise.resolve(n),
-      ),
+      mapPool([1, 2, 3], 2, (n) => (n === 2 ? Promise.reject(new Error('case 2')) : Promise.resolve(n))),
     ).rejects.toThrow('case 2');
   });
 

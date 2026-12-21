@@ -20,8 +20,7 @@ const MAX_CONTRIBUTORS = 10;
 // last chip can't be removed, since a credited activity keeps at least one.
 export function ContributorsField({ value, users, onChange }: Props) {
   const authorLabel = usePersonLabel();
-  const rest =
-    value.length < MAX_CONTRIBUTORS ? users.filter((email) => !value.includes(email)) : [];
+  const rest = value.length < MAX_CONTRIBUTORS ? users.filter((email) => !value.includes(email)) : [];
   // Where focus goes once a change lands: a chip's remove button by email,
   // or '' for the picker; null when no change of ours is landing. The control
   // it was on can unmount under it, which drops focus to <body>; focus that

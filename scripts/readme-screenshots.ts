@@ -122,9 +122,7 @@ async function take(shot: Shot, url: string): Promise<Buffer> {
     await shot.ready(page);
     await waitForPhotos(page);
     if (photos.failed.size) {
-      throw new Error(
-        `readme-screenshots: photos didn't load for ${shot.file}: ${describeFailed(photos.failed)}`,
-      );
+      throw new Error(`readme-screenshots: photos didn't load for ${shot.file}: ${describeFailed(photos.failed)}`);
     }
     return await page.screenshot({ animations: 'disabled', caret: 'hide' });
   } finally {

@@ -1,11 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import {
-  BlobNotFoundError,
-  del,
-  issueSignedToken,
-  presignUrl,
-  type IssuedSignedToken,
-} from '@vercel/blob';
+import { BlobNotFoundError, del, issueSignedToken, presignUrl, type IssuedSignedToken } from '@vercel/blob';
 import { generateClientTokenFromReadWriteToken } from '@vercel/blob/client';
 import { db } from '../_db.js';
 import { badInput, conflict, notFound } from '../_gqlError.js';
@@ -135,11 +129,7 @@ function photoLimit() {
   return conflict(`an activity can have at most ${MAX_PHOTOS_PER_ACTIVITY} photos`, 'photo_limit');
 }
 
-async function activityPhotos(
-  _parent: unknown,
-  { activityId }: { activityId: string },
-  ctx: GqlContext,
-) {
+async function activityPhotos(_parent: unknown, { activityId }: { activityId: string }, ctx: GqlContext) {
   requireOwnerCtx(ctx);
   return withUrls(await photosOf(photoActivityId(activityId)));
 }
@@ -147,11 +137,7 @@ async function activityPhotos(
 // Step one of an upload: a fresh pathname and a token that can write only
 // that, only a JPEG, only for a few minutes. The cap is checked here so a full
 // activity doesn't spend an upload, and again when the photo is recorded.
-async function photoUpload(
-  _parent: unknown,
-  { input }: { input: { activityId: string } },
-  ctx: GqlContext,
-) {
+async function photoUpload(_parent: unknown, { input }: { input: { activityId: string } }, ctx: GqlContext) {
   requireOwnerCtx(ctx);
   const activityId = photoActivityId(input.activityId);
   const exists = await db().execute({
@@ -193,16 +179,7 @@ async function addActivityPhoto(
            WHERE EXISTS (SELECT 1 FROM a WHERE id = ?)
              AND (SELECT COUNT(*) FROM activity_photos WHERE activity_id = ?) < ?
           ON CONFLICT(id) DO NOTHING`,
-    args: [
-      id,
-      activityId,
-      input.pathname,
-      caller.email,
-      now,
-      activityId,
-      activityId,
-      MAX_PHOTOS_PER_ACTIVITY,
-    ],
+    args: [id, activityId, input.pathname, caller.email, now, activityId, activityId, MAX_PHOTOS_PER_ACTIVITY],
   });
   if (rs.rowsAffected === 0) {
     // Already recorded (a retried call: fine, return it), or refused. A
@@ -235,11 +212,7 @@ export async function deleteBlobs(pathnames: string[]): Promise<void> {
   }
 }
 
-async function removeActivityPhoto(
-  _parent: unknown,
-  { input }: { input: { id: string } },
-  ctx: GqlContext,
-) {
+async function removeActivityPhoto(_parent: unknown, { input }: { input: { id: string } }, ctx: GqlContext) {
   requireOwnerCtx(ctx);
   if (!input.id) throw badInput('missing id');
   const rs = await db().execute({

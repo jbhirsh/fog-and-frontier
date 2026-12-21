@@ -117,8 +117,7 @@ describe('cards draft', () => {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        query:
-          '{ activities { id name shortDescription category location { city } cardLine cardName } }',
+        query: '{ activities { id name shortDescription category location { city } cardLine cardName } }',
       }),
     });
     // Gemini gets the system prompt, the places, and the schema it must answer in.
@@ -176,9 +175,7 @@ describe('cards draft', () => {
   });
 
   it('takes the file from after --all too', async () => {
-    network([place('cove', 'Cove', 'Set.')], (asked) =>
-      asked.map((p) => ({ id: p.id, cardLine: 'A cove.' })),
-    );
+    network([place('cove', 'Cove', 'Set.')], (asked) => asked.map((p) => ({ id: p.id, cardLine: 'A cove.' })));
     const file = join(cwd, 'after.json');
     await main(['draft', '--all', file]);
     expect(JSON.parse(readFileSync(file, 'utf8'))).toHaveLength(1);
@@ -187,13 +184,9 @@ describe('cards draft', () => {
   it("reads the Gemini key from .env.local, and won't start without one", async () => {
     vi.stubEnv('GEMINI_API_KEY', undefined);
     network([], () => []);
-    await expect(main(['draft', join(cwd, 'r.json')])).rejects.toThrow(
-      'cards: GEMINI_API_KEY not set',
-    );
+    await expect(main(['draft', join(cwd, 'r.json')])).rejects.toThrow('cards: GEMINI_API_KEY not set');
     writeFileSync(join(cwd, '.env.local'), 'GEMINI_API_KEY=from-file\n');
-    const net = network([place('cove', 'Cove')], (asked) =>
-      asked.map((p) => ({ id: p.id, cardLine: 'A cove.' })),
-    );
+    const net = network([place('cove', 'Cove')], (asked) => asked.map((p) => ({ id: p.id, cardLine: 'A cove.' })));
     await main(['draft', join(cwd, 'r.json')]);
     expect(String(net.fetch.mock.calls[1][0])).toContain('?key=from-file');
   });
@@ -235,9 +228,7 @@ describe('cards draft', () => {
 
 describe('cards draft, asking again', () => {
   it('asks once when every place fits, and lists nothing to fill in', async () => {
-    const net = network([place('cove', 'Cove')], (asked) =>
-      asked.map((p) => ({ id: p.id, cardLine: 'A cove.' })),
-    );
+    const net = network([place('cove', 'Cove')], (asked) => asked.map((p) => ({ id: p.id, cardLine: 'A cove.' })));
     await main(['draft', join(cwd, 'r.json')]);
     expect(net.calls).toHaveLength(1);
     expect(logged()).not.toContain('asking again');
@@ -327,9 +318,7 @@ describe('cards dogs draft', () => {
     await main(['dogs', 'draft', file]);
     expect(net.calls).toHaveLength(1);
     expect(net.calls[0].body.tools).toEqual([{ googleSearch: {} }]);
-    expect(
-      (net.calls[0].body.generationConfig as { responseJsonSchema: unknown }).responseJsonSchema,
-    ).toEqual({
+    expect((net.calls[0].body.generationConfig as { responseJsonSchema: unknown }).responseJsonSchema).toEqual({
       type: 'object',
       properties: {
         places: {
@@ -387,16 +376,12 @@ describe('cards save', () => {
       authToken: 't',
     });
     expect(fakes.prompter).toHaveBeenCalledWith({ input: process.stdin, output: process.stdout });
-    expect(fakes.answer).toHaveBeenCalledWith(
-      "cards: write 2 places' card copy to prod-db.turso.io? [y/N] ",
-    );
+    expect(fakes.answer).toHaveBeenCalledWith("cards: write 2 places' card copy to prod-db.turso.io? [y/N] ");
     expect(fakes.close).toHaveBeenCalledOnce();
     expect(fakes.batch.mock.calls[0][0]).toHaveLength(2);
     expect(fakes.batch.mock.calls[0][1]).toBe('write');
     expect(logged()).toContain('cards: saved 1 places');
-    expect(logged()).toContain(
-      'cards: left alone, gone from the catalog or edited since the draft: rock',
-    );
+    expect(logged()).toContain('cards: left alone, gone from the catalog or edited since the draft: rock');
   });
 
   it('names nothing left alone when every place saved', async () => {
@@ -418,9 +403,7 @@ describe('cards save', () => {
 
   it('saves nothing from a file with a problem, and exits 1', async () => {
     await main(['save', review([entry('cove', null)])]);
-    expect(console.error).toHaveBeenCalledWith(
-      'cards: nothing saved; fix these first:\n  cove: no card line',
-    );
+    expect(console.error).toHaveBeenCalledWith('cards: nothing saved; fix these first:\n  cove: no card line');
     expect(process.exitCode).toBe(1);
     expect(fakes.answer).not.toHaveBeenCalled();
   });
@@ -429,9 +412,7 @@ describe('cards save', () => {
     const file = review([entry('cove', 'A cove.')]);
     await expect(main(['save', file])).rejects.toThrow('cards: no .env.prod');
     prod('TURSO_AUTH_TOKEN=t\n');
-    await expect(main(['save', file])).rejects.toThrow(
-      'cards: .env.prod has no TURSO_DATABASE_URL',
-    );
+    await expect(main(['save', file])).rejects.toThrow('cards: .env.prod has no TURSO_DATABASE_URL');
   });
 
   it('saves only the dog rules pages kept, and checks the file first', async () => {
@@ -447,9 +428,7 @@ describe('cards save', () => {
     const file = join(cwd, 'dogs.json');
     writeFileSync(file, JSON.stringify([dogs('https://parks.gov/dogs'), dogs(null)]));
     await main(['dogs', 'save', file]);
-    expect(fakes.answer).toHaveBeenCalledWith(
-      "cards: write 1 places' dog rules pages to prod-db.turso.io? [y/N] ",
-    );
+    expect(fakes.answer).toHaveBeenCalledWith("cards: write 1 places' dog rules pages to prod-db.turso.io? [y/N] ");
     expect(fakes.batch.mock.calls[0][0]).toHaveLength(1);
     writeFileSync(file, JSON.stringify([dogs('https://www.yelp.com/x')]));
     await main(['dogs', 'save', file]);

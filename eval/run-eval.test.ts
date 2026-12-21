@@ -7,14 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { badGateway, badInput } from '../api/_gqlError.js';
-import {
-  caseStatus,
-  ensureApiKey,
-  loadGoldenSet,
-  main,
-  parseArgs,
-  statusGlyph,
-} from './run-eval.js';
+import { caseStatus, ensureApiKey, loadGoldenSet, main, parseArgs, statusGlyph } from './run-eval.js';
 import { MODEL } from '../api/_resolvers/gemini.js';
 import type { CaseStatus, CheckResult, GoldenCase } from './types.js';
 
@@ -233,11 +226,7 @@ describe('main', () => {
     expect(fakes.judgeRealPlace).toHaveBeenCalledTimes(1);
     expect(fakes.discover).toHaveBeenCalledWith(undefined, { range: 'week' }, expect.anything());
     expect(fakes.judgeDiscoverEvents).toHaveBeenCalledWith({ events: [] }, 0.5);
-    expect(fakes.rankTripCandidates).toHaveBeenCalledWith(
-      'a day on the coast',
-      CASES.trip.input.catalog,
-      'key',
-    );
+    expect(fakes.rankTripCandidates).toHaveBeenCalledWith('a day on the coast', CASES.trip.input.catalog, 'key');
     expect(checksOf('gen-hike').find((c) => c.name === 'expect:allTrailsUrl')?.status).toBe('pass');
     expect(checksOf('gen-nonsense').at(-1)).toEqual({
       name: 'expected-failure',
@@ -253,11 +242,7 @@ describe('main', () => {
     // The scorecard, then the usage: three judges were called.
     expect(printed).toContain('SCORE: 100.0% (8/8 graded, threshold 90%) → PASS');
     expect(printed).toContain('· 3 judge calls');
-    expect(fakes.alltrailsLookup).toHaveBeenCalledWith(
-      undefined,
-      { input: CASES.trail.input },
-      expect.anything(),
-    );
+    expect(fakes.alltrailsLookup).toHaveBeenCalledWith(undefined, { input: CASES.trail.input }, expect.anything());
     expect(checksOf('disc-week').map((c) => c.name)).toEqual([
       'resolved',
       'structural:count',
@@ -297,9 +282,7 @@ describe('main', () => {
 
   it('passes a score exactly at the threshold', async () => {
     fakes.rankTripCandidates.mockResolvedValue([{ activityId: 'mall' }]);
-    expect(
-      await main(['--only', 'gen-muir,trip-coast', '--threshold', '0.5'], goldenSet(ALL)),
-    ).toBe(0);
+    expect(await main(['--only', 'gen-muir,trip-coast', '--threshold', '0.5'], goldenSet(ALL))).toBe(0);
     expect(results().summary.score).toBe(0.5);
   });
 
@@ -311,11 +294,7 @@ describe('main', () => {
 
   it('skips the judges with --no-judge, grading them neither way', async () => {
     expect(await main(['--no-judge'], goldenSet(ALL))).toBe(0);
-    for (const judge of [
-      fakes.judgeDescriptions,
-      fakes.judgeRealPlace,
-      fakes.judgeDiscoverEvents,
-    ]) {
+    for (const judge of [fakes.judgeDescriptions, fakes.judgeRealPlace, fakes.judgeDiscoverEvents]) {
       expect(judge).not.toHaveBeenCalled();
     }
     expect(checksOf('gen-muir').at(-1)).toEqual({
@@ -355,15 +334,9 @@ describe('main', () => {
     expect(await main(['--only', 'disc-week,trip-coast,gen-muir'], goldenSet(ALL))).toBe(1);
     expect(statuses()).toEqual({ 'gen-muir': 'fail', 'disc-week': 'error', 'trip-coast': 'error' });
     // Grading stops at the resolver: its check is the case's only one.
-    expect(checksOf('disc-week')).toEqual([
-      { name: 'resolved', status: 'error', detail: 'fetch failed' },
-    ]);
-    expect(checksOf('trip-coast')).toEqual([
-      { name: 'resolved', status: 'error', detail: 'gemini request failed' },
-    ]);
-    expect(checksOf('gen-muir')).toEqual([
-      { name: 'resolved', status: 'fail', detail: 'unparseable reply' },
-    ]);
+    expect(checksOf('disc-week')).toEqual([{ name: 'resolved', status: 'error', detail: 'fetch failed' }]);
+    expect(checksOf('trip-coast')).toEqual([{ name: 'resolved', status: 'error', detail: 'gemini request failed' }]);
+    expect(checksOf('gen-muir')).toEqual([{ name: 'resolved', status: 'fail', detail: 'unparseable reply' }]);
     expect(results().cases.find((c) => c.id === 'disc-week')?.output).toEqual({
       error: 'fetch failed',
     });
@@ -401,9 +374,9 @@ describe('main', () => {
       message: 'eval: unknown case id(s): gen-x',
       exitCode: 2,
     });
-    await expect(
-      main(['--only', 'gen-muir', '--feature', 'discover'], goldenSet(ALL)),
-    ).rejects.toThrow('eval: no cases selected');
+    await expect(main(['--only', 'gen-muir', '--feature', 'discover'], goldenSet(ALL))).rejects.toThrow(
+      'eval: no cases selected',
+    );
   });
 
   it('stops a case at its time limit, and the process with it', async () => {
@@ -429,10 +402,7 @@ describe('main', () => {
     // One of two graded is too few: inconclusive.
     expect(await run).toBe(1);
     expect(exit).toHaveBeenCalledWith(1);
-    expect(checksOf('gen-nonsense').map((c) => c.name)).toEqual([
-      'graceful:error',
-      'expected-failure',
-    ]);
+    expect(checksOf('gen-nonsense').map((c) => c.name)).toEqual(['graceful:error', 'expected-failure']);
   });
 
   it('returns without forcing the exit when no case timed out', async () => {
@@ -457,9 +427,11 @@ describe('parseArgs', () => {
       threshold: 0.75,
       concurrency: 2,
     });
-    expect(
-      parseArgs(['--feature', 'discover', '--threshold', '1', '--concurrency', '8'], {}),
-    ).toMatchObject({ feature: 'discover', threshold: 1, concurrency: 8 });
+    expect(parseArgs(['--feature', 'discover', '--threshold', '1', '--concurrency', '8'], {})).toMatchObject({
+      feature: 'discover',
+      threshold: 1,
+      concurrency: 8,
+    });
   });
 
   it('refuses arguments it has no use for, with exit 2', () => {
@@ -542,9 +514,7 @@ describe('loadGoldenSet', () => {
 
   it('refuses a set that is malformed, with the case it trips on', () => {
     writeFileSync(join(dir, 'golden-set.json'), '{');
-    expect((config(() => loadGoldenSet(dir)) as Error).message).toMatch(
-      /^eval: golden-set\.json is not valid JSON: /,
-    );
+    expect((config(() => loadGoldenSet(dir)) as Error).message).toMatch(/^eval: golden-set\.json is not valid JSON: /);
     expect(refused(ALL, {})).toBe('eval: golden-set.json missing _meta.status or cases[]');
     expect(refused('x')).toBe('eval: golden-set.json missing _meta.status or cases[]');
     for (const json of ['{"cases":[]}', 'null']) {
@@ -553,9 +523,7 @@ describe('loadGoldenSet', () => {
         'eval: golden-set.json missing _meta.status or cases[]',
       );
     }
-    expect(refused([{ id: 'x' }])).toMatch(
-      /^eval: golden case is missing id\/feature\/input\/expect\/notes: /,
-    );
+    expect(refused([{ id: 'x' }])).toMatch(/^eval: golden case is missing id\/feature\/input\/expect\/notes: /);
     expect(refused([CASES.happy, CASES.happy])).toBe('eval: duplicate golden case id: gen-muir');
     // Each required field on its own, and the case quoted to its first 120 characters.
     for (const field of ['id', 'feature', 'input', 'expect', 'notes']) {
@@ -571,10 +539,7 @@ describe('loadGoldenSet', () => {
     const cases: [unknown, string][] = [
       [withExpect(CASES.happy, { input: { title: '' } }), 'input.title must be a non-empty string'],
       [withExpect(CASES.happy, { input: { title: 3 } }), 'input.title must be a non-empty string'],
-      [
-        withExpect(CASES.vague, { expect: { graceful: null } }),
-        'graceful.allowedErrors must be an array',
-      ],
+      [withExpect(CASES.vague, { expect: { graceful: null } }), 'graceful.allowedErrors must be an array'],
       [
         withExpect(CASES.vague, { expect: { graceful: { allowedErrors: 'x', ifReturned: null } } }),
         'graceful.allowedErrors must be an array',
@@ -594,18 +559,9 @@ describe('loadGoldenSet', () => {
         withExpect(CASES.events, { expect: { structural: { minEvents: 1 } } }),
         'expect.judgeEvents.minPlausibleFraction missing',
       ],
-      [
-        withExpect(CASES.trip, { input: { prompt: '', catalog: [] } }),
-        'input.prompt must be a non-empty string',
-      ],
-      [
-        withExpect(CASES.trip, { input: { prompt: 5, catalog: [] } }),
-        'input.prompt must be a non-empty string',
-      ],
-      [
-        withExpect(CASES.trip, { input: { prompt: 'p', catalog: [] } }),
-        'input.catalog must be a non-empty array',
-      ],
+      [withExpect(CASES.trip, { input: { prompt: '', catalog: [] } }), 'input.prompt must be a non-empty string'],
+      [withExpect(CASES.trip, { input: { prompt: 5, catalog: [] } }), 'input.prompt must be a non-empty string'],
+      [withExpect(CASES.trip, { input: { prompt: 'p', catalog: [] } }), 'input.catalog must be a non-empty array'],
       [
         withExpect(CASES.trip, { expect: { includeAny: [], minPicks: 0, maxPicks: 1 } }),
         'expect.includeAny must be a non-empty array',
@@ -648,8 +604,12 @@ describe('caseStatus', () => {
 
 describe('statusGlyph', () => {
   it('marks each status', () => {
-    expect(
-      (['pass', 'known-failure', 'error', 'fail', 'unexpected-pass'] as const).map(statusGlyph),
-    ).toEqual(['✓', '~', '!', '✗', '✗']);
+    expect((['pass', 'known-failure', 'error', 'fail', 'unexpected-pass'] as const).map(statusGlyph)).toEqual([
+      '✓',
+      '~',
+      '!',
+      '✗',
+      '✗',
+    ]);
   });
 });

@@ -108,9 +108,7 @@ export default defineConfig([
       },
     },
     settings: {
-      'import-x/resolver-next': [
-        createTypeScriptImportResolver({ project: './tsconfig.app.json' }),
-      ],
+      'import-x/resolver-next': [createTypeScriptImportResolver({ project: './tsconfig.app.json' })],
       'better-tailwindcss': {
         entryPoint: 'src/index.css',
       },
@@ -157,9 +155,7 @@ export default defineConfig([
     settings: {
       // api/*.ts imports siblings with a `.js` extension (NodeNext-style),
       // which the TS resolver handles automatically.
-      'import-x/resolver-next': [
-        createTypeScriptImportResolver({ project: './tsconfig.api.json' }),
-      ],
+      'import-x/resolver-next': [createTypeScriptImportResolver({ project: './tsconfig.api.json' })],
     },
     rules: {
       'import-x/no-cycle': ['error', { ignoreExternal: true }],
@@ -201,9 +197,7 @@ export default defineConfig([
     settings: {
       // eval/*.ts imports siblings with a `.js` extension (NodeNext-style),
       // which the TS resolver handles automatically.
-      'import-x/resolver-next': [
-        createTypeScriptImportResolver({ project: './tsconfig.eval.json' }),
-      ],
+      'import-x/resolver-next': [createTypeScriptImportResolver({ project: './tsconfig.eval.json' })],
     },
     rules: {
       'import-x/no-cycle': ['error', { ignoreExternal: true }],
@@ -231,9 +225,7 @@ export default defineConfig([
       },
     },
     settings: {
-      'import-x/resolver-next': [
-        createTypeScriptImportResolver({ project: './tsconfig.scripts.json' }),
-      ],
+      'import-x/resolver-next': [createTypeScriptImportResolver({ project: './tsconfig.scripts.json' })],
     },
     rules: {
       'import-x/no-cycle': ['error', { ignoreExternal: true }],

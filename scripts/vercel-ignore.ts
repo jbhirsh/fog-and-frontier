@@ -101,24 +101,17 @@ export async function firstPushBase(
   fetchApi: typeof fetch = fetch,
   fetchRef: typeof fetchCommit = fetchCommit,
 ): Promise<string | null> {
-  const {
-    VERCEL_GIT_REPO_OWNER: owner,
-    VERCEL_GIT_REPO_SLUG: repo,
-    VERCEL_GIT_PULL_REQUEST_ID: pull,
-  } = env;
+  const { VERCEL_GIT_REPO_OWNER: owner, VERCEL_GIT_REPO_SLUG: repo, VERCEL_GIT_PULL_REQUEST_ID: pull } = env;
   if (!owner || !repo || !isName(owner) || !isName(repo)) return null;
   let ref = 'main';
   if (pull) {
     if (!/^\d+$/.test(pull)) return null;
     let body: unknown;
     try {
-      const response = await fetchApi(
-        `https://api.github.com/repos/${owner}/${repo}/pulls/${pull}`,
-        {
-          headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'vercel-ignore' },
-          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-        },
-      );
+      const response = await fetchApi(`https://api.github.com/repos/${owner}/${repo}/pulls/${pull}`, {
+        headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'vercel-ignore' },
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      });
       if (!response.ok) return null;
       body = await response.json();
     } catch {
@@ -145,16 +138,10 @@ export async function shouldBuild(env: Env, deps: Deps): Promise<boolean> {
 export const realDeps: Deps = { diff: changedFiles, base: firstPushBase };
 
 /** Vercel's exit code: 1 builds, 0 skips. */
-export async function main(
-  _argv: string[],
-  env: Env = process.env,
-  deps: Deps = realDeps,
-): Promise<number> {
+export async function main(_argv: string[], env: Env = process.env, deps: Deps = realDeps): Promise<number> {
   const build = await shouldBuild(env, deps);
   console.log(
-    build
-      ? 'vercel-ignore: building.'
-      : 'vercel-ignore: only tests, docs, CI or evals changed, skipping the build.',
+    build ? 'vercel-ignore: building.' : 'vercel-ignore: only tests, docs, CI or evals changed, skipping the build.',
   );
   return build ? 1 : 0;
 }

@@ -1,11 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import type { Activity } from '../data/types';
 import { CATEGORY_ICON } from '../lib/mapPins';
-import {
-  TRIP_SUGGESTION_RADIUS_MILES,
-  TRIP_SUGGESTIONS_PAGE,
-  type TripSuggestion,
-} from '../lib/tripSuggestions';
+import { TRIP_SUGGESTION_RADIUS_MILES, TRIP_SUGGESTIONS_PAGE, type TripSuggestion } from '../lib/tripSuggestions';
 import { CoverImage } from './CoverImage';
 import { Icon } from './Icon';
 
@@ -54,14 +50,13 @@ export function TripSuggestions({ suggestions, busy, onAdd, onOpen }: Props) {
       </p>
       {suggestions.length === 0 ? (
         <p className="font-body-md text-on-surface-variant">
-          Nothing else in the catalog is within {TRIP_SUGGESTION_RADIUS_MILES} miles of this
-          trip&apos;s candidates.
+          Nothing else in the catalog is within {TRIP_SUGGESTION_RADIUS_MILES} miles of this trip&apos;s candidates.
         </p>
       ) : (
         <>
           <p className="font-body-sm text-on-surface-variant">
-            Within {TRIP_SUGGESTION_RADIUS_MILES} miles of the candidates, starting with what the
-            trip doesn&apos;t have yet.
+            Within {TRIP_SUGGESTION_RADIUS_MILES} miles of the candidates, starting with what the trip doesn&apos;t have
+            yet.
           </p>
           <ul className="grid grid-cols-1 gap-sm">
             {visible.map(({ activity: a, miles, nearName }) => (
@@ -88,9 +83,7 @@ export function TripSuggestions({ suggestions, busy, onAdd, onOpen }: Props) {
                     </span>
                   </span>
                   <span className="min-w-0 flex-1 py-xs">
-                    <span className="line-clamp-2 block font-body-md font-bold text-on-surface">
-                      {a.name}
-                    </span>
+                    <span className="line-clamp-2 block font-body-md font-bold text-on-surface">{a.name}</span>
                     <span className="flex items-center gap-xs font-body-sm text-on-surface-variant">
                       <Icon name={CATEGORY_ICON[a.category]} className="text-icon-sm" />
                       <span className="truncate">{a.location.city}</span>

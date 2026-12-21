@@ -62,8 +62,7 @@ vi.mock('../lib/userPhotos', async () => {
 const deleteSpy = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 
 vi.mock('../lib/userActivities', async () => {
-  const actual =
-    await vi.importActual<typeof import('../lib/userActivities')>('../lib/userActivities');
+  const actual = await vi.importActual<typeof import('../lib/userActivities')>('../lib/userActivities');
   return { ...actual, deleteUserActivity: deleteSpy };
 });
 
@@ -79,11 +78,7 @@ const addActivityProps = vi.hoisted(() => ({
 }));
 
 vi.mock('./AddActivity', () => ({
-  AddActivity: (props: {
-    onClose: () => void;
-    editActivity?: Activity;
-    onSaved?: (a: Activity) => void;
-  }) => {
+  AddActivity: (props: { onClose: () => void; editActivity?: Activity; onSaved?: (a: Activity) => void }) => {
     addActivityProps.current = props;
     return (
       <div
@@ -131,12 +126,7 @@ describe('ActivityDetail', () => {
   it('credits contributors in the stats only when the activity carries them (#9)', () => {
     const { rerender } = render(<ActivityDetail activity={muirWoods} onClose={() => {}} />);
     expect(screen.queryByText(/Contributed by/)).not.toBeInTheDocument();
-    rerender(
-      <ActivityDetail
-        activity={{ ...muirWoods, contributors: ['tarun@example.com'] }}
-        onClose={() => {}}
-      />,
-    );
+    rerender(<ActivityDetail activity={{ ...muirWoods, contributors: ['tarun@example.com'] }} onClose={() => {}} />);
     expect(screen.getByText('Contributed by Tarun')).toBeInTheDocument();
   });
 
@@ -178,20 +168,13 @@ describe('ActivityDetail', () => {
     ownerState.isOwner = false;
     const reel = 'https://www.instagram.com/reel/Ddl9QKSv0D7/';
     const { rerender } = render(<ActivityDetail activity={muirWoods} onClose={() => {}} />);
-    expect(
-      screen.queryByRole('link', { name: /Seen on Instagram|Where we found it/ }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Seen on Instagram|Where we found it/ })).not.toBeInTheDocument();
     rerender(<ActivityDetail activity={{ ...muirWoods, sourceUrl: reel }} onClose={() => {}} />);
     const link = screen.getByRole('link', { name: /Seen on Instagram/ });
     expect(link).toHaveAttribute('href', reel);
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    rerender(
-      <ActivityDetail
-        activity={{ ...muirWoods, sourceUrl: 'https://example.com/hikes' }}
-        onClose={() => {}}
-      />,
-    );
+    rerender(<ActivityDetail activity={{ ...muirWoods, sourceUrl: 'https://example.com/hikes' }} onClose={() => {}} />);
     expect(screen.getByRole('link', { name: /Where we found it/ })).toHaveAttribute(
       'href',
       'https://example.com/hikes',
@@ -284,12 +267,7 @@ describe('ActivityDetail', () => {
 
   describe('nearby, grouped by category (issue #65)', () => {
     // Offsets due north of muirWoods; 0.01° of latitude is ~0.69 mi.
-    const near = (
-      id: string,
-      name: string,
-      category: Activity['category'],
-      hundredths: number,
-    ): Activity => ({
+    const near = (id: string, name: string, category: Activity['category'], hundredths: number): Activity => ({
       ...muirWoods,
       id,
       name,
@@ -343,11 +321,7 @@ describe('ActivityDetail', () => {
         .getAllByRole('button')
         .map((b) => b.textContent ?? '');
       expect(names).toHaveLength(3);
-      expect(names.map((name, i) => name.startsWith(`Ridge Hike ${i + 1}`))).toEqual([
-        true,
-        true,
-        true,
-      ]);
+      expect(names.map((name, i) => name.startsWith(`Ridge Hike ${i + 1}`))).toEqual([true, true, true]);
       expect(
         within(screen.getByRole('region', { name: 'Nearby scenic spots' })).getByRole('button', {
           name: /Overlook Vista/,
@@ -397,10 +371,9 @@ describe('ActivityDetail', () => {
       const user = userEvent.setup();
       stubScrollTo();
       const onSelectNearby = vi.fn();
-      render(
-        <ActivityDetail activity={muirWoods} onClose={() => {}} onSelectNearby={onSelectNearby} />,
-        { activities: [muirWoods, lunch] },
-      );
+      render(<ActivityDetail activity={muirWoods} onClose={() => {}} onSelectNearby={onSelectNearby} />, {
+        activities: [muirWoods, lunch],
+      });
       await user.click(screen.getByRole('button', { name: /Trailside Tacos/ }));
       expect(onSelectNearby).toHaveBeenCalledWith(lunch);
       // The route decides what opens next (#86); until it does, the detail
@@ -412,9 +385,7 @@ describe('ActivityDetail', () => {
       render(<ActivityDetail activity={muirWoods} onClose={() => {}} />, {
         activities: [muirWoods, faraway],
       });
-      expect(
-        screen.queryByRole('heading', { name: /Nearby — do at the same time/ }),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: /Nearby — do at the same time/ })).not.toBeInTheDocument();
       expect(screen.queryByRole('region')).not.toBeInTheDocument();
     });
   });
@@ -506,14 +477,8 @@ describe('ActivityDetail', () => {
     it('shows each photo from its link, with a Remove button', async () => {
       photoState.photos = two;
       render(<ActivityDetail activity={completedHike} onClose={() => {}} />);
-      expect(screen.getByAltText('Test Completed Hike 1')).toHaveAttribute(
-        'src',
-        'https://blob.test/p1',
-      );
-      expect(screen.getByAltText('Test Completed Hike 2')).toHaveAttribute(
-        'src',
-        'https://blob.test/p2',
-      );
+      expect(screen.getByAltText('Test Completed Hike 1')).toHaveAttribute('src', 'https://blob.test/p1');
+      expect(screen.getByAltText('Test Completed Hike 2')).toHaveAttribute('src', 'https://blob.test/p2');
       const remove = screen.getAllByRole('button', { name: 'Remove photo' });
       expect(remove).toHaveLength(2);
       await userEvent.click(remove[1]);
@@ -665,10 +630,7 @@ describe('ActivityDetail', () => {
       stubUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0');
       render(<ActivityDetail activity={muirWoods} onClose={() => {}} />);
       const link = screen.getByRole('link', { name: 'Directions' });
-      expect(link).toHaveAttribute(
-        'href',
-        'https://www.google.com/maps/dir/?api=1&destination=37.8917%2C-122.5719',
-      );
+      expect(link).toHaveAttribute('href', 'https://www.google.com/maps/dir/?api=1&destination=37.8917%2C-122.5719');
       expect(link).toHaveAttribute('target', '_blank');
       expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     });
@@ -736,25 +698,22 @@ describe('ActivityDetail', () => {
     it.each([
       ['user-added', muirWoods],
       ['built-in seed', builtInActivity()],
-    ])(
-      'confirms, calls deleteUserActivity, and closes when an owner confirms (%s)',
-      async (_label, activity) => {
-        const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
-        const onClose = vi.fn();
-        render(<ActivityDetail activity={activity} onClose={onClose} />);
+    ])('confirms, calls deleteUserActivity, and closes when an owner confirms (%s)', async (_label, activity) => {
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+      const onClose = vi.fn();
+      render(<ActivityDetail activity={activity} onClose={onClose} />);
 
-        await userEvent.click(screen.getByRole('button', { name: /delete activity/i }));
+      await userEvent.click(screen.getByRole('button', { name: /delete activity/i }));
 
-        expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining(activity.name));
-        expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining('for everyone'));
-        await waitFor(() => {
-          expect(deleteSpy).toHaveBeenCalledWith(activity.id);
-        });
-        expect(onClose).toHaveBeenCalledTimes(1);
+      expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining(activity.name));
+      expect(confirmSpy).toHaveBeenCalledWith(expect.stringContaining('for everyone'));
+      await waitFor(() => {
+        expect(deleteSpy).toHaveBeenCalledWith(activity.id);
+      });
+      expect(onClose).toHaveBeenCalledTimes(1);
 
-        confirmSpy.mockRestore();
-      },
-    );
+      confirmSpy.mockRestore();
+    });
 
     it('closes before the delete goes out, so a permalink never shows not found', async () => {
       const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
@@ -762,9 +721,7 @@ describe('ActivityDetail', () => {
       render(<ActivityDetail activity={muirWoods} onClose={onClose} />);
       await userEvent.click(screen.getByRole('button', { name: /delete activity/i }));
       await waitFor(() => expect(deleteSpy).toHaveBeenCalled());
-      expect(onClose.mock.invocationCallOrder[0]).toBeLessThan(
-        deleteSpy.mock.invocationCallOrder.at(-1)!,
-      );
+      expect(onClose.mock.invocationCallOrder[0]).toBeLessThan(deleteSpy.mock.invocationCallOrder.at(-1)!);
       confirmSpy.mockRestore();
     });
 
@@ -913,9 +870,7 @@ describe('ActivityDetail — focus around the edit form (#258)', () => {
     onTestFinished(() => focus.mockRestore());
     await userEvent.click(screen.getByRole('button', { name: 'stub-cancel' }));
     expect(edit).toHaveFocus();
-    const calls = focus.mock.contexts.flatMap((el, i) =>
-      el === edit ? [focus.mock.calls[i]] : [],
-    );
+    const calls = focus.mock.contexts.flatMap((el, i) => (el === edit ? [focus.mock.calls[i]] : []));
     expect(calls).toEqual([[{ preventScroll: true }]]);
   });
 

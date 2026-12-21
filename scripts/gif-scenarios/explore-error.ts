@@ -23,8 +23,7 @@ const scenario: Scenario = {
           data: null,
           errors: [
             {
-              message:
-                'Gemini took too long to answer. It can be slow to search the web; try again in a minute.',
+              message: 'Gemini took too long to answer. It can be slow to search the web; try again in a minute.',
             },
           ],
         },

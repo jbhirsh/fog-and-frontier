@@ -127,9 +127,7 @@ describe('Curated Adventures — the review queue (#73)', () => {
   it('shows owners what is waiting for review', async () => {
     (window as ForceOwner).__TEST_FORCE_OWNER__ = true;
     renderAs(SIGNED_IN);
-    expect(await screen.findByRole('region', { name: /Waiting for review/ })).toHaveTextContent(
-      'Fort Funston',
-    );
+    expect(await screen.findByRole('region', { name: /Waiting for review/ })).toHaveTextContent('Fort Funston');
   });
 
   it('shows no one else a queue, or asks for one', async () => {

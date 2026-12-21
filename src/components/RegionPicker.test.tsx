@@ -10,13 +10,7 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn();
 });
 
-function Picker({
-  start = '',
-  onChange = () => {},
-}: {
-  start?: Region | '';
-  onChange?: (r: Region) => void;
-}) {
+function Picker({ start = '', onChange = () => {} }: { start?: Region | ''; onChange?: (r: Region) => void }) {
   const [value, setValue] = useState<Region | ''>(start);
   return (
     <RegionPicker

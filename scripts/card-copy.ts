@@ -126,10 +126,7 @@ export const REPLY_SCHEMA = {
 };
 
 /** What one call asks about: each place, and for a retry what didn't fit last time. */
-export function prompt(
-  places: readonly Place[],
-  tooLong: ReadonlyMap<string, string> = new Map(),
-): string {
+export function prompt(places: readonly Place[], tooLong: ReadonlyMap<string, string> = new Map()): string {
   return JSON.stringify(
     places.map((p) => ({
       id: p.id,
@@ -138,9 +135,7 @@ export function prompt(
       description: p.shortDescription,
       category: p.category,
       city: p.city,
-      ...(tooLong.has(p.id)
-        ? { lastTry: tooLong.get(p.id), lastTryLength: copyLength(tooLong.get(p.id) ?? '') }
-        : {}),
+      ...(tooLong.has(p.id) ? { lastTry: tooLong.get(p.id), lastTryLength: copyLength(tooLong.get(p.id) ?? '') } : {}),
     })),
   );
 }
@@ -149,11 +144,9 @@ export function prompt(
 export function parsePlaces(reply: unknown): Map<string, Record<string, unknown>> {
   const out = new Map<string, Record<string, unknown>>();
   // A grounded answer can come in several parts; the JSON is all of them.
-  const parts = (reply as { candidates?: { content?: { parts?: { text?: unknown }[] } }[] } | null)
-    ?.candidates?.[0]?.content?.parts;
-  const text = Array.isArray(parts)
-    ? parts.map((p) => (typeof p?.text === 'string' ? p.text : '')).join('')
-    : '';
+  const parts = (reply as { candidates?: { content?: { parts?: { text?: unknown }[] } }[] } | null)?.candidates?.[0]
+    ?.content?.parts;
+  const text = Array.isArray(parts) ? parts.map((p) => (typeof p?.text === 'string' ? p.text : '')).join('') : '';
   let parsed: unknown = null;
   try {
     parsed = JSON.parse(text);
@@ -173,8 +166,7 @@ export function parsePlaces(reply: unknown): Map<string, Record<string, unknown>
 /** A Gemini answer's copy, by place id; anything unreadable is left out. */
 export function parseReply(reply: unknown): Map<string, { cardLine: unknown; cardName: unknown }> {
   const out = new Map<string, { cardLine: unknown; cardName: unknown }>();
-  for (const [id, { cardLine, cardName }] of parsePlaces(reply))
-    out.set(id, { cardLine, cardName });
+  for (const [id, { cardLine, cardName }] of parsePlaces(reply)) out.set(id, { cardLine, cardName });
   return out;
 }
 
@@ -188,10 +180,7 @@ function fitting(value: unknown, max: number): string | null {
  * A place's drafted copy, held to the caps: a line that doesn't fit is null,
  * and a card name is kept only for a name too long for a card.
  */
-export function fit(
-  place: Place,
-  drafted: { cardLine: unknown; cardName: unknown } | undefined,
-): Entry {
+export function fit(place: Place, drafted: { cardLine: unknown; cardName: unknown } | undefined): Entry {
   return {
     id: place.id,
     name: place.name,
@@ -206,10 +195,7 @@ export function fit(
  * What's wrong with a reviewed file: not a list, or a place with no id or
  * listed twice, then whatever `check` finds in each place, by its name.
  */
-function reviewEach(
-  entries: unknown,
-  check: (label: string, entry: Record<string, unknown>) => string[],
-): string[] {
+function reviewEach(entries: unknown, check: (label: string, entry: Record<string, unknown>) => string[]): string[] {
   if (!Array.isArray(entries)) return ['the file must hold a list of places'];
   const problems: string[] = [];
   const seen = new Set<string>();
@@ -240,9 +226,7 @@ export function checkReview(entries: unknown): string[] {
     if (cardName !== null && cardName !== undefined) {
       if (typeof cardName !== 'string') problems.push(`${label}: card name isn't text`);
       else if (copyLength(cardName.trim()) > CARD_NAME_MAX) {
-        problems.push(
-          `${label}: card name is ${copyLength(cardName.trim())} characters, over ${CARD_NAME_MAX}`,
-        );
+        problems.push(`${label}: card name is ${copyLength(cardName.trim())} characters, over ${CARD_NAME_MAX}`);
       }
     }
     return problems;
@@ -343,9 +327,7 @@ export const DOG_REPLY_SCHEMA = {
 
 /** What one call asks about: each place, its town and park. */
 export function dogPrompt(places: readonly DogPlace[]): string {
-  return JSON.stringify(
-    places.map((p) => ({ id: p.id, name: p.name, city: p.city, partOf: p.park ?? undefined })),
-  );
+  return JSON.stringify(places.map((p) => ({ id: p.id, name: p.name, city: p.city, partOf: p.park ?? undefined })));
 }
 
 /** A place's drafted page, kept only if it can be (see {@link dogRulesPage}). */
@@ -414,9 +396,7 @@ async function readCatalog<T>(fields: string): Promise<T[]> {
     errors?: { message: string }[];
   };
   if (!json.data?.activities) {
-    throw new Error(
-      `cards: the catalog couldn't be read (${json.errors?.[0]?.message ?? r.status}); is it deployed?`,
-    );
+    throw new Error(`cards: the catalog couldn't be read (${json.errors?.[0]?.message ?? r.status}); is it deployed?`);
   }
   return json.data.activities;
 }
@@ -449,10 +429,7 @@ async function readDogPlaces(): Promise<DogPlace[]> {
     }));
 }
 
-async function askGemini(
-  apiKey: string,
-  ask: { system: string; prompt: string; schema: unknown; search: boolean },
-) {
+async function askGemini(apiKey: string, ask: { system: string; prompt: string; schema: unknown; search: boolean }) {
   const r = await fetch(`${ENDPOINT}?key=${apiKey}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -467,8 +444,7 @@ async function askGemini(
       },
     }),
   });
-  if (!r.ok)
-    throw new Error(`cards: Gemini answered ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  if (!r.ok) throw new Error(`cards: Gemini answered ${r.status}: ${(await r.text()).slice(0, 300)}`);
   return (await r.json()) as unknown;
 }
 
@@ -486,9 +462,7 @@ async function ask(apiKey: string, places: readonly Place[], tooLong?: Map<strin
 async function draft(file: string, all: boolean): Promise<void> {
   const apiKey = geminiKey();
   const todo = placesToDraft(await readPlaces(), all);
-  console.log(
-    `cards: drafting ${todo.length} places in ${Math.ceil(todo.length / BATCH_SIZE)} calls`,
-  );
+  console.log(`cards: drafting ${todo.length} places in ${Math.ceil(todo.length / BATCH_SIZE)} calls`);
   const entries = new Map<string, Entry>();
   // A line that came back too long, to show Gemini when it's asked again.
   const tooLong = new Map<string, string>();
@@ -538,9 +512,7 @@ async function draft(file: string, all: boolean): Promise<void> {
 async function dogsDraft(file: string, all: boolean): Promise<void> {
   const apiKey = geminiKey();
   const todo = dogPlacesToDraft(await readDogPlaces(), all);
-  console.log(
-    `cards: finding dog rules for ${todo.length} places in ${Math.ceil(todo.length / DOG_BATCH_SIZE)} calls`,
-  );
+  console.log(`cards: finding dog rules for ${todo.length} places in ${Math.ceil(todo.length / DOG_BATCH_SIZE)} calls`);
   const entries: DogEntry[] = [];
   for (const batch of batches(todo, DOG_BATCH_SIZE)) {
     const drafted = parsePlaces(
@@ -557,9 +529,7 @@ async function dogsDraft(file: string, all: boolean): Promise<void> {
   writeFileSync(file, `${JSON.stringify(entries, null, 2)}\n`);
   const found = entries.filter((e) => e.dogRulesUrl).length;
   console.log(`cards: wrote ${entries.length} places to ${file}, ${found} with a page`);
-  console.log(
-    `cards: open each page, fix or null any that's wrong, then: npm run cards -- dogs save ${file}`,
-  );
+  console.log(`cards: open each page, fix or null any that's wrong, then: npm run cards -- dogs save ${file}`);
 }
 
 /**
@@ -575,17 +545,13 @@ async function writeToProduction(
   // which a plain `vercel env pull` fills with development's.
   const env = resolve(process.cwd(), '.env.prod');
   if (!existsSync(env)) {
-    throw new Error(
-      'cards: no .env.prod; run `vercel env pull .env.prod --environment=production`',
-    );
+    throw new Error('cards: no .env.prod; run `vercel env pull .env.prod --environment=production`');
   }
   process.loadEnvFile(env);
   const url = process.env.TURSO_DATABASE_URL;
   if (!url) throw new Error('cards: .env.prod has no TURSO_DATABASE_URL');
   const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const answer = await rl.question(
-    `cards: write ${rows.length} places' ${what} to ${new URL(url).host}? [y/N] `,
-  );
+  const answer = await rl.question(`cards: write ${rows.length} places' ${what} to ${new URL(url).host}? [y/N] `);
   rl.close();
   if (answer.trim().toLowerCase() !== 'y') {
     console.log('cards: nothing saved');

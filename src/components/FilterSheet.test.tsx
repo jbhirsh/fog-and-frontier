@@ -43,26 +43,11 @@ describe('FilterSheet', () => {
     renderSheet({
       values: { ...NO_FILTERS, category: 'water', maxDistance: 100, duration: 'day' },
     });
-    expect(group('What').getByRole('button', { name: 'Water' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(group('What').getByRole('button', { name: 'Hikes' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
-    expect(group('How far').getByRole('button', { name: '100 mi' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(group('How far').getByRole('button', { name: 'Any' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
-    expect(group('How long').getByRole('button', { name: 'A day or more' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(group('What').getByRole('button', { name: 'Water' })).toHaveAttribute('aria-pressed', 'true');
+    expect(group('What').getByRole('button', { name: 'Hikes' })).toHaveAttribute('aria-pressed', 'false');
+    expect(group('How far').getByRole('button', { name: '100 mi' })).toHaveAttribute('aria-pressed', 'true');
+    expect(group('How far').getByRole('button', { name: 'Any' })).toHaveAttribute('aria-pressed', 'false');
+    expect(group('How long').getByRole('button', { name: 'A day or more' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: /^Park type/ })).toHaveTextContent('Park typeAny');
   });
 
@@ -138,10 +123,7 @@ describe('FilterSheet', () => {
     const more = group('What').getByRole('button', { name: 'More' });
     expect(more).toHaveAttribute('aria-expanded', 'true');
     expect(more).toHaveClass('bg-primary');
-    expect(screen.getByRole('button', { name: 'Climbing' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(screen.getByRole('button', { name: 'Climbing' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('picks a park type from its own list, then goes back to the filters', async () => {
@@ -152,10 +134,7 @@ describe('FilterSheet', () => {
     expect(screen.getByRole('dialog', { name: 'Park type' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Back to filters' })).toHaveFocus();
     const types = within(screen.getByRole('group', { name: 'Park type' }));
-    expect(types.getByRole('button', { name: 'State park' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(types.getByRole('button', { name: 'State park' })).toHaveAttribute('aria-pressed', 'true');
     expect(types.getAllByRole('button')).toHaveLength(8);
     await userEvent.click(types.getByRole('button', { name: 'Regional park' }));
     expect(onChange).toHaveBeenLastCalledWith({ parkType: 'regional' });
@@ -468,10 +447,7 @@ describe('FilterSheet’s rarer choices', () => {
   it('presses only the rest’s tile in force', () => {
     renderSheet({ values: { ...NO_FILTERS, category: 'other' } });
     expect(screen.getByRole('button', { name: 'Other' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Climbing' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
+    expect(screen.getByRole('button', { name: 'Climbing' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('names any cost Any, free Free, and the rest by their signs', () => {
@@ -498,9 +474,7 @@ describe('FilterSheet’s rarer choices', () => {
     expect(any.querySelector('[data-icon="check"]')).toBeNull();
     const state = types.getByRole('button', { name: 'State park' });
     expect(state.querySelector('[data-icon="check"]')).not.toBeNull();
-    expect(types.getAllByRole('button').filter((b) => b.querySelector('[data-icon]'))).toEqual([
-      state,
-    ]);
+    expect(types.getAllByRole('button').filter((b) => b.querySelector('[data-icon]'))).toEqual([state]);
   });
 
   it('keeps focus on itself as it opens, with Added by to offer', () => {

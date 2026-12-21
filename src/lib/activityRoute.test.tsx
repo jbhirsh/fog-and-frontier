@@ -2,13 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { useEffect, useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {
-  MemoryRouter,
-  useLocation,
-  useNavigate,
-  type InitialEntry,
-  type Location,
-} from 'react-router-dom';
+import { MemoryRouter, useLocation, useNavigate, type InitialEntry, type Location } from 'react-router-dom';
 import {
   ACTIVITY_PATH,
   CATALOG_LOCATION,
@@ -117,9 +111,7 @@ describe('listPosition (#64)', () => {
 
 describe('backgroundFor', () => {
   it('is the page an activity was opened over', () => {
-    expect(backgroundFor(loc('/activity/muir', { backgroundLocation: TRIPS, depth: 1 }))).toBe(
-      TRIPS,
-    );
+    expect(backgroundFor(loc('/activity/muir', { backgroundLocation: TRIPS, depth: 1 }))).toBe(TRIPS);
   });
 
   it('is the catalog for an activity opened from a link', () => {

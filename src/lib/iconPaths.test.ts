@@ -24,14 +24,11 @@ const files = sources(join(root, 'src')).map((file) => readFileSync(file, 'utf8'
 // Every name in quotes in these files: a name="…", a ternary's 'close', a
 // prop's type.
 const spelledIn = (texts: string[]) =>
-  new Set(
-    texts.flatMap((text) => [...text.matchAll(/['"`]([a-z][a-z0-9_]*)['"`]/g)].map((m) => m[1])),
-  );
+  new Set(texts.flatMap((text) => [...text.matchAll(/['"`]([a-z][a-z0-9_]*)['"`]/g)].map((m) => m[1])));
 const categories: string[] = Object.values(CATEGORY_ICON);
 
 /** Each name of `list` that isn't among the names drawn. */
-const unused = (list: object, drawn: Set<string>) =>
-  Object.keys(list).filter((name) => !drawn.has(name));
+const unused = (list: object, drawn: Set<string>) => Object.keys(list).filter((name) => !drawn.has(name));
 
 // On a failure, delete those entries from src/lib/iconPaths.ts and run
 // npm run icons:gen.
@@ -47,9 +44,7 @@ describe('the generated icons', () => {
   });
 
   it('cut pins only for the categories and the pins’ own glyphs', () => {
-    const glyphs = files.flatMap((text) =>
-      [...text.matchAll(/\bicon: '([a-z0-9_]+)'/g)].map((m) => m[1]),
-    );
+    const glyphs = files.flatMap((text) => [...text.matchAll(/\bicon: '([a-z0-9_]+)'/g)].map((m) => m[1]));
     expect(unused(PIN_ICONS, new Set([...categories, ...glyphs]))).toEqual([]);
   });
 

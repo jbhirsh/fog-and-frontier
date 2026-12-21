@@ -6,16 +6,15 @@ import { ApolloServer } from '@apollo/server';
 // `activity_photos` table, so the cap and the retry path are actually run) and
 // the Blob SDK (no network).
 
-const { execute, batch, issueSignedToken, presignUrl, del, clientToken, logServerError } =
-  vi.hoisted(() => ({
-    execute: vi.fn(),
-    batch: vi.fn(),
-    issueSignedToken: vi.fn(),
-    presignUrl: vi.fn(),
-    del: vi.fn(),
-    clientToken: vi.fn(),
-    logServerError: vi.fn(),
-  }));
+const { execute, batch, issueSignedToken, presignUrl, del, clientToken, logServerError } = vi.hoisted(() => ({
+  execute: vi.fn(),
+  batch: vi.fn(),
+  issueSignedToken: vi.fn(),
+  presignUrl: vi.fn(),
+  del: vi.fn(),
+  clientToken: vi.fn(),
+  logServerError: vi.fn(),
+}));
 vi.mock('../_db.js', () => ({ db: () => ({ execute, batch }) }));
 vi.mock('../_log.js', () => ({ logServerError }));
 vi.mock('@vercel/blob', async () => {
@@ -173,9 +172,7 @@ beforeEach(() => {
       }),
     ),
   );
-  issueSignedToken.mockImplementation((o: { validUntil: number }) =>
-    Promise.resolve(token(o.validUntil)),
-  );
+  issueSignedToken.mockImplementation((o: { validUntil: number }) => Promise.resolve(token(o.validUntil)));
   presignUrl.mockImplementation((t: { delegationToken: string }, o: { pathname: string }) =>
     Promise.resolve({ presignedUrl: `https://blob.test/${o.pathname}?t=${t.delegationToken}` }),
   );
@@ -339,9 +336,7 @@ describe('activityPhotos', () => {
     expect(issueSignedToken).toHaveBeenLastCalledWith(
       expect.objectContaining({ validUntil: later + VIEW_TOKEN_TTL_MS }),
     );
-    expect((r.data?.activityPhotos as { url: string }[])[0].url).toContain(
-      `t=d${later + VIEW_TOKEN_TTL_MS}`,
-    );
+    expect((r.data?.activityPhotos as { url: string }[])[0].url).toContain(`t=d${later + VIEW_TOKEN_TTL_MS}`);
   });
 
   it('keeps the limits it was designed around', () => {
@@ -539,8 +534,6 @@ describe('deleting an activity', () => {
 
 describe('pathnamesFrom', () => {
   it('keeps the string pathnames of returned rows', () => {
-    expect(
-      photos.pathnamesFrom([{ pathname: 'a' }, { pathname: 3 }, {}, { pathname: 'b' }]),
-    ).toEqual(['a', 'b']);
+    expect(photos.pathnamesFrom([{ pathname: 'a' }, { pathname: 3 }, {}, { pathname: 'b' }])).toEqual(['a', 'b']);
   });
 });

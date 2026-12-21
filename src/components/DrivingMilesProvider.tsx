@@ -18,9 +18,6 @@ export function DrivingMilesProvider({ children }: { children: ReactNode }) {
     variables: { lat: coarse(origin.coords.lat), lng: coarse(origin.coords.lng) },
     fetchPolicy: 'no-cache',
   });
-  const driving = useMemo(
-    () => (data ? toDrivingMiles(data.drivingMiles) : NO_DRIVING_MILES),
-    [data],
-  );
+  const driving = useMemo(() => (data ? toDrivingMiles(data.drivingMiles) : NO_DRIVING_MILES), [data]);
   return <DrivingMilesCtx.Provider value={driving}>{children}</DrivingMilesCtx.Provider>;
 }

@@ -63,9 +63,7 @@ describe('a park’s hikes and stops on the detail page (#269)', () => {
   it('links a hike up to its park, and across to the park’s others', () => {
     render(<ActivityDetail activity={LIGHTHOUSE} onClose={() => {}} />, { activities: ALL });
     expect(screen.getByRole('button', { name: 'Test Seashore' })).toBeInTheDocument();
-    const others = screen
-      .getByRole('heading', { name: 'Also in Test Seashore' })
-      .closest('section')!;
+    const others = screen.getByRole('heading', { name: 'Also in Test Seashore' }).closest('section')!;
     expect(within(others).getAllByRole('button')).toHaveLength(1);
     expect(within(others).getByRole('button', { name: /Test Chimney Rock/ })).toBeInTheDocument();
     // Neither the park nor its other hike is offered again as nearby.
@@ -76,10 +74,9 @@ describe('a park’s hikes and stops on the detail page (#269)', () => {
 
   it('opens the park from the link', async () => {
     const onSelectNearby = vi.fn();
-    render(
-      <ActivityDetail activity={LIGHTHOUSE} onClose={() => {}} onSelectNearby={onSelectNearby} />,
-      { activities: ALL },
-    );
+    render(<ActivityDetail activity={LIGHTHOUSE} onClose={() => {}} onSelectNearby={onSelectNearby} />, {
+      activities: ALL,
+    });
     await userEvent.click(screen.getByRole('button', { name: 'Test Seashore' }));
     expect(onSelectNearby).toHaveBeenCalledWith(PARK);
     await userEvent.click(screen.getByRole('button', { name: /Test Chimney Rock/ }));
@@ -91,9 +88,7 @@ describe('a park’s hikes and stops on the detail page (#269)', () => {
       activities: [TACOS, muirWoods],
     });
     expect(screen.queryByRole('button', { name: 'Test Seashore' })).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { name: /Hikes & stops here|Also in/ }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Hikes & stops here|Also in/ })).not.toBeInTheDocument();
   });
 
   it('has no siblings to list for a park’s only hike', () => {

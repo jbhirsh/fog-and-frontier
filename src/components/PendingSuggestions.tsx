@@ -4,12 +4,7 @@ import { usePersonLabel } from '../lib/people';
 import { gqlErrorInfo } from '../lib/gqlError';
 import { sentenceCase } from '../lib/activityLabels';
 import { glyphBleed } from '../lib/iconMetrics';
-import {
-  acceptSuggestion,
-  refreshSuggestions,
-  rejectSuggestion,
-  type PendingSuggestion,
-} from '../lib/suggestions';
+import { acceptSuggestion, refreshSuggestions, rejectSuggestion, type PendingSuggestion } from '../lib/suggestions';
 import { Icon } from './Icon';
 
 interface Props {
@@ -85,8 +80,7 @@ export function PendingSuggestions({ suggestions, onOpenActivity, reveal, onReve
     } catch (e) {
       const { code, appCode, message } = gqlErrorInfo(e);
       if (code === 'NOT_FOUND') await decidedElsewhere(s);
-      else if (appCode === 'duplicate')
-        setDuplicateOf((d) => ({ ...d, [s.id]: `This ${message}.` }));
+      else if (appCode === 'duplicate') setDuplicateOf((d) => ({ ...d, [s.id]: `This ${message}.` }));
       else setErrors((d) => ({ ...d, [s.id]: e instanceof Error ? message : 'Failed to accept' }));
     } finally {
       setBusy(null);
@@ -150,10 +144,7 @@ export function PendingSuggestions({ suggestions, onOpenActivity, reveal, onReve
       </h2>
       {/* Always in the tree (visually hidden while empty), so what's said
           into it is announced. */}
-      <div
-        role="status"
-        className="font-body-sm text-emphasis text-on-surface-variant empty:sr-only"
-      >
+      <div role="status" className="font-body-sm text-emphasis text-on-surface-variant empty:sr-only">
         {outcome && (
           <>
             {outcome.text}{' '}
@@ -194,10 +185,7 @@ export function PendingSuggestions({ suggestions, onOpenActivity, reveal, onReve
                   <time dateTime={s.suggestedAt}>{formatReviewDate(s.suggestedAt)}</time>
                 </p>
                 {duplicateOf[s.id] && (
-                  <div
-                    role="alert"
-                    className="rounded-lg border border-error bg-error-container/40 px-sm"
-                  >
+                  <div role="alert" className="rounded-lg border border-error bg-error-container/40 px-sm">
                     {duplicateOf[s.id]}{' '}
                     <button
                       type="button"

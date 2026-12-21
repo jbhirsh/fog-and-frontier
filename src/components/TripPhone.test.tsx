@@ -161,21 +161,11 @@ describe('a trip’s page on a phone (#294)', () => {
       trip: { ...TRIP, members: ['a', 'b', 'c'].map((x) => member(`${x}@example.com`, x)) },
     });
     const initials = [
-      ...screen
-        .getByRole('button', { name: 'Members: a, b, c' })
-        .querySelectorAll('span[aria-hidden]'),
+      ...screen.getByRole('button', { name: 'Members: a, b, c' }).querySelectorAll('span[aria-hidden]'),
     ];
     expect(initials.map((span) => span.classList.contains('-ml-2'))).toEqual([false, true, true]);
-    expect(initials.map((span) => span.classList.contains('bg-primary-fixed'))).toEqual([
-      true,
-      false,
-      true,
-    ]);
-    expect(initials.map((span) => span.classList.contains('bg-secondary-fixed'))).toEqual([
-      false,
-      true,
-      false,
-    ]);
+    expect(initials.map((span) => span.classList.contains('bg-primary-fixed'))).toEqual([true, false, true]);
+    expect(initials.map((span) => span.classList.contains('bg-secondary-fixed'))).toEqual([false, true, false]);
   });
 
   it('switches between the plan, the ideas with their count, and the map', async () => {
@@ -241,10 +231,7 @@ describe('a trip’s page on a phone (#294)', () => {
     const days = within(screen.getByRole('group', { name: 'Day' }));
     const sat = days.getByRole('button', { name: 'Sat 11 3 places' });
     expect(sat).toHaveAttribute('aria-pressed', 'true');
-    expect(days.getByRole('button', { name: 'Sun 12 1 place' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
+    expect(days.getByRole('button', { name: 'Sun 12 1 place' })).toHaveAttribute('aria-pressed', 'false');
     expect(rows()).toEqual([
       'Morning Place early Hike · Half Day<drag_indicator>',
       'Afternoon (deleted activity) <drag_indicator>',
@@ -252,10 +239,7 @@ describe('a trip’s page on a phone (#294)', () => {
       '<add>Add a place to Saturday',
     ]);
     await userEvent.click(days.getByRole('button', { name: 'Sun 12 1 place' }));
-    expect(rows()).toEqual([
-      'Morning Place sunday Hike · Half Day<drag_indicator>',
-      '<add>Add a place to Sunday',
-    ]);
+    expect(rows()).toEqual(['Morning Place sunday Hike · Half Day<drag_indicator>', '<add>Add a place to Sunday']);
   });
 
   it('says a day with nothing on it has nothing yet', () => {
@@ -272,9 +256,7 @@ describe('a trip’s page on a phone (#294)', () => {
 
   it('opens a place from its row, but not one deleted from the catalog', async () => {
     const { props } = show();
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Morning Place early Hike · Half Day' }),
-    );
+    await userEvent.click(screen.getByRole('button', { name: 'Morning Place early Hike · Half Day' }));
     expect(props.onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 'early' }));
     expect(screen.getByRole('button', { name: 'Afternoon (deleted activity)' })).toBeDisabled();
   });
@@ -358,9 +340,7 @@ describe('a trip’s page on a phone (#294)', () => {
 
     it('opens for a place deleted from the catalog', async () => {
       show();
-      await userEvent.click(
-        screen.getByRole('button', { name: 'Move or change (deleted activity)' }),
-      );
+      await userEvent.click(screen.getByRole('button', { name: 'Move or change (deleted activity)' }));
       expect(screen.getByRole('dialog')).toBeInTheDocument();
     });
 
@@ -386,9 +366,7 @@ describe('a trip’s page on a phone (#294)', () => {
     // Saturday's rows, 76px each from 200 down; the day buttons above them,
     // Saturday from 0 to 120 across, Sunday from 130 to 250.
     function layout() {
-      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
-        this: Element,
-      ) {
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
         const box = (x: number, y: number, width: number, height: number) =>
           ({
             x,
@@ -455,11 +433,7 @@ describe('a trip’s page on a phone (#294)', () => {
         'translateY(-76px)',
         'translateY(-76px)',
       ]);
-      expect([...items].map((li) => li.classList.contains('shadow-lg'))).toEqual([
-        true,
-        false,
-        false,
-      ]);
+      expect([...items].map((li) => li.classList.contains('shadow-lg'))).toEqual([true, false, false]);
       // The press keeps the pointer, so its release comes back here.
       expect(capture).toHaveBeenCalledWith(1);
       fireEvent.pointerUp(handle, { pointerId: 1 });
@@ -523,10 +497,7 @@ describe('a trip’s page on a phone (#294)', () => {
       ]);
       expect(props.onSchedule).toHaveBeenCalledWith(expect.objectContaining({ id: 'early' }), 1);
       expect(props.onMove).not.toHaveBeenCalled();
-      expect(screen.getByRole('button', { name: /^Sun 12/ })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
+      expect(screen.getByRole('button', { name: /^Sun 12/ })).toHaveAttribute('aria-pressed', 'true');
     });
 
     it('marks the other day’s button it’s held over, and not its own', () => {
@@ -686,9 +657,7 @@ describe('a trip’s page on a phone (#294)', () => {
       // Someone else retimed a place on the day, and the trip reloaded.
       const retimed = {
         ...TRIP,
-        activities: TRIP.activities.map((a) =>
-          a.id === 'noon' ? { ...a, start_time: '07:00' } : a,
-        ),
+        activities: TRIP.activities.map((a) => (a.id === 'noon' ? { ...a, start_time: '07:00' } : a)),
       };
       view.rerender(
         <MemoryRouter>
@@ -810,9 +779,6 @@ describe('a trip’s page on a phone (#294)', () => {
         <TripPhone {...props} trip={{ ...TRIP, end_date: '2026-04-11' }} />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('button', { name: 'Sat 11 3 places' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(screen.getByRole('button', { name: 'Sat 11 3 places' })).toHaveAttribute('aria-pressed', 'true');
   });
 });

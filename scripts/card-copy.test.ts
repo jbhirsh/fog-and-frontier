@@ -80,23 +80,17 @@ describe('card-copy', () => {
   });
 
   it('reads a reply by place id, skipping what it can’t read', () => {
-    const read = parseReply(
-      reply([{ id: 'a', cardLine: 'One.' }, { cardLine: 'No id.' }, { id: 'b', cardName: 'B' }]),
-    );
+    const read = parseReply(reply([{ id: 'a', cardLine: 'One.' }, { cardLine: 'No id.' }, { id: 'b', cardName: 'B' }]));
     expect([...read.keys()]).toEqual(['a', 'b']);
     expect(read.get('a')).toEqual({ cardLine: 'One.', cardName: undefined });
     for (const junk of [null, {}, { candidates: [] }, { candidates: [{}] }, reply('not a list')]) {
       expect(parseReply(junk).size).toBe(0);
     }
-    expect(parseReply({ candidates: [{ content: { parts: [{ text: 'not json' }] } }] }).size).toBe(
-      0,
-    );
+    expect(parseReply({ candidates: [{ content: { parts: [{ text: 'not json' }] } }] }).size).toBe(0);
   });
 
   it('keeps drafted copy that fits, trimmed, and drops what doesn’t', () => {
-    expect(
-      fit(place(), { cardLine: ' Cliffs, ruins and a hidden labyrinth. ', cardName: 'x' }),
-    ).toEqual({
+    expect(fit(place(), { cardLine: ' Cliffs, ruins and a hidden labyrinth. ', cardName: 'x' })).toEqual({
       id: 'lands-end',
       name: 'Lands End Trail',
       shortDescription: 'Cliffside trail to the ruins of the Sutro Baths.',
@@ -112,9 +106,7 @@ describe('card-copy', () => {
     expect(fit(place(), { cardLine: 'x'.repeat(51), cardName: undefined }).cardLine).toBeNull();
     expect(fit(place(), undefined).cardLine).toBeNull();
     const long = place({ name: LONG });
-    expect(fit(long, { cardLine: 'x', cardName: 'Castle Rock State Park' }).cardName).toBe(
-      'Castle Rock State Park',
-    );
+    expect(fit(long, { cardLine: 'x', cardName: 'Castle Rock State Park' }).cardName).toBe('Castle Rock State Park');
     expect(fit(long, { cardLine: 'x', cardName: 'y'.repeat(41) }).cardName).toBeNull();
   });
 
@@ -193,9 +185,7 @@ describe('card-copy edges', () => {
   it('reads only the text parts of an answer', () => {
     const text = JSON.stringify({ places: [{ id: 'a', cardLine: 'One.' }] });
     const read = parseReply({
-      candidates: [
-        { content: { parts: [null, { text: text.slice(0, 5) }, {}, { text: text.slice(5) }] } },
-      ],
+      candidates: [{ content: { parts: [null, { text: text.slice(0, 5) }, {}, { text: text.slice(5) }] } }],
     });
     expect([...read.keys()]).toEqual(['a']);
   });
@@ -222,22 +212,18 @@ describe('card-copy edges', () => {
   it('counts a card name without its spaces', () => {
     const name = ` ${'y'.repeat(40)} `;
     expect(checkReview([{ id: 'a', name: 'A', cardLine: 'x', cardName: name }])).toEqual([]);
-    expect(
-      checkReview([{ id: 'a', name: 'A', cardLine: 'x', cardName: ` ${'y'.repeat(41)} ` }]),
-    ).toEqual(['A: card name is 41 characters, over 40']);
+    expect(checkReview([{ id: 'a', name: 'A', cardLine: 'x', cardName: ` ${'y'.repeat(41)} ` }])).toEqual([
+      'A: card name is 41 characters, over 40',
+    ]);
   });
 
   it('saves a place with no line as none', () => {
-    const [statement] = saveStatements([
-      { id: 'a', name: 'A', shortDescription: '', cardLine: null, cardName: null },
-    ]);
+    const [statement] = saveStatements([{ id: 'a', name: 'A', shortDescription: '', cardLine: null, cardName: null }]);
     expect(statement.args).toEqual([null, null, 'a', null, null]);
   });
 
   it('keeps a page with no-break spaces around it, and drops a listing site’s or a redirect', () => {
-    expect(dogRulesPage('\u00a0https://www.ebparks.org/dogs\u00a0')).toBe(
-      'https://www.ebparks.org/dogs',
-    );
+    expect(dogRulesPage('\u00a0https://www.ebparks.org/dogs\u00a0')).toBe('https://www.ebparks.org/dogs');
     expect(dogRulesPage('https://vertexaisearch.cloud.google.com/x')).toBeNull();
     expect(dogRulesPage('https://www.yelp.com/biz/x')).toBeNull();
   });
@@ -341,8 +327,7 @@ describe('card-copy dogs (#296)', () => {
 
   it('saves each page found into its stored JSON, while it holds what was drafted from', () => {
     const sql =
-      "UPDATE a SET j = json_set(j, '$.dogRulesUrl', ?) WHERE id = ?" +
-      " AND json_extract(j, '$.dogRulesUrl') IS ?";
+      "UPDATE a SET j = json_set(j, '$.dogRulesUrl', ?) WHERE id = ?" + " AND json_extract(j, '$.dogRulesUrl') IS ?";
     expect(
       dogSaveStatements([
         { id: 'a', name: 'A', city: '', dogRulesUrl: 'https://www.ebparks.org/dogs' },

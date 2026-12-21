@@ -15,9 +15,7 @@ export function getIcon(name: string, container: ParentNode = document): HTMLEle
 
 /** The icons in `container`, in order. */
 export function iconNames(container: ParentNode = document): string[] {
-  return [...container.querySelectorAll('[data-icon]')].map(
-    (el) => el.getAttribute('data-icon') ?? '',
-  );
+  return [...container.querySelectorAll('[data-icon]')].map((el) => el.getAttribute('data-icon') ?? '');
 }
 
 /**

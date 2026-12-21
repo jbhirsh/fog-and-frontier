@@ -22,9 +22,7 @@ const scenario: Scenario = {
     await page.waitForTimeout(1200);
     const tabs = page.getByRole('navigation', { name: 'Main' });
     const onBranch = await tabs.isVisible();
-    const toMap = onBranch
-      ? tabs.getByRole('link', { name: 'Map' })
-      : page.getByRole('button', { name: 'Show map' });
+    const toMap = onBranch ? tabs.getByRole('link', { name: 'Map' }) : page.getByRole('button', { name: 'Show map' });
     await gif.click(page, toMap, { ms: 800 });
     await page.waitForTimeout(1500);
     const toList = onBranch

@@ -383,9 +383,7 @@ export async function waitForVisualReady(page: Page) {
     const due = [...document.images].filter((img) => img.loading !== 'lazy' || seen.has(img));
     await Promise.all(due.map((img) => img.decode().catch(() => undefined)));
     await Promise.all(
-      ['Inter Variable', 'Hanken Grotesk Variable'].map((face) =>
-        document.fonts.load(`16px "${face}"`),
-      ),
+      ['Inter Variable', 'Hanken Grotesk Variable'].map((face) => document.fonts.load(`16px "${face}"`)),
     );
     await document.fonts.ready;
     return due.filter((img) => img.naturalWidth === 0).map((img) => img.currentSrc || img.src);

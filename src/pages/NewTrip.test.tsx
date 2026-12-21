@@ -96,9 +96,7 @@ describe('NewTrip', () => {
     expect(submit()).toHaveTextContent('Create trip');
     expect(submit()).toBeEnabled();
     // No error until a send goes wrong.
-    expect(
-      screen.queryByText(/ required\.$|^End date must be|^Failed to create trip\.$/),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/ required\.$|^End date must be|^Failed to create trip\.$/)).not.toBeInTheDocument();
   });
 
   it('handles the submit itself rather than letting the browser post the form', () => {
@@ -132,13 +130,7 @@ describe('NewTrip', () => {
     ['a blank title', '   ', '2026-03-03', '2026-03-05', 'Title is required.'],
     ['no start date', 'Big Sur', '', '2026-03-05', 'Start and end date are required.'],
     ['no end date', 'Big Sur', '2026-03-03', '', 'Start and end date are required.'],
-    [
-      'an end before the start',
-      'Big Sur',
-      '2026-03-05',
-      '2026-03-03',
-      'End date must be on or after start date.',
-    ],
+    ['an end before the start', 'Big Sur', '2026-03-05', '2026-03-03', 'End date must be on or after start date.'],
   ])('refuses %s without asking the server', async (_, t, s, e, message) => {
     const u = user();
     renderNewTrip();

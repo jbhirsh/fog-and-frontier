@@ -29,9 +29,7 @@ function northOf(lat: number, m: number): number {
 
 describe('httpsUrl', () => {
   it('accepts only an https URL string', () => {
-    expect(httpsUrl('https://upload.wikimedia.org/a.jpg')).toBe(
-      'https://upload.wikimedia.org/a.jpg',
-    );
+    expect(httpsUrl('https://upload.wikimedia.org/a.jpg')).toBe('https://upload.wikimedia.org/a.jpg');
     expect(httpsUrl('http://upload.wikimedia.org/a.jpg')).toBeNull();
     expect(httpsUrl('javascript:alert(1)')).toBeNull();
     expect(httpsUrl('a.jpg')).toBeNull();
@@ -151,10 +149,7 @@ describe('rankCommonsCandidates', () => {
       { title: 'File:Sunset over ridge.jpg', dist: 0 },
       { title: 'File:Castle Rock far.jpg', dist: 1400 },
     ]);
-    expect(out.map((c) => c.title)).toEqual([
-      'File:Castle Rock far.jpg',
-      'File:Sunset over ridge.jpg',
-    ]);
+    expect(out.map((c) => c.title)).toEqual(['File:Castle Rock far.jpg', 'File:Sunset over ridge.jpg']);
   });
 
   it('ranks closer first at equal name match, and fuller match first', () => {
@@ -194,10 +189,7 @@ describe('haversineMeters', () => {
     const d = haversineMeters({ lat: 37.7749, lng: -122.4194 }, { lat: 34.0522, lng: -118.2437 });
     expect(d).toBeGreaterThan(558_500);
     expect(d).toBeLessThan(559_700);
-    expect(haversineMeters({ lat: 10, lng: 0 }, { lat: northOf(10, 2000), lng: 0 })).toBeCloseTo(
-      2000,
-      6,
-    );
+    expect(haversineMeters({ lat: 10, lng: 0 }, { lat: northOf(10, 2000), lng: 0 })).toBeCloseTo(2000, 6);
   });
 });
 
@@ -214,15 +206,11 @@ describe('stripHtml', () => {
 
 describe('formatCredit', () => {
   it('credits author, license and source', () => {
-    expect(formatCredit('<b>Jo</b>', 'CC BY-SA 4.0')).toBe(
-      'Photo: Jo, CC BY-SA 4.0, via Wikimedia Commons',
-    );
+    expect(formatCredit('<b>Jo</b>', 'CC BY-SA 4.0')).toBe('Photo: Jo, CC BY-SA 4.0, via Wikimedia Commons');
   });
 
   it('leaves out a missing author or license', () => {
-    expect(formatCredit(undefined, 'Public domain')).toBe(
-      'Photo: Public domain, via Wikimedia Commons',
-    );
+    expect(formatCredit(undefined, 'Public domain')).toBe('Photo: Public domain, via Wikimedia Commons');
     expect(formatCredit('Jo', 42)).toBe('Photo: Jo, via Wikimedia Commons');
     expect(formatCredit('<span></span>', '')).toBe('Photo: via Wikimedia Commons');
   });
@@ -230,9 +218,7 @@ describe('formatCredit', () => {
   it('truncates a very long author to 80 characters', () => {
     const exact = 'a'.repeat(80);
     expect(formatCredit(exact, 'L')).toBe(`Photo: ${exact}, L, via Wikimedia Commons`);
-    expect(formatCredit('b'.repeat(81), 'L')).toBe(
-      `Photo: ${'b'.repeat(79)}…, L, via Wikimedia Commons`,
-    );
+    expect(formatCredit('b'.repeat(81), 'L')).toBe(`Photo: ${'b'.repeat(79)}…, L, via Wikimedia Commons`);
   });
 });
 
@@ -257,15 +243,11 @@ describe('pickImage', () => {
   });
 
   it('falls back to the original URL without a thumbnail', () => {
-    expect(pickImage({ ...good, thumburl: undefined })?.url).toBe(
-      'https://upload.wikimedia.org/a.jpg',
-    );
+    expect(pickImage({ ...good, thumburl: undefined })?.url).toBe('https://upload.wikimedia.org/a.jpg');
   });
 
   it('credits Commons alone when metadata is missing', () => {
-    expect(pickImage({ ...good, extmetadata: undefined })?.credit).toBe(
-      'Photo: via Wikimedia Commons',
-    );
+    expect(pickImage({ ...good, extmetadata: undefined })?.credit).toBe('Photo: via Wikimedia Commons');
     expect(pickImage({ ...good, extmetadata: {} })?.credit).toBe('Photo: via Wikimedia Commons');
   });
 
@@ -317,9 +299,7 @@ describe('nearbyPageImages', () => {
 
   it('drops an article more than 2 km away', () => {
     expect(
-      nearbyPageImages(place, [
-        { title: 'Castle Rock', index: 1, pageimage: 'A.jpg', coordinates: at(2001) },
-      ]),
+      nearbyPageImages(place, [{ title: 'Castle Rock', index: 1, pageimage: 'A.jpg', coordinates: at(2001) }]),
     ).toEqual([]);
   });
 
@@ -405,9 +385,7 @@ function info(url: string, extra: Partial<ImageInfo> = {}): ImageInfo {
 function pages(entries: Record<string, ImageInfo | undefined>) {
   return {
     query: {
-      pages: Object.entries(entries).map(([title, ii]) =>
-        ii ? { title, imageinfo: [ii] } : { title, missing: true },
-      ),
+      pages: Object.entries(entries).map(([title, ii]) => (ii ? { title, imageinfo: [ii] } : { title, missing: true })),
     },
   };
 }
@@ -422,12 +400,8 @@ afterEach(() => {
 
 describe('namesPlace', () => {
   it('needs two of the name’s words, or its only one', () => {
-    expect(
-      namesPlace('Castle Rock State Park', 'Category:Castle Rock State Park (California)'),
-    ).toBe(true);
-    expect(namesPlace('Castle Rock State Park', 'Category:Rock formations in California')).toBe(
-      false,
-    );
+    expect(namesPlace('Castle Rock State Park', 'Category:Castle Rock State Park (California)')).toBe(true);
+    expect(namesPlace('Castle Rock State Park', 'Category:Rock formations in California')).toBe(false);
     expect(namesPlace('Castle Rock State Park', 'Category:BMW 00 touring Series')).toBe(false);
     expect(namesPlace('Huntington Falls', 'Category:Huntington Falls')).toBe(true);
     expect(namesPlace('Alcatraz', 'Category:Alcatraz Island')).toBe(true);
@@ -613,9 +587,7 @@ describe('findCoverImage', () => {
       title: `File:Castle Rock ${String(i).padStart(2, '0')}.jpg`,
       dist: 100 + i,
     }));
-    const calls = stubFetch((p) =>
-      p.get('list') === 'geosearch' ? { query: { geosearch } } : { query: {} },
-    );
+    const calls = stubFetch((p) => (p.get('list') === 'geosearch' ? { query: { geosearch } } : { query: {} }));
     await findCoverImage(PLACE);
     const titles = calls[1].url.searchParams.get('titles')?.split('|');
     expect(titles).toEqual(geosearch.slice(0, 10).map((g) => g.title));
@@ -746,9 +718,7 @@ describe('findCoverImage', () => {
   });
 
   it('a non-JSON body → null', async () => {
-    stubFetch(() =>
-      Promise.resolve({ ok: true, status: 200, json: () => Promise.reject(new SyntaxError('x')) }),
-    );
+    stubFetch(() => Promise.resolve({ ok: true, status: 200, json: () => Promise.reject(new SyntaxError('x')) }));
     expect(await findCoverImage(PLACE)).toBeNull();
   });
 

@@ -1,11 +1,4 @@
-import type {
-  Trip,
-  TripActivity,
-  TripInvite,
-  TripListItem,
-  TripMember,
-  TripVote,
-} from './_trips.js';
+import type { Trip, TripActivity, TripInvite, TripListItem, TripMember, TripVote } from './_trips.js';
 import { toRegion } from './_regions.js';
 
 // Files in api/ that start with `_` are not exposed as routes by Vercel.
@@ -23,17 +16,7 @@ import { toRegion } from './_regions.js';
 // doesn't fit the shape becomes null rather than letting graphql throw at
 // serialization (which an out-of-range enum or malformed nested object would).
 
-const CATEGORIES = new Set([
-  'hiking',
-  'cycling',
-  'water',
-  'food',
-  'culture',
-  'scenic',
-  'climbing',
-  'camping',
-  'other',
-]);
+const CATEGORIES = new Set(['hiking', 'cycling', 'water', 'food', 'culture', 'scenic', 'climbing', 'camping', 'other']);
 const DIFFICULTIES = new Set(['easy', 'moderate', 'advanced']);
 const PARK_TYPES = new Set(['national', 'state', 'regional', 'county', 'city', 'private', 'none']);
 // What an activity costs (#85); `costTier` is a String the client narrows.
@@ -179,10 +162,7 @@ export function dateToIso(v: unknown): string | null | undefined {
 // object through and let graphql pick the schema fields, only ensuring `id`
 // (from the row column) and normalizing parkType/completedDate. Rows read back
 // from the table go through parseCatalogActivity below instead.
-export function mapCatalogActivity(
-  parsed: Record<string, unknown>,
-  id: string,
-): Record<string, unknown> {
+export function mapCatalogActivity(parsed: Record<string, unknown>, id: string): Record<string, unknown> {
   return {
     ...parsed,
     id: typeof parsed.id === 'string' ? parsed.id : id,
@@ -211,8 +191,7 @@ const REQUIRED_CATALOG_FIELDS = [
   'coverImage',
 ] as const;
 
-export type CatalogParseResult =
-  { ok: true; activity: Record<string, unknown> } | { ok: false; invalid: string[] };
+export type CatalogParseResult = { ok: true; activity: Record<string, unknown> } | { ok: false; invalid: string[] };
 
 // Read-side guard for a stored catalog row. Rows can be written outside
 // saveActivity's input checks (the scripts/ backfills write `a` directly), and

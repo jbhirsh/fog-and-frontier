@@ -41,8 +41,7 @@ export async function checkParent(id: string | null, parentId: unknown): Promise
   const rs = await db().execute({ sql: 'SELECT j FROM a WHERE id = ?', args: [parentId] });
   const parent = rs.rows[0];
   if (!parent) throw badInput("parentId doesn't name a saved activity");
-  if (parentIdOf(parent.j))
-    throw badInput('that activity is part of another; pick the one it belongs to');
+  if (parentIdOf(parent.j)) throw badInput('that activity is part of another; pick the one it belongs to');
   if (id && (await hasSubItems(id))) {
     throw badInput('this activity has hikes and stops of its own, so it can’t be part of another');
   }

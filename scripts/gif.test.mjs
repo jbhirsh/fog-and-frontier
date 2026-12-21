@@ -1,11 +1,4 @@
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -52,10 +45,7 @@ process.exit(Number(process.env.GIF_EXIT ?? 0));
     );
   }
   const git = path.join(bin, 'git');
-  writeFileSync(
-    git,
-    `#!/bin/sh\necho "git $*" >> ${JSON.stringify(log)}\nexit "\${GIT_EXIT:-0}"\n`,
-  );
+  writeFileSync(git, `#!/bin/sh\necho "git $*" >> ${JSON.stringify(log)}\nexit "\${GIT_EXIT:-0}"\n`);
   chmodSync(git, 0o755);
   const env = { PATH: `${bin}:${process.env.PATH}` };
   const logged = () => (existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : []);
@@ -66,10 +56,7 @@ describe('main', () => {
   it('pulls ../ci, then runs its GIF tool with the arguments and this checkout', async () => {
     const { root, ci, env, logged } = setup();
     expect(await run(['scenario.ts', '--dir', '42'], env, root)).toBe(0);
-    expect(logged()).toEqual([
-      `git -C ${ci} pull --ff-only --quiet`,
-      `gif scenario.ts --dir 42 ${root}`,
-    ]);
+    expect(logged()).toEqual([`git -C ${ci} pull --ff-only --quiet`, `gif scenario.ts --dir 42 ${root}`]);
   });
 
   it("clones jbhirsh/ci when it isn't there", async () => {
@@ -110,10 +97,7 @@ describe('main', () => {
   it('runs gif/cli.mjs while ci has it, not the cli.ts beside it', async () => {
     const { root, ci, env, logged } = setup({ ts: true });
     expect(await run(['scenario.ts', '--dir', '42'], env, root)).toBe(0);
-    expect(logged()).toEqual([
-      `git -C ${ci} pull --ff-only --quiet`,
-      `gif scenario.ts --dir 42 ${root}`,
-    ]);
+    expect(logged()).toEqual([`git -C ${ci} pull --ff-only --quiet`, `gif scenario.ts --dir 42 ${root}`]);
   });
 
   it("runs gif/cli.ts, types and all, once ci's cli.mjs is gone, with its code", async () => {

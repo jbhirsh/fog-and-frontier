@@ -48,9 +48,7 @@ describe('the judge call', () => {
     gemini(new Response('', { status: 429 }), reply({ pass: true, issues: [] }));
     expect((await judgeDescriptions(activity, 'facts')).status).toBe('pass');
     gemini(new Response('', { status: 500 }), new Response('', { status: 503 }));
-    expect((await judgeDescriptions(activity, 'facts')).detail).toBe(
-      'judge call failed twice: HTTP 503',
-    );
+    expect((await judgeDescriptions(activity, 'facts')).detail).toBe('judge call failed twice: HTTP 503');
   });
 
   it("retries an answer it can't read, never passing one", async () => {
@@ -72,10 +70,7 @@ describe('the judge call', () => {
     gemini(Object.assign(new Error('aborted'), { name: 'AbortError' }), new Error('reset'));
     const result = await judgeDescriptions(activity, 'facts');
     expect(result.detail).toBe('judge call failed twice: network error');
-    gemini(
-      new Error('reset'),
-      Object.assign(new Error('aborted test-key'), { name: 'AbortError' }),
-    );
+    gemini(new Error('reset'), Object.assign(new Error('aborted test-key'), { name: 'AbortError' }));
     const timedOut = await judgeDescriptions(activity, 'facts');
     expect(timedOut.detail).toBe('judge call failed twice: request timed out');
     expect(timedOut.detail).not.toContain('test-key');
@@ -158,9 +153,7 @@ describe('the judge call', () => {
       { verdicts: [{ index: '0', plausible: true, issues: [] }] },
     ]) {
       gemini(reply(missing), reply(missing));
-      expect((await judgeDiscoverEvents({ events: [{ name: 'Market' }] }, 0.5)).detail).toBe(
-        malformed,
-      );
+      expect((await judgeDiscoverEvents({ events: [{ name: 'Market' }] }, 0.5)).detail).toBe(malformed);
     }
   });
 
@@ -226,9 +219,7 @@ describe('judgeRealPlace', () => {
     gemini(verdict(false, true));
     expect((await judgeRealPlace(activity)).detail).toBe('not a verifiable real place');
     gemini(verdict(true, false));
-    expect((await judgeRealPlace(activity)).detail).toBe(
-      'coordinates inconsistent with the named place',
-    );
+    expect((await judgeRealPlace(activity)).detail).toBe('coordinates inconsistent with the named place');
     gemini(verdict(false, true, ['invented name']));
     expect((await judgeRealPlace(activity)).detail).toBe('invented name');
   });
@@ -280,9 +271,7 @@ describe('judgeDiscoverEvents', () => {
     const fetch = gemini(reply({ verdicts: [{ index: 0, plausible: true, issues: [] }] }));
     const result = await judgeDiscoverEvents({ events: [{ name: 'A' }, { name: 'B' }] }, 1);
     expect(result.detail).toContain('[1] no verdict returned');
-    const body = JSON.parse(
-      (fetch.mock.calls[0] as unknown as [string, { body: string }])[1].body,
-    ) as {
+    const body = JSON.parse((fetch.mock.calls[0] as unknown as [string, { body: string }])[1].body) as {
       contents: { parts: { text: string }[] }[];
     };
     const prompt = body.contents[0].parts[0].text;
@@ -310,9 +299,7 @@ describe('judgeDiscoverEvents', () => {
 
   it('errors with no events array, passes none, and errors when the judge fails', async () => {
     expect((await judgeDiscoverEvents({}, 0.5)).detail).toBe('no events array in resolver output');
-    expect((await judgeDiscoverEvents(null, 0.5)).detail).toBe(
-      'no events array in resolver output',
-    );
+    expect((await judgeDiscoverEvents(null, 0.5)).detail).toBe('no events array in resolver output');
     expect(await judgeDiscoverEvents({ events: [] }, 0.5)).toMatchObject({
       status: 'pass',
       detail: 'no events to judge',

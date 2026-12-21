@@ -3,13 +3,7 @@ import { Icon } from './Icon';
 // from AddToTripDialog (#51 c15). Used for vote 409s, invite-claim failures,
 // and other recoverable trip-action errors. Renders nothing when message is
 // null so callers can render it unconditionally.
-export function InlineError({
-  message,
-  onDismiss,
-}: {
-  message: string | null;
-  onDismiss?: () => void;
-}) {
+export function InlineError({ message, onDismiss }: { message: string | null; onDismiss?: () => void }) {
   if (!message) return null;
   return (
     <div

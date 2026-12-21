@@ -37,8 +37,7 @@ describe('pathOf', () => {
     fc.assert(
       fc.property(svg, (parts) => {
         const one = parts.paths.length === 1 ? parts.paths[0].d : null;
-        const readable =
-          parts.box === '0 -960 960 960' && one !== null && PATH_DATA.test(one) ? one : null;
+        const readable = parts.box === '0 -960 960 960' && one !== null && PATH_DATA.test(one) ? one : null;
         expect(pathOf(draw(parts))).toBe(readable);
       }),
       // Enough runs to reach the rare shapes: one path of junk, in the box.

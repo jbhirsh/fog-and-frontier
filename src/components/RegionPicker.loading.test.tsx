@@ -50,9 +50,7 @@ describe('RegionPicker before the full list (#274)', () => {
     expect(shown()).toHaveLength(8);
     await userEvent.type(field(), 'kyo');
     await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent(
-        "Couldn't load every region: reopen this form to try again",
-      ),
+      expect(screen.getByRole('status')).toHaveTextContent("Couldn't load every region: reopen this form to try again"),
     );
   });
 });

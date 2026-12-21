@@ -61,10 +61,7 @@ describe('MembersStrip', () => {
     render(
       <MembersStrip
         {...defaultProps()}
-        members={[
-          CREATOR,
-          { ...MEMBER, email: 'tarunkhubchandani@example.com', display_name: null },
-        ]}
+        members={[CREATOR, { ...MEMBER, email: 'tarunkhubchandani@example.com', display_name: null }]}
       />,
     );
     expect(screen.getByText('Tarunkhubchandani')).toBeInTheDocument();
@@ -150,20 +147,14 @@ describe('MembersStrip', () => {
   it('asks before leaving, and stays when told no', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     const onLeave = vi.fn();
-    render(
-      <MembersStrip
-        {...defaultProps({ currentEmail: 'bob@example.com', isCreator: false, onLeave })}
-      />,
-    );
+    render(<MembersStrip {...defaultProps({ currentEmail: 'bob@example.com', isCreator: false, onLeave })} />);
     await userEvent.click(screen.getByRole('button', { name: 'Leave trip' }));
     expect(confirm).toHaveBeenCalledWith('Leave this trip? You’ll need a new invite to rejoin.');
     expect(onLeave).not.toHaveBeenCalled();
   });
 
   it('does NOT show Leave trip button for the creator', () => {
-    render(
-      <MembersStrip {...defaultProps({ currentEmail: 'alice@example.com', isCreator: true })} />,
-    );
+    render(<MembersStrip {...defaultProps({ currentEmail: 'alice@example.com', isCreator: true })} />);
     expect(screen.queryByRole('button', { name: 'Leave trip' })).not.toBeInTheDocument();
   });
 
@@ -175,13 +166,9 @@ describe('MembersStrip', () => {
   });
 
   it("does not show a remove ✕ on the current user's own chip", () => {
-    render(
-      <MembersStrip {...defaultProps({ currentEmail: 'bob@example.com', isCreator: true })} />,
-    );
+    render(<MembersStrip {...defaultProps({ currentEmail: 'bob@example.com', isCreator: true })} />);
     // Bob's chip should not have a remove button
-    expect(
-      screen.queryByRole('button', { name: 'Remove bob@example.com' }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Remove bob@example.com' })).not.toBeInTheDocument();
   });
 
   it('puts the You hint on the current user’s chip only', () => {
@@ -206,9 +193,7 @@ describe('MembersStrip', () => {
   });
 
   it('matches the current user’s chip case-insensitively', () => {
-    render(
-      <MembersStrip {...defaultProps({ currentEmail: 'Bob@Example.com', isCreator: false })} />,
-    );
+    render(<MembersStrip {...defaultProps({ currentEmail: 'Bob@Example.com', isCreator: false })} />);
     expect(screen.getAllByText('· You')[0].parentElement).toHaveTextContent(/^Bob/);
     expect(screen.getByRole('button', { name: 'Leave trip' })).toBeInTheDocument();
   });

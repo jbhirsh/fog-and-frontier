@@ -37,9 +37,7 @@ beforeEach(() => {
 
 describe('parentIdOf', () => {
   it('reads the parent a stored activity names', () => {
-    expect(parentIdOf(JSON.stringify({ id: 'chimney-rock', parentId: 'point-reyes' }))).toBe(
-      'point-reyes',
-    );
+    expect(parentIdOf(JSON.stringify({ id: 'chimney-rock', parentId: 'point-reyes' }))).toBe('point-reyes');
   });
 
   it('is null for none, or anything that isn’t a stored activity naming one', () => {
@@ -96,24 +94,18 @@ describe('checkParent', () => {
   it('turns down a parent that isn’t an id', async () => {
     catalog(ROWS);
     for (const parentId of ['', 7, { id: 'point-reyes' }]) {
-      await expect(checkParent('muir-woods', parentId)).rejects.toThrow(
-        'parentId must be an activity id',
-      );
+      await expect(checkParent('muir-woods', parentId)).rejects.toThrow('parentId must be an activity id');
     }
   });
 
   it('turns down the activity itself', async () => {
     catalog(ROWS);
-    await expect(checkParent('point-reyes', 'point-reyes')).rejects.toThrow(
-      "an activity can't be part of itself",
-    );
+    await expect(checkParent('point-reyes', 'point-reyes')).rejects.toThrow("an activity can't be part of itself");
   });
 
   it('turns down a parent that isn’t saved', async () => {
     catalog(ROWS);
-    await expect(checkParent('muir-woods', 'yosemite')).rejects.toThrow(
-      "parentId doesn't name a saved activity",
-    );
+    await expect(checkParent('muir-woods', 'yosemite')).rejects.toThrow("parentId doesn't name a saved activity");
   });
 
   it('turns down a parent that is part of another (one level only)', async () => {
@@ -163,9 +155,9 @@ describe('matchParent', () => {
   const CHIMNEY = { name: 'Chimney Rock Trail', lat: 37.9944, lng: -122.9662 };
 
   it('matches the saved park Gemini named', () => {
-    expect(
-      matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [YOSEMITE, POINT_REYES]),
-    ).toBe('point-reyes-seashore');
+    expect(matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [YOSEMITE, POINT_REYES])).toBe(
+      'point-reyes-seashore',
+    );
   });
 
   it('matches whichever place of a list is the saved park, in either order', () => {
@@ -211,67 +203,47 @@ describe('matchParent', () => {
     const MUIR = { id: 'muir-woods', name: 'Muir Woods', lat: 37.8912, lng: -122.5719 };
     const hike = { name: 'Ben Johnson Trail', lat: 37.8957, lng: -122.5788 };
     // 2 of 4 words is only 0.5, but every word of the saved name is there.
-    expect(matchParent({ ...hike, partOf: 'Muir Woods National Monument' }, [MUIR])).toBe(
-      'muir-woods',
-    );
+    expect(matchParent({ ...hike, partOf: 'Muir Woods National Monument' }, [MUIR])).toBe('muir-woods');
     // One word held isn't enough: "Muir" alone could be anything.
-    expect(
-      matchParent({ ...hike, partOf: 'Muir Woods National Monument' }, [{ ...MUIR, name: 'Muir' }]),
-    ).toBeNull();
+    expect(matchParent({ ...hike, partOf: 'Muir Woods National Monument' }, [{ ...MUIR, name: 'Muir' }])).toBeNull();
     // Nor is most of a saved name.
-    expect(
-      matchParent({ ...hike, partOf: 'Muir Grove' }, [{ ...MUIR, name: 'Muir Woods Beach' }]),
-    ).toBeNull();
+    expect(matchParent({ ...hike, partOf: 'Muir Grove' }, [{ ...MUIR, name: 'Muir Woods Beach' }])).toBeNull();
     // A closer name still wins over one only held whole.
     const exact = { ...MUIR, id: 'monument', name: 'Muir Woods National Monument', lat: 37.9 };
-    expect(matchParent({ ...hike, partOf: 'Muir Woods National Monument' }, [MUIR, exact])).toBe(
-      'monument',
-    );
+    expect(matchParent({ ...hike, partOf: 'Muir Woods National Monument' }, [MUIR, exact])).toBe('monument');
   });
 
   it('matches the name however it’s written', () => {
     // Case, punctuation and "the"/"of" don't count.
-    expect(
-      matchParent({ ...CHIMNEY, partOf: 'the point-reyes national seashore' }, [POINT_REYES]),
-    ).toBe('point-reyes-seashore');
-    // Most of the words: 3 of 4 shared is 0.75.
-    expect(matchParent({ ...CHIMNEY, partOf: 'Point Reyes Seashore' }, [POINT_REYES])).toBe(
+    expect(matchParent({ ...CHIMNEY, partOf: 'the point-reyes national seashore' }, [POINT_REYES])).toBe(
       'point-reyes-seashore',
     );
+    // Most of the words: 3 of 4 shared is 0.75.
+    expect(matchParent({ ...CHIMNEY, partOf: 'Point Reyes Seashore' }, [POINT_REYES])).toBe('point-reyes-seashore');
   });
 
   it('turns down a name with too few words in common', () => {
     // 2 of 4 shared: half isn't enough.
     expect(matchParent({ ...CHIMNEY, partOf: 'Point Reyes' }, [POINT_REYES])).toBeNull();
-    expect(
-      matchParent({ ...CHIMNEY, partOf: 'Golden Gate National Recreation Area' }, [POINT_REYES]),
-    ).toBeNull();
+    expect(matchParent({ ...CHIMNEY, partOf: 'Golden Gate National Recreation Area' }, [POINT_REYES])).toBeNull();
   });
 
   it('turns down a park of the same name too far away to be it', () => {
     const elsewhere = { ...POINT_REYES, id: 'elsewhere', lat: POINT_REYES.lat + 1.2 }; // ~133 km north
-    expect(
-      matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [elsewhere]),
-    ).toBeNull();
+    expect(matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [elsewhere])).toBeNull();
     const justInReach = { ...POINT_REYES, id: 'in-reach', lat: CHIMNEY.lat + 1.07 }; // ~119 km north
-    expect(
-      matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [justInReach]),
-    ).toBe('in-reach');
+    expect(matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [justInReach])).toBe('in-reach');
     expect(PARENT_RADIUS_METERS).toBe(120_000);
   });
 
   it('never matches an activity that is itself part of another', () => {
     const nested = { ...POINT_REYES, parentId: 'marin' };
-    expect(
-      matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [nested]),
-    ).toBeNull();
+    expect(matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [nested])).toBeNull();
   });
 
   it('gives a park drafted as itself no parent, and never matches a place of the draft’s own name', () => {
     const park = { name: 'Point Reyes National Seashore', lat: 38.04, lng: -122.8 };
-    expect(
-      matchParent({ ...park, partOf: 'Point Reyes National Seashore' }, [POINT_REYES]),
-    ).toBeNull();
+    expect(matchParent({ ...park, partOf: 'Point Reyes National Seashore' }, [POINT_REYES])).toBeNull();
     // A draft named like a saved place, part of a park with a similar name.
     const lookalike = {
       id: 'pr-seashore-trail',
@@ -295,25 +267,17 @@ describe('matchParent', () => {
   it('prefers the closest name, then the nearest park', () => {
     const fuzzy = { id: 'fuzzy', name: 'Point Reyes Seashore', lat: CHIMNEY.lat, lng: CHIMNEY.lng };
     const exactButFar = { ...POINT_REYES, id: 'exact', lat: CHIMNEY.lat + 0.5 };
-    expect(
-      matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [fuzzy, exactButFar]),
-    ).toBe('exact');
+    expect(matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [fuzzy, exactButFar])).toBe('exact');
     const near = { ...POINT_REYES, id: 'near', lat: CHIMNEY.lat + 0.1 };
     const far = { ...POINT_REYES, id: 'far', lat: CHIMNEY.lat + 0.5 };
-    expect(matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [far, near])).toBe(
-      'near',
-    );
-    expect(matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [near, far])).toBe(
-      'near',
-    );
+    expect(matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [far, near])).toBe('near');
+    expect(matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [near, far])).toBe('near');
   });
 
   it('matches a name sharing exactly enough words, and none sharing fewer', () => {
     // 3 shared of 5 in all is 0.6, just enough.
     const park = { ...POINT_REYES, id: 'park', name: 'Point Reyes National Park' };
-    expect(matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [park])).toBe(
-      'park',
-    );
+    expect(matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [park])).toBe('park');
   });
 
   it('gives a park drafted as itself no parent, even one with a near name saved', () => {
@@ -340,17 +304,13 @@ describe('matchParent', () => {
   it('keeps the closest name over a nearer park, whichever comes first', () => {
     const fuzzy = { id: 'fuzzy', name: 'Point Reyes Seashore', lat: CHIMNEY.lat, lng: CHIMNEY.lng };
     const exactButFar = { ...POINT_REYES, id: 'exact', lat: CHIMNEY.lat + 0.5 };
-    expect(
-      matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [exactButFar, fuzzy]),
-    ).toBe('exact');
+    expect(matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [exactButFar, fuzzy])).toBe('exact');
   });
 
   it('keeps the first of two parks equally near and equally named', () => {
     const first = { ...POINT_REYES, id: 'first' };
     const second = { ...POINT_REYES, id: 'second' };
-    expect(
-      matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [first, second]),
-    ).toBe('first');
+    expect(matchParent({ ...CHIMNEY, partOf: 'Point Reyes National Seashore' }, [first, second])).toBe('first');
   });
 
   it('matches nothing without a park name, unless the draft’s own name holds one', () => {
@@ -369,28 +329,18 @@ describe('matchParent', () => {
     const bouldering = { name: 'Bouldering at Castle Rock State Park', lat: 37.2318, lng: -122.1 };
     expect(matchParent(bouldering, [POINT_REYES, CASTLE_ROCK])).toBe('castle-rock');
     // However many spaces or line breaks part the words.
-    expect(
-      matchParent({ ...bouldering, name: 'Bouldering at\n\nthe\n\nCastle Rock State Park' }, [
-        CASTLE_ROCK,
-      ]),
-    ).toBe('castle-rock');
+    expect(matchParent({ ...bouldering, name: 'Bouldering at\n\nthe\n\nCastle Rock State Park' }, [CASTLE_ROCK])).toBe(
+      'castle-rock',
+    );
     // Not when the only place Gemini named is the draft itself: that is the park.
     const itself = 'Trails at Castle Rock State Park';
     expect(matchParent({ ...bouldering, name: itself, partOf: itself }, [CASTLE_ROCK])).toBeNull();
     // Only held whole: most of its words isn't enough without a name from Gemini.
     expect(matchParent({ ...bouldering, name: 'Castle Rock State' }, [CASTLE_ROCK])).toBeNull();
-    expect(
-      matchParent({ ...bouldering, name: 'Bouldering at Castle Rock State' }, [CASTLE_ROCK]),
-    ).toBeNull();
-    expect(
-      matchParent({ ...bouldering, name: 'Bouldering at Castle Rock' }, [CASTLE_ROCK]),
-    ).toBeNull();
+    expect(matchParent({ ...bouldering, name: 'Bouldering at Castle Rock State' }, [CASTLE_ROCK])).toBeNull();
+    expect(matchParent({ ...bouldering, name: 'Bouldering at Castle Rock' }, [CASTLE_ROCK])).toBeNull();
     // Nor one word.
-    expect(
-      matchParent({ ...bouldering, name: 'Castle bouldering' }, [
-        { ...CASTLE_ROCK, name: 'Castle' },
-      ]),
-    ).toBeNull();
+    expect(matchParent({ ...bouldering, name: 'Castle bouldering' }, [{ ...CASTLE_ROCK, name: 'Castle' }])).toBeNull();
     // Nor a park too far away to be it.
     expect(matchParent({ ...bouldering, lat: 40.5 }, [CASTLE_ROCK])).toBeNull();
     // Only a park the name places it in, not one it merely holds.
@@ -414,9 +364,7 @@ describe('matchParent', () => {
       expect(matchParent({ ...near, name }, [MUIR]), name).toBe('muir-woods');
     }
     // The park itself, drafted, is still no part of itself.
-    expect(
-      matchParent({ ...bouldering, name: 'Castle Rock State Park' }, [CASTLE_ROCK]),
-    ).toBeNull();
+    expect(matchParent({ ...bouldering, name: 'Castle Rock State Park' }, [CASTLE_ROCK])).toBeNull();
   });
 
   it('matches the park Gemini named even when its answer ran on past the name', () => {
@@ -459,21 +407,14 @@ describe('parkName', () => {
     expect(parkName("'Muir Woods'")).toBe('Muir Woods');
     expect(parkName('""Point Reyes National Seashore"')).toBe('Point Reyes National Seashore');
     // Each place in a list, its quotes and spaces trimmed.
-    expect(parkNames("Muir Woods, ' Big Basin ', ''Castle Rock''")).toEqual([
-      'Muir Woods',
-      'Big Basin',
-      'Castle Rock',
-    ]);
+    expect(parkNames("Muir Woods, ' Big Basin ', ''Castle Rock''")).toEqual(['Muir Woods', 'Big Basin', 'Castle Rock']);
     // An apostrophe of the name's own stays.
     expect(parkName("Fushimi Inari-taisha's grounds")).toBe("Fushimi Inari-taisha's grounds");
   });
 
   it('keeps the first of a list of parks', () => {
     for (const [list, first] of [
-      [
-        'Golden Gate National Recreation Area, Presidio of San Francisco',
-        'Golden Gate National Recreation Area',
-      ],
+      ['Golden Gate National Recreation Area, Presidio of San Francisco', 'Golden Gate National Recreation Area'],
       ['Point Reyes National Seashore; Phillip Burton Wilderness', 'Point Reyes National Seashore'],
       ['"Yosemite National Park", Stanislaus National Forest', 'Yosemite National Park'],
       ['Big Basin Redwoods State Park,', 'Big Basin Redwoods State Park'],
@@ -486,13 +427,12 @@ describe('parkName', () => {
   });
 
   it('lists every place named, in order, for matching', () => {
-    expect(parkNames(' Presidio of San Francisco , Golden Gate National Recreation Area;')).toEqual(
-      ['Presidio of San Francisco', 'Golden Gate National Recreation Area'],
-    );
-    // A closing quote still ends the answer, list and all.
-    expect(parkNames('"Presidio of San Francisco", Golden Gate')).toEqual([
+    expect(parkNames(' Presidio of San Francisco , Golden Gate National Recreation Area;')).toEqual([
       'Presidio of San Francisco',
+      'Golden Gate National Recreation Area',
     ]);
+    // A closing quote still ends the answer, list and all.
+    expect(parkNames('"Presidio of San Francisco", Golden Gate')).toEqual(['Presidio of San Francisco']);
     expect(parkNames('Point Reyes National Seashore')).toEqual(['Point Reyes National Seashore']);
     expect(parkNames(null)).toEqual([]);
     expect(parkNames('')).toEqual([]);
@@ -522,12 +462,8 @@ describe('parkName', () => {
       expect(parkName(name), name).toBe(name);
     }
     // Only the draft's own fields end it.
-    expect(parkName('Point Reyes National Seashore notes: No dogs')).toBe(
-      'Point Reyes National Seashore',
-    );
-    expect(parkName('Point Reyes National Seashore partOf : x')).toBe(
-      'Point Reyes National Seashore',
-    );
+    expect(parkName('Point Reyes National Seashore notes: No dogs')).toBe('Point Reyes National Seashore');
+    expect(parkName('Point Reyes National Seashore partOf : x')).toBe('Point Reyes National Seashore');
   });
 
   it('gives nothing for a non-name', () => {

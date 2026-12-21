@@ -62,10 +62,7 @@ describe('xfail tallying (buildResults summary)', () => {
 
   it('scores a fully-predicted run as 100%', () => {
     const { summary } = buildResults(
-      [
-        caseResult('generateActivity', 'pass', 'gen-ok'),
-        caseResult('generateActivity', 'known-failure', 'gen-xfail'),
-      ],
+      [caseResult('generateActivity', 'pass', 'gen-ok'), caseResult('generateActivity', 'known-failure', 'gen-xfail')],
       OPTS,
     );
     expect(summary.score).toBe(1);

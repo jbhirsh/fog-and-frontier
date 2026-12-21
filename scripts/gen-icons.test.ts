@@ -1,14 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  main,
-  parseIcon,
-  pathOf,
-  pathsIn,
-  renderIcons,
-  svgUrl,
-  type Io,
-  type Paths,
-} from './gen-icons.ts';
+import { main, parseIcon, pathOf, pathsIn, renderIcons, svgUrl, type Io, type Paths } from './gen-icons.ts';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -17,15 +8,13 @@ const svg = (d: string) =>
 
 // Google's downloads, for a few icons: each cut's path names its icon and cut.
 const SVGS: Record<string, string> = Object.fromEntries(
-  ['search/default', 'star/default', 'star/fill1', 'home/wght500fill1', 'close/default'].map(
-    (key) => {
-      const [name, style] = key.split('/');
-      return [
-        svgUrl(name, style === 'default' ? 'outline' : style === 'fill1' ? 'fill' : 'pin'),
-        svg(`M0 ${name.length}h${style.length}Z`),
-      ];
-    },
-  ),
+  ['search/default', 'star/default', 'star/fill1', 'home/wght500fill1', 'close/default'].map((key) => {
+    const [name, style] = key.split('/');
+    return [
+      svgUrl(name, style === 'default' ? 'outline' : style === 'fill1' ? 'fill' : 'pin'),
+      svg(`M0 ${name.length}h${style.length}Z`),
+    ];
+  }),
 );
 
 /** An Io over SVGS and an in-memory file; `written` is what main wrote. */
@@ -62,9 +51,7 @@ describe('pathOf', () => {
   it('refuses an SVG in another box, with more than one path, none, or one with no data', () => {
     expect(pathOf('<svg viewBox="0 0 24 24"><path d="M1 1Z"/></svg>')).toBeNull();
     expect(pathOf('<svg width="24" height="24"><path d="M1 1Z"/></svg>')).toBeNull();
-    expect(
-      pathOf('<svg viewBox="0 -960 960 960"><path d="M1 1Z"/><path d="M2 2Z"/></svg>'),
-    ).toBeNull();
+    expect(pathOf('<svg viewBox="0 -960 960 960"><path d="M1 1Z"/><path d="M2 2Z"/></svg>')).toBeNull();
     expect(pathOf('<svg viewBox="0 -960 960 960"></svg>')).toBeNull();
     expect(pathOf('<svg viewBox="0 -960 960 960"><path fill="none"/></svg>')).toBeNull();
     expect(pathOf('404: Not Found')).toBeNull();
@@ -107,9 +94,7 @@ describe('renderIcons and pathsIn', () => {
     };
     const text = renderIcons(paths);
     expect(text).toContain("don't edit a path by hand");
-    expect(text).toContain(
-      "export const ICONS = {\n  'add': 'M1Z',\n  'star': 'M2Z',\n} as const;",
-    );
+    expect(text).toContain("export const ICONS = {\n  'add': 'M1Z',\n  'star': 'M2Z',\n} as const;");
     expect(text).toContain("export const FILLED_ICONS = {\n  'star': 'M3Z',\n} as const;");
     expect(text).toContain('export const PIN_ICONS = {\n\n} as const;');
     expect(text).toContain('export type FillableIconName = keyof typeof FILLED_ICONS;');
@@ -143,9 +128,7 @@ describe('main', () => {
       fill: ['star'],
       pin: ['home'],
     });
-    expect(log).toHaveBeenCalledWith(
-      'fetched 3; src/lib/iconPaths.ts has 2 icons (1 outline, 1 fill, 1 pin)',
-    );
+    expect(log).toHaveBeenCalledWith('fetched 3; src/lib/iconPaths.ts has 2 icons (1 outline, 1 fill, 1 pin)');
   });
 
   it('fetches only the icons it adds, keeping the rest as they are', async () => {

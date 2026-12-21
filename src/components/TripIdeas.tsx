@@ -91,9 +91,7 @@ export function TripIdeas({ seeded, picked, onChange, max }: Props) {
           <p className="font-body-sm text-on-surface-variant">No close matches. Try rephrasing.</p>
         )}
         {nothingNew && (
-          <p className="font-body-sm text-on-surface-variant">
-            No new ideas beyond the ones ticked. Try rephrasing.
-          </p>
+          <p className="font-body-sm text-on-surface-variant">No new ideas beyond the ones ticked. Try rephrasing.</p>
         )}
         {ideas && ideas.length > 0 && <p className="sr-only">{ideas.length} ideas</p>}
       </div>
@@ -128,10 +126,7 @@ export function TripIdeas({ seeded, picked, onChange, max }: Props) {
                       {`· ${idea.city} · ${sentenceCase(idea.category)}`}
                     </span>
                   </label>
-                  <p
-                    id={`${promptId}-${idea.activityId}-why`}
-                    className="font-body-sm text-on-surface-variant"
-                  >
+                  <p id={`${promptId}-${idea.activityId}-why`} className="font-body-sm text-on-surface-variant">
                     {idea.reason}
                   </p>
                 </div>

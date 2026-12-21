@@ -4,9 +4,7 @@ import { lookupAllTrails } from './alltrails';
 import { ALLTRAILS_LOOKUP } from './gqlDocs';
 
 function stubLookup(lookup: Record<string, number | null> | null) {
-  return vi
-    .spyOn(apolloClient, 'mutate')
-    .mockResolvedValue({ data: { alltrailsLookup: { lookup } } });
+  return vi.spyOn(apolloClient, 'mutate').mockResolvedValue({ data: { alltrailsLookup: { lookup } } });
 }
 
 afterEach(() => {

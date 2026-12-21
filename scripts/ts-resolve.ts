@@ -10,11 +10,7 @@ import type { ResolveHookContext, ResolveFnOutput } from 'node:module';
 type Next = (specifier: string, context?: Partial<ResolveHookContext>) => ResolveFnOutput;
 
 /** Node's resolution, or, for a relative `.js` that isn't there, the `.ts` beside it. */
-export function resolveTs(
-  specifier: string,
-  context: ResolveHookContext,
-  nextResolve: Next,
-): ResolveFnOutput {
+export function resolveTs(specifier: string, context: ResolveHookContext, nextResolve: Next): ResolveFnOutput {
   try {
     return nextResolve(specifier, context);
   } catch (error) {

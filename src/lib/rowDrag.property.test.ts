@@ -5,16 +5,14 @@ import { dropIndex, rowShift } from './rowDrag';
 // The pointer goes anywhere, over rows of any height: the drop is always a
 // place in the day, and the rows passed make exactly the room it takes.
 
-const day = fc
-  .array(fc.integer({ min: 20, max: 200 }), { minLength: 1, maxLength: 12 })
-  .map((heights) => {
-    let top = 0;
-    return heights.map((height) => {
-      const row = { top, height };
-      top += height;
-      return row;
-    });
+const day = fc.array(fc.integer({ min: 20, max: 200 }), { minLength: 1, maxLength: 12 }).map((heights) => {
+  let top = 0;
+  return heights.map((height) => {
+    const row = { top, height };
+    top += height;
+    return row;
   });
+});
 
 describe('a row’s drag, for any day and any pointer', () => {
   it('drops inside the day, and the rows passed move by the held row’s height', () => {

@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import {
-  cycleSnap,
-  dragHeight,
-  isDrag,
-  nearestSnap,
-  snapHeights,
-  stepSnap,
-  type SheetSnap,
-} from './bottomSheetSnap';
+import { cycleSnap, dragHeight, isDrag, nearestSnap, snapHeights, stepSnap, type SheetSnap } from './bottomSheetSnap';
 
 // Properties over arbitrary viewports and pointer positions, alongside the
 // example tests in bottomSheetSnap.test.ts.
@@ -42,14 +34,10 @@ describe('bottom sheet snapping, for any viewport and pointer', () => {
   it('follows the pointer one for one inside the range', () => {
     fc.assert(
       // From 600 px up, half ± 100 px stays inside peek..full.
-      fc.property(
-        fc.integer({ min: 600, max: 3000 }),
-        fc.integer({ min: -100, max: 100 }),
-        (vh, delta) => {
-          const h = snapHeights(vh);
-          expect(dragHeight(h.half, 1000, 1000 - delta, h)).toBe(h.half + delta);
-        },
-      ),
+      fc.property(fc.integer({ min: 600, max: 3000 }), fc.integer({ min: -100, max: 100 }), (vh, delta) => {
+        const h = snapHeights(vh);
+        expect(dragHeight(h.half, 1000, 1000 - delta, h)).toBe(h.half + delta);
+      }),
     );
   });
 

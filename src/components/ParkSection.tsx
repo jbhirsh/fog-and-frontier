@@ -29,10 +29,7 @@ export function ParkSection({ park, children, gridClass, onViewPark, onClose }: 
         {/* Not a heading: one would hold every card after it in the outline.
             It shows the park's name alone, as the stack it opened from says
             what these are; a reader still hears the whole. */}
-        <p
-          id={headingId}
-          className="min-w-0 flex-1 font-display text-body leading-snug font-semibold text-primary"
-        >
+        <p id={headingId} className="min-w-0 flex-1 font-display text-body leading-snug font-semibold text-primary">
           <span className="sr-only">Hikes &amp; stops in</span> {park.name}
         </p>
         <button

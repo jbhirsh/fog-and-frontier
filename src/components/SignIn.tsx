@@ -54,12 +54,10 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
     setOpening(provider);
     setError(null);
     // Sends the browser to Google or Apple, which come back here signed in.
-    const failed = await authClient.signIn
-      .social({ provider, callbackURL: window.location.href })
-      .then(
-        ({ error }) => Boolean(error),
-        () => true,
-      );
+    const failed = await authClient.signIn.social({ provider, callbackURL: window.location.href }).then(
+      ({ error }) => Boolean(error),
+      () => true,
+    );
     if (failed) {
       setOpening(null);
       setError(`${NAMES[provider]} sign-in didn’t start. Try again.`);
@@ -82,16 +80,8 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
     <ModalShell title="Sign in" layout="card" onCancel={onClose}>
       <div className="space-y-md p-md pt-lg">
         <header className="text-center">
-          <img
-            src="/icon-192.png"
-            alt=""
-            width={44}
-            height={44}
-            className="mx-auto mb-md size-11 rounded-xl"
-          />
-          <h2 className="font-headline-md text-h2 font-semibold text-on-surface">
-            Sign in to Fog and Frontier
-          </h2>
+          <img src="/icon-192.png" alt="" width={44} height={44} className="mx-auto mb-md size-11 rounded-xl" />
+          <h2 className="font-headline-md text-h2 font-semibold text-on-surface">Sign in to Fog and Frontier</h2>
           <p className="font-body-md text-emphasis text-on-surface-variant">
             Welcome back! Please sign in to continue.
           </p>
@@ -106,9 +96,7 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
               className={PROVIDER}
             >
               {provider === 'apple' ? <AppleLogo /> : <GoogleLogo />}
-              {opening === provider
-                ? `Opening ${NAMES[provider]}…`
-                : `Continue with ${NAMES[provider]}`}
+              {opening === provider ? `Opening ${NAMES[provider]}…` : `Continue with ${NAMES[provider]}`}
             </button>
           ))}
         </div>
@@ -122,12 +110,7 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
               or
               <span className="h-px flex-1 bg-outline-variant" />
             </div>
-            <button
-              type="button"
-              onClick={() => void withPasskey()}
-              disabled={busy}
-              className={PROVIDER}
-            >
+            <button type="button" onClick={() => void withPasskey()} disabled={busy} className={PROVIDER}>
               <Icon name="passkey" className="text-icon-md" />
               Sign in with a passkey
             </button>

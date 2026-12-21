@@ -36,15 +36,7 @@ export function build(root: string, cwd: string, outDir: string, mode: string) {
   console.log(`readme-screenshots: building ${cwd} (${mode})`);
   execFileSync(
     process.execPath,
-    [
-      join(root, 'node_modules/vite/bin/vite.js'),
-      'build',
-      '--mode',
-      mode,
-      '--outDir',
-      outDir,
-      '--emptyOutDir',
-    ],
+    [join(root, 'node_modules/vite/bin/vite.js'), 'build', '--mode', mode, '--outDir', outDir, '--emptyOutDir'],
     {
       cwd,
       stdio: ['ignore', 'ignore', 'inherit'],
@@ -85,10 +77,7 @@ export async function serve(
   servers.push(server);
   const url = `http://localhost:${port}`;
   return new Promise((done, failed) => {
-    const hung = setTimeout(
-      () => failed(new Error(`vite preview for ${outDir} didn't answer at ${url}`)),
-      timeoutMs,
-    );
+    const hung = setTimeout(() => failed(new Error(`vite preview for ${outDir} didn't answer at ${url}`)), timeoutMs);
     // It keeps reading after the line, so a full pipe never stalls the server.
     let said = '';
     server.stdout.on('data', (chunk: Buffer) => {

@@ -86,11 +86,7 @@ const DRAFT = {
 };
 
 /** Answers the share's two Gemini calls, taking about as long as Gemini does. */
-async function stubGemini(
-  page: Page,
-  poster: string | null,
-  cover: { url: string; credit: string } | null,
-) {
+async function stubGemini(page: Page, poster: string | null, cover: { url: string; credit: string } | null) {
   await page.route('**/api/graphql', async (route) => {
     const op = (route.request().postDataJSON() as { operationName?: string } | null)?.operationName;
     if (op === 'FindSharedPlaces') {

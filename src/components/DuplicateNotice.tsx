@@ -15,13 +15,7 @@ interface Props {
 // (same name within 500 m) holds the save: open the saved one, or say this is
 // different and save anyway. A possible one is a heads-up that doesn't stop
 // the save. Nothing renders without a match.
-export function DuplicateNotice({
-  matches,
-  onOpenActivity,
-  onSaveAnyway,
-  saving,
-  anywayLabel = 'Save anyway',
-}: Props) {
+export function DuplicateNotice({ matches, onOpenActivity, onSaveAnyway, saving, anywayLabel = 'Save anyway' }: Props) {
   // The buttons' labels lean on the sentence; point them at it.
   const sentenceId = useId();
   const high = matches.find((m) => m.confidence === 'high');
@@ -40,10 +34,7 @@ export function DuplicateNotice({
     );
   if (high) {
     return (
-      <div
-        role="alert"
-        className="space-y-sm rounded-lg border border-error bg-error-container/40 p-sm"
-      >
+      <div role="alert" className="space-y-sm rounded-lg border border-error bg-error-container/40 p-sm">
         <p id={sentenceId} className="font-body-md text-on-surface">
           This looks like a duplicate of <b>{high.name}</b> in {high.city}.
         </p>

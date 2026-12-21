@@ -7,11 +7,7 @@ export const MAX_EDGE = 1600;
 export const JPEG_QUALITY = 0.85;
 
 /** The size that fits within `max` on the long edge; never upscales. */
-export function fitWithin(
-  width: number,
-  height: number,
-  max = MAX_EDGE,
-): { width: number; height: number } {
+export function fitWithin(width: number, height: number, max = MAX_EDGE): { width: number; height: number } {
   const scale = Math.min(1, max / Math.max(width, height));
   return {
     width: Math.max(1, Math.round(width * scale)),

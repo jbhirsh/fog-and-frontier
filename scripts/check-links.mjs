@@ -183,11 +183,7 @@ export async function recheckDead(results, net = NET) {
   // could be the rate-limiting that made them look dead.
   const out = [];
   for (const r of results) {
-    out.push(
-      r.verdict !== 'dead' || !URL.canParse(r.url)
-        ? r
-        : { ...r, ...judge(r, await probe(r.url, net)) },
-    );
+    out.push(r.verdict !== 'dead' || !URL.canParse(r.url) ? r : { ...r, ...judge(r, await probe(r.url, net)) });
   }
   return out;
 }

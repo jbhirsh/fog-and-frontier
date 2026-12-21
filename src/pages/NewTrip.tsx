@@ -32,18 +32,14 @@ export function NewTrip() {
   const startCount = startingActivityIds(initialActivityIds, picked).length;
 
   if (!isLoaded) {
-    return (
-      <section className="py-xl px-margin text-center text-on-surface-variant">Loading…</section>
-    );
+    return <section className="py-xl px-margin text-center text-on-surface-variant">Loading…</section>;
   }
 
   if (!isOwner) {
     return (
       <section className="mx-auto max-w-2xl space-y-md py-xl px-margin text-center">
         <h1 className="font-display text-h1 text-primary">New trip</h1>
-        <p className="font-body-lg text-on-surface-variant">
-          Sign in with an owner account to create trips.
-        </p>
+        <p className="font-body-lg text-on-surface-variant">Sign in with an owner account to create trips.</p>
         <Link to="/trips" className="text-primary underline">
           Back to trips
         </Link>
@@ -104,8 +100,7 @@ export function NewTrip() {
         {startCount > 0 && (
           <p className="font-body-md text-on-surface-variant">
             {startCount} activit
-            {startCount === 1 ? 'y' : 'ies'} will be added to the Unscheduled list once the trip is
-            created.
+            {startCount === 1 ? 'y' : 'ies'} will be added to the Unscheduled list once the trip is created.
           </p>
         )}
       </div>
@@ -164,12 +159,7 @@ export function NewTrip() {
           />
         </Field>
 
-        <TripIdeas
-          seeded={initialActivityIds}
-          picked={picked}
-          onChange={setPicked}
-          max={MAX_INITIAL_ACTIVITIES}
-        />
+        <TripIdeas seeded={initialActivityIds} picked={picked} onChange={setPicked} max={MAX_INITIAL_ACTIVITIES} />
 
         <Field label="Cover image URL" htmlFor="trip-cover">
           <input
@@ -193,16 +183,14 @@ export function NewTrip() {
           <label htmlFor="trip-open-voting" className="cursor-pointer space-y-xs">
             <span className="block font-body-md text-on-surface">Open voting first</span>
             <span className="block font-body-md text-emphasis leading-5 text-on-surface-variant">
-              Collect up/down votes on candidates before scheduling. You can finalize voting later
-              to move into the itinerary. Leave off to skip straight to planning.
+              Collect up/down votes on candidates before scheduling. You can finalize voting later to move into the
+              itinerary. Leave off to skip straight to planning.
             </span>
           </label>
         </div>
 
         {error && (
-          <div className="rounded-lg bg-error-container px-md py-sm font-body-md text-on-error-container">
-            {error}
-          </div>
+          <div className="rounded-lg bg-error-container px-md py-sm font-body-md text-on-error-container">{error}</div>
         )}
 
         <div className="flex items-center gap-md">

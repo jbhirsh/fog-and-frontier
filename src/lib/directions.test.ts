@@ -62,9 +62,7 @@ describe('directionsUrl', () => {
   });
 
   it('builds a Google Maps directions URL everywhere else', () => {
-    expect(directionsUrl(coords, false)).toBe(
-      'https://www.google.com/maps/dir/?api=1&destination=37.8917%2C-122.5719',
-    );
+    expect(directionsUrl(coords, false)).toBe('https://www.google.com/maps/dir/?api=1&destination=37.8917%2C-122.5719');
   });
 
   it('encodes the destination so it decodes back to "lat,lng"', () => {

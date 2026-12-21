@@ -138,12 +138,9 @@ function activity(overrides: Record<string, unknown> = {}) {
   };
 }
 
-const SUGGEST =
-  'mutation($i: SuggestActivityInput!){ suggestActivity(input:$i){ suggestion { id } } }';
-const PENDING =
-  '{ pendingSuggestions { id suggestedBy suggestedAt activity { id name category } } }';
-const ACCEPT =
-  'mutation($id: ID!){ acceptSuggestion(id:$id){ activity { id name contributors } } }';
+const SUGGEST = 'mutation($i: SuggestActivityInput!){ suggestActivity(input:$i){ suggestion { id } } }';
+const PENDING = '{ pendingSuggestions { id suggestedBy suggestedAt activity { id name category } } }';
+const ACCEPT = 'mutation($id: ID!){ acceptSuggestion(id:$id){ activity { id name contributors } } }';
 const REJECT = 'mutation($id: ID!){ rejectSuggestion(id:$id){ id } }';
 
 async function suggest(caller: Caller = FRIEND, overrides: Record<string, unknown> = {}) {
@@ -223,8 +220,7 @@ describe('suggestActivity', () => {
   });
 
   it('holds at most ten waiting per account', async () => {
-    for (let i = 0; i < 10; i += 1)
-      expect(await suggest(FRIEND, { name: `Place ${i}` })).toBeTruthy();
+    for (let i = 0; i < 10; i += 1) expect(await suggest(FRIEND, { name: `Place ${i}` })).toBeTruthy();
     const r = await run(SUGGEST, { i: { activity: activity({ name: 'One more' }) } }, FRIEND);
     expect(code(r)).toBe('FORBIDDEN');
     expect(r.errors?.[0]?.extensions?.appCode).toBe('suggestion_limit');
@@ -264,11 +260,7 @@ describe('suggestActivity', () => {
     const atCap = 'x'.repeat(1 + 8000 - base);
     expect(await suggest(FRIEND, { longDescription: atCap })).toBeTruthy();
     expect([...suggestions.values()][0].j).toHaveLength(8000);
-    const r = await run(
-      SUGGEST,
-      { i: { activity: activity({ longDescription: `${atCap}x` }) } },
-      FRIEND,
-    );
+    const r = await run(SUGGEST, { i: { activity: activity({ longDescription: `${atCap}x` }) } }, FRIEND);
     expect(code(r)).toBe('BAD_USER_INPUT');
     expect(r.errors?.[0]?.message).toBe('activity too large');
     expect(suggestions.size).toBe(1);
@@ -281,11 +273,7 @@ describe('suggestActivity', () => {
     expect(refused.errors?.[0]?.extensions?.appCode).toBe('duplicate');
     expect(suggestions.size).toBe(0);
 
-    const allowed = await run(
-      SUGGEST,
-      { i: { activity: activity(), allowDuplicate: true } },
-      FRIEND,
-    );
+    const allowed = await run(SUGGEST, { i: { activity: activity(), allowDuplicate: true } }, FRIEND);
     expect(allowed.errors).toBeUndefined();
     expect(suggestions.size).toBe(1);
   });
@@ -336,13 +324,8 @@ describe('pendingSuggestions', () => {
       },
     ]);
     expect(errors).toHaveBeenCalledTimes(2);
-    const logged = errors.mock.calls.map(
-      ([line]: unknown[]) => JSON.parse(line as string) as Record<string, unknown>,
-    );
-    expect(logged.map((l) => l.detail).sort()).toEqual([
-      'pendingSuggestions: broken',
-      'pendingSuggestions: partial',
-    ]);
+    const logged = errors.mock.calls.map(([line]: unknown[]) => JSON.parse(line as string) as Record<string, unknown>);
+    expect(logged.map((l) => l.detail).sort()).toEqual(['pendingSuggestions: broken', 'pendingSuggestions: partial']);
     expect(logged[0]).toMatchObject({ route: '/api/graphql' });
     errors.mockRestore();
   });
@@ -427,9 +410,7 @@ describe('acceptSuggestion', () => {
       location: { city: 'Daly City', coords: { lat: 37.7, lng: -122.4 } },
     });
     const r = await run(ACCEPT, { id }, OWNER);
-    expect((r.data?.acceptSuggestion as { activity: { id: string } }).activity.id).toBe(
-      'fort-funston-2',
-    );
+    expect((r.data?.acceptSuggestion as { activity: { id: string } }).activity.id).toBe('fort-funston-2');
     expect(catalog.has('fort-funston-2')).toBe(true);
   });
 
@@ -466,9 +447,7 @@ describe('acceptSuggestion', () => {
     });
     const r = await run(ACCEPT, { id }, OWNER);
     expect(r.errors).toBeUndefined();
-    expect((r.data?.acceptSuggestion as { activity: { id: string } }).activity.id).toBe(
-      'fort-funston-2',
-    );
+    expect((r.data?.acceptSuggestion as { activity: { id: string } }).activity.id).toBe('fort-funston-2');
     expect(catalog.get('fort-funston')).toBe(theirs);
     expect(JSON.parse(catalog.get('fort-funston-2') ?? '{}')).toMatchObject({
       name: 'Fort Funston',

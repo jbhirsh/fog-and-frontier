@@ -50,12 +50,8 @@ describe('callerFromSession', () => {
   });
 
   it('takes the account’s first name, trimmed and capped, or none', () => {
-    expect(callerFromSession(session('owner@example.com', { name: '  Tarun ' }))?.firstName).toBe(
-      'Tarun',
-    );
-    expect(
-      callerFromSession(session('owner@example.com', { name: 'x'.repeat(80) }))?.firstName,
-    ).toHaveLength(50);
+    expect(callerFromSession(session('owner@example.com', { name: '  Tarun ' }))?.firstName).toBe('Tarun');
+    expect(callerFromSession(session('owner@example.com', { name: 'x'.repeat(80) }))?.firstName).toHaveLength(50);
     expect(callerFromSession(session('owner@example.com', { name: '' }))?.firstName).toBeNull();
   });
 });

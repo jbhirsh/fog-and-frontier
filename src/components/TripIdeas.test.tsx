@@ -93,15 +93,11 @@ describe('TripIdeas (#78)', () => {
   });
 
   it('says so when the ideas cannot be fetched, and can try again', async () => {
-    suggestSpy
-      .mockRejectedValueOnce(new Error('502'))
-      .mockResolvedValue([idea('ff', 'Fort Funston')]);
+    suggestSpy.mockRejectedValueOnce(new Error('502')).mockResolvedValue([idea('ff', 'Fort Funston')]);
     render(<Harness />);
     await userEvent.type(prompt(), 'dogs');
     await userEvent.click(suggest());
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      "Couldn't get ideas. Try again in a moment.",
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't get ideas. Try again in a moment.");
     await userEvent.click(suggest());
     expect(await screen.findByText('Fort Funston fits')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -145,9 +141,7 @@ describe('TripIdeas (#78)', () => {
     await userEvent.click(suggest());
     await userEvent.click(await screen.findByRole('checkbox', { name: /Fort Funston/ }));
     await userEvent.click(suggest());
-    expect(
-      await screen.findByText('No new ideas beyond the ones ticked. Try rephrasing.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('No new ideas beyond the ones ticked. Try rephrasing.')).toBeInTheDocument();
     expect(screen.queryByText('No close matches. Try rephrasing.')).not.toBeInTheDocument();
   });
 
@@ -179,9 +173,7 @@ describe('TripIdeas (#78)', () => {
     render(<Harness seeded={['a', 'b']} max={2} />);
     await userEvent.type(prompt(), 'dogs');
     expect(suggest()).toBeDisabled();
-    expect(
-      screen.getByText('This trip already starts with 2 activities, the most it can.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('This trip already starts with 2 activities, the most it can.')).toBeInTheDocument();
   });
 
   it('stops new ticks at the cap a trip can start with', async () => {
@@ -194,8 +186,6 @@ describe('TripIdeas (#78)', () => {
     await userEvent.click(await screen.findByRole('checkbox', { name: /Fort Funston/ }));
     expect(screen.getByRole('checkbox', { name: /Lands End/ })).toBeDisabled();
     expect(screen.getByRole('checkbox', { name: /Fort Funston/ })).toBeEnabled();
-    expect(
-      screen.getByText('A new trip can start with 2 activities; untick one to pick another.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('A new trip can start with 2 activities; untick one to pick another.')).toBeInTheDocument();
   });
 });

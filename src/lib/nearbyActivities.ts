@@ -92,10 +92,7 @@ export function groupNearby(
   }
   const ordered = [...groups].map(([category, items]) => ({ category, items }));
   if (originCategory === 'food') return ordered;
-  return [
-    ...ordered.filter((g) => g.category === 'food'),
-    ...ordered.filter((g) => g.category !== 'food'),
-  ];
+  return [...ordered.filter((g) => g.category === 'food'), ...ordered.filter((g) => g.category !== 'food')];
 }
 
 /** {@link rankNearby} then {@link groupNearby}, with the defaults above. */
@@ -104,9 +101,5 @@ export function nearbyByCategory(
   catalog: readonly Activity[],
   opts: { radiusMiles?: number; perCategory?: number } = {},
 ): NearbyGroup[] {
-  return groupNearby(
-    rankNearby(origin, catalog, opts.radiusMiles),
-    origin.category,
-    opts.perCategory,
-  );
+  return groupNearby(rankNearby(origin, catalog, opts.radiusMiles), origin.category, opts.perCategory);
 }

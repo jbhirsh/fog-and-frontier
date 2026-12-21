@@ -9,9 +9,7 @@ describe('contributorsLabel', () => {
 
   it('names one or two contributors', () => {
     expect(contributorsLabel(['tarun@example.com'])).toBe('Tarun');
-    expect(contributorsLabel(['tarun@example.com', 'jess.hirsh@example.com'])).toBe(
-      'Tarun, Jess Hirsh',
-    );
+    expect(contributorsLabel(['tarun@example.com', 'jess.hirsh@example.com'])).toBe('Tarun, Jess Hirsh');
   });
 
   it('names the first two and counts the rest', () => {
@@ -21,8 +19,6 @@ describe('contributorsLabel', () => {
 
   it('names people as the label given says', () => {
     const label = (email: string) => (email === 'tarunkhubchandani@x.com' ? 'Tarun' : 'Someone');
-    expect(contributorsLabel(['tarunkhubchandani@x.com', 'j@x.com', 'k@x.com'], label)).toBe(
-      'Tarun, Someone +1',
-    );
+    expect(contributorsLabel(['tarunkhubchandani@x.com', 'j@x.com', 'k@x.com'], label)).toBe('Tarun, Someone +1');
   });
 });

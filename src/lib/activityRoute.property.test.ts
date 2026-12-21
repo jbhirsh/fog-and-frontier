@@ -15,8 +15,7 @@ describe('activity routes, for any input', () => {
         expect(typeof read.backgroundLocation.pathname).toBe('string');
         expect(typeof read.depth).toBe('number');
         expect(typeof read.cold).toBe('boolean');
-        if (read.list !== undefined)
-          expect(read.list.every((id) => typeof id === 'string')).toBe(true);
+        if (read.list !== undefined) expect(read.list.every((id) => typeof id === 'string')).toBe(true);
       }),
     );
   });

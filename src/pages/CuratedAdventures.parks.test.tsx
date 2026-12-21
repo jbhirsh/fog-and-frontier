@@ -85,9 +85,7 @@ describe('a park’s hikes and stops in the list (#269)', () => {
     // List's wide grid: five across on a large screen.
     expect(section.querySelector('.grid')).toHaveClass('lg:grid-cols-5');
 
-    await userEvent.click(
-      within(section).getByRole('button', { name: "Close Test Seashore's hikes and stops" }),
-    );
+    await userEvent.click(within(section).getByRole('button', { name: "Close Test Seashore's hikes and stops" }));
     expect(screen.queryByRole('region', { name: /Hikes & stops/ })).not.toBeInTheDocument();
     expect(bar).toHaveAttribute('aria-expanded', 'false');
     // Focus goes back to the bar, rather than being lost with the button.
@@ -108,10 +106,9 @@ describe('a park’s hikes and stops in the list (#269)', () => {
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Back' }));
 
     await userEvent.click(
-      within(screen.getByRole('region', { name: 'Hikes & stops in Test Seashore' })).getByRole(
-        'button',
-        { name: /View park/ },
-      ),
+      within(screen.getByRole('region', { name: 'Hikes & stops in Test Seashore' })).getByRole('button', {
+        name: /View park/,
+      }),
     );
     expect(screen.getByTestId('path')).toHaveTextContent(`/activity/${PARK.id}`);
   });
@@ -202,13 +199,7 @@ describe('a park’s hikes and stops in the list (#269)', () => {
     const order = Array.from(document.querySelectorAll('[data-activity-id]')).map((el) =>
       el.getAttribute('data-activity-id'),
     );
-    expect(order).toEqual([
-      PARK.id,
-      'test-far-1',
-      expect.any(String),
-      expect.any(String),
-      'test-far-2',
-    ]);
+    expect(order).toEqual([PARK.id, 'test-far-1', expect.any(String), expect.any(String), 'test-far-2']);
     const first = document.querySelector<HTMLElement>(`[data-activity-id="${PARK.id}"]`)!;
     await userEvent.click(within(first).getAllByRole('button')[0]);
     const visited = [PARK.id];
@@ -274,9 +265,7 @@ describe('a park’s hikes and stops further down the list', () => {
     await userEvent.click(screen.getByRole('button', { name: '2 hikes & stops in Test Seashore' }));
     await userEvent.click(screen.getByRole('radio', { name: 'Split' }));
     expect(topLevel()).toContain(PARK.id);
-    expect(
-      screen.getByRole('region', { name: 'Hikes & stops in Test Seashore' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Hikes & stops in Test Seashore' })).toBeInTheDocument();
   });
 });
 
@@ -314,9 +303,7 @@ describe('a park’s hikes and stops on a phone', () => {
     expect(count).toHaveAttribute('aria-controls', section.id);
     expect(within(section).getByText('Test Lighthouse')).toBeInTheDocument();
     // Closing the section gives focus back to the count it opened from.
-    await userEvent.click(
-      within(section).getByRole('button', { name: "Close Test Seashore's hikes and stops" }),
-    );
+    await userEvent.click(within(section).getByRole('button', { name: "Close Test Seashore's hikes and stops" }));
     expect(screen.queryByRole('region', { name: /Hikes & stops/ })).not.toBeInTheDocument();
     expect(count).toHaveFocus();
   });

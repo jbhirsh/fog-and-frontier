@@ -46,9 +46,7 @@ describe('withoutLinkResult', () => {
         for (const name of ['account', 'provider', 'error', 'error_description']) {
           expect(tidied.has(name)).toBe(false);
         }
-        const kept = [...new URLSearchParams(search)].filter(
-          ([name]) => name === 'view' || name === 'q',
-        );
+        const kept = [...new URLSearchParams(search)].filter(([name]) => name === 'view' || name === 'q');
         expect([...tidied]).toEqual(kept);
       }),
     );

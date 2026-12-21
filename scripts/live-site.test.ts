@@ -25,9 +25,7 @@ describe('osmTile', () => {
     expect(osmTile('https://a.basemaps.cartocdn.com/light_all/8/40/98.png')).toBe(
       'https://tile.openstreetmap.org/8/40/98.png',
     );
-    expect(
-      osmTile('https://d.basemaps.cartocdn.com/rastertiles/voyager/12/655/1582@2x.png?api_key=k'),
-    ).toBeNull();
+    expect(osmTile('https://d.basemaps.cartocdn.com/rastertiles/voyager/12/655/1582@2x.png?api_key=k')).toBeNull();
     expect(osmTile('https://c.basemaps.cartocdn.com/light_all/12/655/1582@2x.png?api_key=k')).toBe(
       'https://tile.openstreetmap.org/12/655/1582.png',
     );
@@ -51,9 +49,7 @@ describe('liveSite', () => {
   function readRoute(body: { query?: string; operationName?: string } | null, response?: unknown) {
     return {
       request: () => ({ postDataJSON: () => body }),
-      fetch: vi.fn(() =>
-        response instanceof Error ? Promise.reject(response) : Promise.resolve(response),
-      ),
+      fetch: vi.fn(() => (response instanceof Error ? Promise.reject(response) : Promise.resolve(response))),
       fulfill: vi.fn(() => Promise.resolve()),
       fallback: vi.fn(() => Promise.resolve()),
       continue: vi.fn(() => Promise.resolve()),
@@ -72,10 +68,7 @@ describe('liveSite', () => {
   it('answers every read from production', async () => {
     const [[, reads]] = await routes();
     const response = answer({ data: { activities: [] } });
-    const r = readRoute(
-      { operationName: 'Activities', query: 'query Activities { activities { id } }' },
-      response,
-    );
+    const r = readRoute({ operationName: 'Activities', query: 'query Activities { activities { id } }' }, response);
     await reads(r);
     expect(r.fetch).toHaveBeenCalledWith({ url: LIVE_GRAPHQL });
     expect(r.fulfill).toHaveBeenCalledWith({ response, json: { data: { activities: [] } } });
@@ -84,10 +77,7 @@ describe('liveSite', () => {
     expect(LIVE_GRAPHQL).toBe('https://fog-and-frontier.vercel.app/api/graphql');
     // Any other production, and a read with space before it.
     const [[, other]] = await routes('https://example.com/api/graphql');
-    const r2 = readRoute(
-      { query: '  query DrivingMiles { drivingMiles { id } }' },
-      answer({ data: {} }),
-    );
+    const r2 = readRoute({ query: '  query DrivingMiles { drivingMiles { id } }' }, answer({ data: {} }));
     await other(r2);
     expect(r2.fetch).toHaveBeenCalledWith({ url: 'https://example.com/api/graphql' });
   });
@@ -124,15 +114,11 @@ describe('liveSite', () => {
         expect(r.fulfill).not.toHaveBeenCalled();
       }
       expect(warn).toHaveBeenCalledTimes(1);
-      expect(warn).toHaveBeenCalledWith(
-        `pr-gif: ${LIVE_GRAPHQL} couldn't answer TripsList, so the stub did`,
-      );
+      expect(warn).toHaveBeenCalledWith(`pr-gif: ${LIVE_GRAPHQL} couldn't answer TripsList, so the stub did`);
       // Another read gets its own note; one with no name is "a read".
       await reads(readRoute(read('TripDetail'), new Error('offline')));
       await reads(readRoute({ query: 'query { a }' }, new Error('offline')));
-      expect(warn).toHaveBeenLastCalledWith(
-        `pr-gif: ${LIVE_GRAPHQL} couldn't answer a read, so the stub did`,
-      );
+      expect(warn).toHaveBeenLastCalledWith(`pr-gif: ${LIVE_GRAPHQL} couldn't answer a read, so the stub did`);
       expect(warn).toHaveBeenCalledTimes(3);
       // An empty errors list is still an answer.
       const r = readRoute(read('A'), answer({ data: {}, errors: [] }));
@@ -146,8 +132,7 @@ describe('liveSite', () => {
 
 describe('pictureSource', () => {
   const PHOTO = 'https://upload.wikimedia.org/wikipedia/commons/b/bd/Library.jpg';
-  const viaProduction = (url: string) =>
-    `${PRODUCTION}/_vercel/image?url=${encodeURIComponent(url)}&w=1280&q=75`;
+  const viaProduction = (url: string) => `${PRODUCTION}/_vercel/image?url=${encodeURIComponent(url)}&w=1280&q=75`;
 
   it('takes a photo through production’s image CDN, its own URL next', () => {
     expect(pictureSource(PHOTO)).toEqual({ url: viaProduction(PHOTO), direct: PHOTO });
@@ -207,12 +192,7 @@ describe('pictureSource', () => {
 describe('waitForPhotos', () => {
   it('waits for the photos in view to load', async () => {
     const waitForFunction = vi.fn(() => Promise.resolve());
-    expect(
-      await waitForPhotos(
-        { waitForFunction } as unknown as Parameters<typeof waitForPhotos>[0],
-        5000,
-      ),
-    ).toBe(true);
+    expect(await waitForPhotos({ waitForFunction } as unknown as Parameters<typeof waitForPhotos>[0], 5000)).toBe(true);
     expect(waitForFunction).toHaveBeenCalledWith(expect.any(Function), undefined, {
       timeout: 5000,
     });
@@ -243,11 +223,8 @@ describe('waitForPhotos', () => {
     const img = document.createElement('img');
     document.body.append(img);
     const box = (top: number, width = 100) =>
-      vi
-        .spyOn(img, 'getBoundingClientRect')
-        .mockReturnValue({ top, bottom: top + 50, width } as DOMRect);
-    const complete = (value: boolean) =>
-      Object.defineProperty(img, 'complete', { value, configurable: true });
+      vi.spyOn(img, 'getBoundingClientRect').mockReturnValue({ top, bottom: top + 50, width } as DOMRect);
+    const complete = (value: boolean) => Object.defineProperty(img, 'complete', { value, configurable: true });
     try {
       box(10);
       // A lazy photo in view that hasn't started yet still counts.
@@ -462,11 +439,7 @@ describe('cachePhotos', () => {
 
   it('notes a photo it couldn’t reach at all, and aborts it', async () => {
     const { handler, failed } = await setUp(temp());
-    const r = photoRoute(
-      URL_A,
-      new Error('offline'),
-      new Error('net::ERR_CONNECTION_RESET\nmore detail'),
-    );
+    const r = photoRoute(URL_A, new Error('offline'), new Error('net::ERR_CONNECTION_RESET\nmore detail'));
     await handler(r);
     expect(r.abort).toHaveBeenCalledTimes(1);
     expect(failed.get(URL_A)).toBe('net::ERR_CONNECTION_RESET');

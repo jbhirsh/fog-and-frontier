@@ -63,11 +63,7 @@ export const LIVE_TRIP = {
 };
 
 /** Ready once the trip's title, fonts and the photos in view are in. */
-export async function tripReady(
-  page: Page,
-  gif: Gif,
-  pointer: { x: number; y: number },
-): Promise<void> {
+export async function tripReady(page: Page, gif: Gif, pointer: { x: number; y: number }): Promise<void> {
   await page.getByRole('heading', { name: 'Coast Weekend' }).waitFor();
   await page.evaluate(() => document.fonts.ready);
   // Its limit only ends a hang: a GIF of blank cards isn't recorded.

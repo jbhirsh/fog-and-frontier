@@ -5,14 +5,7 @@ import { useEffect, useState, type RefObject } from 'react';
 
 // The kinds of control the app puts in a dialog; [tabindex] covers the rest
 // (a map, say).
-const TABBABLE = [
-  'a[href]',
-  'button',
-  'input:not([type="hidden"])',
-  'select',
-  'textarea',
-  '[tabindex]',
-].join(', ');
+const TABBABLE = ['a[href]', 'button', 'input:not([type="hidden"])', 'select', 'textarea', '[tabindex]'].join(', ');
 
 /**
  * The controls inside `container` that Tab reaches, in order: enabled, not

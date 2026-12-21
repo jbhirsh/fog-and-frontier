@@ -106,8 +106,7 @@ describe('Trips', () => {
     // Only the header's New trip, not the empty state's.
     expect(newTripLinks()).toHaveLength(1);
 
-    const card = (title: string) =>
-      screen.getByRole('link', { name: (name) => name.includes(title) });
+    const card = (title: string) => screen.getByRole('link', { name: (name) => name.includes(title) });
     const sur = card('Big Sur');
     expect(sur).toHaveAttribute('href', '/trips/t1');
     // alt="": the cover is decoration, so it has no img role.

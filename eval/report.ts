@@ -128,14 +128,7 @@ function row(cells: string[]): string {
 }
 
 function surfaceRow(label: string, s: SurfaceSummary): string {
-  return row([
-    label,
-    String(s.graded),
-    String(s.passed),
-    String(s.failed),
-    String(s.errored),
-    pct1(surfaceScore(s)),
-  ]);
+  return row([label, String(s.graded), String(s.passed), String(s.failed), String(s.errored), pct1(surfaceScore(s))]);
 }
 
 /**
@@ -228,9 +221,7 @@ export function renderScorecard(results: EvalResults): string {
   }
 
   // Findings — genuine quality failures that count against the score.
-  const findings = results.cases.filter(
-    (c) => c.status === 'fail' || c.status === 'unexpected-pass',
-  );
+  const findings = results.cases.filter((c) => c.status === 'fail' || c.status === 'unexpected-pass');
   if (findings.length > 0) {
     lines.push('FINDINGS');
     for (const c of findings) {

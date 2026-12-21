@@ -59,11 +59,7 @@ export async function stubDraft(
 export function addButton(page: Page): Locator {
   return page
     .getByRole('button', { name: 'Add activity' })
-    .or(
-      page
-        .getByRole('navigation', { name: 'Main' })
-        .getByRole('button', { name: 'Add', exact: true }),
-    )
+    .or(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Add', exact: true }))
     .filter({ visible: true })
     .first();
 }

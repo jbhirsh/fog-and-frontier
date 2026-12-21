@@ -81,12 +81,7 @@ export function stepSnap(snap: SheetSnap, direction: 1 | -1): SheetSnap {
  * `currentY`) grows the sheet; the result stays between the peek and full
  * rest heights.
  */
-export function dragHeight(
-  startHeight: number,
-  startY: number,
-  currentY: number,
-  heights: SnapHeights,
-): number {
+export function dragHeight(startHeight: number, startY: number, currentY: number, heights: SnapHeights): number {
   const next = startHeight + (startY - currentY);
   return Math.min(Math.max(next, heights.peek), heights.full);
 }

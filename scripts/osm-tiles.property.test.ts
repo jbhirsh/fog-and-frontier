@@ -7,11 +7,7 @@ import { osmTileUrl, tileOf } from './osm-tiles.ts';
 const place = fc
   .integer({ min: 0, max: 19 })
   .chain((z) =>
-    fc.tuple(
-      fc.constant(z),
-      fc.integer({ min: 0, max: 2 ** z - 1 }),
-      fc.integer({ min: 0, max: 2 ** z - 1 }),
-    ),
+    fc.tuple(fc.constant(z), fc.integer({ min: 0, max: 2 ** z - 1 }), fc.integer({ min: 0, max: 2 ** z - 1 })),
   )
   .map(([z, x, y]) => `${z}/${x}/${y}`);
 
@@ -35,9 +31,7 @@ describe('tileOf (property)', () => {
         (tile, sub, retina, tail) => {
           expect(tileOf(osmTileUrl(tile))).toBe(tile);
           expect(
-            tileOf(
-              `https://${sub}.basemaps.cartocdn.com/light_all/${tile}${retina ? '@2x' : ''}.png${tail}`,
-            ),
+            tileOf(`https://${sub}.basemaps.cartocdn.com/light_all/${tile}${retina ? '@2x' : ''}.png${tail}`),
           ).toBe(tile);
         },
       ),

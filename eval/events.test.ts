@@ -6,8 +6,7 @@ function gate() {
   const opened = new Promise<void>((r) => (open = r));
   return { opened, open };
 }
-const event = (name: string, n: number) =>
-  console.info(JSON.stringify({ level: 'info', event: name, n }));
+const event = (name: string, n: number) => console.info(JSON.stringify({ level: 'info', event: name, n }));
 
 // A fresh copy of the module, listening over a console.info that records
 // what it's asked to print.

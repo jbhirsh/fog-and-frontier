@@ -101,12 +101,7 @@ function post(query: string, cookie?: string, contentType?: string): Promise<Pos
   return postTo(url, query, cookie, contentType);
 }
 
-function postTo(
-  target: string,
-  query: string,
-  cookie?: string,
-  contentType = 'application/json',
-): Promise<Posted> {
+function postTo(target: string, query: string, cookie?: string, contentType = 'application/json'): Promise<Posted> {
   const body = JSON.stringify({ query });
   const headers: Record<string, string | number> = {
     'content-type': contentType,
@@ -194,9 +189,7 @@ describe('api/graphql.ts express app (real wiring)', () => {
 
       // Held until both requests are waiting on it.
       let finishSetup!: (results: unknown[]) => void;
-      batch.mockImplementationOnce(
-        () => new Promise<unknown[]>((resolve) => (finishSetup = resolve)),
-      );
+      batch.mockImplementationOnce(() => new Promise<unknown[]>((resolve) => (finishSetup = resolve)));
       now.mockClear();
       const both = Promise.all([
         postTo(fresh.url, '{ activities { id } }'),
@@ -357,10 +350,7 @@ describe('api/graphql.ts express app (real wiring)', () => {
       const r = await post('{ activities { id } }');
       expect(r.json.errors?.[0]?.extensions?.code).toBe('INTERNAL_SERVER_ERROR');
       expect(consoleError).toHaveBeenCalledTimes(1);
-      const entry = JSON.parse(consoleError.mock.calls[0]?.[0] as string) as Record<
-        string,
-        unknown
-      >;
+      const entry = JSON.parse(consoleError.mock.calls[0]?.[0] as string) as Record<string, unknown>;
       expect(entry).toMatchObject({
         route: '/api/graphql',
         method: 'POST',
@@ -375,16 +365,11 @@ describe('api/graphql.ts express app (real wiring)', () => {
 
   it('logs a server GraphQLError that has no cause as itself', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    vi.mocked(buildContext).mockRejectedValueOnce(
-      new GraphQLError('no schema', { extensions: { code: 'INTERNAL' } }),
-    );
+    vi.mocked(buildContext).mockRejectedValueOnce(new GraphQLError('no schema', { extensions: { code: 'INTERNAL' } }));
     try {
       const r = await post('{ activities { id } }');
       expect(r.json.errors?.[0]?.extensions?.code).toBe('INTERNAL');
-      const entry = JSON.parse(consoleError.mock.calls[0]?.[0] as string) as Record<
-        string,
-        unknown
-      >;
+      const entry = JSON.parse(consoleError.mock.calls[0]?.[0] as string) as Record<string, unknown>;
       expect(entry).toMatchObject({
         detail: 'no schema',
         err: { name: 'GraphQLError', message: 'no schema' },
@@ -413,18 +398,13 @@ describe('api/graphql.ts express app (real wiring)', () => {
   // answered with a bare 500.
   it('answers an error outside Apollo with a logged 500', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    vi.mocked(toNodeHandler).mockImplementationOnce(
-      () => () => Promise.reject(new Error('auth down')),
-    );
+    vi.mocked(toNodeHandler).mockImplementationOnce(() => () => Promise.reject(new Error('auth down')));
     try {
       const r = await get('/api/auth/ok');
       expect(r.status).toBe(500);
       expect(JSON.parse(r.body)).toEqual({ errors: [{ message: 'internal server error' }] });
       expect(consoleError).toHaveBeenCalledTimes(1);
-      const entry = JSON.parse(consoleError.mock.calls[0]?.[0] as string) as Record<
-        string,
-        unknown
-      >;
+      const entry = JSON.parse(consoleError.mock.calls[0]?.[0] as string) as Record<string, unknown>;
       expect(entry).toMatchObject({
         route: '/api/graphql',
         method: 'GET',
@@ -474,24 +454,17 @@ describe('api/graphql.ts express app (real wiring)', () => {
     });
     try {
       const { hostname, port } = new URL(url);
-      const outcome = await new Promise<{ status: number; complete: boolean }>(
-        (resolve, reject) => {
-          http
-            .get({ hostname, port, path: '/api/auth/ok' }, (res) => {
-              res.resume();
-              res.on('close', () =>
-                resolve({ status: res.statusCode ?? 0, complete: res.complete }),
-              );
-            })
-            .on('error', reject);
-        },
-      );
+      const outcome = await new Promise<{ status: number; complete: boolean }>((resolve, reject) => {
+        http
+          .get({ hostname, port, path: '/api/auth/ok' }, (res) => {
+            res.resume();
+            res.on('close', () => resolve({ status: res.statusCode ?? 0, complete: res.complete }));
+          })
+          .on('error', reject);
+      });
       expect(outcome).toEqual({ status: 200, complete: false });
       expect(consoleError).toHaveBeenCalledTimes(1);
-      const entry = JSON.parse(consoleError.mock.calls[0]?.[0] as string) as Record<
-        string,
-        unknown
-      >;
+      const entry = JSON.parse(consoleError.mock.calls[0]?.[0] as string) as Record<string, unknown>;
       expect(entry).toMatchObject({
         method: 'GET',
         status: 500,

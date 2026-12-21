@@ -22,9 +22,7 @@ afterEach(() => {
 
 describe('DistanceOriginProvider', () => {
   it('measures from the visitor once they share their location', () => {
-    stubGeolocation((ok) =>
-      ok({ coords: { latitude: 37.77, longitude: -122.42 } } as GeolocationPosition),
-    );
+    stubGeolocation((ok) => ok({ coords: { latitude: 37.77, longitude: -122.42 } } as GeolocationPosition));
     render(
       <DistanceOriginProvider>
         <Probe />

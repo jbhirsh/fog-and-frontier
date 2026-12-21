@@ -38,11 +38,7 @@ interface Located {
   location: { coords: { lat: number; lng: number } };
 }
 
-export function distanceTo(
-  origin: DistanceOrigin,
-  driving: DrivingMiles,
-  activity: Located,
-): Distance {
+export function distanceTo(origin: DistanceOrigin, driving: DrivingMiles, activity: Located): Distance {
   const road = driving.get(activity.id);
   return road === undefined
     ? { miles: distanceMiles(origin.coords, activity.location.coords), driving: false }

@@ -50,9 +50,7 @@ const scenario: Scenario = {
     await mockApis(page);
     await withPasskeys(page);
     await page.route('**/api/auth/get-session', (route) => route.fulfill({ json: SESSION }));
-    await page.route('**/api/auth/passkey/list-user-passkeys', (route) =>
-      route.fulfill({ json: PASSKEYS }),
-    );
+    await page.route('**/api/auth/passkey/list-user-passkeys', (route) => route.fulfill({ json: PASSKEYS }));
     // Signed in with Google; Apple not yet connected.
     await page.route('**/api/auth/list-accounts', (route) =>
       route.fulfill({ json: [{ id: 'a1', providerId: 'google', accountId: 'g1' }] }),

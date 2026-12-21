@@ -33,12 +33,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { GqlContext } from '../api/_gqlContext.js';
-import {
-  MODEL,
-  geminiMutation,
-  geminiQuery,
-  rankTripCandidates,
-} from '../api/_resolvers/gemini.js';
+import { MODEL, geminiMutation, geminiQuery, rankTripCandidates } from '../api/_resolvers/gemini.js';
 import {
   checkAlltrails,
   checkDiscoverStructural,
@@ -141,10 +136,7 @@ export function parseArgs(argv: readonly string[], env = process.env): CliOption
   if (!Number.isInteger(concurrency) || concurrency < 1) {
     exitConfig(`concurrency must be a whole number of at least 1, got: ${concurrency}`);
   }
-  if (
-    feature &&
-    !['generateActivity', 'alltrailsLookup', 'discover', 'tripSuggestions'].includes(feature)
-  ) {
+  if (feature && !['generateActivity', 'alltrailsLookup', 'discover', 'tripSuggestions'].includes(feature)) {
     exitConfig(`unknown feature: ${feature}`);
   }
   return { only, feature, hikes, parks, judge, threshold, concurrency };
@@ -198,9 +190,7 @@ export function loadGoldenSet(dir = EVAL_DIR): GoldenSet {
   const seen = new Set<string>();
   for (const c of set.cases) {
     if (!c.id || !c.feature || !c.input || !c.expect || !c.notes) {
-      exitConfig(
-        `golden case is missing id/feature/input/expect/notes: ${JSON.stringify(c).slice(0, 120)}`,
-      );
+      exitConfig(`golden case is missing id/feature/input/expect/notes: ${JSON.stringify(c).slice(0, 120)}`);
     }
     if (seen.has(c.id)) exitConfig(`duplicate golden case id: ${c.id}`);
     seen.add(c.id);
@@ -215,35 +205,27 @@ function validateCaseShape(c: GoldenCase): void {
   const bad = (why: string): never => exitConfig(`golden case ${c.id}: ${why}`);
   switch (c.feature) {
     case 'generateActivity': {
-      if (typeof c.input.title !== 'string' || !c.input.title)
-        bad('input.title must be a non-empty string');
+      if (typeof c.input.title !== 'string' || !c.input.title) bad('input.title must be a non-empty string');
       if ('graceful' in c.expect) {
-        if (!Array.isArray(c.expect.graceful?.allowedErrors))
-          bad('graceful.allowedErrors must be an array');
-        if (c.expect.graceful.ifReturned === undefined)
-          bad('graceful.ifReturned must be null or an object');
+        if (!Array.isArray(c.expect.graceful?.allowedErrors)) bad('graceful.allowedErrors must be an array');
+        if (c.expect.graceful.ifReturned === undefined) bad('graceful.ifReturned must be null or an object');
       }
       break;
     }
     case 'alltrailsLookup': {
-      if (typeof c.input.url !== 'string' || !c.input.url)
-        bad('input.url must be a non-empty string');
-      if (!('lookup' in c.expect) && !('graceful' in c.expect))
-        bad('expect needs a lookup or graceful variant');
+      if (typeof c.input.url !== 'string' || !c.input.url) bad('input.url must be a non-empty string');
+      if (!('lookup' in c.expect) && !('graceful' in c.expect)) bad('expect needs a lookup or graceful variant');
       break;
     }
     case 'discover': {
-      if (!['today', 'tomorrow', 'week', 'weekend'].includes(c.input.range))
-        bad('input.range invalid');
-      if (typeof c.expect.structural?.minEvents !== 'number')
-        bad('expect.structural.minEvents missing');
+      if (!['today', 'tomorrow', 'week', 'weekend'].includes(c.input.range)) bad('input.range invalid');
+      if (typeof c.expect.structural?.minEvents !== 'number') bad('expect.structural.minEvents missing');
       if (typeof c.expect.judgeEvents?.minPlausibleFraction !== 'number')
         bad('expect.judgeEvents.minPlausibleFraction missing');
       break;
     }
     case 'tripSuggestions': {
-      if (typeof c.input.prompt !== 'string' || !c.input.prompt)
-        bad('input.prompt must be a non-empty string');
+      if (typeof c.input.prompt !== 'string' || !c.input.prompt) bad('input.prompt must be a non-empty string');
       if (!Array.isArray(c.input.catalog) || c.input.catalog.length === 0)
         bad('input.catalog must be a non-empty array');
       if (!Array.isArray(c.expect.includeAny) || c.expect.includeAny.length === 0)
@@ -274,18 +256,11 @@ async function callResolver(goldenCase: GoldenCase): Promise<ResolverOutcome> {
         return geminiQuery.discover(undefined, { range: goldenCase.input.range }, CTX);
       case 'tripSuggestions':
         // The ranking itself, over the case's fixed catalog: no DB.
-        return rankTripCandidates(
-          goldenCase.input.prompt,
-          goldenCase.input.catalog,
-          process.env.GEMINI_API_KEY ?? '',
-        );
+        return rankTripCandidates(goldenCase.input.prompt, goldenCase.input.catalog, process.env.GEMINI_API_KEY ?? '');
     }
   };
   const timeout = new Promise<never>((_, reject) => {
-    setTimeout(
-      () => reject(new Error(`case timed out after ${CASE_TIMEOUT_MS}ms`)),
-      CASE_TIMEOUT_MS,
-    ).unref();
+    setTimeout(() => reject(new Error(`case timed out after ${CASE_TIMEOUT_MS}ms`)), CASE_TIMEOUT_MS).unref();
   });
   try {
     return { ok: true, value: await Promise.race([run(), timeout]) };
@@ -327,9 +302,7 @@ export async function gradeCase(
   goldenCase: GoldenCase,
   judge: boolean,
 ): Promise<{ checks: CheckResult[]; output: unknown; events: Record<string, unknown>[] }> {
-  const { result: outcome, events } = await withEvents(goldenCase.id, () =>
-    callResolver(goldenCase),
-  );
+  const { result: outcome, events } = await withEvents(goldenCase.id, () => callResolver(goldenCase));
   const output = outcome.ok
     ? outcome.value
     : { error: outcome.error instanceof Error ? outcome.error.message : String(outcome.error) };
@@ -339,11 +312,7 @@ export async function gradeCase(
     case 'generateActivity': {
       if ('graceful' in goldenCase.expect) {
         checks.push(...checkGenerateGraceful(outcome, goldenCase.expect));
-        if (
-          outcome.ok &&
-          goldenCase.expect.graceful.ifReturned?.judgeRealPlace &&
-          noFailures(checks)
-        ) {
+        if (outcome.ok && goldenCase.expect.graceful.ifReturned?.judgeRealPlace && noFailures(checks)) {
           checks.push(judge ? await judgeRealPlace(outcome.value) : unjudged('judge:real-place'));
         }
         break;
@@ -354,9 +323,7 @@ export async function gradeCase(
       // the case; the verdict can't change.
       if (goldenCase.expect.judgeDescriptions && noFailures(checks)) {
         const context = `Requested activity: ${goldenCase.input.title}. Known facts: ${goldenCase.notes}`;
-        checks.push(
-          judge ? await judgeDescriptions(outcome.value, context) : unjudged('judge:descriptions'),
-        );
+        checks.push(judge ? await judgeDescriptions(outcome.value, context) : unjudged('judge:descriptions'));
       }
       break;
     }
@@ -366,21 +333,11 @@ export async function gradeCase(
     }
     case 'discover': {
       if (!resolvedGate(outcome, checks)) break;
-      checks.push(
-        ...checkDiscoverStructural(
-          outcome.value,
-          goldenCase.expect,
-          goldenCase.input.range,
-          new Date(),
-        ),
-      );
+      checks.push(...checkDiscoverStructural(outcome.value, goldenCase.expect, goldenCase.input.range, new Date()));
       if (noFailures(checks)) {
         checks.push(
           judge
-            ? await judgeDiscoverEvents(
-                outcome.value,
-                goldenCase.expect.judgeEvents.minPlausibleFraction,
-              )
+            ? await judgeDiscoverEvents(outcome.value, goldenCase.expect.judgeEvents.minPlausibleFraction)
             : unjudged('judge:events'),
         );
       }
@@ -453,8 +410,7 @@ export async function main(argv: readonly string[], dir = EVAL_DIR): Promise<num
     const { checks, output, events } = await gradeCase(goldenCase, options.judge);
     usages.push({
       events,
-      judgeCalls: checks.filter((c) => c.name.startsWith('judge:') && c.status !== 'skipped')
-        .length,
+      judgeCalls: checks.filter((c) => c.name.startsWith('judge:') && c.status !== 'skipped').length,
     });
     if (goldenCase.expectedFailure) {
       checks.push({
@@ -492,9 +448,7 @@ export async function main(argv: readonly string[], dir = EVAL_DIR): Promise<num
   // resolvers expose no AbortController), and that open socket would hold the
   // event loop long past the verdict — force the exit in that rare path. All
   // output above is already written synchronously.
-  const sawTimeout = results.some((r) =>
-    r.checks.some((c) => c.detail.includes('timed out after')),
-  );
+  const sawTimeout = results.some((r) => r.checks.some((c) => c.detail.includes('timed out after')));
   if (sawTimeout) process.exit(failed ? 1 : 0);
   return failed ? 1 : 0;
 }

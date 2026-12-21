@@ -4,12 +4,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { ApolloProvider } from '@apollo/client/react';
 import type { Activity } from '../data/types';
 import { apolloClient } from './apolloClient';
-import {
-  deleteUserActivity,
-  rowToActivity,
-  saveUserActivity,
-  useUserActivities,
-} from './userActivities';
+import { deleteUserActivity, rowToActivity, saveUserActivity, useUserActivities } from './userActivities';
 import { toActivityRow } from '../test/render';
 
 // Boundary-mapper round-trip for the catalog Activity: GraphQL row (camelCase)
@@ -95,8 +90,7 @@ describe('rowToActivity ↔ activityToInput round-trip', () => {
     let capturedInput: { id: string; activity: Record<string, unknown> } | undefined;
     installFetch({
       SaveActivity: (vars) => {
-        capturedInput = (vars as { input: { id: string; activity: Record<string, unknown> } })
-          .input;
+        capturedInput = (vars as { input: { id: string; activity: Record<string, unknown> } }).input;
         return jsonResponse({
           data: {
             saveActivity: {

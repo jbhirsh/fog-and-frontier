@@ -45,8 +45,7 @@ class LibsqlConnection implements DatabaseConnection {
   }
 }
 
-const noTransactions = (): Promise<void> =>
-  Promise.reject(new Error('libsql dialect: transactions are not supported'));
+const noTransactions = (): Promise<void> => Promise.reject(new Error('libsql dialect: transactions are not supported'));
 
 class LibsqlDriver implements Driver {
   private readonly client: () => Client;

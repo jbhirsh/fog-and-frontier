@@ -255,10 +255,7 @@ describe('FitToActivities', () => {
     stubReducedMotion();
     const { rerender } = renderFit(0);
     rerender(1);
-    expect(fake.map.flyToBounds).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ animate: false }),
-    );
+    expect(fake.map.flyToBounds).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ animate: false }));
     rerender(2, []);
     expect(fake.map.flyTo).toHaveBeenCalledWith(expect.anything(), 8, {
       animate: false,

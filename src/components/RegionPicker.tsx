@@ -51,9 +51,7 @@ export function RegionPicker({ label, value, onChange, className }: Props) {
     );
   }, []);
 
-  const chosen = value
-    ? (californiaLabel(value) ?? options.find((o) => o.id === value)?.label ?? value)
-    : '';
+  const chosen = value ? (californiaLabel(value) ?? options.find((o) => o.id === value)?.label ?? value) : '';
   // Closing clears the query, so a closed list costs only California's areas.
   const matches = searchRegions(options, query);
 

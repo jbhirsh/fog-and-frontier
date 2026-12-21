@@ -10,15 +10,7 @@ import { Link } from 'react-router-dom';
 import { kindLabel } from '../lib/activityLabels';
 import { authorLabel } from '../lib/activityReviews';
 import { formatDateRange } from '../lib/dateRange';
-import {
-  dayName,
-  dayOrder,
-  moveInDay,
-  moveWithinDay,
-  placesCount,
-  shortDayLabel,
-  timeOfDay,
-} from '../lib/tripDays';
+import { dayName, dayOrder, moveInDay, moveWithinDay, placesCount, shortDayLabel, timeOfDay } from '../lib/tripDays';
 import { DRAG_SLOP, dropIndex, rowShift, type RowBox } from '../lib/rowDrag';
 import { dayCount, type Trip, type TripActivity } from '../lib/userTrips';
 import { CoverImage } from './CoverImage';
@@ -125,9 +117,7 @@ export function TripPhone(props: Props) {
             {formatDateRange(trip.start_date, trip.end_date)} · {status}
           </p>
           {trip.description && (
-            <p className="pt-xs text-body whitespace-pre-line text-on-surface">
-              {trip.description}
-            </p>
+            <p className="pt-xs text-body whitespace-pre-line text-on-surface">{trip.description}</p>
           )}
         </div>
         <div className="flex items-center justify-between gap-sm">
@@ -172,8 +162,7 @@ export function TripPhone(props: Props) {
       {tab === 'plan' &&
         (isVoting ? (
           <p className="mx-gutter my-md rounded-xl bg-primary-fixed/50 px-md py-sm text-emphasis text-on-surface">
-            Voting is open: the plan comes once the trip creator finalizes voting. Vote on the
-            ideas.
+            Voting is open: the plan comes once the trip creator finalizes voting. Vote on the ideas.
           </p>
         ) : (
           <Days {...props} />
@@ -222,18 +211,7 @@ function Avatars({ trip, onOpen }: { trip: Trip; onOpen: () => void }) {
 }
 
 /** The days as buttons, and the one chosen as rows. */
-function Days({
-  trip,
-  isPast,
-  onOpen,
-  onSchedule,
-  onMove,
-  onEditTime,
-  onUnschedule,
-  onRemove,
-  onBrowse,
-  busy,
-}: Props) {
+function Days({ trip, isPast, onOpen, onSchedule, onMove, onEditTime, onUnschedule, onRemove, onBrowse, busy }: Props) {
   const total = dayCount(trip);
   const [chosen, setChosen] = useState(0);
   const day = Math.min(chosen, total - 1);
@@ -287,9 +265,7 @@ function Days({
             >
               {/* Spaced for a screen reader; a flex column drops it. */}
               {shortDayLabel(trip, i)}{' '}
-              <span
-                className={`text-subtext font-normal ${on ? 'text-on-primary/80' : 'text-on-surface-variant'}`}
-              >
+              <span className={`text-subtext font-normal ${on ? 'text-on-primary/80' : 'text-on-surface-variant'}`}>
                 {placesCount(onDay(i).length)}
               </span>
             </button>
@@ -335,10 +311,7 @@ function Days({
         />
       )}
       {adding && (
-        <ModalShell
-          title={`Add a place to ${dayName(trip, day)}`}
-          onCancel={() => setAdding(false)}
-        >
+        <ModalShell title={`Add a place to ${dayName(trip, day)}`} onCancel={() => setAdding(false)}>
           <ul className="-my-xs">
             {unscheduled.map((a) => (
               <li key={a.id}>
@@ -392,8 +365,7 @@ type HandleEvents = Pick<
 };
 
 /** A day's places and their times, to tell when the day changed under a drag. */
-const dayKey = (places: readonly TripActivity[]) =>
-  places.map((p) => `${p.id}@${p.start_time}`).join(' ');
+const dayKey = (places: readonly TripActivity[]) => places.map((p) => `${p.id}@${p.start_time}`).join(' ');
 
 /**
  * Dragging a place by its handle: past the slop a press is a drag, which
@@ -441,10 +413,7 @@ function useRowDrag({
     if (!busy) setDropped(null);
   }
   const key = dayKey(places);
-  const shown =
-    dropped?.key === key
-      ? dropped.order.flatMap((id) => places.filter((p) => p.id === id))
-      : places;
+  const shown = dropped?.key === key ? dropped.order.flatMap((id) => places.filter((p) => p.id === id)) : places;
 
   function overDay(x: number, y: number): number | null {
     const i = dayButtons.current.findIndex((el) => {
@@ -586,9 +555,7 @@ function PlaceRow({
         </span>
         <span className="flex min-w-0 flex-col gap-1">
           {when && (
-            <span className="text-subtext font-semibold tracking-[0.02em] text-secondary uppercase">
-              {when}
-            </span>
+            <span className="text-subtext font-semibold tracking-[0.02em] text-secondary uppercase">{when}</span>
           )}{' '}
           <span className="text-body leading-snug font-semibold text-on-surface">{name}</span>{' '}
           {snapshot && (
@@ -677,12 +644,7 @@ function PlaceActions({
           {icon('arrow_upward')}
           Earlier in the day
         </button>
-        <button
-          type="button"
-          disabled={!canLater}
-          onClick={act(() => onMove(1))}
-          className={`${item} text-on-surface`}
-        >
+        <button type="button" disabled={!canLater} onClick={act(() => onMove(1))} className={`${item} text-on-surface`}>
           {icon('arrow_downward')}
           Later in the day
         </button>

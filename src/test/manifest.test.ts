@@ -69,18 +69,12 @@ describe('home-screen tags', () => {
   it('opens standalone, labeled with the short name, under the default status bar', () => {
     expect(html).toContain('<meta name="mobile-web-app-capable" content="yes" />');
     expect(html).toContain('<meta name="apple-mobile-web-app-capable" content="yes" />');
-    expect(html).toContain(
-      '<meta name="apple-mobile-web-app-title" content="Fog &amp; Frontier" />',
-    );
-    expect(html).toContain(
-      '<meta name="apple-mobile-web-app-status-bar-style" content="default" />',
-    );
+    expect(html).toContain('<meta name="apple-mobile-web-app-title" content="Fog &amp; Frontier" />');
+    expect(html).toContain('<meta name="apple-mobile-web-app-status-bar-style" content="default" />');
   });
 
   it('ships the apple-touch-icon as a real 180px PNG', () => {
-    expect(html).toContain(
-      '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />',
-    );
+    expect(html).toContain('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />');
     expect(pngSize('/apple-touch-icon.png')).toBe('180x180');
   });
 });

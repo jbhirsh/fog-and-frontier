@@ -50,14 +50,8 @@ describe('TrailPicker', () => {
     expect(screen.getByText('★ 4.7 (6,412)')).toBeInTheDocument();
     // Each kept whole on its line, the ones after the first after a dot.
     const numbers = screen.getByText('★ 4.7 (6,412)').parentElement!;
-    expect([...numbers.children].map((n) => n.textContent)).toEqual([
-      '★ 4.7 (6,412)',
-      '· 8.4 mi',
-      '· 1,640 ft gain',
-    ]);
-    expect([...numbers.children].every((n) => n.classList.contains('whitespace-nowrap'))).toBe(
-      true,
-    );
+    expect([...numbers.children].map((n) => n.textContent)).toEqual(['★ 4.7 (6,412)', '· 8.4 mi', '· 1,640 ft gain']);
+    expect([...numbers.children].every((n) => n.classList.contains('whitespace-nowrap'))).toBe(true);
     const view = screen.getByRole('link', { name: 'View on AllTrails ↗' });
     expect(view).toHaveAttribute('href', PICK.url);
     expect(view).toHaveAttribute('title', PICK.url);
@@ -90,11 +84,7 @@ describe('TrailPicker', () => {
     await user.click(screen.getByRole('button', { name: /Not the right trail/ }));
     const list = screen.getByRole('group', { name: 'AllTrails trails' });
     const radios = within(list).getAllByRole('radio');
-    expect(radios.map((r) => (r as HTMLInputElement).value)).toEqual([
-      PICK.url,
-      BEAR_VALLEY.url,
-      WILDCAT.url,
-    ]);
+    expect(radios.map((r) => (r as HTMLInputElement).value)).toEqual([PICK.url, BEAR_VALLEY.url, WILDCAT.url]);
     expect(radios.map((r) => (r as HTMLInputElement).checked)).toEqual([true, false, false]);
     // One group, so one pick.
     expect(new Set(radios.map((r) => r.getAttribute('name'))).size).toBe(1);
@@ -104,11 +94,7 @@ describe('TrailPicker', () => {
       'has-focus-visible:ring-2',
       'has-focus-visible:ring-primary-container',
     );
-    expect(views().map((a) => a.getAttribute('href'))).toEqual([
-      PICK.url,
-      BEAR_VALLEY.url,
-      WILDCAT.url,
-    ]);
+    expect(views().map((a) => a.getAttribute('href'))).toEqual([PICK.url, BEAR_VALLEY.url, WILDCAT.url]);
     // The one in use is outlined and says so; the others offer themselves.
     expect(radios[0]?.closest('label')).toHaveClass('border-primary');
     expect(radios[1]?.closest('label')).toHaveClass('border-transparent');
@@ -132,16 +118,12 @@ describe('TrailPicker', () => {
     await user.click(screen.getByRole('button', { name: 'Done ▴' }));
     expect(screen.getByText(BEAR_VALLEY.title)).toBeInTheDocument();
     expect(screen.queryByText(PICK.title)).toBeNull();
-    expect(
-      screen.getByRole('button', { name: 'Not the right trail? See 2 others ▾' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Not the right trail? See 2 others ▾' })).toBeInTheDocument();
   });
 
   it('says how many others, one or more', () => {
     render(<Field start={PICK.url} options={[PICK, WILDCAT]} />);
-    expect(
-      screen.getByRole('button', { name: 'Not the right trail? See 1 other ▾' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Not the right trail? See 1 other ▾' })).toBeInTheDocument();
   });
 
   it('names a link typed by hand from its address, and lists it first with the others', async () => {
@@ -175,10 +157,7 @@ describe('TrailPicker', () => {
     ]);
     // Selecting another keeps it in the list, to go back to.
     await user.click(screen.getByText(PICK.title));
-    expect(screen.getAllByRole('radio').map((r) => (r as HTMLInputElement).checked)).toEqual([
-      false,
-      true,
-    ]);
+    expect(screen.getAllByRole('radio').map((r) => (r as HTMLInputElement).checked)).toEqual([false, true]);
     await user.click(screen.getByText('Mission peak trail'));
     expect(screen.getByLabelText('url')).toHaveTextContent(`${T}mission-peak-trail`);
     // Closed and opened again, it's still there.
@@ -216,9 +195,7 @@ describe('TrailPicker', () => {
 
   it('says one trail when it found one', () => {
     render(<Field options={[WILDCAT]} />);
-    expect(
-      screen.getByRole('button', { name: 'Pick from 1 trail it found ▾' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pick from 1 trail it found ▾' })).toBeInTheDocument();
   });
 
   it('lays a card out by what it has', () => {

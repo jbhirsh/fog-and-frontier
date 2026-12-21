@@ -32,11 +32,9 @@ const scenario: Scenario = {
       await gif.click(page, filters, { ms: 700 });
       await page.waitForTimeout(1000);
       const sheet = page.getByRole('dialog', { name: 'Filters' });
-      await gif.click(
-        page,
-        sheet.getByRole('group', { name: 'What' }).getByRole('button', { name: 'Hikes' }),
-        { ms: 700 },
-      );
+      await gif.click(page, sheet.getByRole('group', { name: 'What' }).getByRole('button', { name: 'Hikes' }), {
+        ms: 700,
+      });
       await page.waitForTimeout(700);
       await gif.click(page, sheet.getByRole('button', { name: /^Show \d+ place/ }), { ms: 700 });
     } else {

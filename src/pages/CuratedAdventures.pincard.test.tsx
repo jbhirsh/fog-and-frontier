@@ -56,8 +56,7 @@ function renderMap(path = '/?view=map') {
 
 const card = () => screen.queryByRole('region', { name: 'Test Muir Woods' });
 const sheet = () => screen.getByRole('region', { name: 'Activities on the map' });
-const grabber = (snap: string) =>
-  screen.getByRole('button', { name: `Resize list, currently ${snap}` });
+const grabber = (snap: string) => screen.getByRole('button', { name: `Resize list, currently ${snap}` });
 
 describe('Curated Adventures — a tapped pin on the mobile map (#291)', () => {
   it('shows the pin’s card, highlights its pin, and opens nothing yet', async () => {
@@ -76,10 +75,7 @@ describe('Curated Adventures — a tapped pin on the mobile map (#291)', () => {
     expect(card()).not.toBeInTheDocument();
     const next = screen.getByRole('region', { name: 'Test Completed Hike' });
     expect(within(next).getByRole('heading', { name: 'Test Completed Hike' })).toHaveFocus();
-    expect(screen.getByTestId('activity-map')).toHaveAttribute(
-      'data-highlighted',
-      'test-completed',
-    );
+    expect(screen.getByTestId('activity-map')).toHaveAttribute('data-highlighted', 'test-completed');
   });
 
   it('drops the sheet to peek under the card', async () => {

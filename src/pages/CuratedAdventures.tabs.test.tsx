@@ -2,13 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { render, screen, within } from '../test/render';
 import userEvent from '@testing-library/user-event';
-import {
-  MemoryRouter,
-  useLocation,
-  useNavigationType,
-  type InitialEntry,
-  type Location,
-} from 'react-router-dom';
+import { MemoryRouter, useLocation, useNavigationType, type InitialEntry, type Location } from 'react-router-dom';
 import { AuthCtx, type AuthState } from '../lib/authShim';
 import type { MapBounds } from '../lib/mapBounds';
 import { muirWoods } from '../test/fixtures';
@@ -20,10 +14,7 @@ import { PhoneTabBar } from '../components/PhoneTabBar';
 
 vi.mock('../components/ActivityMap', () => ({
   ActivityMap: ({ onBoundsChange }: { onBoundsChange?: (b: MapBounds) => void }) => (
-    <button
-      type="button"
-      onClick={() => onBoundsChange?.({ north: 1, south: 0, east: 1, west: 0 })}
-    >
+    <button type="button" onClick={() => onBoundsChange?.({ north: 1, south: 0, east: 1, west: 0 })}>
       pan empty
     </button>
   ),
@@ -80,8 +71,7 @@ describe('Curated Adventures — the phone’s tab bar (#289)', () => {
 
   it('opens the map at peek, however its sheet was left', async () => {
     renderAt('/');
-    const grabber = (snap: string) =>
-      screen.getByRole('button', { name: `Resize list, currently ${snap}` });
+    const grabber = (snap: string) => screen.getByRole('button', { name: `Resize list, currently ${snap}` });
     await userEvent.click(tabs().getByRole('link', { name: 'Map' }));
     await userEvent.click(grabber('peek'));
     expect(grabber('half')).toBeInTheDocument();
@@ -134,24 +124,15 @@ describe('Curated Adventures — the phone’s tab bar (#289)', () => {
   it('gives a phone no Show map, Hide map or Add of its own', () => {
     (window as ForceOwner).__TEST_FORCE_OWNER__ = true;
     const { unmount } = renderAt('/', 'owner@example.com');
-    expect(screen.getByRole('button', { name: 'Show map' })).toHaveClass(
-      'hidden',
-      'md:inline-flex',
-    );
+    expect(screen.getByRole('button', { name: 'Show map' })).toHaveClass('hidden', 'md:inline-flex');
     // Room under the list for that button only where it shows.
     const list = screen.getByText('Test Muir Woods').closest('section');
     expect(list).toHaveClass('md:pb-24');
     expect(list).not.toHaveClass('pb-24');
-    expect(screen.getByRole('button', { name: 'Add activity' })).toHaveClass(
-      'hidden',
-      'md:inline-flex',
-    );
+    expect(screen.getByRole('button', { name: 'Add activity' })).toHaveClass('hidden', 'md:inline-flex');
     unmount();
     renderAt('/?view=map');
-    expect(screen.getByRole('button', { name: 'Hide map' })).toHaveClass(
-      'hidden',
-      'md:inline-flex',
-    );
+    expect(screen.getByRole('button', { name: 'Hide map' })).toHaveClass('hidden', 'md:inline-flex');
   });
 
   it('opens the add dialog for an owner from the Add tab, once', async () => {

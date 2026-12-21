@@ -123,12 +123,7 @@ describe('drawPins', () => {
       splits: true,
     });
     // At zoom 4 they're 160px apart: each on its own.
-    expect(drawPins(pins, HOME, project, 4, 4).map((d) => d.ids)).toEqual([
-      [],
-      ['a'],
-      ['b'],
-      ['c'],
-    ]);
+    expect(drawPins(pins, HOME, project, 4, 4).map((d) => d.ids)).toEqual([[], ['a'], ['b'], ['c']]);
   });
 
   it('says when not even the deepest zoom parts a group', () => {

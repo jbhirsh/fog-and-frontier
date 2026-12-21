@@ -24,12 +24,8 @@ describe('cardCopyProblem', () => {
   });
 
   it('says which to shorten', () => {
-    expect(cardCopyProblem({ cardLine: 'x'.repeat(51) })).toBe(
-      'Shorten the card line to 50 characters.',
-    );
-    expect(cardCopyProblem({ cardName: 'y'.repeat(41) })).toBe(
-      'Shorten the card name to 40 characters.',
-    );
+    expect(cardCopyProblem({ cardLine: 'x'.repeat(51) })).toBe('Shorten the card line to 50 characters.');
+    expect(cardCopyProblem({ cardName: 'y'.repeat(41) })).toBe('Shorten the card name to 40 characters.');
     expect(cardCopyProblem({ cardLine: 'x'.repeat(51), cardName: 'y'.repeat(41) })).toBe(
       'Shorten the card line to 50 characters.',
     );

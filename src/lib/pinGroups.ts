@@ -34,11 +34,7 @@ export const GROUP_RADIUS_PX = 48;
  * The pin `firstId` names (home, which must stay where it is) seeds first,
  * so the places beside it join it rather than drawing over it.
  */
-export function groupPins(
-  pins: readonly ScreenPin[],
-  radius = GROUP_RADIUS_PX,
-  firstId?: string,
-): PinGroup[] {
+export function groupPins(pins: readonly ScreenPin[], radius = GROUP_RADIUS_PX, firstId?: string): PinGroup[] {
   const near = (a: ScreenPin, b: ScreenPin) => Math.hypot(a.x - b.x, a.y - b.y) < radius;
   const neighbours = new Map(pins.map((p) => [p, pins.filter((q) => near(p, q)).length]));
   const rank = (p: ScreenPin) => (p.id === firstId ? Infinity : (neighbours.get(p) ?? 0));

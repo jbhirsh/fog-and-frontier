@@ -46,8 +46,6 @@ describe('PartOfSelect (#269)', () => {
   it('says why a park with hikes of its own can’t be part of another', () => {
     render(<PartOfSelect activity={PARK} className="" onChange={() => {}} />, { activities: ALL });
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
-    expect(
-      screen.getByText('It has hikes and stops of its own, so it can’t be part of another.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('It has hikes and stops of its own, so it can’t be part of another.')).toBeInTheDocument();
   });
 });

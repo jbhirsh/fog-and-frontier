@@ -27,12 +27,7 @@ export function MapCredit({ bottom = 8 }: { bottom?: number | string }) {
             OpenStreetMap
           </a>{' '}
           contributors ©{' '}
-          <a
-            href="https://carto.com/attributions"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline"
-          >
+          <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer" className="underline">
             CARTO
           </a>
         </p>
@@ -45,10 +40,7 @@ export function MapCredit({ bottom = 8 }: { bottom?: number | string }) {
         onClick={() => setOpen((o) => !o)}
         className="flex size-6 items-center justify-center rounded-full bg-white/80 text-on-surface-variant shadow-sm backdrop-blur-sm"
       >
-        <Icon
-          name="info"
-          className="inline-flex size-4 items-center justify-center overflow-hidden text-[16px]"
-        />
+        <Icon name="info" className="inline-flex size-4 items-center justify-center overflow-hidden text-[16px]" />
       </button>
     </div>
   );
