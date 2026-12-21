@@ -367,32 +367,21 @@ describe('Query.activities: malformed rows (data boundary)', () => {
     return spy.mock.calls.map((c) => String(c[0])).join('\n');
   }
 
-  const REQUIRED = [
-    'name',
-    'shortDescription',
-    'category',
-    'region',
-    'location',
-    'duration',
-    'coverImage',
-  ] as const;
+  const REQUIRED = ['name', 'shortDescription', 'category', 'region', 'location', 'duration', 'coverImage'] as const;
 
-  it.each(REQUIRED)(
-    'a row missing required %s is skipped and logged; the rest still load',
-    async (field) => {
-      const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      const bad: Row = { ...validRow };
-      delete bad[field];
-      setup({ catalog: [catalogRow('good', validRow), catalogRow('bad-row', bad)] });
-      const r = await run(FULL_SELECTION);
-      expect(r.errors).toBeUndefined();
-      expect((r.data?.activities as Row[]).map((a) => a.id)).toEqual(['good']);
-      const logged = loggedLines(errSpy);
-      expect(logged).toContain('bad-row');
-      expect(logged).toContain(field);
-      errSpy.mockRestore();
-    },
-  );
+  it.each(REQUIRED)('a row missing required %s is skipped and logged; the rest still load', async (field) => {
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const bad: Row = { ...validRow };
+    delete bad[field];
+    setup({ catalog: [catalogRow('good', validRow), catalogRow('bad-row', bad)] });
+    const r = await run(FULL_SELECTION);
+    expect(r.errors).toBeUndefined();
+    expect((r.data?.activities as Row[]).map((a) => a.id)).toEqual(['good']);
+    const logged = loggedLines(errSpy);
+    expect(logged).toContain('bad-row');
+    expect(logged).toContain(field);
+    errSpy.mockRestore();
+  });
 
   it.each([
     ['an out-of-range category', { category: 'skiing' }],
@@ -528,9 +517,7 @@ describe('owner-gated mutations', () => {
     );
     expect(r.errors).toBeUndefined();
     expect(r.data?.saveActivity).toEqual({ activity: { id: 'a1', name: 'Trail' } });
-    const sqls = execute.mock.calls.map((c) =>
-      typeof c[0] === 'string' ? c[0] : (c[0] as { sql: string }).sql,
-    );
+    const sqls = execute.mock.calls.map((c) => (typeof c[0] === 'string' ? c[0] : (c[0] as { sql: string }).sql));
     expect(sqls.some((s) => /INSERT INTO a /.test(s))).toBe(true);
   });
 
@@ -548,9 +535,7 @@ describe('owner-gated mutations', () => {
       .find((q) => typeof q !== 'string' && /^INSERT INTO a /.test(q.sql));
     expect(JSON.parse(write?.args[1] as string)).toMatchObject({ parentId: 'park1' });
     // The parent was looked up, and the activity checked for sub-items of its own.
-    const sqls = execute.mock.calls.map((c) =>
-      typeof c[0] === 'string' ? c[0] : (c[0] as { sql: string }).sql,
-    );
+    const sqls = execute.mock.calls.map((c) => (typeof c[0] === 'string' ? c[0] : (c[0] as { sql: string }).sql));
     expect(sqls).toContain("SELECT 1 FROM a WHERE json_extract(j, '$.parentId') = ? LIMIT 1");
   });
 
@@ -573,8 +558,7 @@ describe('owner-gated mutations', () => {
   });
 
   it('saveActivity: saves a region as the one it names, and refuses none (#274)', async () => {
-    const SAVE =
-      'mutation($i: SaveActivityInput!){ saveActivity(input:$i){ activity { region } } }';
+    const SAVE = 'mutation($i: SaveActivityInput!){ saveActivity(input:$i){ activity { region } } }';
     const writes = () =>
       execute.mock.calls
         .map((c) => c[0] as { sql: string; args: unknown[] })
@@ -585,22 +569,14 @@ describe('owner-gated mutations', () => {
       ['north-bay', 'north-bay'],
     ]) {
       setup();
-      const r = await run(
-        SAVE,
-        { i: { id: 'a1', activity: { ...minimalActivity(), region: given } } },
-        OWNER,
-      );
+      const r = await run(SAVE, { i: { id: 'a1', activity: { ...minimalActivity(), region: given } } }, OWNER);
       expect(r.errors).toBeUndefined();
       expect(r.data?.saveActivity).toEqual({ activity: { region: saved } });
       expect((JSON.parse(writes().at(-1)?.args[1] as string) as Row).region).toBe(saved);
     }
     execute.mockClear();
     setup();
-    const r = await run(
-      SAVE,
-      { i: { id: 'a1', activity: { ...minimalActivity(), region: 'Utah' } } },
-      OWNER,
-    );
+    const r = await run(SAVE, { i: { id: 'a1', activity: { ...minimalActivity(), region: 'Utah' } } }, OWNER);
     expect(code(r)).toBe('BAD_USER_INPUT');
     expect(r.errors?.[0]?.message).toBe('region must be a California area or an ISO 3166 code');
     expect(writes()).toHaveLength(0);
@@ -608,9 +584,7 @@ describe('owner-gated mutations', () => {
 
   it('activities: a region saved before #274 reads as the one it is now', async () => {
     setup({
-      catalog: [
-        { id: 'cb', j: JSON.stringify({ ...minimalActivity(), coverImage: '', region: 'oregon' }) },
-      ],
+      catalog: [{ id: 'cb', j: JSON.stringify({ ...minimalActivity(), coverImage: '', region: 'oregon' }) }],
     });
     const r = await run('{ activities { id region } }');
     expect(r.data?.activities).toEqual([{ id: 'cb', region: 'US-OR' }]);
@@ -625,9 +599,7 @@ describe('owner-gated mutations', () => {
     );
     expect(code(r)).toBe('BAD_USER_INPUT');
     expect(r.errors?.[0]?.message).toBe("an activity can't be part of itself");
-    const sqls = execute.mock.calls.map((c) =>
-      typeof c[0] === 'string' ? c[0] : (c[0] as { sql: string }).sql,
-    );
+    const sqls = execute.mock.calls.map((c) => (typeof c[0] === 'string' ? c[0] : (c[0] as { sql: string }).sql));
     expect(sqls.some((q) => /^INSERT INTO a /.test(q))).toBe(false);
   });
 
@@ -840,11 +812,7 @@ describe('catalog mutations: input validation and persistence', () => {
     const save = await run(SAVE, { i: { id: '', activity: minimalActivity() } }, OWNER);
     const del = await run(DELETE, { i: { id: '' } }, OWNER);
     const set = await run(SET, { i: { id: '', value: true } }, OWNER);
-    expect([code(save), code(del), code(set)]).toEqual([
-      'BAD_USER_INPUT',
-      'BAD_USER_INPUT',
-      'BAD_USER_INPUT',
-    ]);
+    expect([code(save), code(del), code(set)]).toEqual(['BAD_USER_INPUT', 'BAD_USER_INPUT', 'BAD_USER_INPUT']);
     expect(executeWrites()).toEqual([]);
     expect(batch).not.toHaveBeenCalled();
   });
@@ -892,8 +860,7 @@ describe('catalog mutations: input validation and persistence', () => {
 });
 
 describe('contributors (#9)', () => {
-  const SAVE =
-    'mutation($i: SaveActivityInput!){ saveActivity(input:$i){ activity { id contributors } } }';
+  const SAVE = 'mutation($i: SaveActivityInput!){ saveActivity(input:$i){ activity { id contributors } } }';
   const TARUN = 'tarun@example.com';
   const users = (...emails: string[]) => emails.map((email) => ({ email, display_name: null }));
 
@@ -901,9 +868,7 @@ describe('contributors (#9)', () => {
     return JSON.parse(executeWrites()[0]?.args[1] as string) as Row;
   }
   function reads(): { sql: string; args: unknown[] }[] {
-    return execute.mock.calls
-      .map((c) => c[0] as { sql: string; args: unknown[] })
-      .filter((q) => /^SELECT/.test(q.sql));
+    return execute.mock.calls.map((c) => c[0] as { sql: string; args: unknown[] }).filter((q) => /^SELECT/.test(q.sql));
   }
 
   it('a new activity with no list credits the caller', async () => {
@@ -919,11 +884,7 @@ describe('contributors (#9)', () => {
 
   it('an edit with no list keeps the stored contributors', async () => {
     setup({ snapshotJson: JSON.stringify({ id: 'a1', contributors: [TARUN, 7] }) });
-    const r = await run(
-      SAVE,
-      { i: { id: 'a1', activity: { ...minimalActivity(), contributors: null } } },
-      OWNER,
-    );
+    const r = await run(SAVE, { i: { id: 'a1', activity: { ...minimalActivity(), contributors: null } } }, OWNER);
     expect(r.errors).toBeUndefined();
     expect(storedJson().contributors).toEqual([TARUN]);
   });
@@ -989,11 +950,7 @@ describe('contributors (#9)', () => {
 
   it('an unchanged list is saved without looking anyone up', async () => {
     setup({ snapshotJson: JSON.stringify({ id: 'a1', contributors: [TARUN] }) });
-    const r = await run(
-      SAVE,
-      { i: { id: 'a1', activity: { ...minimalActivity(), contributors: [TARUN] } } },
-      OWNER,
-    );
+    const r = await run(SAVE, { i: { id: 'a1', activity: { ...minimalActivity(), contributors: [TARUN] } } }, OWNER);
     expect(r.errors).toBeUndefined();
     expect(storedJson().contributors).toEqual([TARUN]);
     expect(reads()).toEqual([{ sql: 'SELECT j FROM a WHERE id = ?', args: ['a1'] }]);
@@ -1002,18 +959,10 @@ describe('contributors (#9)', () => {
   it.each([
     ['an empty list', [], 'contributors must name at least one person'],
     ['only blanks', ['  ', ''], 'contributors must name at least one person'],
-    [
-      'an unknown account',
-      [TARUN, 'stranger@example.com'],
-      'not a known account: stranger@example.com',
-    ],
+    ['an unknown account', [TARUN, 'stranger@example.com'], 'not a known account: stranger@example.com'],
   ])('%s → BAD_USER_INPUT, nothing written', async (_label, contributors, message) => {
     setup({ usersRows: users(TARUN) });
-    const r = await run(
-      SAVE,
-      { i: { id: 'a1', activity: { ...minimalActivity(), contributors } } },
-      OWNER,
-    );
+    const r = await run(SAVE, { i: { id: 'a1', activity: { ...minimalActivity(), contributors } } }, OWNER);
     expect(code(r)).toBe('BAD_USER_INPUT');
     expect(r.errors?.[0]?.message).toBe(message);
     expect(executeWrites()).toEqual([]);
@@ -1023,11 +972,7 @@ describe('contributors (#9)', () => {
     const ten = Array.from({ length: 10 }, (_, i) => `p${i}@example.com`);
     const eleven = [...ten, 'p10@example.com'];
     setup({ usersRows: users(...eleven) });
-    const ok = await run(
-      SAVE,
-      { i: { id: 'a1', activity: { ...minimalActivity(), contributors: ten } } },
-      OWNER,
-    );
+    const ok = await run(SAVE, { i: { id: 'a1', activity: { ...minimalActivity(), contributors: ten } } }, OWNER);
     expect(ok.errors).toBeUndefined();
     expect(storedJson().contributors).toEqual(ten);
 
@@ -1070,8 +1015,7 @@ describe('contributors (#9)', () => {
 });
 
 describe('costTier (#85)', () => {
-  const SAVE =
-    'mutation($i: SaveActivityInput!){ saveActivity(input:$i){ activity { id costTier } } }';
+  const SAVE = 'mutation($i: SaveActivityInput!){ saveActivity(input:$i){ activity { id costTier } } }';
 
   it('matches the tiers Gemini is asked for', async () => {
     const { COST_TIERS } = await import('./_gqlMap.js');
@@ -1081,11 +1025,7 @@ describe('costTier (#85)', () => {
 
   it.each(['free', '$', '$$', '$$$'])('saves and reads back %s', async (tier) => {
     setup();
-    const r = await run(
-      SAVE,
-      { i: { id: 'a1', activity: { ...minimalActivity(), costTier: tier } } },
-      OWNER,
-    );
+    const r = await run(SAVE, { i: { id: 'a1', activity: { ...minimalActivity(), costTier: tier } } }, OWNER);
     expect(r.errors).toBeUndefined();
     expect(r.data?.saveActivity).toEqual({ activity: { id: 'a1', costTier: tier } });
     const stored = executeWrites()[0]?.args[1] as string;
@@ -1097,29 +1037,18 @@ describe('costTier (#85)', () => {
   it('saves where an activity was found (#6)', async () => {
     setup();
     const reel = 'https://www.instagram.com/reel/Ddl9QKSv0D7/';
-    const r = await run(
-      SAVE,
-      { i: { id: 'a1', activity: { ...minimalActivity(), sourceUrl: reel } } },
-      OWNER,
-    );
+    const r = await run(SAVE, { i: { id: 'a1', activity: { ...minimalActivity(), sourceUrl: reel } } }, OWNER);
     expect(r.errors).toBeUndefined();
     expect(JSON.parse(executeWrites()[0]?.args[1] as string)).toMatchObject({ sourceUrl: reel });
   });
 
-  it.each(['javascript:alert(1)', 'not a link'])(
-    'refuses %s as where it was found, writing nothing',
-    async (bad) => {
-      setup();
-      const refused = await run(
-        SAVE,
-        { i: { id: 'a1', activity: { ...minimalActivity(), sourceUrl: bad } } },
-        OWNER,
-      );
-      expect(code(refused)).toBe('BAD_USER_INPUT');
-      expect(refused.errors?.[0]?.message).toBe('sourceUrl must be a web address');
-      expect(executeWrites()).toEqual([]);
-    },
-  );
+  it.each(['javascript:alert(1)', 'not a link'])('refuses %s as where it was found, writing nothing', async (bad) => {
+    setup();
+    const refused = await run(SAVE, { i: { id: 'a1', activity: { ...minimalActivity(), sourceUrl: bad } } }, OWNER);
+    expect(code(refused)).toBe('BAD_USER_INPUT');
+    expect(refused.errors?.[0]?.message).toBe('sourceUrl must be a web address');
+    expect(executeWrites()).toEqual([]);
+  });
 
   it('saves a dog rules page (#296)', async () => {
     setup();
@@ -1176,11 +1105,7 @@ describe('costTier (#85)', () => {
     setup({
       snapshotJson: JSON.stringify({ id: 'a1', cardLine: 'Stored line.', cardName: 'Stored' }),
     });
-    const ok = await run(
-      SAVE,
-      { i: { id: 'a1', activity: { ...minimalActivity(), ...given } } },
-      OWNER,
-    );
+    const ok = await run(SAVE, { i: { id: 'a1', activity: { ...minimalActivity(), ...given } } }, OWNER);
     expect(ok.errors).toBeUndefined();
     const saved = JSON.parse(executeWrites()[0]?.args[1] as string) as Row;
     expect(saved.cardLine ?? undefined).toBe(line);
@@ -1201,11 +1126,7 @@ describe('costTier (#85)', () => {
 
   it('refuses a tier outside the set, writing nothing', async () => {
     setup();
-    const r = await run(
-      SAVE,
-      { i: { id: 'a1', activity: { ...minimalActivity(), costTier: '$$$$' } } },
-      OWNER,
-    );
+    const r = await run(SAVE, { i: { id: 'a1', activity: { ...minimalActivity(), costTier: '$$$$' } } }, OWNER);
     expect(code(r)).toBe('BAD_USER_INPUT');
     expect(r.errors?.[0]?.message).toBe('costTier must be free, $, $$ or $$$');
     expect(executeWrites()).toEqual([]);
@@ -1213,20 +1134,14 @@ describe('costTier (#85)', () => {
 
   it('clears it with null', async () => {
     setup();
-    const r = await run(
-      SAVE,
-      { i: { id: 'a1', activity: { ...minimalActivity(), costTier: null } } },
-      OWNER,
-    );
+    const r = await run(SAVE, { i: { id: 'a1', activity: { ...minimalActivity(), costTier: null } } }, OWNER);
     expect(r.errors).toBeUndefined();
     expect(r.data?.saveActivity).toEqual({ activity: { id: 'a1', costTier: null } });
   });
 
   it('reads a stored tier outside the set as null rather than failing the catalog', async () => {
     setup({
-      catalog: [
-        { id: 'a1', j: JSON.stringify({ id: 'a1', ...minimalActivity(), costTier: 'cheap' }) },
-      ],
+      catalog: [{ id: 'a1', j: JSON.stringify({ id: 'a1', ...minimalActivity(), costTier: 'cheap' }) }],
     });
     const read = await run('{ activities { id costTier } }');
     expect(read.errors).toBeUndefined();
@@ -1363,8 +1278,7 @@ describe('duplicates (#17)', () => {
     setup({ catalog: [], snapshotJson: null });
     execute.mockImplementation((q: unknown) => {
       const { sql } = q as { sql?: string };
-      if (sql?.startsWith('INSERT INTO a (id, j, t)'))
-        return Promise.resolve({ rows: [], rowsAffected: 0 });
+      if (sql?.startsWith('INSERT INTO a (id, j, t)')) return Promise.resolve({ rows: [], rowsAffected: 0 });
       return Promise.resolve(routeExecute(q));
     });
     const r = await run(SAVE, { i: newCastle() }, OWNER);
@@ -1390,11 +1304,7 @@ describe('Mutation.suggestTripActivities (#78)', () => {
     id,
     j: JSON.stringify({ id, ...minimalActivity(), name, ...extra }),
   });
-  const catalog = [
-    row('a', 'Fort Funston', { dogFriendly: true }),
-    row('b', 'Muir Woods'),
-    row('c', 'Exploratorium'),
-  ];
+  const catalog = [row('a', 'Fort Funston', { dogFriendly: true }), row('b', 'Muir Woods'), row('c', 'Exploratorium')];
   const picks = (...items: [string, string][]) =>
     geminiText(
       JSON.stringify({
@@ -1416,19 +1326,9 @@ describe('Mutation.suggestTripActivities (#78)', () => {
   it('keeps only real, unrepeated, unexcluded picks, with their activities', async () => {
     setup({ catalog });
     stubFetch(
-      picks(
-        ['a', 'dogs on the beach'],
-        ['zzz', 'made up'],
-        ['a', 'again'],
-        ['c', ' rainy day '],
-        ['b', 'excluded'],
-      ),
+      picks(['a', 'dogs on the beach'], ['zzz', 'made up'], ['a', 'again'], ['c', ' rainy day '], ['b', 'excluded']),
     );
-    const r = await run(
-      SUGGEST,
-      { i: { prompt: '  a dog day  ', excludeActivityIds: ['b'] } },
-      OWNER,
-    );
+    const r = await run(SUGGEST, { i: { prompt: '  a dog day  ', excludeActivityIds: ['b'] } }, OWNER);
     expect(r.errors).toBeUndefined();
     expect(r.data?.suggestTripActivities).toEqual({
       suggestions: [
@@ -1460,9 +1360,7 @@ describe('Mutation.suggestTripActivities (#78)', () => {
     setup({ catalog: many });
     stubFetch(picks(...many.map((m) => [m.id, 'fits'] as [string, string])));
     const r = await run(SUGGEST, { i: { prompt: 'anything' } }, OWNER);
-    expect((r.data?.suggestTripActivities as { suggestions: unknown[] }).suggestions).toHaveLength(
-      12,
-    );
+    expect((r.data?.suggestTripActivities as { suggestions: unknown[] }).suggestions).toHaveLength(12);
   });
 
   it('asks nothing when every activity is excluded', async () => {
@@ -1516,10 +1414,7 @@ describe('Mutation.suggestTripActivities (#78)', () => {
     setup({ catalog });
     stubFetch(geminiText(JSON.stringify({ suggestions: [{ activityId: 'a' }] })));
     const r = await run(SUGGEST, { i: { prompt: 'x' } }, OWNER);
-    expect(
-      (r.data?.suggestTripActivities as { suggestions: { reason: string }[] }).suggestions[0]
-        .reason,
-    ).toBe('');
+    expect((r.data?.suggestTripActivities as { suggestions: { reason: string }[] }).suggestions[0].reason).toBe('');
   });
 
   it('turns an upstream failure or a non-JSON answer into BAD_GATEWAY', async () => {
@@ -1570,9 +1465,7 @@ describe('Gemini ops', () => {
           content: {
             parts: [
               {
-                text: JSON.stringify([
-                  { name: 'Market', dateText: 'Sat', location: 'LG', blurb: 'b', sourceUrl: 'u' },
-                ]),
+                text: JSON.stringify([{ name: 'Market', dateText: 'Sat', location: 'LG', blurb: 'b', sourceUrl: 'u' }]),
               },
             ],
           },
@@ -1594,8 +1487,7 @@ describe('Gemini ops', () => {
     expect((d.sources as Row[])[0]).toMatchObject({ uri: 'http://s', title: 'Src' });
   });
 
-  const DRAFT =
-    'mutation($i: GenerateActivityInput!){ generateActivity(input:$i){ activity { name } } }';
+  const DRAFT = 'mutation($i: GenerateActivityInput!){ generateActivity(input:$i){ activity { name } } }';
   // The claim statements sent: the account's count and the shared one.
   const assistClaims = () =>
     (batch.mock.calls as [{ sql: string }[]][])
@@ -1619,8 +1511,7 @@ describe('Gemini ops', () => {
   }
 
   it('findSharedPlaces (#6): owners only, and only for an Instagram link', async () => {
-    const FIND =
-      'mutation($u: String!){ findSharedPlaces(url: $u){ places { name } read { caption } } }';
+    const FIND = 'mutation($u: String!){ findSharedPlaces(url: $u){ places { name } read { caption } } }';
     const reel = { u: 'https://www.instagram.com/reel/Ddl9QKSv0D7/' };
     expect(code(await run(FIND, reel))).toBe('UNAUTHENTICATED');
     expect(code(await run(FIND, reel, EDITOR))).toBe('FORBIDDEN');
@@ -1686,28 +1577,21 @@ describe('Gemini ops', () => {
       { title: Array.from({ length: 6 }, (_, i) => `http://a${i}.co`).join(' ') },
       'a draft can include at most 5 links',
     ],
-  ])(
-    'generateActivity: a non-owner with %s → BAD_USER_INPUT, no draft spent',
-    async (_name, input, message) => {
-      setup();
-      stubCastleRock();
-      const r = await run(DRAFT, { i: input }, EDITOR);
-      expect(code(r)).toBe('BAD_USER_INPUT');
-      expect(r.errors?.[0]?.message).toBe(message);
-      expect(assistClaims()).toBe(0);
-      expect(fetch).not.toHaveBeenCalled();
-    },
-  );
+  ])('generateActivity: a non-owner with %s → BAD_USER_INPUT, no draft spent', async (_name, input, message) => {
+    setup();
+    stubCastleRock();
+    const r = await run(DRAFT, { i: input }, EDITOR);
+    expect(code(r)).toBe('BAD_USER_INPUT');
+    expect(r.errors?.[0]?.message).toBe(message);
+    expect(assistClaims()).toBe(0);
+    expect(fetch).not.toHaveBeenCalled();
+  });
 
   it('generateActivity: a non-owner at each limit still gets a draft', async () => {
     setup();
     stubCastleRock();
     const notes = `${Array.from({ length: 5 }, (_, i) => `HTTP://e.example/${i}`).join(' ')} `;
-    const r = await run(
-      DRAFT,
-      { i: { title: 'x'.repeat(200), notes: notes.padEnd(2000, 'n') } },
-      EDITOR,
-    );
+    const r = await run(DRAFT, { i: { title: 'x'.repeat(200), notes: notes.padEnd(2000, 'n') } }, EDITOR);
     expect(r.errors).toBeUndefined();
     expect(assistClaims()).toBe(2);
   });
@@ -1766,13 +1650,9 @@ describe('Gemini ops', () => {
     setup();
     stubFetch({ error: 'unavailable' }, { ok: false });
     // The claim goes through; the give-back after Gemini's failure doesn't.
-    const claimOnly = batch.getMockImplementation() as (
-      stmts: { sql: string }[],
-    ) => Promise<unknown>;
+    const claimOnly = batch.getMockImplementation() as (stmts: { sql: string }[]) => Promise<unknown>;
     batch.mockImplementation((stmts: { sql: string }[]) =>
-      stmts.some((s) => /^UPDATE gemini_assists/.test(s.sql))
-        ? Promise.reject(new Error('db down'))
-        : claimOnly(stmts),
+      stmts.some((s) => /^UPDATE gemini_assists/.test(s.sql)) ? Promise.reject(new Error('db down')) : claimOnly(stmts),
     );
     const r = await run(DRAFT, { i: { title: 'Castle Rock' } }, EDITOR);
     expect(r.errors?.[0]?.message).toBe('gemini request failed');
@@ -1803,16 +1683,13 @@ describe('Gemini ops', () => {
     lng: -122.1,
     duration: 'Half Day',
   };
-  const TIMED_OUT = () =>
-    Promise.reject(Object.assign(new Error('aborted'), { name: 'TimeoutError' }));
+  const TIMED_OUT = () => Promise.reject(Object.assign(new Error('aborted'), { name: 'TimeoutError' }));
 
   it('generateActivity: gives a draft 90 seconds, then gives it back and says to try again', async () => {
     setup();
     const events = infoEvents();
     const timeout = vi.spyOn(AbortSignal, 'timeout');
-    const fetchMock = vi.fn<(url: string, init?: { signal?: unknown }) => Promise<never>>(() =>
-      TIMED_OUT(),
-    );
+    const fetchMock = vi.fn<(url: string, init?: { signal?: unknown }) => Promise<never>>(() => TIMED_OUT());
     vi.stubGlobal('fetch', fetchMock);
     const r = await run(DRAFT, { i: { title: 'Castle Rock' } }, EDITOR);
     expect(r.errors?.[0]?.message).toBe('the draft took too long; try again');
@@ -1937,9 +1814,7 @@ describe('Gemini ops', () => {
       stubFetch(body);
       const r = await run(DRAFT, { i: { title: 'Castle Rock' } }, OWNER);
       expect(r.errors?.[0]?.message).toBe('no content in gemini response');
-      expect(events('draft.generated')).toEqual([
-        expect.objectContaining({ queries: [], pagesRead: 0, tokens: {} }),
-      ]);
+      expect(events('draft.generated')).toEqual([expect.objectContaining({ queries: [], pagesRead: 0, tokens: {} })]);
     }
   });
 
@@ -1948,9 +1823,7 @@ describe('Gemini ops', () => {
     const events = infoEvents();
     stubFetch(geminiText(JSON.stringify(CASTLE_ROCK)));
     await run(DRAFT, { i: { title: 'Castle Rock' } }, OWNER);
-    expect(events('draft.generated')).toEqual([
-      expect.objectContaining({ queries: [], pagesRead: 0, tokens: {} }),
-    ]);
+    expect(events('draft.generated')).toEqual([expect.objectContaining({ queries: [], pagesRead: 0, tokens: {} })]);
     stubFetch({
       candidates: [
         {
@@ -1961,9 +1834,7 @@ describe('Gemini ops', () => {
       ],
     });
     await run(DRAFT, { i: { title: 'Castle Rock' } }, OWNER);
-    expect(events('draft.generated')[1]).toEqual(
-      expect.objectContaining({ queries: [], pagesRead: 0 }),
-    );
+    expect(events('draft.generated')[1]).toEqual(expect.objectContaining({ queries: [], pagesRead: 0 }));
   });
 
   it("generateActivity: owners aren't counted", async () => {
@@ -2024,8 +1895,7 @@ describe('Gemini ops', () => {
       lng: -112.1668,
       duration: '1-2 Hours',
     };
-    const REGIONED =
-      'mutation($i: GenerateActivityInput!){ generateActivity(input:$i){ activity { name region } } }';
+    const REGIONED = 'mutation($i: GenerateActivityInput!){ generateActivity(input:$i){ activity { name region } } }';
 
     it('names it as the list writes it', async () => {
       setup();
@@ -2061,8 +1931,7 @@ describe('Gemini ops', () => {
       lng: -122.0961,
       duration: 'Half Day',
     };
-    const CARD =
-      'mutation($i: GenerateActivityInput!){ generateActivity(input:$i){ activity { cardLine cardName } } }';
+    const CARD = 'mutation($i: GenerateActivityInput!){ generateActivity(input:$i){ activity { cardLine cardName } } }';
 
     it('keeps card copy that fits', async () => {
       setup();
@@ -2087,11 +1956,7 @@ describe('Gemini ops', () => {
 
     it('drops card copy past its cap rather than cutting it', async () => {
       setup();
-      stubFetch(
-        geminiText(
-          JSON.stringify({ ...DRAFT, cardLine: 'x'.repeat(51), cardName: 'y'.repeat(41) }),
-        ),
-      );
+      stubFetch(geminiText(JSON.stringify({ ...DRAFT, cardLine: 'x'.repeat(51), cardName: 'y'.repeat(41) })));
       const r = await run(CARD, { i: { title: 'Castle Rock' } }, OWNER);
       expect(r.errors).toBeUndefined();
       expect(r.data?.generateActivity).toEqual({ activity: { cardLine: null, cardName: null } });
@@ -2126,15 +1991,13 @@ describe('Gemini ops', () => {
       duration: 'Half Day',
     };
     const DOGS = 'https://www.ebparks.org/parks/mission-peak#dogs';
-    const RULES =
-      'mutation($i: GenerateActivityInput!){ generateActivity(input:$i){ activity { dogRulesUrl } } }';
+    const RULES = 'mutation($i: GenerateActivityInput!){ generateActivity(input:$i){ activity { dogRulesUrl } } }';
     const draftWith = async (fields: Record<string, unknown>) => {
       setup();
       stubFetch(geminiText(JSON.stringify({ ...DRAFT, ...fields })));
       const r = await run(RULES, { i: { title: 'Mission Peak' } }, OWNER);
       expect(r.errors).toBeUndefined();
-      return (r.data?.generateActivity as { activity: { dogRulesUrl: string | null } }).activity
-        .dogRulesUrl;
+      return (r.data?.generateActivity as { activity: { dogRulesUrl: string | null } }).activity.dogRulesUrl;
     };
 
     it('keeps the park’s own page for a dog-friendly place', async () => {
@@ -2173,9 +2036,7 @@ describe('Gemini ops', () => {
         generationConfig: { responseJsonSchema: { properties: Record<string, unknown> } };
       };
       expect(body.generationConfig.responseJsonSchema.properties).toHaveProperty('dogRulesUrl');
-      expect(body.systemInstruction.parts[0].text).toContain(
-        '"dogRulesUrl", only when "dogFriendly" is true',
-      );
+      expect(body.systemInstruction.parts[0].text).toContain('"dogRulesUrl", only when "dogFriendly" is true');
     });
   });
 
@@ -2200,8 +2061,7 @@ describe('Gemini ops', () => {
       lng: -123.0224,
       duration: 'Full Day',
     };
-    const PARENTED =
-      'mutation($i: GenerateActivityInput!){ generateActivity(input:$i){ activity { name parentId } } }';
+    const PARENTED = 'mutation($i: GenerateActivityInput!){ generateActivity(input:$i){ activity { name parentId } } }';
 
     it('names the saved park Gemini says it is inside', async () => {
       setup({ catalog: [{ id: PARK.id, j: JSON.stringify(PARK) }] });
@@ -2224,9 +2084,7 @@ describe('Gemini ops', () => {
         const logged = info.mock.calls
           .map((c) => JSON.parse(String(c[0])) as Row)
           .filter((e) => e.event === 'draft.parent');
-        expect(logged).toEqual([
-          expect.objectContaining({ partOf: partOf ?? null, matched: false }),
-        ]);
+        expect(logged).toEqual([expect.objectContaining({ partOf: partOf ?? null, matched: false })]);
       }
     });
 
@@ -2256,20 +2114,14 @@ describe('Gemini ops', () => {
       const logged = info.mock.calls
         .map((c) => JSON.parse(String(c[0])) as Row)
         .filter((e) => e.event === 'draft.parent');
-      expect(logged).toEqual([
-        expect.objectContaining({ partOf: 'Point Reyes National Seashore', matched: true }),
-      ]);
+      expect(logged).toEqual([expect.objectContaining({ partOf: 'Point Reyes National Seashore', matched: true })]);
     });
 
     it('names the saved park the draft’s own name holds, when Gemini names none', async () => {
       setup({ catalog: [{ id: PARK.id, j: JSON.stringify(PARK) }] });
       const info = vi.spyOn(console, 'info').mockImplementation(() => {});
       info.mockClear();
-      stubFetch(
-        geminiText(
-          JSON.stringify({ ...DRAFT, name: 'Tide pools of Point Reyes National Seashore' }),
-        ),
-      );
+      stubFetch(geminiText(JSON.stringify({ ...DRAFT, name: 'Tide pools of Point Reyes National Seashore' })));
       const r = await run(PARENTED, { i: { title: 'Point Reyes tide pools' } }, OWNER);
       expect((r.data?.generateActivity as { activity: Row }).activity.parentId).toBe(PARK.id);
       const logged = info.mock.calls
@@ -2368,8 +2220,7 @@ describe('Gemini ops', () => {
     });
     const searching = calling('search_alltrails', { query: 'dragon mountain stairs' });
     const choosing = (url?: string) => calling('choose_trail', url ? { url } : {});
-    const linkOf = (r: { data?: Row | null }) =>
-      (r.data?.generateActivity as { activity: Row }).activity.allTrailsUrl;
+    const linkOf = (r: { data?: Row | null }) => (r.data?.generateActivity as { activity: Row }).activity.allTrailsUrl;
     // The draft's search events from here on.
     function trailEvents() {
       const info = vi.spyOn(console, 'info').mockImplementation(() => {});
@@ -2431,9 +2282,7 @@ describe('Gemini ops', () => {
       expect(r.data?.generateActivity).toEqual({
         activity: {
           allTrailsUrl: STAIRS,
-          allTrailsOptions: [
-            { url: STAIRS, title: 'Dragon Mountain Stairs', description: '', image: null },
-          ],
+          allTrailsOptions: [{ url: STAIRS, title: 'Dragon Mountain Stairs', description: '', image: null }],
         },
       });
       // No search, no options.
@@ -2463,11 +2312,7 @@ describe('Gemini ops', () => {
       ] as const) {
         setup();
         trailEvents();
-        const { asked } = stubGemini([
-          answer({ ...HIKE, allTrailsUrl: OTHER }),
-          searching,
-          choosing(chosen),
-        ]);
+        const { asked } = stubGemini([answer({ ...HIKE, allTrailsUrl: OTHER }), searching, choosing(chosen)]);
         const r = await run(LINKED, { i: { title: 'Dragon Mountain Peak' } }, OWNER);
         expect(linkOf(r)).toBe(kept);
         // The draft's own link goes to Gemini as a lead to check.
@@ -2560,11 +2405,7 @@ describe('Gemini ops', () => {
       setup();
       trailEvents();
       const redirect = 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc';
-      const { asked } = stubGemini([
-        answer({ ...HIKE, allTrailsUrl: redirect }),
-        searching,
-        choosing(STAIRS),
-      ]);
+      const { asked } = stubGemini([answer({ ...HIKE, allTrailsUrl: redirect }), searching, choosing(STAIRS)]);
       const r = await run(LINKED, { i: { title: 'Dragon Mountain Peak' } }, OWNER);
       expect(linkOf(r)).toBe(STAIRS);
       const sent = asked[1]?.body as { contents: { parts: { text: string }[] }[] };
@@ -2740,11 +2581,7 @@ describe('Gemini ops', () => {
     });
 
     // A trail path on another host isn't an AllTrails link.
-    stubFetch(
-      geminiText(
-        JSON.stringify({ ...castleRock, allTrailsUrl: 'https://example.com/trail/castle-rock' }),
-      ),
-    );
+    stubFetch(geminiText(JSON.stringify({ ...castleRock, allTrailsUrl: 'https://example.com/trail/castle-rock' })));
     const offHost = await run(LINKS, { i: { title: 'Castle Rock' } }, OWNER);
     expect((offHost.data?.generateActivity as { activity: Row }).activity).toMatchObject({
       allTrailsUrl: null,
@@ -2797,29 +2634,26 @@ describe('Gemini ops', () => {
       'allTrailsRating',
     ],
     ['discover', '{ discover(range: weekend){ range } }', {}, 'medium', 'items'],
-  ])(
-    '%s: sends a grounded, schema-shaped Gemini 3 request',
-    async (_name, query, vars, level, key) => {
-      setup();
-      stubFetch(geminiText(JSON.stringify(castleRock)));
-      await run(query, vars, OWNER);
-      // stubFetch's mock takes (url: string, init); the resolvers pass a JSON body.
-      const calls = vi.mocked(fetch).mock.calls as unknown as [string, { body: string }][];
-      const call = calls.find(([url]) => url.includes('generativelanguage'));
-      expect(call?.[0]).toContain('/models/gemini-3.8-flash:generateContent');
-      const body = JSON.parse(call?.[1].body ?? '{}') as Row;
-      expect(body.tools).toEqual([{ googleSearch: {} }, { urlContext: {} }]);
-      const config = body.generationConfig as Row;
-      expect(config).toMatchObject({
-        responseMimeType: 'application/json',
-        thinkingConfig: { thinkingLevel: level },
-      });
-      // Its own schema: the activity's fields, the lookup's numbers, or an event list.
-      const schema = config.responseJsonSchema as Row;
-      expect(key === 'items' ? schema : schema.properties).toHaveProperty(key);
-      expect(config).not.toHaveProperty('temperature');
-    },
-  );
+  ])('%s: sends a grounded, schema-shaped Gemini 3 request', async (_name, query, vars, level, key) => {
+    setup();
+    stubFetch(geminiText(JSON.stringify(castleRock)));
+    await run(query, vars, OWNER);
+    // stubFetch's mock takes (url: string, init); the resolvers pass a JSON body.
+    const calls = vi.mocked(fetch).mock.calls as unknown as [string, { body: string }][];
+    const call = calls.find(([url]) => url.includes('generativelanguage'));
+    expect(call?.[0]).toContain('/models/gemini-3.8-flash:generateContent');
+    const body = JSON.parse(call?.[1].body ?? '{}') as Row;
+    expect(body.tools).toEqual([{ googleSearch: {} }, { urlContext: {} }]);
+    const config = body.generationConfig as Row;
+    expect(config).toMatchObject({
+      responseMimeType: 'application/json',
+      thinkingConfig: { thinkingLevel: level },
+    });
+    // Its own schema: the activity's fields, the lookup's numbers, or an event list.
+    const schema = config.responseJsonSchema as Row;
+    expect(key === 'items' ? schema : schema.properties).toHaveProperty(key);
+    expect(config).not.toHaveProperty('temperature');
+  });
 
   it('generateActivity: gemini JSON that is not an object → BAD_GATEWAY', async () => {
     const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -2909,11 +2743,7 @@ describe('Gemini ops', () => {
 
   it('alltrailsLookup: owner happy path returns numbers', async () => {
     setup();
-    stubFetch(
-      geminiText(
-        JSON.stringify({ allTrailsRating: 4.6, hikeDistanceMiles: 5.1, hikeElevationFeet: 1200 }),
-      ),
-    );
+    stubFetch(geminiText(JSON.stringify({ allTrailsRating: 4.6, hikeDistanceMiles: 5.1, hikeElevationFeet: 1200 })));
     const r = await run(
       'mutation($i: AlltrailsLookupInput!){ alltrailsLookup(input:$i){ lookup { allTrailsRating hikeDistanceMiles hikeElevationFeet } } }',
       { i: { url: 'https://www.alltrails.com/trail/us/california/x' } },
@@ -3274,15 +3104,13 @@ describe('Mutation.addTripActivity', () => {
 // display_order, id].
 function slotUpdateArgs(): unknown {
   const call = execute.mock.calls.find(
-    ([q]: unknown[]) =>
-      typeof q !== 'string' && /UPDATE trip_activities/.test((q as { sql: string }).sql),
+    ([q]: unknown[]) => typeof q !== 'string' && /UPDATE trip_activities/.test((q as { sql: string }).sql),
   );
   return (call?.[0] as { args: unknown[] } | undefined)?.args;
 }
 
 describe('Mutation.setStartTimes (#294)', () => {
-  const SET =
-    'mutation($i: SetStartTimesInput!){ setStartTimes(input:$i){ tripActivities { id startTime } } }';
+  const SET = 'mutation($i: SetStartTimesInput!){ setStartTimes(input:$i){ tripActivities { id startTime } } }';
   const times = [
     { taId: 'ta1', startTime: '13:00' },
     { taId: 'ta2', startTime: '09:00' },
@@ -3824,9 +3652,7 @@ describe('Mutation.claimInvite', () => {
         .flatMap(([stmts]) => stmts)
         .findLast((st) => st.sql.includes('INSERT INTO users'));
       expect(upsert?.args?.slice(0, 2)).toEqual([EDITOR.email, name]);
-      expect(upsert?.sql).toContain(
-        'display_name = COALESCE(excluded.display_name, users.display_name)',
-      );
+      expect(upsert?.sql).toContain('display_name = COALESCE(excluded.display_name, users.display_name)');
     }
   });
 
@@ -3838,9 +3664,7 @@ describe('Mutation.claimInvite', () => {
       EDITOR,
     );
     expect(r.data?.claimInvite).toEqual({ tripId: 'trip1' });
-    const sqls = execute.mock.calls.map((c) =>
-      typeof c[0] === 'string' ? c[0] : (c[0] as { sql: string }).sql,
-    );
+    const sqls = execute.mock.calls.map((c) => (typeof c[0] === 'string' ? c[0] : (c[0] as { sql: string }).sql));
     expect(sqls.some((s) => /INSERT OR IGNORE INTO trip_members/.test(s))).toBe(false);
     expect(sqls.some((s) => /DELETE FROM trip_invites/.test(s))).toBe(true);
   });

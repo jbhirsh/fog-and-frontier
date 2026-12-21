@@ -10,12 +10,9 @@ function el<K extends keyof HTMLElementTagNameMap>(
 }
 
 describe('takesTyping', () => {
-  it.each(['text', 'search', 'email', 'number', 'url', 'tel', 'password', 'date'])(
-    'is true for a %s field',
-    (type) => {
-      expect(takesTyping(el('input', { type }))).toBe(true);
-    },
-  );
+  it.each(['text', 'search', 'email', 'number', 'url', 'tel', 'password', 'date'])('is true for a %s field', (type) => {
+    expect(takesTyping(el('input', { type }))).toBe(true);
+  });
 
   it.each(['checkbox', 'radio', 'range', 'button', 'submit', 'reset', 'color', 'file', 'image'])(
     'is false for a %s input, which is tapped',

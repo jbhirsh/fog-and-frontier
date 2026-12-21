@@ -75,9 +75,7 @@ export function hasNearPinInView(
   pins: readonly { lat: number; lng: number; miles: number }[],
   bounds: MapBounds | null,
 ): boolean {
-  return pins.some(
-    (p) => p.miles <= MINOR_PIN_MILES && (bounds === null || isWithinBounds(p.lat, p.lng, bounds)),
-  );
+  return pins.some((p) => p.miles <= MINOR_PIN_MILES && (bounds === null || isWithinBounds(p.lat, p.lng, bounds)));
 }
 
 /**
@@ -219,8 +217,7 @@ export const MARKER_REACH_PX = Math.max(
   PIN_SIZE_HIGHLIGHTED / 2,
   GROUP_MAX_SIZE / 2,
   // The badge's far end-cap: its centre at the corner, plus its radius.
-  Math.hypot(PIN_SIZE / 2 + BADGE_OUT - BADGE_SIZE / 2, PIN_SIZE / 2 + BADGE_OUT - BADGE_SIZE / 2) +
-    BADGE_SIZE / 2,
+  Math.hypot(PIN_SIZE / 2 + BADGE_OUT - BADGE_SIZE / 2, PIN_SIZE / 2 + BADGE_OUT - BADGE_SIZE / 2) + BADGE_SIZE / 2,
   MINOR_HIT_SIZE / 2,
 );
 
@@ -230,16 +227,8 @@ function label(text: string): string {
 }
 
 /** A group of pins drawn as one circle with its count, sized by it, named by `name`. */
-export function groupPin(
-  count: number,
-  name: string,
-  opts: PinOptions & { minor?: boolean } = {},
-): L.DivIcon {
-  const size = opts.minor
-    ? count > 99
-      ? MINOR_GROUP_SIZE_WIDE
-      : MINOR_GROUP_SIZE
-    : groupSize(count);
+export function groupPin(count: number, name: string, opts: PinOptions & { minor?: boolean } = {}): L.DivIcon {
+  const size = opts.minor ? (count > 99 ? MINOR_GROUP_SIZE_WIDE : MINOR_GROUP_SIZE) : groupSize(count);
   const ring = opts.highlighted ? `3px solid ${GROUP_RING_HIGHLIGHTED}` : '2px solid #fff';
   const fontSize = opts.minor || count > 99 ? TYPE_SCALE.subtext : TYPE_SCALE.emphasis;
   const html = `<div style="
@@ -264,12 +253,7 @@ export function groupPin(
  * None beside it, it's the plain pin. Highlighted (a card beside it hovered,
  * #94), the badge turns to-do blue.
  */
-export function homePin(
-  color: string,
-  nearby: number,
-  name = '',
-  opts: PinOptions = {},
-): L.DivIcon {
+export function homePin(color: string, nearby: number, name = '', opts: PinOptions = {}): L.DivIcon {
   const pin = glyphPin(color, { icon: 'home' }, { name: name || undefined });
   if (nearby === 0) return pin;
   const house = glyphPinHtml(color, { icon: 'home' });

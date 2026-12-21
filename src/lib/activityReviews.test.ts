@@ -318,10 +318,7 @@ describe('useActivityReviews / saveActivityReview / deleteActivityReview', () =>
     await waitFor(() => expect(first.result.current.reviews).toHaveLength(1));
     first.unmount();
 
-    listed = [
-      review(),
-      review({ authorEmail: 'tarun@example.com', updatedAt: '2026-04-01T00:00:00.000Z' }),
-    ];
+    listed = [review(), review({ authorEmail: 'tarun@example.com', updatedAt: '2026-04-01T00:00:00.000Z' })];
     const { result } = renderHook(() => useActivityReviews('a1'), { wrapper });
     // Cached data is on screen at once, and the refetch behind it is not a
     // first load.

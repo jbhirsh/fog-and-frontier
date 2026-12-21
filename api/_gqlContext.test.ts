@@ -104,9 +104,7 @@ const NOT_FOUND = { extensions: { code: 'NOT_FOUND' } };
 
 describe('requireUserCtx', () => {
   it('anon → UNAUTHENTICATED', () => {
-    expect(() => requireUserCtx({ caller: null })).toThrow(
-      expect.objectContaining(UNAUTHENTICATED),
-    );
+    expect(() => requireUserCtx({ caller: null })).toThrow(expect.objectContaining(UNAUTHENTICATED));
   });
 
   it('returns any signed-in caller, owner or editor', () => {
@@ -117,9 +115,7 @@ describe('requireUserCtx', () => {
 
 describe('requireOwnerCtx', () => {
   it('anon → UNAUTHENTICATED', () => {
-    expect(() => requireOwnerCtx({ caller: null })).toThrow(
-      expect.objectContaining(UNAUTHENTICATED),
-    );
+    expect(() => requireOwnerCtx({ caller: null })).toThrow(expect.objectContaining(UNAUTHENTICATED));
   });
 
   it('signed-in non-owner → FORBIDDEN (not UNAUTHENTICATED)', () => {
@@ -178,9 +174,7 @@ describe('requireMemberCtx', () => {
 
 describe('requireCreatorCtx', () => {
   it('anon → UNAUTHENTICATED (propagated from requireMemberCtx)', async () => {
-    await expect(requireCreatorCtx({ caller: null }, TRIP_ID)).rejects.toMatchObject(
-      UNAUTHENTICATED,
-    );
+    await expect(requireCreatorCtx({ caller: null }, TRIP_ID)).rejects.toMatchObject(UNAUTHENTICATED);
   });
 
   it('signed-in non-member → NOT_FOUND (propagated from requireMemberCtx)', async () => {
@@ -208,9 +202,7 @@ describe('requireCreatorCtx', () => {
 
 describe('loadTripForMemberOrNull', () => {
   it('anon → UNAUTHENTICATED without reading the trip', async () => {
-    await expect(loadTripForMemberOrNull({ caller: null }, TRIP_ID)).rejects.toMatchObject(
-      UNAUTHENTICATED,
-    );
+    await expect(loadTripForMemberOrNull({ caller: null }, TRIP_ID)).rejects.toMatchObject(UNAUTHENTICATED);
     expect(isTripMember).not.toHaveBeenCalled();
     expect(getTripDetail).not.toHaveBeenCalled();
   });

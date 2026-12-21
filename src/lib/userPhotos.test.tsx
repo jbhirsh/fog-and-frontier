@@ -4,12 +4,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { MockedProvider } from '@apollo/client/testing/react';
 import type { MockedResponse } from '@apollo/client/testing';
 import { GraphQLError } from 'graphql';
-import {
-  ACTIVITY_PHOTOS_QUERY,
-  ADD_ACTIVITY_PHOTO,
-  PHOTO_UPLOAD,
-  REMOVE_ACTIVITY_PHOTO,
-} from './gqlDocs';
+import { ACTIVITY_PHOTOS_QUERY, ADD_ACTIVITY_PHOTO, PHOTO_UPLOAD, REMOVE_ACTIVITY_PHOTO } from './gqlDocs';
 
 const { put, toJpeg } = vi.hoisted(() => ({ put: vi.fn(), toJpeg: vi.fn() }));
 vi.mock('@vercel/blob/client', () => ({ put }));
@@ -118,9 +113,7 @@ function failing(query: MockedResponse['request']['query'], variables: object, a
 }
 
 function wrapperWith(mocks: MockedResponse[]) {
-  return ({ children }: { children: ReactNode }) => (
-    <MockedProvider mocks={mocks}>{children}</MockedProvider>
-  );
+  return ({ children }: { children: ReactNode }) => <MockedProvider mocks={mocks}>{children}</MockedProvider>;
 }
 
 function file(name: string) {
@@ -130,9 +123,7 @@ function file(name: string) {
 beforeEach(() => {
   server = [];
   uploads = 0;
-  toJpeg.mockImplementation((f: File) =>
-    Promise.resolve(new Blob([f.name], { type: 'image/jpeg' })),
-  );
+  toJpeg.mockImplementation((f: File) => Promise.resolve(new Blob([f.name], { type: 'image/jpeg' })));
   put.mockResolvedValue({ pathname: 'whatever' });
 });
 
@@ -233,10 +224,7 @@ describe('useActivityPhotos', () => {
 
   it('reports the server’s cap the same way', async () => {
     const { result } = renderHook(() => useActivityPhotos('muir', true), {
-      wrapper: wrapperWith([
-        listMock(),
-        failing(PHOTO_UPLOAD, { input: { activityId: 'muir' } }, 'photo_limit'),
-      ]),
+      wrapper: wrapperWith([listMock(), failing(PHOTO_UPLOAD, { input: { activityId: 'muir' } }, 'photo_limit')]),
     });
     await waitFor(() => expect(result.current.loading).toBe(false));
     await act(() => result.current.addPhotos([file('a.heic')]));
@@ -515,12 +503,7 @@ describe('useActivityPhotos, more cases', () => {
   it('records and uploads for the activity now showing after a swap', async () => {
     const { result, rerender } = renderHook(({ id }) => useActivityPhotos(id, true), {
       initialProps: { id: 'muir' },
-      wrapper: wrapperWith([
-        listMock(),
-        listMock('tam'),
-        uploadMockFor('tam', 1),
-        addMockFor('tam', 1),
-      ]),
+      wrapper: wrapperWith([listMock(), listMock('tam'), uploadMockFor('tam', 1), addMockFor('tam', 1)]),
     });
     await waitFor(() => expect(result.current.loading).toBe(false));
     rerender({ id: 'tam' });
@@ -558,11 +541,7 @@ describe('useActivityPhotos, more cases', () => {
     server = [photo('t', 'tam')];
     const { result, rerender } = renderHook(({ id }) => useActivityPhotos(id, true), {
       initialProps: { id: 'muir' },
-      wrapper: wrapperWith([
-        listMock(),
-        listMock('tam'),
-        failing(REMOVE_ACTIVITY_PHOTO, { input: { id: 't' } }),
-      ]),
+      wrapper: wrapperWith([listMock(), listMock('tam'), failing(REMOVE_ACTIVITY_PHOTO, { input: { id: 't' } })]),
     });
     await waitFor(() => expect(result.current.loading).toBe(false));
     rerender({ id: 'tam' });

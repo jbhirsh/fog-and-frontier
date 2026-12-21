@@ -56,9 +56,7 @@ import { Icon } from '../components/Icon';
 
 // The trip's page loads as its own chunk, only on a trip, so the main bundle
 // carries none of it.
-const TripPhone = lazy(() =>
-  import('../components/TripPhone').then((m) => ({ default: m.TripPhone })),
-);
+const TripPhone = lazy(() => import('../components/TripPhone').then((m) => ({ default: m.TripPhone })));
 
 const TALLY_REFRESH_MS = 30_000;
 
@@ -92,10 +90,7 @@ export function TripDetail() {
 
   // Null until the catalog is in: an empty or failed load isn't "nothing near".
   const suggestions = useMemo(
-    () =>
-      isVoting && trip && !catalogLoading && !catalogError
-        ? suggestForTrip(trip.activities, catalog)
-        : null,
+    () => (isVoting && trip && !catalogLoading && !catalogError ? suggestForTrip(trip.activities, catalog) : null),
     [isVoting, trip, catalog, catalogLoading, catalogError],
   );
 
@@ -166,9 +161,7 @@ export function TripDetail() {
   useVisibilityInterval(() => void reload(), TALLY_REFRESH_MS, isVoting);
 
   if (!ownerLoaded || isLoading || claimInProgress) {
-    return (
-      <section className="py-xl px-margin text-center text-on-surface-variant">Loading…</section>
-    );
+    return <section className="py-xl px-margin text-center text-on-surface-variant">Loading…</section>;
   }
 
   // Signed-out visitor arriving via an invite link: prompt them to sign in so
@@ -178,9 +171,7 @@ export function TripDetail() {
     return (
       <section className="mx-auto max-w-2xl space-y-md py-xl px-margin text-center">
         <h1 className="font-display text-h1 text-primary">You&apos;re invited</h1>
-        <p className="font-body-lg text-on-surface-variant">
-          Sign in to accept your invitation and join this trip.
-        </p>
+        <p className="font-body-lg text-on-surface-variant">Sign in to accept your invitation and join this trip.</p>
         {SIGN_IN_ENABLED ? (
           <SignInButton className="rounded-full bg-primary px-md py-sm font-body-md text-on-primary hover:opacity-90">
             Sign in to accept
@@ -332,9 +323,7 @@ export function TripDetail() {
   };
 
   const handleScheduleOnDay = (activity: TripActivity, dayIndex: number) => {
-    const start_time = defaultStartTimeForDay(
-      trip.activities.filter((a) => a.day_index === dayIndex && a.start_time),
-    );
+    const start_time = defaultStartTimeForDay(trip.activities.filter((a) => a.day_index === dayIndex && a.start_time));
     void runAction(() => assignSlot(activity.id, { day_index: dayIndex, start_time }));
   };
 
@@ -482,11 +471,7 @@ export function TripDetail() {
               </section>
             )
           }
-          ideasCount={
-            isVoting
-              ? trip.activities.length
-              : trip.activities.filter((a) => a.day_index === null).length
-          }
+          ideasCount={isVoting ? trip.activities.length : trip.activities.filter((a) => a.day_index === null).length}
           map={<TripMap trip={trip} />}
           onOpen={handleOpenActivity}
           onSchedule={handleScheduleOnDay}
@@ -524,11 +509,7 @@ export function TripDetail() {
       )}
 
       {markPastOpen && trip && (
-        <MarkPastModal
-          trip={trip}
-          onCancel={() => setMarkPastOpen(false)}
-          onSubmit={handleSubmitMarkPast}
-        />
+        <MarkPastModal trip={trip} onCancel={() => setMarkPastOpen(false)} onSubmit={handleSubmitMarkPast} />
       )}
 
       {confirmingDelete && (
@@ -617,8 +598,7 @@ function VotingView({
   return (
     <section className="space-y-md py-md px-margin md:px-gutter">
       <div className="rounded-xl border border-outline-variant/20 bg-primary-fixed/50 px-md py-sm font-body-md text-on-surface">
-        Voting is open — react to each candidate. Scheduling unlocks once the trip creator finalizes
-        voting.
+        Voting is open — react to each candidate. Scheduling unlocks once the trip creator finalizes voting.
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-md">
@@ -695,12 +675,7 @@ function VotingView({
       {/* Suggestions need something to measure from, so a trip with no
           candidates keeps just the prompt above (#72). */}
       {candidates.length > 0 && suggestions && (
-        <TripSuggestions
-          suggestions={suggestions}
-          busy={busy}
-          onAdd={onAddSuggestion}
-          onOpen={onOpenSuggestion}
-        />
+        <TripSuggestions suggestions={suggestions} busy={busy} onAdd={onAddSuggestion} onOpen={onOpenSuggestion} />
       )}
     </section>
   );
@@ -723,9 +698,7 @@ function VoteBreakdown({ trip, tripActivityId }: { trip: Trip; tripActivityId: s
           <Icon
             name={r.value === 1 ? 'thumb_up' : 'thumb_down'}
             label={r.value === 1 ? 'Upvoted' : 'Downvoted'}
-            className={`relative -top-px text-icon-sm ${
-              r.value === 1 ? 'text-primary' : 'text-error'
-            }`}
+            className={`relative -top-px text-icon-sm ${r.value === 1 ? 'text-primary' : 'text-error'}`}
           />
           {r.display_name ?? authorLabel(r.email)}
           {r.leftTrip && <span className="italic opacity-70">&nbsp;(left trip)</span>}
@@ -945,13 +918,7 @@ export function TripMenu({
               onMarkPast();
             }}
             disabled={isPast || !isCreator}
-            tooltip={
-              isPast
-                ? 'Already past'
-                : !isCreator
-                  ? 'Only the trip creator can mark a trip past'
-                  : undefined
-            }
+            tooltip={isPast ? 'Already past' : !isCreator ? 'Only the trip creator can mark a trip past' : undefined}
           >
             Mark as past…
           </MenuItem>
@@ -1165,8 +1132,7 @@ function MarkPastModal({
     <ModalShell onCancel={onCancel} title="Which scheduled activities did we actually do?">
       {scheduled.length === 0 ? (
         <p className="font-body-md text-on-surface-variant">
-          Nothing was scheduled, so there&apos;s nothing to mark completed. Marking past anyway is
-          fine.
+          Nothing was scheduled, so there&apos;s nothing to mark completed. Marking past anyway is fine.
         </p>
       ) : (
         <div className="max-h-96 space-y-xs overflow-y-auto">
@@ -1186,9 +1152,7 @@ function MarkPastModal({
                   className="mt-1 accent-primary"
                 />
                 <label htmlFor={inputId} className="flex-1 cursor-pointer space-y-xs">
-                  <span className="block font-body-md text-on-surface">
-                    {a.snapshot?.name ?? '(activity)'}
-                  </span>
+                  <span className="block font-body-md text-on-surface">{a.snapshot?.name ?? '(activity)'}</span>
                   <span className="block font-body-md text-emphasis leading-5 text-on-surface-variant">
                     {dayLabel(trip, a.day_index ?? 0)} · {formatHHMM(a.start_time)}
                     {(() => {

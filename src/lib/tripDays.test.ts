@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TripActivity } from './userTrips';
-import {
-  dayName,
-  dayOrder,
-  moveInDay,
-  moveWithinDay,
-  placesCount,
-  shortDayLabel,
-  timeOfDay,
-} from './tripDays';
+import { dayName, dayOrder, moveInDay, moveWithinDay, placesCount, shortDayLabel, timeOfDay } from './tripDays';
 
 function stop(id: string, start_time: string | null): TripActivity {
   return {
@@ -195,12 +187,7 @@ describe('moveWithinDay', () => {
 
   it('leaves a later run sharing the day’s last minute as it is', () => {
     // Found by the property: the end's pair was moved on, past 23:59.
-    const day = dayOrder([
-      stop('p0', '23:59'),
-      stop('p1', '00:00'),
-      stop('p2', '00:00'),
-      stop('p3', '23:59'),
-    ]);
+    const day = dayOrder([stop('p0', '23:59'), stop('p1', '00:00'), stop('p2', '00:00'), stop('p3', '23:59')]);
     expect(moveWithinDay(day, 0, 1)).toEqual([
       { id: 'p2', start_time: '00:00' },
       { id: 'p1', start_time: '00:01' },

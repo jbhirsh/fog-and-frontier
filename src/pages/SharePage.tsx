@@ -51,13 +51,7 @@ export function SharePage() {
   return <SharedPost key={link} link={link} />;
 }
 
-function PasteLink({
-  notInstagram,
-  onLink,
-}: {
-  notInstagram: boolean;
-  onLink: (url: string) => void;
-}) {
+function PasteLink({ notInstagram, onLink }: { notInstagram: boolean; onLink: (url: string) => void }) {
   const [pasted, setPasted] = useState('');
   const [error, setError] = useState<string | null>(
     notInstagram ? "That isn't a link to an Instagram post or reel" : null,
@@ -83,9 +77,7 @@ function PasteLink({
         Share a reel or post to Fog and Frontier, or paste its link here.
       </p>
       <label className="block space-y-xs">
-        <span className="font-label-caps label-caps text-on-surface-variant">
-          Link to a post or reel
-        </span>
+        <span className="font-label-caps label-caps text-on-surface-variant">Link to a post or reel</span>
         <input
           type="url"
           value={pasted}
@@ -188,9 +180,7 @@ function SharedPost({ link }: { link: string }) {
             {post.isVideo ? 'Reel' : 'Post'}
             {post.author ? ` · @${post.author}` : ''}
           </p>
-          {post.caption && (
-            <p className="line-clamp-3 font-body-md text-on-surface">{post.caption}</p>
-          )}
+          {post.caption && <p className="line-clamp-3 font-body-md text-on-surface">{post.caption}</p>}
           <PostLink url={post.url} />
         </div>
       </div>
@@ -224,8 +214,7 @@ function SharedPost({ link }: { link: string }) {
           </h1>
           {post.isVideo && !found.read.video && (
             <p className="font-body-md text-on-surface-variant">
-              The video couldn't be watched this time, so a place shown only on screen may be
-              missing. Name it below.
+              The video couldn't be watched this time, so a place shown only on screen may be missing. Name it below.
             </p>
           )}
           <ul className="space-y-sm">
@@ -241,9 +230,7 @@ function SharedPost({ link }: { link: string }) {
                     <p className="font-body-sm text-on-surface-variant">
                       {place.city} · {SOURCE_LABEL[place.source]}
                     </p>
-                    {place.detail && (
-                      <p className="font-body-sm text-on-surface-variant">{place.detail}</p>
-                    )}
+                    {place.detail && <p className="font-body-sm text-on-surface-variant">{place.detail}</p>}
                   </div>
                   {added[key] ? (
                     <span className="inline-flex items-center gap-xs font-body-md text-primary-container">
@@ -251,11 +238,7 @@ function SharedPost({ link }: { link: string }) {
                       Added
                     </span>
                   ) : place.saved ? (
-                    <button
-                      type="button"
-                      onClick={() => openActivity(place.saved!.id)}
-                      className={SECONDARY}
-                    >
+                    <button type="button" onClick={() => openActivity(place.saved!.id)} className={SECONDARY}>
                       Open <span className="sr-only">{place.saved.name}, already saved</span>
                     </button>
                   ) : (
@@ -283,12 +266,7 @@ function SharedPost({ link }: { link: string }) {
               />
             </label>
             <div className="flex flex-wrap gap-sm">
-              <button
-                type="button"
-                onClick={() => void read(hint)}
-                disabled={!hint.trim()}
-                className={SECONDARY}
-              >
+              <button type="button" onClick={() => void read(hint)} disabled={!hint.trim()} className={SECONDARY}>
                 Look again with this
               </button>
               {byHand}
@@ -325,19 +303,12 @@ function SharedPost({ link }: { link: string }) {
 }
 
 function Page({ children }: { children: React.ReactNode }) {
-  return (
-    <section className="mx-auto max-w-2xl space-y-md py-md px-margin md:py-lg">{children}</section>
-  );
+  return <section className="mx-auto max-w-2xl space-y-md py-md px-margin md:py-lg">{children}</section>;
 }
 
 function PostLink({ url }: { url: string }) {
   return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noreferrer"
-      className="font-body-sm break-all text-primary-container underline"
-    >
+    <a href={url} target="_blank" rel="noreferrer" className="font-body-sm break-all text-primary-container underline">
       Open on Instagram
     </a>
   );

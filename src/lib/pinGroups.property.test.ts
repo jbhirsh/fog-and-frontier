@@ -81,9 +81,7 @@ describe('groupPins, for any pins', () => {
   it('groups the same whatever order the pins come in', () => {
     fc.assert(
       fc.property(
-        pins.chain((p) =>
-          fc.tuple(fc.constant(p), fc.shuffledSubarray(p, { minLength: p.length })),
-        ),
+        pins.chain((p) => fc.tuple(fc.constant(p), fc.shuffledSubarray(p, { minLength: p.length }))),
         ([given, shuffled]) => {
           expect(groupPins(shuffled)).toEqual(groupPins(given));
         },
@@ -135,9 +133,7 @@ describe('drawPins, for any places', () => {
   it('draws no two markers closer than the radius', () => {
     fc.assert(
       fc.property(mapPins, home, zooms, (given, at, [zoom, deeper]) => {
-        const points = drawPins(given, at, project, zoom, zoom + deeper).map((d) =>
-          project(d.lat, d.lng, zoom),
-        );
+        const points = drawPins(given, at, project, zoom, zoom + deeper).map((d) => project(d.lat, d.lng, zoom));
         for (const [i, a] of points.entries()) {
           for (const b of points.slice(i + 1)) {
             expect(distance(a, b)).toBeGreaterThanOrEqual(GROUP_RADIUS_PX);

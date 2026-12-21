@@ -48,17 +48,13 @@ describe('CoverImage', () => {
   });
 
   it('treats a cover that isn’t a web address as no cover', () => {
-    const { container } = render(
-      <CoverImage src="javascript:alert(1)" alt="Muir Woods" category="hiking" />,
-    );
+    const { container } = render(<CoverImage src="javascript:alert(1)" alt="Muir Woods" category="hiking" />);
     expect(container.querySelector('img')).toBeNull();
     expect(screen.getByRole('img', { name: 'Muir Woods' }).tagName).toBe('DIV');
   });
 
   it('keeps a decorative (empty-alt) fallback out of the accessibility tree', () => {
-    const { container } = render(
-      <CoverImage src="https://img.test/dead.jpg" alt="" category="water" />,
-    );
+    const { container } = render(<CoverImage src="https://img.test/dead.jpg" alt="" category="water" />);
     fireEvent.error(container.querySelector('img') as HTMLImageElement);
 
     const fallback = getIcon('water').parentElement as HTMLElement;
@@ -68,9 +64,7 @@ describe('CoverImage', () => {
   });
 
   it('retries when the src changes after a failure', () => {
-    const { container, rerender } = render(
-      <CoverImage src="https://img.test/dead.jpg" alt="A" category="scenic" />,
-    );
+    const { container, rerender } = render(<CoverImage src="https://img.test/dead.jpg" alt="A" category="scenic" />);
     fireEvent.error(container.querySelector('img') as HTMLImageElement);
     expect(container.querySelector('img')).toBeNull();
 
@@ -81,9 +75,7 @@ describe('CoverImage', () => {
   });
 
   it('does not let an earlier failure hide a later cover that loads', () => {
-    const { container, rerender } = render(
-      <CoverImage src="https://img.test/dead.jpg" alt="A" category="scenic" />,
-    );
+    const { container, rerender } = render(<CoverImage src="https://img.test/dead.jpg" alt="A" category="scenic" />);
     fireEvent.error(container.querySelector('img') as HTMLImageElement);
     rerender(<CoverImage src="https://img.test/b.jpg" alt="B" category="scenic" />);
     // The new cover's own failure is tracked against the new URL.

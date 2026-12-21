@@ -129,11 +129,7 @@ function Harness({
 const panel = () => screen.getByTestId('panel');
 const scrim = () => screen.getByTestId('scrim');
 
-function touch(
-  target: Element,
-  type: 'start' | 'move' | 'end' | 'cancel',
-  points: [number, number][],
-) {
+function touch(target: Element, type: 'start' | 'move' | 'end' | 'cancel', points: [number, number][]) {
   const touches = points.map(([clientX, clientY]) => ({ clientX, clientY }));
   const init = { touches, changedTouches: touches };
   if (type === 'start') return fireEvent.touchStart(target, init);
@@ -146,12 +142,7 @@ function touch(
  * A one-finger drag from (100, 100) by (dx, dy), in a few moves, released a
  * second later unless `release` is 'fast' (a flick) or false (still down).
  */
-function drag(
-  dx: number,
-  dy: number,
-  target: Element = panel(),
-  release: 'slow' | 'fast' | false = 'slow',
-) {
+function drag(dx: number, dy: number, target: Element = panel(), release: 'slow' | 'fast' | false = 'slow') {
   touch(target, 'start', [[100, 100]]);
   for (const f of [0.25, 0.5, 1]) touch(target, 'move', [[100 + dx * f, 100 + dy * f]]);
   if (!release) return;
@@ -436,9 +427,7 @@ describe('useSwipe', () => {
     const listen = vi.spyOn(HTMLElement.prototype, 'addEventListener');
     render(<Harness {...handlers} />);
     const options = Object.fromEntries(
-      listen.mock.calls
-        .filter(([type]) => String(type).startsWith('touch'))
-        .map(([type, , opts]) => [type, opts]),
+      listen.mock.calls.filter(([type]) => String(type).startsWith('touch')).map(([type, , opts]) => [type, opts]),
     );
     expect(options).toEqual({
       touchstart: { passive: true },

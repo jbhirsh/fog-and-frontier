@@ -24,9 +24,7 @@ const fakes = vi.hoisted(() => {
     const step =
       (name: string) =>
       (...args: unknown[]) => {
-        record.calls.push(
-          args.length && typeof args[0] !== 'function' ? `${name} ${String(args[0])}` : name,
-        );
+        record.calls.push(args.length && typeof args[0] !== 'function' ? `${name} ${String(args[0])}` : name);
         return Promise.resolve();
       };
     const element = (selector: string) => ({
@@ -118,9 +116,7 @@ describe('capture', () => {
       })),
     );
     expect(fakes.close).toHaveBeenCalledTimes(SHOTS.length);
-    expect(fakes.screenshotOptions).toEqual(
-      SHOTS.map(() => ({ animations: 'disabled', caret: 'hide' })),
-    );
+    expect(fakes.screenshotOptions).toEqual(SHOTS.map(() => ({ animations: 'disabled', caret: 'hide' })));
     expect(cachePhotos).toHaveBeenCalledTimes(SHOTS.length);
     for (const call of vi.mocked(cachePhotos).mock.calls) {
       expect(call[1]).toEqual({ production: 'https://fog-and-frontier.vercel.app' });
@@ -144,10 +140,7 @@ describe('capture', () => {
       'wait .leaflet-marker-icon',
     ]);
     expect(byFile.get('activity-detail.png')?.calls).toContain('click [data-activity-id]');
-    expect(byFile.get('activity-detail.png')?.calls.slice(-2)).toEqual([
-      'wait role dialog',
-      'until nothingMoving',
-    ]);
+    expect(byFile.get('activity-detail.png')?.calls.slice(-2)).toEqual(['wait role dialog', 'until nothingMoving']);
     expect(byFile.get('explore.png')?.calls).toContain('wait role heading Explore');
     expect(byFile.get('mobile-list.png')?.calls).toEqual([
       'goto http://localhost:4321/?view=list',

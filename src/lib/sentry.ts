@@ -1,10 +1,5 @@
 import { useEffect } from 'react';
-import {
-  createRoutesFromChildren,
-  matchRoutes,
-  useLocation,
-  useNavigationType,
-} from 'react-router-dom';
+import { createRoutesFromChildren, matchRoutes, useLocation, useNavigationType } from 'react-router-dom';
 import * as Sentry from '@sentry/react';
 
 /**
@@ -12,9 +7,7 @@ import * as Sentry from '@sentry/react';
  * types it (the type lives in `@sentry/core`, which only `@sentry/react`
  * depends on).
  */
-export type TransactionEvent = Parameters<
-  NonNullable<Sentry.BrowserOptions['beforeSendTransaction']>
->[0];
+export type TransactionEvent = Parameters<NonNullable<Sentry.BrowserOptions['beforeSendTransaction']>>[0];
 
 // Production error monitoring + tracing for the browser. Server-side errors
 // are covered by Vercel Observability via api/_log.ts. See issue #20.
@@ -119,14 +112,9 @@ export function scrubEvent(event: Event): Event {
   // Defense in depth: if a `?key=...` ever appears inside an exception
   // message (e.g. a stack-trace-echoed URL), strip the query string.
   const values = next.exception?.values;
-  if (
-    Array.isArray(values) &&
-    values.some((v) => typeof v.value === 'string' && v.value.includes('?'))
-  ) {
+  if (Array.isArray(values) && values.some((v) => typeof v.value === 'string' && v.value.includes('?'))) {
     const scrubbed = values.map((v) =>
-      typeof v.value === 'string' && v.value.includes('?')
-        ? { ...v, value: scrubEmbeddedQueries(v.value) }
-        : v,
+      typeof v.value === 'string' && v.value.includes('?') ? { ...v, value: scrubEmbeddedQueries(v.value) } : v,
     );
     next = { ...next, exception: { ...next.exception, values: scrubbed } };
   }

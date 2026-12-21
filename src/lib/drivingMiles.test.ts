@@ -114,9 +114,7 @@ describe('useDistanceTo', () => {
 describe('useDrivingMiles', () => {
   it('reads the provided road miles, empty by default', () => {
     const driving = new Map([['muir', 71.2]]);
-    expect(renderHook(() => useDrivingMiles(), { wrapper: wrapper(driving) }).result.current).toBe(
-      driving,
-    );
+    expect(renderHook(() => useDrivingMiles(), { wrapper: wrapper(driving) }).result.current).toBe(driving);
     expect(renderHook(() => useDrivingMiles()).result.current).toBe(NO_DRIVING_MILES);
   });
 });

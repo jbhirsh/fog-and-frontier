@@ -244,49 +244,28 @@ export function AccountMenu() {
                 {label.charAt(0).toUpperCase()}
               </span>
               <div className="min-w-0">
-                <p className="truncate font-body-md text-emphasis font-medium text-on-surface">
-                  {name ?? email}
-                </p>
-                {name && (
-                  <p className="truncate font-body-md text-emphasis text-on-surface-variant">
-                    {email}
-                  </p>
-                )}
+                <p className="truncate font-body-md text-emphasis font-medium text-on-surface">{name ?? email}</p>
+                {name && <p className="truncate font-body-md text-emphasis text-on-surface-variant">{email}</p>}
               </div>
             </div>
-            <section
-              aria-label="Sign-in methods"
-              className="border-t border-outline-variant/40 py-xs"
-            >
+            <section aria-label="Sign-in methods" className="border-t border-outline-variant/40 py-xs">
               <h3 className="px-md pt-xs font-label-caps label-caps text-on-surface-variant uppercase">
                 Sign-in methods
               </h3>
               <SignInMethods />
             </section>
             <section aria-label="Passkeys" className="border-t border-outline-variant/40 py-xs">
-              <h3 className="px-md pt-xs font-label-caps label-caps text-on-surface-variant uppercase">
-                Passkeys
-              </h3>
+              <h3 className="px-md pt-xs font-label-caps label-caps text-on-surface-variant uppercase">Passkeys</h3>
               <PasskeyList />
             </section>
             <div className="border-t border-outline-variant/40 py-xs">
               {passkeysSupported() && (
-                <button
-                  type="button"
-                  onClick={() => void addPasskey()}
-                  disabled={busy}
-                  className={ACTION}
-                >
+                <button type="button" onClick={() => void addPasskey()} disabled={busy} className={ACTION}>
                   <Icon name="passkey" className="text-icon-md" />
                   Add a passkey
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => void signOut()}
-                disabled={busy}
-                className={ACTION}
-              >
+              <button type="button" onClick={() => void signOut()} disabled={busy} className={ACTION}>
                 <Icon name="logout" className="text-icon-md" />
                 Sign out
               </button>

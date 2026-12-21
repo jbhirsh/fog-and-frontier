@@ -34,15 +34,7 @@ interface Props {
  * broken-image icon. The parent owns the box (aspect ratio, radius,
  * background); both states fill it, so a failed cover never shifts layout.
  */
-export function CoverImage({
-  src,
-  alt,
-  category,
-  className,
-  loading,
-  glyphSize = 44,
-  sizes = '100vw',
-}: Props) {
+export function CoverImage({ src, alt, category, className, loading, glyphSize = 44, sizes = '100vw' }: Props) {
   // Track the URL that failed rather than a boolean, so a new `src` (the
   // detail view swapping activities in place, or a card's cover becoming a
   // user photo) gets its own load attempt instead of inheriting the failure.

@@ -46,14 +46,7 @@ export const MEDIA_BUDGET_MS = 20_000;
  */
 const PLACES_TOOLS = [{ googleSearch: {} }];
 
-export const PLACE_SOURCES = [
-  'caption',
-  'on_screen',
-  'spoken',
-  'geotag',
-  'picture',
-  'hint',
-] as const;
+export const PLACE_SOURCES = ['caption', 'on_screen', 'spoken', 'geotag', 'picture', 'hint'] as const;
 type PlaceSource = (typeof PLACE_SOURCES)[number];
 
 export interface SharedPlace {
@@ -104,22 +97,14 @@ Rules:
 - If the post names no place you can find, return an empty list rather than guess.`;
 
 /** The text Gemini is given about the post. */
-export function placesPrompt(
-  post: InstagramPost,
-  hint: string,
-  attached: { image: boolean; video: boolean },
-): string {
-  const lines = [
-    `Instagram ${post.isVideo ? 'reel' : 'post'}${post.author ? ` by @${post.author}` : ''}: ${post.url}`,
-  ];
+export function placesPrompt(post: InstagramPost, hint: string, attached: { image: boolean; video: boolean }): string {
+  const lines = [`Instagram ${post.isVideo ? 'reel' : 'post'}${post.author ? ` by @${post.author}` : ''}: ${post.url}`];
   if (post.caption) lines.push(`Caption:\n${post.caption.slice(0, MAX_CAPTION)}`);
   if (post.imageDescription) {
     lines.push(`Instagram's description of the picture: ${post.imageDescription}`);
   }
   if (post.geotag) {
-    lines.push(
-      `Geotag (may be imprecise): ${post.geotag.name} (${post.geotag.lat}, ${post.geotag.lng})`,
-    );
+    lines.push(`Geotag (may be imprecise): ${post.geotag.name} (${post.geotag.lat}, ${post.geotag.lng})`);
   }
   if (hint) lines.push(`The user's hint: ${hint}`);
   const media = [attached.video && 'the video', attached.image && 'the picture'].filter(Boolean);
@@ -203,11 +188,7 @@ function shownPost(post: InstagramPost) {
   };
 }
 
-async function findSharedPlaces(
-  _parent: unknown,
-  args: { url: string; hint?: string | null },
-  ctx: GqlContext,
-) {
+async function findSharedPlaces(_parent: unknown, args: { url: string; hint?: string | null }, ctx: GqlContext) {
   // Owners only: a paid Gemini call, and the places go into the catalog.
   requireOwnerCtx(ctx);
   const link = findInstagramUrl(args.url);
@@ -224,13 +205,7 @@ async function findSharedPlaces(
   const deadline = Date.now() + MEDIA_BUDGET_MS;
   const media = post.videoUrls ? await firstMedia(post.videoUrls, MAX_VIDEO_BYTES, deadline) : null;
   let video: Record<string, unknown> | null = null;
-  let videoNote = media
-    ? 'ok'
-    : post.videoUrls
-      ? 'failed or too big'
-      : post.isVideo
-        ? 'not given'
-        : 'none';
+  let videoNote = media ? 'ok' : post.videoUrls ? 'failed or too big' : post.isVideo ? 'not given' : 'none';
   let uploaded: string | null = null;
   if (media && media.data.length <= INLINE_VIDEO_BYTES) {
     video = inline(media);
@@ -246,9 +221,7 @@ async function findSharedPlaces(
   }
   // Its own time for the picture: an upload that failed may have used the video's.
   const picture =
-    !video && post.imageUrl
-      ? await firstMedia([post.imageUrl], MAX_IMAGE_BYTES, Date.now() + MEDIA_BUDGET_MS)
-      : null;
+    !video && post.imageUrl ? await firstMedia([post.imageUrl], MAX_IMAGE_BYTES, Date.now() + MEDIA_BUDGET_MS) : null;
   const image = picture ? inline(picture) : null;
   const read = {
     caption: Boolean(post.caption),

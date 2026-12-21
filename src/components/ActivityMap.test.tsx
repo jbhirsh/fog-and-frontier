@@ -76,9 +76,7 @@ function pinOf(name: string): HTMLElement {
 
 /** The marker whose icon reads `label` to a screen reader. */
 function markerNamed(label: string): HTMLElement {
-  const marker = screen
-    .getByText(label, { selector: '.sr-only' })
-    .closest('[data-testid="marker"]');
+  const marker = screen.getByText(label, { selector: '.sr-only' }).closest('[data-testid="marker"]');
   if (!(marker instanceof HTMLElement)) throw new Error(`no marker ${label}`);
   return marker;
 }
@@ -101,9 +99,7 @@ function settle() {
 const legendLabel = (text: string) =>
   screen
     .getAllByText(text)
-    .find(
-      (el) => el.firstElementChild !== null && !el.closest('[data-testid="marker-icon"]'),
-    ) as HTMLElement;
+    .find((el) => el.firstElementChild !== null && !el.closest('[data-testid="marker-icon"]')) as HTMLElement;
 
 describe('ActivityMap: the map', () => {
   it('is a world map of CARTO tiles opening on home, with its zoom, credit and legend', () => {
@@ -207,9 +203,7 @@ describe('ActivityMap: pins', () => {
     const { onSelect } = renderMap();
     const pin = pinOf(muir.name);
     const popup = within(pin).getByTestId('popup');
-    expect(popup).toHaveTextContent(
-      `${muir.name}Mill Valley, CA · ≈54 mi from San Jose · Half Day`,
-    );
+    expect(popup).toHaveTextContent(`${muir.name}Mill Valley, CA · ≈54 mi from San Jose · Half Day`);
     // The pin itself has no click of its own: Leaflet opens the popup.
     fireEvent.click(iconOf(pin));
     expect(onSelect).not.toHaveBeenCalled();
@@ -339,9 +333,7 @@ describe('ActivityMap: icons made once and kept', () => {
     const { freshRender, FreshMap } = await fresh();
     const near = [muir, { ...muir, id: 'muir-next', name: 'Muir Next' }];
     const named = () =>
-      screen
-        .getByText('2 places, list them', { selector: '.sr-only' })
-        .closest('[data-testid="marker"]')!;
+      screen.getByText('2 places, list them', { selector: '.sr-only' }).closest('[data-testid="marker"]')!;
     const { rerender } = freshRender(<FreshMap activities={near} onSelect={() => {}} />);
     const icon = markerProps(named()).icon;
     rerender(<FreshMap activities={near} onSelect={() => {}} onMapTap={() => {}} />);
@@ -626,9 +618,7 @@ describe('ActivityMap: home holding the places beside it', () => {
 
   it('turns its badge blue for a highlighted place beside it', () => {
     renderMap({ activities: [nextDoor, muir], highlightedId: nextDoor.id });
-    expect(htmlOf(markerNamed('San Jose, and 1 place beside it, zoom in'))).not.toContain(
-      '#001e37',
-    );
+    expect(htmlOf(markerNamed('San Jose, and 1 place beside it, zoom in'))).not.toContain('#001e37');
   });
 
   it('keeps its badge navy for a highlighted place elsewhere', () => {

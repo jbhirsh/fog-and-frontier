@@ -2,11 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Activity } from '../data/types';
-import {
-  TRIP_SUGGESTION_RADIUS_MILES,
-  TRIP_SUGGESTIONS_PAGE,
-  type TripSuggestion,
-} from '../lib/tripSuggestions';
+import { TRIP_SUGGESTION_RADIUS_MILES, TRIP_SUGGESTIONS_PAGE, type TripSuggestion } from '../lib/tripSuggestions';
 import { TripSuggestions } from './TripSuggestions';
 
 function suggestion(n: number): TripSuggestion {
@@ -91,10 +87,7 @@ describe('TripSuggestions', () => {
 
   it('takes focus without joining the tab order', () => {
     renderIt();
-    expect(screen.getByRole('heading', { name: 'Suggested for this trip' })).toHaveAttribute(
-      'tabindex',
-      '-1',
-    );
+    expect(screen.getByRole('heading', { name: 'Suggested for this trip' })).toHaveAttribute('tabindex', '-1');
   });
 
   it('copes with the section going away before the add finishes', async () => {
@@ -104,9 +97,7 @@ describe('TripSuggestions', () => {
       unmountIt();
       return Promise.resolve(true);
     });
-    const { unmount } = render(
-      <TripSuggestions suggestions={many(1)} busy={false} onAdd={onAdd} onOpen={vi.fn()} />,
-    );
+    const { unmount } = render(<TripSuggestions suggestions={many(1)} busy={false} onAdd={onAdd} onOpen={vi.fn()} />);
     unmountIt = unmount;
     await userEvent.click(screen.getByRole('button', { name: 'Add Spot 1 as a candidate' }));
     expect(onAdd).toHaveBeenCalledOnce();

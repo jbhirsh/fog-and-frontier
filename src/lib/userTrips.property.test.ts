@@ -39,13 +39,9 @@ describe('parseHHMM, for any string', () => {
 
   it('reads back the hour and minute every time of day was written with', () => {
     fc.assert(
-      fc.property(
-        fc.integer({ min: 0, max: 23 }),
-        fc.integer({ min: 0, max: 59 }),
-        (hours, minutes) => {
-          expect(parseHHMM(`${pad(hours)}:${pad(minutes)}`)).toEqual({ hours, minutes });
-        },
-      ),
+      fc.property(fc.integer({ min: 0, max: 23 }), fc.integer({ min: 0, max: 59 }), (hours, minutes) => {
+        expect(parseHHMM(`${pad(hours)}:${pad(minutes)}`)).toEqual({ hours, minutes });
+      }),
     );
   });
 });

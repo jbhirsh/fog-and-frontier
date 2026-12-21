@@ -11,13 +11,7 @@ import { stubReducedMotion } from '../test/reducedMotion';
 
 // A controlled host so the sheet's snap prop follows the changes it requests,
 // the way CuratedAdventures owns the snap state.
-function Host({
-  initial = 'peek',
-  onSnapChange,
-}: {
-  initial?: SheetSnap;
-  onSnapChange?: (snap: SheetSnap) => void;
-}) {
+function Host({ initial = 'peek', onSnapChange }: { initial?: SheetSnap; onSnapChange?: (snap: SheetSnap) => void }) {
   const [snap, setSnap] = useState<SheetSnap>(initial);
   return (
     <BottomSheet

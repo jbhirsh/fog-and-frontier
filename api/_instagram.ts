@@ -84,8 +84,7 @@ export interface InstagramPost {
   geotag?: InstagramPlaceTag;
 }
 
-const str = (v: unknown): string | undefined =>
-  typeof v === 'string' && v.trim() !== '' ? v : undefined;
+const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() !== '' ? v : undefined);
 const num = (v: unknown): number | undefined => (Number.isFinite(v) ? (v as number) : undefined);
 
 // A JS string literal's body, up to its closing quote: anything but a quote
@@ -119,9 +118,8 @@ export function parseEmbedPage(html: string, link: InstagramLink): InstagramPost
     // Not the JSON it should be: no post.
   }
   if (!media || typeof media !== 'object') return null;
-  const caption = (
-    media.edge_media_to_caption as { edges?: { node?: { text?: unknown } }[] } | undefined
-  )?.edges?.[0]?.node?.text;
+  const caption = (media.edge_media_to_caption as { edges?: { node?: { text?: unknown } }[] } | undefined)?.edges?.[0]
+    ?.node?.text;
   const owner = media.owner as { username?: unknown } | undefined;
   const isVideo = typeof media.is_video === 'boolean' ? media.is_video : undefined;
   const videoUrl = str(media.video_url);
@@ -154,9 +152,7 @@ export function parsePostPage(html: string, link: InstagramLink): InstagramPost 
     }
     for (const child of Object.values(o)) walk(child);
   };
-  for (const block of html.matchAll(
-    /<script type="application\/json"[^>]*>([\s\S]*?)<\/script>/g,
-  )) {
+  for (const block of html.matchAll(/<script type="application\/json"[^>]*>([\s\S]*?)<\/script>/g)) {
     try {
       walk(JSON.parse(block[1]));
     } catch {
@@ -177,8 +173,7 @@ export function parsePostPage(html: string, link: InstagramLink): InstagramPost 
         .filter((u): u is string => u !== undefined)
         .reverse()
     : [];
-  const candidates = (found.image_versions2 as { candidates?: { url?: unknown }[] } | undefined)
-    ?.candidates;
+  const candidates = (found.image_versions2 as { candidates?: { url?: unknown }[] } | undefined)?.candidates;
   return {
     ...link,
     caption: str((found.caption as { text?: unknown } | null | undefined)?.text),
@@ -321,10 +316,7 @@ export async function readInstagramPost(
   link: InstagramLink,
   fetchImpl: Fetch = fetch,
 ): Promise<{ post: InstagramPost; steps: ReadSteps }> {
-  const [embed, page] = await Promise.all([
-    settle(readEmbed(link, fetchImpl)),
-    settle(readPage(link, fetchImpl)),
-  ]);
+  const [embed, page] = await Promise.all([settle(readEmbed(link, fetchImpl)), settle(readPage(link, fetchImpl))]);
   return {
     post: mergePosts(link, embed.ok ? embed.value : null, page.ok ? page.value : null),
     steps: {
@@ -338,10 +330,7 @@ export async function readInstagramPost(
 export function isInstagramMedia(url: string): boolean {
   try {
     const u = new URL(url);
-    return (
-      u.protocol === 'https:' &&
-      (u.hostname.endsWith('.cdninstagram.com') || u.hostname.endsWith('.fbcdn.net'))
-    );
+    return u.protocol === 'https:' && (u.hostname.endsWith('.cdninstagram.com') || u.hostname.endsWith('.fbcdn.net'));
   } catch {
     return false;
   }
@@ -368,11 +357,7 @@ export async function fetchMedia(
       return null;
     }
     const mimeType = (r.headers.get('content-type') ?? '').split(';')[0];
-    if (
-      !r.ok ||
-      !/^(image|video)\//.test(mimeType) ||
-      Number(r.headers.get('content-length')) > maxBytes
-    ) {
+    if (!r.ok || !/^(image|video)\//.test(mimeType) || Number(r.headers.get('content-length')) > maxBytes) {
       await discard(r);
       return null;
     }

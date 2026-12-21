@@ -12,9 +12,7 @@ describe('isSavableUrl', () => {
   });
 
   it("drops Google's grounding redirect", () => {
-    expect(
-      isSavableUrl('https://vertexaisearch.cloud.google.com/grounding-api-redirect/x', null),
-    ).toBe(false);
+    expect(isSavableUrl('https://vertexaisearch.cloud.google.com/grounding-api-redirect/x', null)).toBe(false);
   });
 
   it('holds AllTrails links to trail pages on alltrails.com', () => {
@@ -95,9 +93,7 @@ describe('isDogRulesPage (#296)', () => {
 
   it('drops what could not be saved at all', () => {
     expect(isDogRulesPage('mailto:ranger@parks.example')).toBe(false);
-    expect(isDogRulesPage('https://vertexaisearch.cloud.google.com/grounding-api-redirect/x')).toBe(
-      false,
-    );
+    expect(isDogRulesPage('https://vertexaisearch.cloud.google.com/grounding-api-redirect/x')).toBe(false);
     expect(isDogRulesPage(null)).toBe(false);
     expect(isDogRulesPage(42)).toBe(false);
   });

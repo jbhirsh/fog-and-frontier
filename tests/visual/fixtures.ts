@@ -41,8 +41,7 @@ const FIXTURES: Activity[] = [
   {
     id: 'fixture-long-name-hiking',
     name: 'A Deliberately Long Activity Name That Spans Multiple Lines on Narrow Layouts',
-    shortDescription:
-      'Long-name card to stress-test wrapping in the headline area on every viewport.',
+    shortDescription: 'Long-name card to stress-test wrapping in the headline area on every viewport.',
     longDescription: 'Long description body content.',
     category: 'hiking',
     region: 'peninsula',
@@ -69,8 +68,7 @@ const FIXTURES: Activity[] = [
   {
     id: 'fixture-completed-scenic',
     name: 'Completed Scenic Drive',
-    shortDescription:
-      'Completed card — exercises the COMPLETED badge and the Completed only filter.',
+    shortDescription: 'Completed card — exercises the COMPLETED badge and the Completed only filter.',
     longDescription: 'Detail.',
     category: 'scenic',
     region: 'north-bay',
@@ -85,9 +83,7 @@ const FIXTURES: Activity[] = [
   },
 ];
 
-export const fixtureActivities: Record<string, Activity> = Object.fromEntries(
-  FIXTURES.map((a) => [a.id, a]),
-);
+export const fixtureActivities: Record<string, Activity> = Object.fromEntries(FIXTURES.map((a) => [a.id, a]));
 
 // Overrides keyed by fixture ids only — never reference real catalog ids,
 // so the test stays independent of what the live catalog holds.

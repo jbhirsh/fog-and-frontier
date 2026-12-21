@@ -31,10 +31,7 @@ export function InviteModal({ users, excludeEmails, onClose, onCreateInvite, bui
       ? users.filter((u) => {
           if (excludeLower.includes(u.email.toLowerCase())) return false;
           const q = query.toLowerCase();
-          return (
-            u.email.toLowerCase().includes(q) ||
-            (u.display_name?.toLowerCase().includes(q) ?? false)
-          );
+          return u.email.toLowerCase().includes(q) || (u.display_name?.toLowerCase().includes(q) ?? false);
         })
       : [];
 
@@ -131,11 +128,7 @@ export function InviteModal({ users, excludeEmails, onClose, onCreateInvite, bui
             <InlineError message={error} onDismiss={() => setError(null)} />
 
             <div className="flex items-center justify-end gap-md">
-              <button
-                type="button"
-                onClick={handleInviteAnother}
-                className="font-body-md text-on-surface-variant"
-              >
+              <button type="button" onClick={handleInviteAnother} className="font-body-md text-on-surface-variant">
                 Invite someone else
               </button>
               <button
@@ -155,10 +148,7 @@ export function InviteModal({ users, excludeEmails, onClose, onCreateInvite, bui
             </p>
 
             <div className="relative space-y-xs">
-              <label
-                htmlFor="invite-email-input"
-                className="block font-body-md text-on-surface-variant"
-              >
+              <label htmlFor="invite-email-input" className="block font-body-md text-on-surface-variant">
                 Email address
               </label>
               <input
@@ -190,9 +180,7 @@ export function InviteModal({ users, excludeEmails, onClose, onCreateInvite, bui
                       >
                         <span className="block text-on-surface">{u.display_name ?? u.email}</span>
                         {u.display_name && (
-                          <span className="block text-emphasis leading-5 text-on-surface-variant">
-                            {u.email}
-                          </span>
+                          <span className="block text-emphasis leading-5 text-on-surface-variant">{u.email}</span>
                         )}
                       </button>
                     </li>
@@ -204,11 +192,7 @@ export function InviteModal({ users, excludeEmails, onClose, onCreateInvite, bui
             <InlineError message={error} onDismiss={() => setError(null)} />
 
             <div className="flex items-center justify-end gap-md">
-              <button
-                type="button"
-                onClick={onClose}
-                className="font-body-md text-on-surface-variant"
-              >
+              <button type="button" onClick={onClose} className="font-body-md text-on-surface-variant">
                 Cancel
               </button>
               <button

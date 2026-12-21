@@ -54,9 +54,7 @@ describe('DrivingMilesProvider', () => {
 
   it('asks again from the visitor once they share their location', async () => {
     render(
-      <MockedProvider
-        mocks={[drivingMock(37.34, -121.89, 71.2), drivingMock(37.77, -122.42, 18.6)]}
-      >
+      <MockedProvider mocks={[drivingMock(37.34, -121.89, 71.2), drivingMock(37.77, -122.42, 18.6)]}>
         <Harness />
       </MockedProvider>,
     );

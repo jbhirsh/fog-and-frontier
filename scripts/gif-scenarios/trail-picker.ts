@@ -23,8 +23,7 @@ const OPTIONS = [
     title: 'Alamere Falls via Coast Trail from Palomarin Trailhead',
     description:
       'Head out on this out-and-back trail near Bolinas, California, along the Coast Trail past Bass Lake to the falls.',
-    image:
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/AlamereFalls.JPG/330px-AlamereFalls.JPG',
+    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/AlamereFalls.JPG/330px-AlamereFalls.JPG',
     rating: 4.7,
     reviews: 6412,
     miles: 8.4,

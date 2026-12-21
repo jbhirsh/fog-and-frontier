@@ -189,10 +189,7 @@ describe('schema:required (via checkGenerateHappy)', () => {
   });
 
   it('fails when a required field is missing or mistyped', () => {
-    const missing = checkGenerateHappy(
-      { activity: activityRecord({ dogFriendly: undefined }) },
-      {},
-    );
+    const missing = checkGenerateHappy({ activity: activityRecord({ dogFriendly: undefined }) }, {});
     const missingCheck = findCheck(missing, 'schema:required');
     expect(missingCheck.status).toBe('fail');
     expect(missingCheck.detail).toContain('dogFriendly missing');
@@ -296,16 +293,10 @@ describe('costTier (via checkGenerateHappy)', () => {
 
 describe('allTrailsUrl (via checkGenerateHappy)', () => {
   const expect_ = {
-    allTrailsTrails: [
-      'us/california/dragon-mountain-stairs',
-      'us/california/dragon-mountain-trail-2',
-    ],
+    allTrailsTrails: ['us/california/dragon-mountain-stairs', 'us/california/dragon-mountain-trail-2'],
   };
   const graded = (allTrailsUrl?: unknown) =>
-    findCheck(
-      checkGenerateHappy({ activity: activityRecord({ allTrailsUrl }) }, expect_),
-      'expect:allTrailsUrl',
-    );
+    findCheck(checkGenerateHappy({ activity: activityRecord({ allTrailsUrl }) }, expect_), 'expect:allTrailsUrl');
 
   it('passes a link to one of the expected trails, however it is dressed', () => {
     for (const url of [
@@ -320,26 +311,18 @@ describe('allTrailsUrl (via checkGenerateHappy)', () => {
   });
 
   it('fails a missing link, another trail, another site, or not a URL', () => {
-    const want =
-      'one of [us/california/dragon-mountain-stairs, us/california/dragon-mountain-trail-2]';
+    const want = 'one of [us/california/dragon-mountain-stairs, us/california/dragon-mountain-trail-2]';
     expect(graded()).toMatchObject({
       status: 'fail',
       detail: `allTrailsUrl missing; expected ${want}`,
     });
     expect(graded('  ').status).toBe('fail');
-    expect(
-      graded('https://www.alltrails.com/trail/us/california/mission-peak-trail'),
-    ).toMatchObject({
+    expect(graded('https://www.alltrails.com/trail/us/california/mission-peak-trail')).toMatchObject({
       status: 'fail',
       detail: `allTrailsUrl=https://www.alltrails.com/trail/us/california/mission-peak-trail, expected ${want}`,
     });
-    expect(
-      graded('https://www.alltrails.com/parks/us/california/dragon-mountain-stairs').status,
-    ).toBe('fail');
-    expect(
-      graded('https://alltrails.com.evil.example/trail/us/california/dragon-mountain-stairs')
-        .status,
-    ).toBe('fail');
+    expect(graded('https://www.alltrails.com/parks/us/california/dragon-mountain-stairs').status).toBe('fail');
+    expect(graded('https://alltrails.com.evil.example/trail/us/california/dragon-mountain-stairs').status).toBe('fail');
     expect(graded('dragon-mountain-stairs')).toMatchObject({
       status: 'fail',
       detail: `allTrailsUrl=dragon-mountain-stairs isn't a URL; expected ${want}`,
@@ -369,8 +352,7 @@ describe('allTrailsUrl (via checkGenerateHappy)', () => {
 describe('checkTripSuggestions', () => {
   const expect_ = { includeAny: ['a', 'b'], excludeAll: ['x'], minPicks: 1, maxPicks: 3 };
   const picks = (...ids: string[]) => ids.map((activityId) => ({ activityId, reason: 'r' }));
-  const byName = (results: CheckResult[]) =>
-    Object.fromEntries(results.map((c) => [c.name, c.status]));
+  const byName = (results: CheckResult[]) => Object.fromEntries(results.map((c) => [c.name, c.status]));
 
   it('passes picks within bounds that include a fit and break nothing', () => {
     expect(byName(checkTripSuggestions(picks('b', 'c'), expect_))).toEqual({
@@ -388,9 +370,7 @@ describe('checkTripSuggestions', () => {
   });
 
   it('fails without a fitting pick, or with one that breaks the request', () => {
-    expect(findCheck(checkTripSuggestions(picks('c'), expect_), 'trip:includes').detail).toBe(
-      'none of [a, b] in [c]',
-    );
+    expect(findCheck(checkTripSuggestions(picks('c'), expect_), 'trip:includes').detail).toBe('none of [a, b] in [c]');
     expect(findCheck(checkTripSuggestions(picks('a', 'x'), expect_), 'trip:excludes').detail).toBe(
       'picked [x], which break the request',
     );
@@ -411,10 +391,7 @@ describe('checkTripSuggestions', () => {
 
 describe('partOf (via checkGenerateHappy)', () => {
   const graded = (partOf: unknown, accept: string[]) =>
-    findCheck(
-      checkGenerateHappy({ activity: activityRecord({ partOf }) }, { partOf: accept }),
-      'expect:partOf',
-    );
+    findCheck(checkGenerateHappy({ activity: activityRecord({ partOf }) }, { partOf: accept }), 'expect:partOf');
 
   it('passes the expected park, however it is written', () => {
     for (const name of [
@@ -452,10 +429,7 @@ describe('partOf (via checkGenerateHappy)', () => {
   it('passes a draft of the park itself, which names none', () => {
     const park = (name: unknown) =>
       findCheck(
-        checkGenerateHappy(
-          { activity: activityRecord({ name }) },
-          { partOf: ['Point Reyes National Seashore'] },
-        ),
+        checkGenerateHappy({ activity: activityRecord({ name }) }, { partOf: ['Point Reyes National Seashore'] }),
         'expect:partOf',
       );
     expect(park('Point Reyes National Seashore')).toMatchObject({
@@ -480,11 +454,9 @@ describe('partOf (via checkGenerateHappy)', () => {
   });
 
   it('isn’t graded unless the case asks', () => {
-    expect(
-      checkGenerateHappy({ activity: activityRecord({}) }, {}).some(
-        (c) => c.name === 'expect:partOf',
-      ),
-    ).toBe(false);
+    expect(checkGenerateHappy({ activity: activityRecord({}) }, {}).some((c) => c.name === 'expect:partOf')).toBe(
+      false,
+    );
   });
 });
 
@@ -500,10 +472,7 @@ describe('withTrailSearch', () => {
 
   it('fails a draft whose search timed out, or was refused, saying how and after how long', () => {
     expect(
-      withTrailSearch(
-        [graded],
-        [{ event: 'draft.trail_search_failed', error: 'TimeoutError', ms: 30012 }],
-      ),
+      withTrailSearch([graded], [{ event: 'draft.trail_search_failed', error: 'TimeoutError', ms: 30012 }]),
     ).toEqual([
       graded,
       {
@@ -512,18 +481,13 @@ describe('withTrailSearch', () => {
         detail: 'the AllTrails search failed (TimeoutError) after 30.0s',
       },
     ]);
-    expect(
-      withTrailSearch([linkMissing], [{ event: 'draft.trail_search_failed', status: 400 }]),
-    ).toEqual([
+    expect(withTrailSearch([linkMissing], [{ event: 'draft.trail_search_failed', status: 400 }])).toEqual([
       linkMissing,
       { name: 'trailSearch', status: 'fail', detail: 'the AllTrails search failed (HTTP 400)' },
     ]);
     // An answer that couldn't be read, or an error that isn't the network's, is the draft's too.
     for (const error of ['SyntaxError', 'AbortError']) {
-      expect(
-        withTrailSearch([], [{ event: 'draft.trail_search_failed', error }]).at(-1)?.status,
-        error,
-      ).toBe('fail');
+      expect(withTrailSearch([], [{ event: 'draft.trail_search_failed', error }]).at(-1)?.status, error).toBe('fail');
     }
   });
 
@@ -537,12 +501,7 @@ describe('withTrailSearch', () => {
       const detail = `the AllTrails search failed (${why}`;
       // Another check that failed stays the draft's.
       const cityWrong = { name: 'expect:city', status: 'fail' as const, detail: 'city=Oslo' };
-      expect(
-        withTrailSearch(
-          [cityWrong, linkMissing],
-          [{ event: 'draft.trail_search_failed', ...failed }],
-        ),
-      ).toEqual([
+      expect(withTrailSearch([cityWrong, linkMissing], [{ event: 'draft.trail_search_failed', ...failed }])).toEqual([
         cityWrong,
         { ...linkMissing, status: 'error', detail: `${linkMissing.detail}, since ${detail}` },
         { name: 'trailSearch', status: 'error', detail },
@@ -550,18 +509,11 @@ describe('withTrailSearch', () => {
     }
     // A link check that passed (the draft had a link after all) stays as it was.
     const found = { ...linkMissing, status: 'pass' as const, detail: 'allTrailsUrl=…' };
-    expect(withTrailSearch([found], [{ event: 'draft.trail_search_failed', status: 503 }])[0]).toBe(
-      found,
-    );
+    expect(withTrailSearch([found], [{ event: 'draft.trail_search_failed', status: 503 }])[0]).toBe(found);
   });
 
   it('passes one that answered, and adds nothing when no search ran', () => {
-    expect(
-      withTrailSearch(
-        [graded],
-        [{ event: 'cover.found' }, { event: 'draft.trail_search', ms: 8460 }],
-      ),
-    ).toEqual([
+    expect(withTrailSearch([graded], [{ event: 'cover.found' }, { event: 'draft.trail_search', ms: 8460 }])).toEqual([
       graded,
       { name: 'trailSearch', status: 'pass', detail: 'the AllTrails search answered after 8.5s' },
     ]);
@@ -574,8 +526,7 @@ describe('withTrailSearch', () => {
 
   it('says what a search that answered did', () => {
     const summary = (fields: Record<string, unknown>) =>
-      withTrailSearch([], [{ event: 'draft.trail_search', ms: 2000, results: 3, ...fields }])[0]
-        ?.detail;
+      withTrailSearch([], [{ event: 'draft.trail_search', ms: 2000, results: 3, ...fields }])[0]?.detail;
     expect(summary({ queries: ['dragon stairs', 'milpitas'], chosen: true, kept: true })).toBe(
       'the AllTrails search answered after 2.0s: searched "dragon stairs", "milpitas", found 3 trails, kept its pick',
     );
@@ -588,9 +539,7 @@ describe('withTrailSearch', () => {
   });
 
   it('names the step that failed', () => {
-    expect(
-      withTrailSearch([], [{ event: 'draft.trail_search_failed', step: 'search', status: 400 }]),
-    ).toEqual([
+    expect(withTrailSearch([], [{ event: 'draft.trail_search_failed', step: 'search', status: 400 }])).toEqual([
       {
         name: 'trailSearch',
         status: 'fail',
@@ -598,10 +547,7 @@ describe('withTrailSearch', () => {
       },
     ]);
     expect(
-      withTrailSearch(
-        [],
-        [{ event: 'draft.trail_search_failed', step: 'gemini', error: 'TypeError', ms: 1500 }],
-      ),
+      withTrailSearch([], [{ event: 'draft.trail_search_failed', step: 'gemini', error: 'TypeError', ms: 1500 }]),
     ).toEqual([
       {
         name: 'trailSearch',

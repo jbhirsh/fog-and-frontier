@@ -96,12 +96,9 @@ describe('judge', () => {
     expect(judge(page, { status })).toEqual({ verdict: 'dead', reason: `HTTP ${status}` });
   });
 
-  it.each([400, 401, 403, 405, 406, 451, 499, 999])(
-    'sends %s to review: a block, not proof',
-    (status) => {
-      expect(judge(page, { status })).toEqual({ verdict: 'review', reason: `HTTP ${status}` });
-    },
-  );
+  it.each([400, 401, 403, 405, 406, 451, 499, 999])('sends %s to review: a block, not proof', (status) => {
+    expect(judge(page, { status })).toEqual({ verdict: 'review', reason: `HTTP ${status}` });
+  });
 
   it('sends a 429 to review, as a link this run couldn’t check', () => {
     expect(judge(page, { status: 429 })).toEqual({
@@ -126,10 +123,7 @@ describe('judge', () => {
     ).toEqual({ verdict: 'review', reason: 'redirects to the home page' });
     // A home page link, or a redirect somewhere else, is fine.
     expect(
-      judge(
-        { url: 'https://cafe.example/', image: false },
-        { status: 200, finalUrl: 'https://cafe.example/' },
-      ).verdict,
+      judge({ url: 'https://cafe.example/', image: false }, { status: 200, finalUrl: 'https://cafe.example/' }).verdict,
     ).toBe('ok');
     expect(
       judge(
@@ -155,9 +149,7 @@ describe('judge', () => {
         reason: 'HTTP 403 (blocks scripts)',
       });
     }
-    expect(judge({ url: 'https://notalltrails.com/x', image: false }, { status: 403 }).reason).toBe(
-      'HTTP 403',
-    );
+    expect(judge({ url: 'https://notalltrails.com/x', image: false }, { status: 403 }).reason).toBe('HTTP 403');
   });
 
   it('sends a server error to review', () => {
@@ -181,9 +173,7 @@ describe('judge', () => {
   });
 
   it('passes a plain http link', () => {
-    expect(judge({ url: 'http://example.com/x', image: false }, { status: 200 }).verdict).toBe(
-      'ok',
-    );
+    expect(judge({ url: 'http://example.com/x', image: false }, { status: 200 }).verdict).toBe('ok');
   });
 
   it('notes a script block on any 4xx or a 999 from a host that blocks scripts, not a 5xx', () => {
@@ -227,9 +217,7 @@ describe('Instagram posts', () => {
       'http://m.instagram.com/someone/reels/Ddl9QKSv0D7/?igsh=x',
       'https://www.instagram.com/tv/Ddl9QKSv0D7#top',
     ]) {
-      expect(instagramEmbedUrl(url)).toBe(
-        'https://www.instagram.com/p/Ddl9QKSv0D7/embed/captioned/',
-      );
+      expect(instagramEmbedUrl(url)).toBe('https://www.instagram.com/p/Ddl9QKSv0D7/embed/captioned/');
     }
     for (const url of [
       'https://example.com/p/Ddl9QKSv0D7/',
@@ -308,9 +296,7 @@ describe('report', () => {
   });
 
   it('leaves out an empty section', () => {
-    expect(report([row('ok', 'Fine', 'HTTP 200')])).toBe(
-      '# Link audit\n\n1 link: 0 dead, 0 to review, 1 ok.\n',
-    );
+    expect(report([row('ok', 'Fine', 'HTTP 200')])).toBe('# Link audit\n\n1 link: 0 dead, 0 to review, 1 ok.\n');
   });
 });
 

@@ -12,9 +12,7 @@ vi.mock('../lib/authShim', async (importOriginal) => ({
   useAuthState: () => ({ isLoaded: true, email: auth.email, name: null }),
 }));
 vi.mock('./SignIn', () => ({
-  SignInButton: ({ children }: { children: React.ReactNode }) => (
-    <button type="button">{children}</button>
-  ),
+  SignInButton: ({ children }: { children: React.ReactNode }) => <button type="button">{children}</button>,
 }));
 vi.mock('./AccountMenu', () => ({
   AccountMenu: () => <button type="button">Account</button>,

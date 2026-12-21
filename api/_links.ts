@@ -54,9 +54,5 @@ export function keepSavableLinks<T extends Record<string, unknown>>(activity: T)
  * park's, rather than a review of it).
  */
 export function isDogRulesPage(value: unknown): boolean {
-  return (
-    typeof value === 'string' &&
-    isSavableUrl(value, null) &&
-    !isListingSite(new URL(value).hostname)
-  );
+  return typeof value === 'string' && isSavableUrl(value, null) && !isListingSite(new URL(value).hostname);
 }

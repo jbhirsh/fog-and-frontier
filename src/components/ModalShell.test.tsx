@@ -28,9 +28,7 @@ describe('ModalShell', () => {
       </ModalShell>,
     );
     expect(screen.getByRole('dialog', { name: 'Sign in' })).toBeInTheDocument();
-    expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual([
-      'Sign in to Fog and Frontier',
-    ]);
+    expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Sign in to Fog and Frontier']);
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onCancel).toHaveBeenCalledOnce();
   });

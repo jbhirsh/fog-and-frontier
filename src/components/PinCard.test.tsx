@@ -19,10 +19,7 @@ afterEach(() => {
 describe('PinCard (#291)', () => {
   it('names the place, what it is, how long and where', () => {
     renderCard();
-    expect(screen.getByRole('region', { name: 'Test Muir Woods' })).toHaveClass(
-      'fixed',
-      'bottom-(--tab-bar)',
-    );
+    expect(screen.getByRole('region', { name: 'Test Muir Woods' })).toHaveClass('fixed', 'bottom-(--tab-bar)');
     expect(screen.getByRole('heading', { name: 'Test Muir Woods' })).toBeInTheDocument();
     expect(screen.getByText('Hike · Half Day')).toBeInTheDocument();
     expect(screen.getByText(/^Mill Valley, CA · .* mi$/)).toBeInTheDocument();
@@ -98,9 +95,7 @@ describe('PinCard (#291)', () => {
     const pin = document.createElement('button');
     document.body.append(pin);
     pin.focus();
-    const { unmount } = render(
-      <PinCard activity={muirWoods} onDetails={() => {}} onClose={() => {}} />,
-    );
+    const { unmount } = render(<PinCard activity={muirWoods} onDetails={() => {}} onClose={() => {}} />);
     expect(screen.getByRole('heading', { name: 'Test Muir Woods' })).toHaveFocus();
     unmount();
     expect(pin).toHaveFocus();
@@ -128,9 +123,7 @@ describe('PinCard (#291)', () => {
     map.tabIndex = 0;
     document.body.append(pin, map);
     pin.focus();
-    const { unmount } = render(
-      <PinCard activity={muirWoods} onDetails={() => {}} onClose={() => {}} />,
-    );
+    const { unmount } = render(<PinCard activity={muirWoods} onDetails={() => {}} onClose={() => {}} />);
     map.focus();
     unmount();
     expect(map).toHaveFocus();
@@ -159,9 +152,7 @@ describe('PinCard (#291)', () => {
 
   it('stops listening for Escape once it goes', () => {
     const onClose = vi.fn();
-    const { unmount } = render(
-      <PinCard activity={muirWoods} onDetails={() => {}} onClose={onClose} />,
-    );
+    const { unmount } = render(<PinCard activity={muirWoods} onDetails={() => {}} onClose={onClose} />);
     unmount();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).not.toHaveBeenCalled();
@@ -174,9 +165,7 @@ describe('PinCard’s focus and keys', () => {
     document.body.append(pin);
     pin.focus();
     const focus = vi.spyOn(HTMLElement.prototype, 'focus');
-    const { unmount } = render(
-      <PinCard activity={muirWoods} onDetails={() => {}} onClose={() => {}} />,
-    );
+    const { unmount } = render(<PinCard activity={muirWoods} onDetails={() => {}} onClose={() => {}} />);
     const heading = screen.getByRole('heading', { name: 'Test Muir Woods' });
     expect(focus.mock.contexts).toEqual([heading]);
     expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
@@ -194,18 +183,13 @@ describe('PinCard’s focus and keys', () => {
 
   it('keeps its heading out of the tab order, focusable only from code', () => {
     renderCard();
-    expect(screen.getByRole('heading', { name: 'Test Muir Woods' })).toHaveAttribute(
-      'tabindex',
-      '-1',
-    );
+    expect(screen.getByRole('heading', { name: 'Test Muir Woods' })).toHaveAttribute('tabindex', '-1');
   });
 
   it('closes on Escape through the latest onClose it was given', () => {
     const first = vi.fn();
     const second = vi.fn();
-    const { rerender } = render(
-      <PinCard activity={muirWoods} onDetails={() => {}} onClose={first} />,
-    );
+    const { rerender } = render(<PinCard activity={muirWoods} onDetails={() => {}} onClose={first} />);
     rerender(<PinCard activity={muirWoods} onDetails={() => {}} onClose={second} />);
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(second).toHaveBeenCalledTimes(1);

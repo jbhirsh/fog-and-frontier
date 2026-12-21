@@ -165,8 +165,7 @@ describe('Curated Adventures — trip CTAs (#112)', () => {
       );
     }
     const { container } = render(<Harness />, { activities: [muirWoods] });
-    const card = () =>
-      container.querySelector<HTMLElement>(`[data-activity-id="${muirWoods.id}"] button`)!;
+    const card = () => container.querySelector<HTMLElement>(`[data-activity-id="${muirWoods.id}"] button`)!;
     await userEvent.click(card());
     expect(screen.getByText(/Adding to/)).toHaveTextContent('1 selected');
     await userEvent.click(screen.getByRole('button', { name: 'test sign out' }));

@@ -48,9 +48,7 @@ function seedCompleted(entries: [string, boolean][]) {
 function cachedCompleted(): [string, boolean][] | null {
   const data = apolloClient.cache.readQuery({ query: COMPLETED_QUERY });
   if (!data) return null;
-  return data.completed
-    .map((e): [string, boolean] => [e.id, e.completed])
-    .sort((a, b) => a[0].localeCompare(b[0]));
+  return data.completed.map((e): [string, boolean] => [e.id, e.completed]).sort((a, b) => a[0].localeCompare(b[0]));
 }
 
 describe('userCompleted', () => {
@@ -141,9 +139,7 @@ describe('userCompleted', () => {
       release = resolve;
     });
     const { result } = renderHook(() => useCompleted(muirWoods), { wrapper });
-    await waitFor(() =>
-      expect(apolloClient.cache.readQuery({ query: COMPLETED_QUERY })).not.toBeNull(),
-    );
+    await waitFor(() => expect(apolloClient.cache.readQuery({ query: COMPLETED_QUERY })).not.toBeNull());
 
     act(() => result.current.toggle());
 
@@ -265,10 +261,7 @@ describe('userCompleted', () => {
       }),
     );
 
-    const { result } = renderHook(
-      () => ({ item: useCompleted(muirWoods), overrides: useOverrides() }),
-      { wrapper },
-    );
+    const { result } = renderHook(() => ({ item: useCompleted(muirWoods), overrides: useOverrides() }), { wrapper });
     await waitFor(() => expect(releaseFirstRead).not.toBeNull());
 
     act(() => result.current.item.toggle());

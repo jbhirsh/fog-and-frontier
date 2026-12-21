@@ -25,9 +25,7 @@ describe('judgeTripsCanary', () => {
       detail: 'expected 200, got 500',
     });
     // A schema without `trips` fails validation with a 400.
-    expect(judgeTripsCanary({ status: 400, contentType: JSON_TYPE, payload: refused }).ok).toBe(
-      false,
-    );
+    expect(judgeTripsCanary({ status: 400, contentType: JSON_TYPE, payload: refused }).ok).toBe(false);
   });
 
   it('fails a response that is not JSON', () => {

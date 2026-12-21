@@ -29,9 +29,7 @@ describe('Icon', () => {
   });
 
   it('keeps the call site’s classes and style beside its own', () => {
-    const { container } = render(
-      <Icon name="close" className="size-5 text-[20px]" style={{ marginLeft: '-0.2em' }} />,
-    );
+    const { container } = render(<Icon name="close" className="size-5 text-[20px]" style={{ marginLeft: '-0.2em' }} />);
     const icon = container.firstElementChild as HTMLElement;
     expect(icon).toHaveClass('icon', 'size-5', 'text-[20px]');
     expect(icon.style.marginLeft).toBe('-0.2em');

@@ -1,11 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useApolloClient, useQuery } from '@apollo/client/react';
-import {
-  ACTIVITY_PHOTOS_QUERY,
-  ADD_ACTIVITY_PHOTO,
-  PHOTO_UPLOAD,
-  REMOVE_ACTIVITY_PHOTO,
-} from './gqlDocs';
+import { ACTIVITY_PHOTOS_QUERY, ADD_ACTIVITY_PHOTO, PHOTO_UPLOAD, REMOVE_ACTIVITY_PHOTO } from './gqlDocs';
 import { appCodeOf, errorCodeOf } from './gqlError';
 import { toJpeg } from './photoResize';
 
@@ -153,12 +148,7 @@ export function useActivityPhotos(activityId: string, enabled: boolean) {
       } finally {
         setUploadingFor(null);
       }
-      message ??=
-        batch.length < list.length
-          ? PHOTO_LIMIT
-          : unreadable > 0
-            ? unreadableMessage(unreadable)
-            : null;
+      message ??= batch.length < list.length ? PHOTO_LIMIT : unreadable > 0 ? unreadableMessage(unreadable) : null;
       setFailure(message ? { id: activityId, message } : null);
       await refresh();
     },

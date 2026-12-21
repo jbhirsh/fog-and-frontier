@@ -96,9 +96,7 @@ describe('findSharedPlaces', () => {
         },
       },
     ]);
-    const body = JSON.parse(
-      (fetchMock.mock.calls[0] as unknown as [string, { body: string }])[1].body,
-    ) as {
+    const body = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, { body: string }])[1].body) as {
       variables: unknown;
     };
     expect(body.variables).toEqual({ url: REEL, hint: 'the second one' });
@@ -108,9 +106,7 @@ describe('findSharedPlaces', () => {
     const fetchMock = vi.fn(() => Promise.resolve(reply({ data: { findSharedPlaces: null } })));
     vi.stubGlobal('fetch', fetchMock);
     await expect(findSharedPlaces(REEL, '   ')).rejects.toThrow("Couldn't read the post");
-    const body = JSON.parse(
-      (fetchMock.mock.calls[0] as unknown as [string, { body: string }])[1].body,
-    ) as {
+    const body = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, { body: string }])[1].body) as {
       variables: unknown;
     };
     expect(body.variables).toEqual({ url: REEL, hint: null });
@@ -205,13 +201,9 @@ describe('sharedLink', () => {
     expect(sharedLink(new URLSearchParams({ text: `Look at this ${REEL} wow` }))).toBe(REEL);
     expect(sharedLink(new URLSearchParams({ title: `${REEL}` }))).toBe(REEL);
     // url first, then text.
-    expect(sharedLink(new URLSearchParams({ text: 'https://example.com/a', url: REEL }))).toBe(
-      REEL,
-    );
+    expect(sharedLink(new URLSearchParams({ text: 'https://example.com/a', url: REEL }))).toBe(REEL);
     expect(sharedLink(new URLSearchParams({ url: 'not a link', text: REEL }))).toBe(REEL);
-    expect(sharedLink(new URLSearchParams({ url: 'https://evil.example/', text: REEL }))).toBe(
-      REEL,
-    );
+    expect(sharedLink(new URLSearchParams({ url: 'https://evil.example/', text: REEL }))).toBe(REEL);
   });
 
   it('finds none in a share without a link to a post', () => {
@@ -247,15 +239,9 @@ describe('draftSeed', () => {
     });
     // A caption of nothing but links adds nothing.
     expect(
-      draftSeed(
-        { ...PLACE, detail: null },
-        { ...bare, caption: 'https://a.example/x http://b.example/y' },
-      ).notes,
+      draftSeed({ ...PLACE, detail: null }, { ...bare, caption: 'https://a.example/x http://b.example/y' }).notes,
     ).toBe(`From an Instagram post: ${REEL}`);
-    const long = draftSeed(
-      { ...PLACE, name: 'n'.repeat(250) },
-      { ...POST, caption: 'c'.repeat(3000) },
-    );
+    const long = draftSeed({ ...PLACE, name: 'n'.repeat(250) }, { ...POST, caption: 'c'.repeat(3000) });
     expect(long.title).toHaveLength(200);
     expect(long.notes).toContain(`Caption: ${'c'.repeat(1200)}`);
     expect(long.notes).not.toContain('c'.repeat(1201));
@@ -287,9 +273,7 @@ describe('postSeed', () => {
       title: '',
       notes: `From an Instagram reel by @bayareatrails: ${REEL}`,
     });
-    expect(postSeed({ ...POST, author: null, isVideo: null }).notes).toBe(
-      `From an Instagram post: ${REEL}`,
-    );
+    expect(postSeed({ ...POST, author: null, isVideo: null }).notes).toBe(`From an Instagram post: ${REEL}`);
   });
 });
 

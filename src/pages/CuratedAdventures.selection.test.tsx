@@ -46,13 +46,7 @@ vi.mock('../components/AddToTripDialog', () => ({
 }));
 
 vi.mock('../components/AddToTripDropdown', () => ({
-  AddToTripDropdown: ({
-    activityId,
-    onAdded,
-  }: {
-    activityId: string;
-    onAdded: (message: string) => void;
-  }) => (
+  AddToTripDropdown: ({ activityId, onAdded }: { activityId: string; onAdded: (message: string) => void }) => (
     <button type="button" onClick={() => onAdded(`dropdown added ${activityId}`)}>
       dropdown {activityId}
     </button>
@@ -81,9 +75,7 @@ function renderPage(entry: InitialEntry = '/', activities: Activity[] = [muirWoo
 }
 
 function cardButton(container: HTMLElement, id: string) {
-  const button = container.querySelector<HTMLElement>(
-    `[data-activity-id="${id}"] button[aria-pressed]`,
-  );
+  const button = container.querySelector<HTMLElement>(`[data-activity-id="${id}"] button[aria-pressed]`);
   if (!button) throw new Error(`card ${id} not selectable`);
   return button;
 }
@@ -235,9 +227,7 @@ describe('Curated Adventures — adding to the trip the user came from', () => {
     fireEvent.click(cardButton(container, muirWoods.id));
     fireEvent.click(cardButton(container, completedHike.id));
     fireEvent.click(addButton('Add to "Big Sur"'));
-    await settled(() =>
-      expect(toast()).toHaveTextContent('"Big Sur" is now past — pick a different trip.'),
-    );
+    await settled(() => expect(toast()).toHaveTextContent('"Big Sur" is now past — pick a different trip.'));
 
     // It stops at the first refusal.
     expect(trips.addActivityToTrip).toHaveBeenCalledTimes(1);
@@ -301,9 +291,7 @@ describe('Curated Adventures — the trip dialog and the per-card control', () =
     fireEvent.click(cardButton(container, muirWoods.id));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     fireEvent.click(addButton('Add to trip'));
-    expect(screen.getByRole('dialog')).toHaveTextContent(
-      `dialog for ${completedHike.id},${muirWoods.id}`,
-    );
+    expect(screen.getByRole('dialog')).toHaveTextContent(`dialog for ${completedHike.id},${muirWoods.id}`);
     expect(trips.addActivityToTrip).not.toHaveBeenCalled();
 
     fireEvent.click(addButton('dialog close'));

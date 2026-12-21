@@ -18,8 +18,7 @@ module.exports = {
     {
       name: 'no-circular',
       severity: 'error',
-      comment:
-        'Circular dependencies make modules impossible to reason about or test in isolation.',
+      comment: 'Circular dependencies make modules impossible to reason about or test in isolation.',
       from: {},
       to: { circular: true },
     },

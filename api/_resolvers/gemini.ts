@@ -1,9 +1,4 @@
-import {
-  AGENT_SEARCH_URL,
-  findAllTrailsUrl,
-  HttpError,
-  type TrailTools,
-} from '../_allTrailsSearch.js';
+import { AGENT_SEARCH_URL, findAllTrailsUrl, HttpError, type TrailTools } from '../_allTrailsSearch.js';
 import { CARD_LINE_MAX, CARD_NAME_MAX } from '../../shared/cardCopy.js';
 import { draftCardCopy } from '../_cardCopy.js';
 import { findCoverImage } from '../_coverImage.js';
@@ -65,9 +60,7 @@ type GeminiPart = { text?: string; thought?: boolean };
 // The answer's text. A grounded reply can arrive in more than one part, and a
 // thinking model may add thought parts, so join the text of every part that
 // isn't a thought.
-export function responseText(data: {
-  candidates?: { content?: { parts?: GeminiPart[] } }[];
-}): string | undefined {
+export function responseText(data: { candidates?: { content?: { parts?: GeminiPart[] } }[] }): string | undefined {
   const parts = data.candidates?.[0]?.content?.parts;
   if (!parts) return undefined;
   const text = parts
@@ -94,23 +87,8 @@ export const CATEGORY_VALUES = [
   'camping',
   'other',
 ] as const;
-export const PARK_TYPE_VALUES = [
-  'national',
-  'state',
-  'regional',
-  'county',
-  'city',
-  'private',
-  'none',
-] as const;
-export const DURATION_VALUES = [
-  '1-2 Hours',
-  '2-3 Hours',
-  'Half Day',
-  'Full Day',
-  'Weekend',
-  'Multi-Day',
-] as const;
+export const PARK_TYPE_VALUES = ['national', 'state', 'regional', 'county', 'city', 'private', 'none'] as const;
+export const DURATION_VALUES = ['1-2 Hours', '2-3 Hours', 'Half Day', 'Full Day', 'Weekend', 'Multi-Day'] as const;
 export const DIFFICULTY_VALUES = ['easy', 'moderate', 'advanced'] as const;
 export const PRICE_RANGE_VALUES = ['$', '$$', '$$$', '$$$$'] as const;
 // What an activity costs to do (#85); mirrors COST_TIERS in api/_gqlMap.ts.
@@ -216,8 +194,7 @@ const ACTIVITY_SCHEMA = {
     },
     reservationUrl: {
       type: 'string',
-      description:
-        'Restaurants only: reservation or booking URL (OpenTable/Resy/official). Omit if unsure.',
+      description: 'Restaurants only: reservation or booking URL (OpenTable/Resy/official). Omit if unsure.',
     },
     menuUrl: {
       type: 'string',
@@ -247,15 +224,7 @@ const ACTIVITY_SCHEMA = {
 // strings. If the model omits one, GraphQL would otherwise serialize an opaque
 // non-null error that bubbles to the client — the m3 parity guard in
 // generateActivity rejects with a clear BAD_GATEWAY instead.
-const REQUIRED_GENERATED_FIELDS = [
-  'name',
-  'shortDescription',
-  'category',
-  'city',
-  'lat',
-  'lng',
-  'duration',
-] as const;
+const REQUIRED_GENERATED_FIELDS = ['name', 'shortDescription', 'category', 'city', 'lat', 'lng', 'duration'] as const;
 
 // Optional fields of GeneratedActivity whose value must come from a fixed set:
 // difficulty/parkType are GraphQL enums (an unknown value fails serialization
@@ -362,9 +331,7 @@ function logDraft(data: GeminiDraft, ms: number) {
   const usage = data.usageMetadata;
   logEvent('draft.generated', {
     ms,
-    queries: Array.isArray(queries)
-      ? (queries as unknown[]).filter((q): q is string => typeof q === 'string')
-      : [],
+    queries: Array.isArray(queries) ? (queries as unknown[]).filter((q): q is string => typeof q === 'string') : [],
     pagesRead: count(candidate?.urlContextMetadata?.urlMetadata),
     tokens: {
       prompt: usage?.promptTokenCount,
@@ -527,9 +494,7 @@ async function generateActivity(
   // error that bubbles to the client. Validate the required fields up front and
   // surface a clear BAD_GATEWAY (REST 502, the upstream-failure channel) instead.
   const missing = REQUIRED_GENERATED_FIELDS.filter((field) =>
-    field === 'lat' || field === 'lng'
-      ? typeof parsed[field] !== 'number'
-      : typeof parsed[field] !== 'string',
+    field === 'lat' || field === 'lng' ? typeof parsed[field] !== 'number' : typeof parsed[field] !== 'string',
   );
   if (missing.length > 0) {
     const detail = `gemini response missing required field(s): ${missing.join(', ')}`;
@@ -637,11 +602,7 @@ const ALLTRAILS_SCHEMA = {
 
 const ALLTRAILS_SYSTEM_PROMPT = `You look up hiking-trail data from AllTrails URLs. Given a URL, return the trail's current AllTrails rating (0-5, one decimal), distance in miles, and elevation gain in feet. Read the page at the URL; if it can't be read, use Google Search to find that same AllTrails trail's listing. Be factual — omit any field you cannot verify for this exact trail rather than guess, and return nothing for a trail you can't find. Return numbers only (e.g. 4.6, not "4.6 stars").`;
 
-async function alltrailsLookup(
-  _parent: unknown,
-  { input }: { input: { url?: unknown } },
-  ctx: GqlContext,
-) {
+async function alltrailsLookup(_parent: unknown, { input }: { input: { url?: unknown } }, ctx: GqlContext) {
   requireOwnerCtx(ctx);
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error('GEMINI_API_KEY not configured');
@@ -966,9 +927,7 @@ async function suggestTripActivities(
   if (!prompt) throw badInput('prompt is required');
   if (prompt.length > 2000) throw badInput('prompt too long');
   // GraphQL hands over a list, or nothing; ids only.
-  const excluded = [input.excludeActivityIds]
-    .flat()
-    .filter((id: unknown): id is string => typeof id === 'string');
+  const excluded = [input.excludeActivityIds].flat().filter((id: unknown): id is string => typeof id === 'string');
   if (excluded.length > MAX_EXCLUDED) throw badInput(`at most ${MAX_EXCLUDED} excluded activities`);
   const exclude = new Set(excluded);
 

@@ -49,9 +49,7 @@ export function AddToTripDropdown({ activityId, onAdded }: Props) {
         <Icon name={open ? 'close' : 'add_circle'} style={{ fontSize: 16 }} />
         Trip
       </button>
-      {open && (
-        <DropdownMenu activityId={activityId} onClose={() => setOpen(false)} onAdded={onAdded} />
-      )}
+      {open && <DropdownMenu activityId={activityId} onClose={() => setOpen(false)} onAdded={onAdded} />}
     </div>
   );
 }
@@ -115,9 +113,7 @@ function DropdownMenu({
         </span>
       </button>
       {isLoading ? (
-        <div className="px-md py-sm font-body-md text-emphasis leading-5 text-on-surface-variant">
-          Loading trips…
-        </div>
+        <div className="px-md py-sm font-body-md text-emphasis leading-5 text-on-surface-variant">Loading trips…</div>
       ) : error ? (
         <div className="px-md py-sm font-body-md text-emphasis leading-5 text-on-surface-variant">
           Couldn&apos;t load trips.

@@ -49,11 +49,7 @@ export function withStoredCardCopy<T extends CardCopy>(activity: T, j: unknown):
     // No row, or not JSON: nothing to keep.
   }
   const kept = (field: 'cardLine' | 'cardName') =>
-    activity[field] !== undefined
-      ? activity[field]
-      : typeof stored[field] === 'string'
-        ? stored[field]
-        : undefined;
+    activity[field] !== undefined ? activity[field] : typeof stored[field] === 'string' ? stored[field] : undefined;
   return { ...activity, cardLine: kept('cardLine'), cardName: kept('cardName') };
 }
 

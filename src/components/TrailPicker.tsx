@@ -28,15 +28,7 @@ function nameFromLink(link: string): string {
  * numbers, its description in full under them, and a footer with a link
  * that opens it on AllTrails and, at the other end, `status`.
  */
-function TrailCard({
-  trail,
-  titleId,
-  status,
-}: {
-  trail: TrailOption;
-  titleId?: string;
-  status?: React.ReactNode;
-}) {
+function TrailCard({ trail, titleId, status }: { trail: TrailOption; titleId?: string; status?: React.ReactNode }) {
   const [broken, setBroken] = useState(false);
   const pictured = Boolean(trail.image) && !broken;
   const numbers = trailNumbers(trail);
@@ -44,9 +36,7 @@ function TrailCard({
     <div className="space-y-sm">
       {/* The name beside the picture; the numbers beside it too on a wide
           screen, and under it, across the card, on a phone. */}
-      <div
-        className={`grid items-start gap-x-sm gap-y-xs ${pictured ? 'grid-cols-[auto_1fr]' : 'grid-cols-1'}`}
-      >
+      <div className={`grid items-start gap-x-sm gap-y-xs ${pictured ? 'grid-cols-[auto_1fr]' : 'grid-cols-1'}`}>
         {pictured && (
           <img
             src={trail.image}
@@ -158,9 +148,7 @@ export function TrailPicker({
                       titleId={titleId}
                       status={
                         chosen ? (
-                          <span className="font-body-sm font-semibold text-primary">
-                            ✓ Selected
-                          </span>
+                          <span className="font-body-sm font-semibold text-primary">✓ Selected</span>
                         ) : (
                           <span
                             aria-hidden

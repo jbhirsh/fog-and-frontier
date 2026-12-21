@@ -6,15 +6,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GqlContext } from '../_gqlContext.js';
 
-const { logServerError, logEvent, claimAssist, releaseAssist, catalogActivities } = vi.hoisted(
-  () => ({
-    logServerError: vi.fn(),
-    logEvent: vi.fn(),
-    claimAssist: vi.fn(),
-    releaseAssist: vi.fn(),
-    catalogActivities: vi.fn(),
-  }),
-);
+const { logServerError, logEvent, claimAssist, releaseAssist, catalogActivities } = vi.hoisted(() => ({
+  logServerError: vi.fn(),
+  logEvent: vi.fn(),
+  claimAssist: vi.fn(),
+  releaseAssist: vi.fn(),
+  catalogActivities: vi.fn(),
+}));
 vi.mock('../_log.js', () => ({ logServerError, logEvent }));
 vi.mock('../_assistBudget.js', () => ({ claimAssist, releaseAssist }));
 vi.mock('../_coverImage.js', () => ({ findCoverImage: vi.fn(() => Promise.resolve(null)) }));
@@ -88,9 +86,7 @@ describe('responseText', () => {
     expect(responseText({ candidates: [{ content: {} }] })).toBeUndefined();
     expect(responseText({ candidates: [{ content: { parts: [{}] } }] })).toBeUndefined();
     const notText = { text: 5 as unknown as string };
-    expect(responseText({ candidates: [{ content: { parts: [notText, { text: 'a' }] } }] })).toBe(
-      'a',
-    );
+    expect(responseText({ candidates: [{ content: { parts: [notText, { text: 'a' }] } }] })).toBe('a');
   });
 });
 
@@ -108,8 +104,7 @@ describe('every resolver needs the key', () => {
 });
 
 describe('generateActivity', () => {
-  const generate = (input: Record<string, unknown>, ctx = OWNER) =>
-    generateActivity(null, { input }, ctx);
+  const generate = (input: Record<string, unknown>, ctx = OWNER) => generateActivity(null, { input }, ctx);
 
   it('refuses a title that is not text, before calling Gemini', async () => {
     await expect(generate({ title: 5 })).rejects.toThrow('title is required');
@@ -129,12 +124,10 @@ describe('generateActivity', () => {
   it('counts links wherever they are, up to five', async () => {
     fetchMock.mockResolvedValue(answer(draft()));
     const links = (n: number) => Array.from({ length: n }, (_, i) => `HTTPS://x.example/${i}`);
-    await expect(
-      generate({ title: 'x', notes: links(5).join(' ') }, EDITOR),
-    ).resolves.toBeDefined();
-    await expect(
-      generate({ title: links(1)[0], notes: links(5).join(' ') }, EDITOR),
-    ).rejects.toThrow('a draft can include at most 5 links');
+    await expect(generate({ title: 'x', notes: links(5).join(' ') }, EDITOR)).resolves.toBeDefined();
+    await expect(generate({ title: links(1)[0], notes: links(5).join(' ') }, EDITOR)).rejects.toThrow(
+      'a draft can include at most 5 links',
+    );
   });
 
   it('logs a give-back that fails, and still reports the refusal', async () => {
@@ -193,9 +186,7 @@ describe('generateActivity', () => {
 
   it('drops a value outside its set, and leaves an omitted one out', async () => {
     fetchMock.mockResolvedValue(
-      answer(
-        draft({ difficulty: 'brutal', parkType: 'state', costTier: null, menuUrl: 'not a link' }),
-      ),
+      answer(draft({ difficulty: 'brutal', parkType: 'state', costTier: null, menuUrl: 'not a link' })),
     );
     const { activity } = await generate({ title: 'x' });
     expect(activity).toMatchObject({
@@ -234,11 +225,7 @@ describe('alltrailsLookup', () => {
       'must be an alltrails.com URL',
     );
     fetchMock.mockImplementation(() => Promise.resolve(answer('{}')));
-    for (const url of [
-      'http://alltrails.com/trail/a',
-      'HTTPS://AllTrails.com/trail/a',
-      ` ${page} `,
-    ]) {
+    for (const url of ['http://alltrails.com/trail/a', 'HTTPS://AllTrails.com/trail/a', ` ${page} `]) {
       await expect(lookup(url)).resolves.toBeDefined();
     }
     expect(sent(2).contents).toEqual([{ role: 'user', parts: [{ text: `URL: ${page}` }] }]);
@@ -246,9 +233,7 @@ describe('alltrailsLookup', () => {
 
   it('asks with the lookup prompt, and keeps only finite numbers', async () => {
     fetchMock.mockResolvedValue(
-      answer(
-        JSON.stringify({ allTrailsRating: 4.6, hikeDistanceMiles: '3', hikeElevationFeet: null }),
-      ),
+      answer(JSON.stringify({ allTrailsRating: 4.6, hikeDistanceMiles: '3', hikeElevationFeet: null })),
     );
     expect(await lookup(page)).toEqual({
       lookup: { allTrailsRating: 4.6, hikeDistanceMiles: null, hikeElevationFeet: null },
@@ -273,10 +258,7 @@ describe('alltrailsLookup', () => {
     });
     fetchMock.mockResolvedValueOnce(new Response('{}'));
     await expect(lookup(page)).rejects.toThrow('no content in lookup response');
-    expect(logServerError).toHaveBeenLastCalledWith(
-      new Error('no content in gemini response'),
-      LOG,
-    );
+    expect(logServerError).toHaveBeenLastCalledWith(new Error('no content in gemini response'), LOG);
     fetchMock.mockResolvedValueOnce(answer(`{${LONG}`));
     await expect(lookup(page)).rejects.toThrow('lookup returned non-JSON');
     expect(logServerError).toHaveBeenLastCalledWith(expect.any(SyntaxError), {
@@ -302,9 +284,7 @@ describe('discover', () => {
     expect((await find(range)).range).toBe(range);
     const [turn] = sent().contents;
     expect(turn?.role).toBe('user');
-    expect(turn?.parts[0]?.text?.startsWith(`Today is Wednesday, July 15, 2026. ${asks}`)).toBe(
-      true,
-    );
+    expect(turn?.parts[0]?.text?.startsWith(`Today is Wednesday, July 15, 2026. ${asks}`)).toBe(true);
     expect(sent().systemInstruction.parts[0]?.text).toMatch(/^You are a Bay Area local-events/);
     expect(init().headers).toEqual({ 'content-type': 'application/json' });
   });
@@ -387,10 +367,7 @@ describe('discover', () => {
     });
     fetchMock.mockResolvedValueOnce(new Response('{}'));
     await expect(find()).rejects.toThrow('no content in gemini response');
-    expect(logServerError).toHaveBeenLastCalledWith(
-      new Error('no content in gemini response'),
-      LOG,
-    );
+    expect(logServerError).toHaveBeenLastCalledWith(new Error('no content in gemini response'), LOG);
     fetchMock.mockResolvedValueOnce(answer(`[${LONG}`));
     await expect(find()).rejects.toThrow('gemini returned non-JSON');
     expect(logServerError).toHaveBeenLastCalledWith(expect.any(SyntaxError), {
@@ -413,9 +390,7 @@ describe('suggestTripActivities', () => {
   const suggest = (input: Record<string, unknown>) => suggestTripActivities(null, { input }, OWNER);
   /** The ids of the catalog sent to Gemini. */
   const offered = () =>
-    (JSON.parse(sent().contents[0].parts[0].text.split('Catalog:\n')[1]) as { id: string }[]).map(
-      (c) => c.id,
-    );
+    (JSON.parse(sent().contents[0].parts[0].text.split('Catalog:\n')[1]) as { id: string }[]).map((c) => c.id);
 
   it('refuses a prompt that is not text', async () => {
     await expect(suggest({ prompt: 5 })).rejects.toThrow('prompt is required');
@@ -442,10 +417,7 @@ describe('suggestTripActivities', () => {
     catalogActivities.mockResolvedValue([activity('a')]);
     fetchMock.mockResolvedValueOnce(new Response('{}'));
     await expect(suggest({ prompt: 'hikes' })).rejects.toThrow('no content in gemini response');
-    expect(logServerError).toHaveBeenLastCalledWith(
-      new Error('no content in gemini response'),
-      LOG,
-    );
+    expect(logServerError).toHaveBeenLastCalledWith(new Error('no content in gemini response'), LOG);
   });
 
   it('logs a refusal and an answer that isn’t JSON', async () => {
@@ -474,14 +446,12 @@ describe('the shape each request asks Gemini for', () => {
     maxItems?: number;
   };
   const schemaSent = (n = 0) =>
-    (sent(n) as unknown as { generationConfig: { responseJsonSchema: Schema } }).generationConfig
-      .responseJsonSchema;
+    (sent(n) as unknown as { generationConfig: { responseJsonSchema: Schema } }).generationConfig.responseJsonSchema;
   const types = (schema: Schema) =>
     Object.fromEntries(Object.entries(schema.properties ?? {}).map(([k, v]) => [k, v.type]));
 
   it('a draft: every field typed, the enums from their lists', async () => {
-    const { CATEGORY_VALUES, PARK_TYPE_VALUES, DURATION_VALUES, DIFFICULTY_VALUES } =
-      await import('./gemini.js');
+    const { CATEGORY_VALUES, PARK_TYPE_VALUES, DURATION_VALUES, DIFFICULTY_VALUES } = await import('./gemini.js');
     fetchMock.mockResolvedValue(answer(draft()));
     await generateActivity(null, { input: { title: 'x' } }, OWNER);
     const schema = schemaSent();
@@ -552,14 +522,7 @@ describe('the shape each request asks Gemini for', () => {
     });
     expect(schema.items?.properties?.startDate).toMatchObject({ format: 'date' });
     expect(schema.items?.properties?.endDate).toMatchObject({ format: 'date' });
-    expect(schema.items?.required).toEqual([
-      'name',
-      'dateText',
-      'startDate',
-      'location',
-      'blurb',
-      'sourceUrl',
-    ]);
+    expect(schema.items?.required).toEqual(['name', 'dateText', 'startDate', 'location', 'blurb', 'sourceUrl']);
   });
 
   it('picks: a capped list of ids with reasons', async () => {

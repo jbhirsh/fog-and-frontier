@@ -25,10 +25,7 @@ vi.mock('../components/ActivityMap', () => ({
           pin {a.name}
         </button>
       ))}
-      <button
-        type="button"
-        onClick={() => onBoundsChange?.({ north: 38.0, south: 37.99, east: -123.0, west: -123.1 })}
-      >
+      <button type="button" onClick={() => onBoundsChange?.({ north: 38.0, south: 37.99, east: -123.0, west: -123.1 })}>
         pan to the lighthouse
       </button>
     </div>
@@ -89,9 +86,7 @@ describe('a park’s hikes and stops on the map (#269)', () => {
     renderSplit();
     const map = screen.getByTestId('activity-map');
     expect(within(map).getByRole('button', { name: 'pin Test Seashore' })).toBeInTheDocument();
-    expect(
-      within(map).queryByRole('button', { name: 'pin Test Lighthouse' }),
-    ).not.toBeInTheDocument();
+    expect(within(map).queryByRole('button', { name: 'pin Test Lighthouse' })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: '1 hike or stop in Test Seashore' }));
     expect(within(map).getByRole('button', { name: 'pin Test Lighthouse' })).toBeInTheDocument();
@@ -176,9 +171,7 @@ describe('a park’s hikes and stops on the map (#269)', () => {
     );
     expect(screen.getByTestId('path')).toHaveTextContent(`/activity/${LIGHTHOUSE.id}`);
     // It's one of the two the map shows, which it steps between.
-    expect(
-      screen.getByRole('navigation', { name: /^Adventure \d of 2 in this list$/ }),
-    ).toBeVisible();
+    expect(screen.getByRole('navigation', { name: /^Adventure \d of 2 in this list$/ })).toBeVisible();
   });
 
   it('keeps a park open when the page shrinks back (List to Split)', async () => {
@@ -199,9 +192,7 @@ describe('a park’s hikes and stops on the map (#269)', () => {
     const bar = screen.getByRole('button', { name: '1 hike or stop in Test Z Seashore' });
     await userEvent.click(bar);
     await userEvent.click(screen.getByRole('radio', { name: 'Split' }));
-    expect(
-      screen.getByRole('region', { name: 'Hikes & stops in Test Z Seashore' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Hikes & stops in Test Z Seashore' })).toBeInTheDocument();
   });
 
   it('closes the park for good when the list goes away', async () => {

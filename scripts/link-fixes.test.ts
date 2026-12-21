@@ -55,9 +55,7 @@ const row = (over: Record<string, unknown> = {}) =>
 describe('the rules held equal elsewhere', () => {
   it("matches the catalog's size limit and the smoke check's activity", () => {
     expect(MAX_ACTIVITY_JSON).toBe(CATALOG_MAX);
-    expect(readFileSync('scripts/smoke.mjs', 'utf8')).toContain(
-      `const SENTINEL_ACTIVITY_SLUG = '${SENTINEL_ID}';`,
-    );
+    expect(readFileSync('scripts/smoke.mjs', 'utf8')).toContain(`const SENTINEL_ACTIVITY_SLUG = '${SENTINEL_ID}';`);
   });
 });
 
@@ -150,9 +148,7 @@ describe('readFiles', () => {
 describe('changeRow', () => {
   it('changes only the field, when it still holds the old link', () => {
     const result = changeRow(row(), entry());
-    expect(result.ok && JSON.parse(result.json)).toEqual(
-      JSON.parse(row({ menuUrl: 'https://cafe.example/menu' })),
-    );
+    expect(result.ok && JSON.parse(result.json)).toEqual(JSON.parse(row({ menuUrl: 'https://cafe.example/menu' })));
   });
 
   it('matches a stored link with spaces around it, either side', () => {
@@ -276,15 +272,13 @@ function deps(given: Fake = {}) {
     );
     return response(JSON.stringify({ results }), 200, 'application/json');
   };
-  const fetch = vi.fn(
-    (input: string | URL, init?: { body?: string; headers?: Record<string, string> }) => {
-      const url = input instanceof URL ? input.href : input;
-      urls.push(url);
-      if (url.includes('db.example')) headers.push(init?.headers ?? {});
-      if (offline && url.endsWith('/api/graphql')) return Promise.reject(new Error('offline'));
-      return Promise.resolve(answer(url, init?.body ?? ''));
-    },
-  );
+  const fetch = vi.fn((input: string | URL, init?: { body?: string; headers?: Record<string, string> }) => {
+    const url = input instanceof URL ? input.href : input;
+    urls.push(url);
+    if (url.includes('db.example')) headers.push(init?.headers ?? {});
+    if (offline && url.endsWith('/api/graphql')) return Promise.reject(new Error('offline'));
+    return Promise.resolve(answer(url, init?.body ?? ''));
+  });
   const d: Deps = {
     env,
     net: { fetch: fetch as unknown as typeof globalThis.fetch },
@@ -350,12 +344,7 @@ describe('apply', () => {
     expect(await apply(['f.json'], d)).toBe(0);
     expect(sent[0].requests[0].stmt?.sql).toBe('SELECT id, j FROM a WHERE id IN (?)');
     const steps = sent[1].requests[0].batch?.steps.map((step) => step.stmt) ?? [];
-    expect(steps.map((stmt) => stmt.sql.split(' ')[0])).toEqual([
-      'BEGIN',
-      'UPDATE',
-      'COMMIT',
-      'ROLLBACK',
-    ]);
+    expect(steps.map((stmt) => stmt.sql.split(' ')[0])).toEqual(['BEGIN', 'UPDATE', 'COMMIT', 'ROLLBACK']);
     const update = steps[1];
     expect(update.sql).toBe(
       "UPDATE a SET j = json_set(j, '$.menuUrl', ?), t = ? WHERE id = ? AND trim(json_extract(j, '$.menuUrl'), ' ' || char(9, 10, 13)) = ?",
@@ -368,17 +357,13 @@ describe('apply', () => {
     ]);
     expect(sent[1].requests.at(-1)?.type).toBe('close');
     expect(sent[0].requests[0].stmt?.args?.map((a) => a.value)).toEqual(['cafe']);
-    expect(
-      sent[1].requests[0].batch?.steps.map((step) => 'condition' in step && step.condition),
-    ).toEqual([
+    expect(sent[1].requests[0].batch?.steps.map((step) => 'condition' in step && step.condition)).toEqual([
       false,
       { type: 'ok', step: 0 },
       { type: 'ok', step: 1 },
       { type: 'not', cond: { type: 'ok', step: 2 } },
     ]);
-    expect(out[0]).toContain(
-      '| https://cafe.example/old-menu | https://cafe.example/menu | changed |',
-    );
+    expect(out[0]).toContain('| https://cafe.example/old-menu | https://cafe.example/menu | changed |');
   });
 
   it('skips a link changed before the run or during it, writing nothing for the first', async () => {
@@ -430,9 +415,7 @@ describe('apply', () => {
     });
     expect(await apply(['f.json'], d2)).toBe(0);
     expect(out2[0]).toContain('| changed |');
-    expect(sent[1].requests[0].batch?.steps[1].stmt.args?.[3].value).toBe(
-      'https://cafe.example/old-menu',
-    );
+    expect(sent[1].requests[0].batch?.steps[1].stmt.args?.[3].value).toBe('https://cafe.example/old-menu');
     expect(await apply(['f.json'], d)).toBe(0);
     expect(out[0]).toContain('| changed |');
   });
@@ -445,17 +428,13 @@ describe('apply', () => {
       catalog: applied,
     });
     expect(await apply(['f.json'], d)).toBe(1);
-    expect(out[0]).toContain(
-      '| menuUrl | https://cafe.example/old-menu | https://cafe.example/menu | changed |',
-    );
+    expect(out[0]).toContain('| menuUrl | https://cafe.example/old-menu | https://cafe.example/menu | changed |');
     expect(out[0]).toContain('changed, but the catalog reads nothing');
   });
 
   it('changes nothing when Turso refuses one of the changes', async () => {
     const { d, sent } = deps({ refuse: 'disk full' });
-    await expect(apply(['f.json'], d)).rejects.toThrow(
-      'Turso refused the change, so no link changed: disk full',
-    );
+    await expect(apply(['f.json'], d)).rejects.toThrow('Turso refused the change, so no link changed: disk full');
     expect(sent).toHaveLength(2);
   });
 
@@ -467,11 +446,7 @@ describe('apply', () => {
       fetch.mockImplementation((input, init) =>
         calls++ === 1
           ? Promise.resolve(
-              response(
-                JSON.stringify({ results: [{ type: 'ok', response: { result } }] }),
-                200,
-                'application/json',
-              ),
+              response(JSON.stringify({ results: [{ type: 'ok', response: { result } }] }), 200, 'application/json'),
             )
           : real!(input, init),
       );
@@ -528,16 +503,12 @@ describe('apply', () => {
   it('fails on a statement Turso refused', async () => {
     const { d, fetch } = deps();
     fetch.mockImplementationOnce(() =>
-      Promise.resolve(
-        response(JSON.stringify({ results: [{ type: 'error', error: { message: 'bad' } }] })),
-      ),
+      Promise.resolve(response(JSON.stringify({ results: [{ type: 'error', error: { message: 'bad' } }] }))),
     );
     await expect(apply(['f.json'], d)).rejects.toThrow('Turso refused a statement: bad');
     fetch.mockImplementationOnce(() => Promise.resolve(response('{}')));
     await expect(apply(['f.json'], d)).rejects.toThrow('Turso refused a statement: no result');
-    fetch.mockImplementationOnce(() =>
-      Promise.resolve(response(JSON.stringify({ results: [{ type: 'error' }] }))),
-    );
+    fetch.mockImplementationOnce(() => Promise.resolve(response(JSON.stringify({ results: [{ type: 'error' }] }))));
     await expect(apply(['f.json'], d)).rejects.toThrow('Turso refused a statement: no result');
   });
 

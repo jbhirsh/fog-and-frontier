@@ -23,8 +23,7 @@ function fakeNet(answer) {
   return { fetch: vi.fn(async (url, init) => answer(String(url), init)) };
 }
 
-const catalog = (activities) =>
-  response(JSON.stringify({ data: { activities } }), { type: 'application/json' });
+const catalog = (activities) => response(JSON.stringify({ data: { activities } }), { type: 'application/json' });
 
 describe('fetchCatalog', () => {
   it('reads the activities through the public GraphQL query', async () => {
@@ -38,12 +37,8 @@ describe('fetchCatalog', () => {
   });
 
   it("says why the catalog couldn't be read", async () => {
-    const errors = fakeNet(() =>
-      response(JSON.stringify({ errors: [{ message: 'boom' }] }), { status: 500 }),
-    );
-    await expect(fetchCatalog('https://x.dev', errors)).rejects.toThrow(
-      'catalog read failed: HTTP 500: boom',
-    );
+    const errors = fakeNet(() => response(JSON.stringify({ errors: [{ message: 'boom' }] }), { status: 500 }));
+    await expect(fetchCatalog('https://x.dev', errors)).rejects.toThrow('catalog read failed: HTTP 500: boom');
     const html = fakeNet(() => response('<html>gateway</html>', { status: 502 }));
     await expect(fetchCatalog('https://x.dev', html)).rejects.toThrow(
       'catalog read failed: HTTP 502: <html>gateway</html>',
@@ -58,10 +53,7 @@ describe('fetchCatalog', () => {
       [response('<html>ok</html>'), 'HTTP 200: <html>ok</html>'],
       [response('{"errors":[]}', { status: 500 }), 'HTTP 500: {"errors":[]}'],
       [response('{}', { status: 500 }), 'HTTP 500: {}'],
-      [
-        response(JSON.stringify({ data: { activities: [] } }), { status: 503 }),
-        'HTTP 503: {"data":{"activities":[]}}',
-      ],
+      [response(JSON.stringify({ data: { activities: [] } }), { status: 503 }), 'HTTP 503: {"data":{"activities":[]}}'],
     ];
     for (const [res, detail] of answers) {
       await expect(
@@ -125,9 +117,7 @@ describe('probe', () => {
   it('reads an Instagram post through its embed page', async () => {
     const up = fakeNet(() => response('"contextJSON":"{\\"shortcode_media\\":{}}"'));
     const result = await probe('https://www.instagram.com/p/ABCDE12345/', up);
-    expect(String(up.fetch.mock.calls[0][0])).toBe(
-      'https://www.instagram.com/p/ABCDE12345/embed/captioned/',
-    );
+    expect(String(up.fetch.mock.calls[0][0])).toBe('https://www.instagram.com/p/ABCDE12345/embed/captioned/');
     expect(result).toMatchObject({ status: 200, post: true });
     expect(up.fetch.mock.calls[0][1].headers).toEqual({
       'user-agent': 'FogAndFrontier/1.0 (+https://fog-and-frontier.vercel.app)',
@@ -138,9 +128,7 @@ describe('probe', () => {
       contentType: 'text/html',
       finalUrl: '',
     });
-    const down = fakeNet(() =>
-      Promise.reject(Object.assign(new Error(), { name: 'TimeoutError' })),
-    );
+    const down = fakeNet(() => Promise.reject(Object.assign(new Error(), { name: 'TimeoutError' })));
     expect(await probe('https://instagram.com/p/ABCDE12345', down)).toEqual({ error: 'timeout' });
   });
 
@@ -182,8 +170,7 @@ describe('checkAll', () => {
   });
 
   it('keeps probing a host that answers, and stops after 429s in a row', async () => {
-    const links = (host) =>
-      Array.from({ length: HOST_STRIKES + 2 }, (_, i) => link(`P${i}`, `https://${host}/${i}`));
+    const links = (host) => Array.from({ length: HOST_STRIKES + 2 }, (_, i) => link(`P${i}`, `https://${host}/${i}`));
     const fine = fakeNet(() => response(''));
     const ok = await checkAll(links('fine.example'), fine);
     expect(fine.fetch).toHaveBeenCalledTimes(HOST_STRIKES + 2);
@@ -204,9 +191,7 @@ describe('checkAll', () => {
 
   it('stops probing a host that keeps refusing, and sends the rest to review', async () => {
     const net = fakeNet(() => Promise.reject(Object.assign(new Error(), { name: 'TimeoutError' })));
-    const links = Array.from({ length: HOST_STRIKES + 2 }, (_, i) =>
-      link(`P${i}`, `https://slow.example/${i}`),
-    );
+    const links = Array.from({ length: HOST_STRIKES + 2 }, (_, i) => link(`P${i}`, `https://slow.example/${i}`));
     const results = await checkAll(links, net);
     expect(net.fetch).toHaveBeenCalledTimes(HOST_STRIKES);
     expect(results.every((r) => r.verdict === 'review')).toBe(true);
@@ -235,12 +220,7 @@ describe('recheckDead', () => {
       reason: 'HTTP 200',
     };
     const results = await recheckDead(
-      [
-        dead('a', 'https://a.example/back'),
-        dead('b', 'https://b.example/gone'),
-        ok,
-        dead('d', 'not a url'),
-      ],
+      [dead('a', 'https://a.example/back'), dead('b', 'https://b.example/gone'), ok, dead('d', 'not a url')],
       net,
     );
     expect(results.map((r) => r.verdict)).toEqual(['ok', 'dead', 'ok', 'dead']);
@@ -279,9 +259,7 @@ describe('main', () => {
       if (url.includes('blip')) return response('', { status: blips++ === 0 ? 404 : 200 });
       return response('', { status: 404 });
     };
-    expect(await main([], { env: { LINKS_DEAD: out }, net: fakeNet(once), write: vi.fn() })).toBe(
-      1,
-    );
+    expect(await main([], { env: { LINKS_DEAD: out }, net: fakeNet(once), write: vi.fn() })).toBe(1);
     expect(JSON.parse(readFileSync(out, 'utf8'))).toEqual([
       { id: 'a', name: 'A', field: 'menuUrl', url: 'https://a.example/gone', reason: 'HTTP 404' },
     ]);
@@ -297,18 +275,14 @@ describe('main', () => {
     const write = vi.fn();
     const net = fakeNet(answer);
     expect(await main([], { env: { LINKS_REPORT: out }, net, write })).toBe(0);
-    expect(String(net.fetch.mock.calls[0][0])).toBe(
-      'https://fog-and-frontier.vercel.app/api/graphql',
-    );
+    expect(String(net.fetch.mock.calls[0][0])).toBe('https://fog-and-frontier.vercel.app/api/graphql');
     expect(write.mock.calls[0][0]).toContain('# Link audit');
     expect(readFileSync(out, 'utf8')).toBe(write.mock.calls[0][0]);
   });
 
   it('checks the site given, or LINKS_BASE_URL, and exits 1 when a link is dead', async () => {
     const dead = (url) =>
-      url.endsWith('/api/graphql')
-        ? catalog([{ id: 'a', name: 'A', menuUrl: 'https://a.example/gone' }])
-        : answer(url);
+      url.endsWith('/api/graphql') ? catalog([{ id: 'a', name: 'A', menuUrl: 'https://a.example/gone' }]) : answer(url);
     const net = fakeNet(dead);
     expect(await main(['https://preview.example'], { env: {}, net, write: vi.fn() })).toBe(1);
     expect(String(net.fetch.mock.calls[0][0])).toBe('https://preview.example/api/graphql');

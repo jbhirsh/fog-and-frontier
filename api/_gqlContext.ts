@@ -3,13 +3,7 @@ import { fromNodeHeaders } from 'better-auth/node';
 import { callerFromSession, type CurrentUser } from './_auth.js';
 import { auth } from './_betterAuth.js';
 import { logServerError } from './_log.js';
-import {
-  getTripDetail,
-  getTripRow,
-  isTripMember,
-  type MemberContext,
-  type Trip,
-} from './_trips.js';
+import { getTripDetail, getTripRow, isTripMember, type MemberContext, type Trip } from './_trips.js';
 import { forbidden, notFound, unauthenticated } from './_gqlError.js';
 import type { RequestTiming } from './_serverTiming.js';
 
@@ -96,10 +90,7 @@ export async function requireCreatorCtx(ctx: GqlContext, tripId: string): Promis
 // Resolver for `trip(id)`: null for a missing trip OR a non-member (hides
 // existence), UNAUTHENTICATED for anon, so a non-member can't tell a private
 // trip from a non-existent one.
-export async function loadTripForMemberOrNull(
-  ctx: GqlContext,
-  tripId: string,
-): Promise<Trip | null> {
+export async function loadTripForMemberOrNull(ctx: GqlContext, tripId: string): Promise<Trip | null> {
   if (!ctx.caller) throw unauthenticated();
   const member = await isTripMember(tripId, ctx.caller.email);
   if (!member) return null;

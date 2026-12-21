@@ -34,10 +34,7 @@ describe('gen-icons as a script', () => {
   });
 
   it('reads the file, fetches from Google and writes the file back, by default', async () => {
-    mocks.files.set(
-      OUT,
-      renderIcons({ outline: new Map([['search', 'M1Z']]), fill: new Map(), pin: new Map() }),
-    );
+    mocks.files.set(OUT, renderIcons({ outline: new Map([['search', 'M1Z']]), fill: new Map(), pin: new Map() }));
     const fetch = vi.fn(() => Promise.resolve(new Response(svg('M2Z'))));
     vi.stubGlobal('fetch', fetch);
     vi.spyOn(console, 'log').mockImplementation(() => {});

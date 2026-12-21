@@ -51,9 +51,7 @@ describe('matchesSchema', () => {
     expect(matchesSchema(null, schema)).toBe(false);
     expect(matchesSchema([], schema)).toBe(false);
     // With no required keys, an empty object matches.
-    expect(matchesSchema({}, { type: 'object', properties: { reason: { type: 'string' } } })).toBe(
-      true,
-    );
+    expect(matchesSchema({}, { type: 'object', properties: { reason: { type: 'string' } } })).toBe(true);
   });
 
   it('recurses through nested object/array schemas', () => {
@@ -91,12 +89,7 @@ describe('extractText', () => {
       candidates: [
         {
           content: {
-            parts: [
-              { text: 'thinking…', thought: true },
-              { text: '{"pass":' },
-              {},
-              { text: 'true}' },
-            ],
+            parts: [{ text: 'thinking…', thought: true }, { text: '{"pass":' }, {}, { text: 'true}' }],
           },
         },
       ],
@@ -195,10 +188,7 @@ describe('the judge request', () => {
     const result = await judgeDescriptions({ activity: { name: 'X' } }, 'facts');
     expect(result.status).toBe('pass');
 
-    const [url, init] = fetchMock.mock.calls[0] as [
-      string,
-      { body: string; headers: Record<string, string> },
-    ];
+    const [url, init] = fetchMock.mock.calls[0] as [string, { body: string; headers: Record<string, string> }];
     expect(url).toContain('/models/gemini-3.8-flash:generateContent');
     // The key travels in a header, never the URL.
     expect(url).not.toContain('test-key');

@@ -153,9 +153,7 @@ export function Explore() {
     events: DiscoverEvent[];
     sources: DiscoverSource[];
   } | null>(initial);
-  const [lastFetched, setLastFetched] = useState<{ range: Range; at: number } | null>(
-    initial?.lastFetched ?? null,
-  );
+  const [lastFetched, setLastFetched] = useState<{ range: Range; at: number } | null>(initial?.lastFetched ?? null);
 
   // One-time cache GC on mount: prune past-dated entries from localStorage so
   // hydrateFromCache (above) and future reads don't have to re-filter them.
@@ -216,8 +214,8 @@ export function Explore() {
             Explore
           </h1>
           <p className="mx-auto max-w-2xl font-body-lg text-body text-on-surface-variant">
-            What's happening around {HOME_LOCATION.label} right now? Pick a window and let Gemini
-            search for things to do.
+            What's happening around {HOME_LOCATION.label} right now? Pick a window and let Gemini search for things to
+            do.
           </p>
           <div className="flex flex-wrap justify-center gap-sm pt-sm">
             {RANGES.map((r) => (
@@ -250,8 +248,7 @@ export function Explore() {
           )}
           {lastFetched && !loading && (
             <p className="pt-xs font-body-sm text-on-surface-variant">
-              Last refreshed {timeAgo(lastFetched.at)} for{' '}
-              {RANGES.find((r) => r.value === lastFetched.range)!.label}
+              Last refreshed {timeAgo(lastFetched.at)} for {RANGES.find((r) => r.value === lastFetched.range)!.label}
             </p>
           )}
         </div>
@@ -275,9 +272,7 @@ export function Explore() {
             </div>
             {results.sources.length > 0 && (
               <div className="mt-xl border-t border-outline-variant/30 pt-md">
-                <p className="mb-xs font-body-sm text-on-surface-variant">
-                  Sources Gemini searched
-                </p>
+                <p className="mb-xs font-body-sm text-on-surface-variant">Sources Gemini searched</p>
                 <ul className="flex flex-wrap gap-xs">
                   {results.sources.slice(0, 12).map((s) => (
                     <li key={s.uri}>
@@ -312,9 +307,7 @@ function EventCard({ event }: { event: DiscoverEvent }) {
       rel="noreferrer"
       className="block rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-md transition-shadow hover:shadow-md"
     >
-      <div className="font-body-sm font-bold tracking-wide text-secondary uppercase">
-        {event.dateText}
-      </div>
+      <div className="font-body-sm font-bold tracking-wide text-secondary uppercase">{event.dateText}</div>
       <h3 className="mt-xs font-display text-h2 text-primary">{event.name}</h3>
       <div className="mt-xs flex items-center gap-xs font-body-md text-on-surface-variant">
         <Icon name="location_on" className="text-icon-md" />
@@ -333,9 +326,7 @@ function LoadingState() {
   return (
     <div className="mx-auto max-w-2xl space-y-md px-md py-lg text-center md:py-xl">
       <div className="mx-auto size-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      <p className="font-body-lg text-body text-on-surface">
-        Searching the web for upcoming events…
-      </p>
+      <p className="font-body-lg text-body text-on-surface">Searching the web for upcoming events…</p>
       <p className="font-body-md text-body text-on-surface-variant">
         This can take 10–20 seconds while Gemini cross-references multiple sources.
       </p>
@@ -362,11 +353,7 @@ function ErrorState({ message, onRetry }: { message: string; onRetry: () => void
 function EmptyHero({ isOwner }: { isOwner: boolean }) {
   return (
     <div className="mx-auto max-w-2xl space-y-sm px-md py-lg text-center text-on-surface-variant md:py-xl">
-      <Icon
-        name="explore"
-        className="mx-auto block w-fit text-outline"
-        style={{ fontSize: 64, lineHeight: 1 }}
-      />
+      <Icon name="explore" className="mx-auto block w-fit text-outline" style={{ fontSize: 64, lineHeight: 1 }} />
       <p className="font-body-lg text-body">
         {isOwner ? (
           <>

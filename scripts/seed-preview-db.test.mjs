@@ -40,10 +40,7 @@ afterEach(() => vi.restoreAllMocks());
 
 function envFiles(prod = PROD, preview = PREVIEW) {
   writeFileSync(join(cwd, '.env.prod'), `TURSO_DATABASE_URL="${prod}"\nTURSO_AUTH_TOKEN="p"\n`);
-  writeFileSync(
-    join(cwd, '.env.preview'),
-    `TURSO_DATABASE_URL="${preview}"\nTURSO_AUTH_TOKEN="v"\n`,
-  );
+  writeFileSync(join(cwd, '.env.preview'), `TURSO_DATABASE_URL="${preview}"\nTURSO_AUTH_TOKEN="v"\n`);
 }
 
 const tables = {
@@ -59,9 +56,7 @@ describe('loadEnvFile', () => {
 
   it("says how to make a file that isn't there", () => {
     expect(loadEnvFile(cwd, '.env.prod')).toBeNull();
-    expect(error).toHaveBeenCalledWith(
-      'Missing .env.prod. Run: vercel env pull .env.prod --environment=prod',
-    );
+    expect(error).toHaveBeenCalledWith('Missing .env.prod. Run: vercel env pull .env.prod --environment=prod');
   });
 });
 

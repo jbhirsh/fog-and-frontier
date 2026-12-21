@@ -159,9 +159,7 @@ export function moveInDay(
   }
   const before = new Map(day.map((p) => [p.id, p.start_time]));
   const changed = order.flatMap((p) =>
-    p.start_time !== null && p.start_time !== before.get(p.id)
-      ? [{ id: p.id, start_time: p.start_time }]
-      : [],
+    p.start_time !== null && p.start_time !== before.get(p.id) ? [{ id: p.id, start_time: p.start_time }] : [],
   );
   const moved = day[from]?.id;
   return [...changed.filter((t) => t.id === moved), ...changed.filter((t) => t.id !== moved)];

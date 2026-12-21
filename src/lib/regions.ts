@@ -88,11 +88,7 @@ function wordsOf(text: string): string[] {
  * comes first, then the list's own order (California's areas, then by
  * country). An empty query offers California's areas.
  */
-export function searchRegions(
-  options: readonly RegionOption[],
-  query: string,
-  limit = 8,
-): RegionOption[] {
+export function searchRegions(options: readonly RegionOption[], query: string, limit = 8): RegionOption[] {
   const words = wordsOf(fold(query));
   if (words.length === 0) return options.slice(0, Math.min(limit, CALIFORNIA_REGIONS.length));
   const prefix = words.join(' ');

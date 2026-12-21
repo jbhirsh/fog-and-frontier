@@ -83,11 +83,7 @@ describe('computeMembership', () => {
 
   it('returns role owner for an owner account who is NOT in the members list', () => {
     // Owners can view trips even when not a listed member; still gets 'owner' role.
-    const result = computeMembership(
-      trip([member({ email: 'other@example.com' })]),
-      'owner@example.com',
-      true,
-    );
+    const result = computeMembership(trip([member({ email: 'other@example.com' })]), 'owner@example.com', true);
     expect(result).toEqual({ isMember: false, isCreator: false, role: 'owner' });
   });
 
@@ -110,11 +106,7 @@ describe('computeMembership', () => {
   });
 
   it('returns role null for a non-member email', () => {
-    const result = computeMembership(
-      trip([member({ email: 'alice@example.com' })]),
-      'bob@example.com',
-      false,
-    );
+    const result = computeMembership(trip([member({ email: 'alice@example.com' })]), 'bob@example.com', false);
     expect(result).toEqual({ isMember: false, isCreator: false, role: null });
   });
 

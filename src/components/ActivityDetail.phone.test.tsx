@@ -17,8 +17,7 @@ vi.mock('../lib/useOwner', () => ({
 
 const completedState = vi.hoisted(() => ({ completed: false, toggle: vi.fn() }));
 vi.mock('../lib/userCompleted', async () => {
-  const actual =
-    await vi.importActual<typeof import('../lib/userCompleted')>('../lib/userCompleted');
+  const actual = await vi.importActual<typeof import('../lib/userCompleted')>('../lib/userCompleted');
   return { ...actual, useCompleted: () => completedState };
 });
 
@@ -41,8 +40,7 @@ vi.mock('./AddToTripDialog', () => ({
 const PHONE_QUERY = '(max-width: 767.98px)';
 
 // The trail's row, when it isn't a link.
-const trailRow = (_: string, el: Element | null) =>
-  el?.tagName === 'P' && (el.textContent ?? '').startsWith('Trail ·');
+const trailRow = (_: string, el: Element | null) => el?.tagName === 'P' && (el.textContent ?? '').startsWith('Trail ·');
 
 const PARK: Activity = {
   ...muirWoods,
@@ -83,15 +81,9 @@ const ALL = [PARK, HIKE, TACOS, BAKERY];
 function show(activity: Activity, props: Partial<Parameters<typeof ActivityDetail>[0]> = {}) {
   const onClose = vi.fn();
   const onSelectNearby = vi.fn();
-  render(
-    <ActivityDetail
-      activity={activity}
-      onClose={onClose}
-      onSelectNearby={onSelectNearby}
-      {...props}
-    />,
-    { activities: ALL },
-  );
+  render(<ActivityDetail activity={activity} onClose={onClose} onSelectNearby={onSelectNearby} {...props} />, {
+    activities: ALL,
+  });
   return { onClose, onSelectNearby };
 }
 
@@ -320,11 +312,11 @@ describe('a place’s page on a phone (#293)', () => {
   });
 
   it('shows three lines of the description, and More when there’s more', async () => {
-    const heights = vi
-      .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
-      .mockImplementation(function (this: HTMLElement) {
-        return this.tagName === 'P' && !this.className.includes('overflow-hidden') ? 0 : 200;
-      });
+    const heights = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.tagName === 'P' && !this.className.includes('overflow-hidden') ? 0 : 200;
+    });
     show(HIKE);
     const text = screen.getByText('A longer description of the redwoods loop.');
     expect(text).toHaveClass('max-h-[4.65em]', 'overflow-hidden');
@@ -434,9 +426,7 @@ describe('a place’s page on a phone (#293)', () => {
     // actions, its trail. Inert, so none of it can be tapped.
     const next = screen.getByTestId('peek-next');
     expect(next).toHaveAttribute('inert');
-    expect(
-      within(next).getByRole('button', { name: 'Test Redwoods Park', hidden: true }),
-    ).toBeInTheDocument();
+    expect(within(next).getByRole('button', { name: 'Test Redwoods Park', hidden: true })).toBeInTheDocument();
     expect(within(next).getByText('Directions')).toBeInTheDocument();
     expect(within(next).getByText('On AllTrails')).toBeInTheDocument();
     // The steps stay on the page itself, between Back and Share.
@@ -467,14 +457,8 @@ describe('a place’s optional parts on a phone', () => {
     expect(within(box).getByText('11am–9pm')).toBeInTheDocument();
     expect(within(box).getByText('vegan')).toBeInTheDocument();
     expect(within(box).getByText('gluten-free')).toBeInTheDocument();
-    expect(within(box).getByRole('link', { name: /Reserve/ })).toHaveAttribute(
-      'href',
-      FULL.reservationUrl,
-    );
-    expect(within(box).getByRole('link', { name: /Menu \/ website/ })).toHaveAttribute(
-      'href',
-      FULL.menuUrl,
-    );
+    expect(within(box).getByRole('link', { name: /Reserve/ })).toHaveAttribute('href', FULL.reservationUrl);
+    expect(within(box).getByRole('link', { name: /Menu \/ website/ })).toHaveAttribute('href', FULL.menuUrl);
     for (const link of within(box).getAllByRole('link')) {
       expect(getIcon('open_in_new', link).style.fontSize).toBe('16px');
     }
@@ -494,12 +478,8 @@ describe('a place’s optional parts on a phone', () => {
     for (const other of ['restaurant_menu', 'payments', 'schedule']) {
       expect(queryIcon(other, box) !== null).toBe(other === icon);
     }
-    expect(within(box).queryByRole('link', { name: /Reserve/ }) !== null).toBe(
-      'reservationUrl' in has,
-    );
-    expect(within(box).queryByRole('link', { name: /Menu \/ website/ }) !== null).toBe(
-      'menuUrl' in has,
-    );
+    expect(within(box).queryByRole('link', { name: /Reserve/ }) !== null).toBe('reservationUrl' in has);
+    expect(within(box).queryByRole('link', { name: /Menu \/ website/ }) !== null).toBe('menuUrl' in has);
     expect(within(box).queryByText('vegan') !== null).toBe('dietary' in has);
   });
 
@@ -651,17 +631,12 @@ describe('a place’s page as its activity changes', () => {
 
   it('follows a step that arrives without a remount onto its button', () => {
     const sequence = { index: 1, total: 3, onPrev: () => {}, onNext: () => {} };
-    const { rerender } = render(
-      <ActivityDetail activity={HIKE} onClose={() => {}} sequence={sequence} />,
-      { activities: ALL },
-    );
+    const { rerender } = render(<ActivityDetail activity={HIKE} onClose={() => {}} sequence={sequence} />, {
+      activities: ALL,
+    });
     expect(screen.getByRole('dialog', { name: 'Test Canopy Trail' })).toHaveFocus();
     rerender(
-      <ActivityDetail
-        activity={TACOS}
-        onClose={() => {}}
-        sequence={{ ...sequence, index: 2, cameBy: 'next' }}
-      />,
+      <ActivityDetail activity={TACOS} onClose={() => {}} sequence={{ ...sequence, index: 2, cameBy: 'next' }} />,
     );
     expect(screen.getByRole('button', { name: 'Next adventure' })).toHaveFocus();
   });

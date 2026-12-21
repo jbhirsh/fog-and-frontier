@@ -48,12 +48,8 @@ describe('SignInDialog', () => {
   it('is a card that says where you’re signing in', () => {
     render(<SignInDialog onClose={() => {}} />);
     expect(screen.getByRole('dialog', { name: 'Sign in' })).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: 'Sign in to Fog and Frontier' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('New here? Your first sign-in makes your account.'),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Sign in to Fog and Frontier' })).toBeInTheDocument();
+    expect(screen.getByText('New here? Your first sign-in makes your account.')).toBeInTheDocument();
   });
 
   it.each([
@@ -102,9 +98,7 @@ describe('SignInDialog', () => {
   it('connects only to Google’s until Apple is set up', () => {
     client.flags.apple = false;
     render(<SignInDialog onClose={() => {}} />);
-    expect(dom.preconnect.mock.calls.map(([host]) => host)).toEqual([
-      'https://accounts.google.com',
-    ]);
+    expect(dom.preconnect.mock.calls.map(([host]) => host)).toEqual(['https://accounts.google.com']);
   });
 
   it('says so when a sign-in doesn’t start, and lets it be tried again', async () => {

@@ -49,9 +49,7 @@ describe('moveWithinDay, for any day', () => {
           for (const c of changes) expect(c.start_time).toMatch(/^([01]\d|2[0-3]):[0-5]\d$/);
           expect(new Set(changes.map((c) => c.id)).size).toBe(changes.length);
           const changed = new Map(changes.map((c) => [c.id, c.start_time]));
-          const after = dayOrder(
-            day.map((s) => ({ ...s, start_time: changed.get(s.id) ?? s.start_time })),
-          );
+          const after = dayOrder(day.map((s) => ({ ...s, start_time: changed.get(s.id) ?? s.start_time })));
           const expected = day.map((s) => s.id);
           [expected[index], expected[target]] = [expected[target], expected[index]];
           expect(after.map((s) => s.id)).toEqual(expected);
@@ -64,27 +62,20 @@ describe('moveWithinDay, for any day', () => {
 describe('moveInDay, for any day', () => {
   it('drops the place exactly where it was dropped, the rest in their order', () => {
     fc.assert(
-      fc.property(
-        fc.array(time, { minLength: 1, maxLength: 12 }),
-        fc.nat(),
-        fc.nat(),
-        (times, pickFrom, pickTo) => {
-          const day = dayOrder(times.map((t, i) => stop(`p${i}`, t)));
-          const from = pickFrom % day.length;
-          const to = pickTo % day.length;
-          const changes = moveInDay(day, from, to);
-          for (const c of changes) expect(c.start_time).toMatch(/^([01]\d|2[0-3]):[0-5]\d$/);
-          expect(new Set(changes.map((c) => c.id)).size).toBe(changes.length);
-          const changed = new Map(changes.map((c) => [c.id, c.start_time]));
-          const after = dayOrder(
-            day.map((s) => ({ ...s, start_time: changed.get(s.id) ?? s.start_time })),
-          );
-          const expected = day.map((s) => s.id);
-          const [moved] = expected.splice(from, 1);
-          expected.splice(to, 0, moved);
-          expect(after.map((s) => s.id)).toEqual(expected);
-        },
-      ),
+      fc.property(fc.array(time, { minLength: 1, maxLength: 12 }), fc.nat(), fc.nat(), (times, pickFrom, pickTo) => {
+        const day = dayOrder(times.map((t, i) => stop(`p${i}`, t)));
+        const from = pickFrom % day.length;
+        const to = pickTo % day.length;
+        const changes = moveInDay(day, from, to);
+        for (const c of changes) expect(c.start_time).toMatch(/^([01]\d|2[0-3]):[0-5]\d$/);
+        expect(new Set(changes.map((c) => c.id)).size).toBe(changes.length);
+        const changed = new Map(changes.map((c) => [c.id, c.start_time]));
+        const after = dayOrder(day.map((s) => ({ ...s, start_time: changed.get(s.id) ?? s.start_time })));
+        const expected = day.map((s) => s.id);
+        const [moved] = expected.splice(from, 1);
+        expected.splice(to, 0, moved);
+        expect(after.map((s) => s.id)).toEqual(expected);
+      }),
     );
   });
 });

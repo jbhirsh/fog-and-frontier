@@ -12,9 +12,7 @@ import { passkeyClient } from '@better-auth/passkey/client';
  * only for this client (see api/_betterAuth.ts).
  */
 export const ONE_TAP_CLIENT_ID =
-  import.meta.env.VITE_VERCEL_ENV === 'production'
-    ? (import.meta.env.VITE_GOOGLE_ONE_TAP_CLIENT_ID ?? '')
-    : '';
+  import.meta.env.VITE_VERCEL_ENV === 'production' ? (import.meta.env.VITE_GOOGLE_ONE_TAP_CLIENT_ID ?? '') : '';
 
 /** Whether Sign in with Apple is set up (its Services ID is). */
 export const APPLE_SIGN_IN = Boolean(import.meta.env.VITE_APPLE_CLIENT_ID);

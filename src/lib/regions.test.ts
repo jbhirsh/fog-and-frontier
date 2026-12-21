@@ -14,8 +14,7 @@ const SOME = [
   ['US-DC', 'District of Columbia', 'United States'],
 ] as unknown as typeof ISO_REGIONS;
 
-const labels = (query: string, limit?: number) =>
-  searchRegions(regionOptions(SOME), query, limit).map((o) => o.label);
+const labels = (query: string, limit?: number) => searchRegions(regionOptions(SOME), query, limit).map((o) => o.label);
 
 describe('regionOptions (#274)', () => {
   it('lists California’s areas, then each region with its country', () => {

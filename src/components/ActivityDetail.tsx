@@ -340,11 +340,7 @@ export function ActivityDetail({
                   key={photo.id}
                   className="group relative aspect-square overflow-hidden rounded-lg bg-surface-variant"
                 >
-                  <img
-                    src={photo.url}
-                    alt={`${activity.name} ${i + 1}`}
-                    className="size-full object-cover"
-                  />
+                  <img src={photo.url} alt={`${activity.name} ${i + 1}`} className="size-full object-cover" />
                   <button
                     type="button"
                     onClick={() => void removePhoto(photo.id)}
@@ -452,12 +448,7 @@ export function ActivityDetail({
                   <Icon name="arrow_back" />
                 </button>
                 {stepper('')}
-                <button
-                  type="button"
-                  onClick={() => void share()}
-                  aria-label="Share"
-                  className={OVER_PHOTO}
-                >
+                <button type="button" onClick={() => void share()} aria-label="Share" className={OVER_PHOTO}>
                   <Icon name="ios_share" />
                 </button>
               </div>
@@ -512,9 +503,7 @@ export function ActivityDetail({
         <AddToTripDialog
           activityIds={[activity.id]}
           onClose={() => setAddingToTrip(false)}
-          onAdded={(trip, added) =>
-            setNote(added > 0 ? `Added to ${trip.title}` : `Already on ${trip.title}`)
-          }
+          onAdded={(trip, added) => setNote(added > 0 ? `Added to ${trip.title}` : `Already on ${trip.title}`)}
         />
       )}
     </div>
@@ -523,13 +512,7 @@ export function ActivityDetail({
 
 // "Contributed by Tarun, Jess" (#9), every name spelled out. With `onShow`,
 // each name is a button that filters the catalog to that person.
-function Contributors({
-  emails,
-  onShow,
-}: {
-  emails: readonly string[];
-  onShow?: (email: string) => void;
-}) {
+function Contributors({ emails, onShow }: { emails: readonly string[]; onShow?: (email: string) => void }) {
   const authorLabel = usePersonLabel();
   return (
     <div className="flex items-center gap-xs">
@@ -712,9 +695,9 @@ function PlaceBody({
         key={activity.id}
         text={activity.longDescription ?? activity.shortDescription}
       />
-      {(activity.allTrailsUrl ||
-        activity.hikeDistanceMiles != null ||
-        activity.hikeElevationFeet != null) && <TrailRow activity={activity} />}
+      {(activity.allTrailsUrl || activity.hikeDistanceMiles != null || activity.hikeElevationFeet != null) && (
+        <TrailRow activity={activity} />
+      )}
       {restaurantInfo}
       {notesBlock}
       {sourceLink}
@@ -724,9 +707,7 @@ function PlaceBody({
         </div>
       )}
       {reviewsBlock}
-      {subItems.length > 0 && (
-        <ParkPlaces heading="Hikes & stops here" activities={subItems} onSelect={onSelect} />
-      )}
+      {subItems.length > 0 && <ParkPlaces heading="Hikes & stops here" activities={subItems} onSelect={onSelect} />}
       {park && siblings.length > 0 && (
         <ParkPlaces heading={`Also in ${park.name}`} activities={siblings} onSelect={onSelect} />
       )}
@@ -825,23 +806,12 @@ function TrailRow({ activity }: { activity: Activity }) {
   return (
     <a href={activity.allTrailsUrl} target="_blank" rel="noopener noreferrer" className={row}>
       {words}
-      <Icon
-        name="open_in_new"
-        className="size-4.5 shrink-0 overflow-hidden text-[18px] text-on-surface-variant"
-      />
+      <Icon name="open_in_new" className="size-4.5 shrink-0 overflow-hidden text-[18px] text-on-surface-variant" />
     </a>
   );
 }
 
-function Stat({
-  icon,
-  label,
-  capitalize,
-}: {
-  icon: IconName;
-  label: string;
-  capitalize?: boolean;
-}) {
+function Stat({ icon, label, capitalize }: { icon: IconName; label: string; capitalize?: boolean }) {
   return (
     <div className="flex items-center gap-xs">
       <Icon name={icon} className="text-icon-md" />

@@ -102,8 +102,7 @@ export function judge(link, outcome) {
   // answer to a script as a real error.
   if (status === 404 || status === 410) return { verdict: 'dead', reason: `HTTP ${status}` };
   // Not waited out and tried again (jbhirsh/ci#58): this run couldn't check it.
-  if (status === 429)
-    return { verdict: 'review', reason: 'HTTP 429 (rate limited: not checked this run)' };
+  if (status === 429) return { verdict: 'review', reason: 'HTTP 429 (rate limited: not checked this run)' };
   if ((status >= 400 && status < 500) || status === 999) {
     return {
       verdict: 'review',
@@ -117,8 +116,7 @@ export function judge(link, outcome) {
   if (!REAL_SUCCESS.includes(status)) return { verdict: 'dead', reason: `HTTP ${status}` };
   // An Instagram post, read through its embed page.
   if (outcome.post === false) return { verdict: 'dead', reason: 'post taken down or private' };
-  if (outcome.post === null)
-    return { verdict: 'review', reason: "Instagram's embed page has changed" };
+  if (outcome.post === null) return { verdict: 'review', reason: "Instagram's embed page has changed" };
   if (link.image && !contentType.toLowerCase().startsWith('image/')) {
     return {
       verdict: 'dead',
@@ -127,11 +125,7 @@ export function judge(link, outcome) {
   }
   // A retired page often redirects to the site's home page, which answers 200.
   // No final URL, or an empty one, has no host.
-  if (
-    hostOf(finalUrl) &&
-    new URL(finalUrl).pathname === '/' &&
-    new URL(link.url).pathname !== '/'
-  ) {
+  if (hostOf(finalUrl) && new URL(finalUrl).pathname === '/' && new URL(link.url).pathname !== '/') {
     return { verdict: 'review', reason: 'redirects to the home page' };
   }
   return { verdict: 'ok', reason: `HTTP ${status}` };
@@ -157,9 +151,7 @@ export function report(results) {
     // A | in a name or link would end its table cell early.
     const cell = (v) => String(v).replaceAll('|', '\\|');
     for (const r of rows) {
-      lines.push(
-        `| ${cell(r.name)} (\`${r.id}\`) | ${r.field} | ${cell(r.reason)} | ${cell(r.url)} |`,
-      );
+      lines.push(`| ${cell(r.name)} (\`${r.id}\`) | ${r.field} | ${cell(r.reason)} | ${cell(r.url)} |`);
     }
   };
   table('Dead', dead);

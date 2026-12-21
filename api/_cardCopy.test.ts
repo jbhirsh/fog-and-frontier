@@ -31,12 +31,8 @@ describe('checkCardCopy', () => {
   });
 
   it('refuses a line or a name past its cap', () => {
-    expect(() => checkCardCopy({ cardLine: 'x'.repeat(51) })).toThrow(
-      'cardLine must be at most 50 characters',
-    );
-    expect(() => checkCardCopy({ cardName: 'y'.repeat(41) })).toThrow(
-      'cardName must be at most 40 characters',
-    );
+    expect(() => checkCardCopy({ cardLine: 'x'.repeat(51) })).toThrow('cardLine must be at most 50 characters');
+    expect(() => checkCardCopy({ cardName: 'y'.repeat(41) })).toThrow('cardName must be at most 40 characters');
   });
 
   it('counts the cap after trimming', () => {
@@ -100,9 +96,7 @@ describe('withStoredCardCopy', () => {
 
 describe('draftCardCopy', () => {
   it('keeps a line that fits, trimmed', () => {
-    expect(
-      draftCardCopy({ name: 'Lands End', cardLine: ' Cliffside trail to a ruined bath. ' }),
-    ).toEqual({
+    expect(draftCardCopy({ name: 'Lands End', cardLine: ' Cliffside trail to a ruined bath. ' })).toEqual({
       cardLine: 'Cliffside trail to a ruined bath.',
       cardName: null,
     });
@@ -110,9 +104,7 @@ describe('draftCardCopy', () => {
 
   it('drops a line past the cap rather than cutting it', () => {
     expect(draftCardCopy({ name: 'Lands End', cardLine: 'x'.repeat(51) }).cardLine).toBeNull();
-    expect(draftCardCopy({ name: 'Lands End', cardLine: 'x'.repeat(50) }).cardLine).toBe(
-      'x'.repeat(50),
-    );
+    expect(draftCardCopy({ name: 'Lands End', cardLine: 'x'.repeat(50) }).cardLine).toBe('x'.repeat(50));
   });
 
   it('drops copy that is missing, empty or not text', () => {
@@ -134,9 +126,7 @@ describe('draftCardCopy', () => {
 
   it('drops a card name past its own cap', () => {
     expect(draftCardCopy({ name: LONG_NAME, cardName: 'y'.repeat(41) }).cardName).toBeNull();
-    expect(draftCardCopy({ name: LONG_NAME, cardName: 'y'.repeat(40) }).cardName).toBe(
-      'y'.repeat(40),
-    );
+    expect(draftCardCopy({ name: LONG_NAME, cardName: 'y'.repeat(40) }).cardName).toBe('y'.repeat(40));
   });
 
   it('measures the name trimmed', () => {

@@ -35,11 +35,7 @@ type TransitionInput = {
   completedActivityIds?: string[] | null;
 };
 
-async function transitionTrip(
-  _parent: unknown,
-  { input }: { input: TransitionInput },
-  ctx: GqlContext,
-) {
+async function transitionTrip(_parent: unknown, { input }: { input: TransitionInput }, ctx: GqlContext) {
   await requireCreatorCtx(ctx, input.id);
   const trip = await getTripRow(input.id);
   if (!trip) throw notFound('not found');

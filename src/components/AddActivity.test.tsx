@@ -92,8 +92,7 @@ vi.mock('../lib/useOwner', () => ({
 
 const saveSpy = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 vi.mock('../lib/userActivities', async () => {
-  const actual =
-    await vi.importActual<typeof import('../lib/userActivities')>('../lib/userActivities');
+  const actual = await vi.importActual<typeof import('../lib/userActivities')>('../lib/userActivities');
   return { ...actual, saveUserActivity: saveSpy };
 });
 
@@ -219,9 +218,7 @@ describe('AddActivity — edit mode', () => {
     expect(screen.getByRole('heading', { name: 'Edit activity' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Generate/ })).not.toBeInTheDocument();
     // Nothing searched or checked: no other trails, no look-alike.
-    expect(
-      screen.queryByRole('button', { name: /Not the right trail|Pick from/ }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Not the right trail|Pick from/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
@@ -234,9 +231,7 @@ describe('AddActivity — edit mode', () => {
     expect(screen.getByLabelText('Category')).toHaveValue('hiking');
     expect(screen.getByLabelText('Difficulty')).toHaveValue('moderate');
     expect(screen.getByLabelText('City')).toHaveValue('Mill Valley, CA');
-    expect(screen.getByLabelText('AllTrails URL')).toHaveValue(
-      'https://www.alltrails.com/trail/test',
-    );
+    expect(screen.getByLabelText('AllTrails URL')).toHaveValue('https://www.alltrails.com/trail/test');
   });
 
   it('shows all of the short description, kept to one paragraph', async () => {
@@ -316,10 +311,7 @@ describe('AddActivity — edit mode', () => {
   it("draws the edge buttons' focus rings inside, where the panel can't clip them", () => {
     render(<AddActivity onClose={() => {}} editActivity={baseActivity} />);
     for (const name of ['Cancel', 'Close']) {
-      expect(screen.getByRole('button', { name })).toHaveClass(
-        'focus-visible:ring-2',
-        'focus-visible:ring-inset',
-      );
+      expect(screen.getByRole('button', { name })).toHaveClass('focus-visible:ring-2', 'focus-visible:ring-inset');
     }
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveClass('-ml-md');
     expect(screen.getByRole('button', { name: 'Close' })).toHaveClass('mr-[-14.5px]');
@@ -499,9 +491,7 @@ describe('AddActivity — other trails found (#6)', () => {
     await userEvent.type(screen.getByLabelText('Title'), 'Alamere Falls');
     await userEvent.click(screen.getByRole('button', { name: /Generate/ }));
     expect(await screen.findByText('Via Coast Trail')).toBeInTheDocument();
-    await userEvent.click(
-      screen.getByRole('button', { name: /Not the right trail\? See 1 other/ }),
-    );
+    await userEvent.click(screen.getByRole('button', { name: /Not the right trail\? See 1 other/ }));
     await userEvent.click(screen.getByText('Wildcat Camp Trail'));
     expect(screen.getByLabelText('AllTrails URL')).toHaveValue(`${T}wildcat-camp-trail`);
     await userEvent.click(screen.getByRole('button', { name: /Save activity/ }));
@@ -644,25 +634,22 @@ describe('AddActivity — a trail’s numbers from its search (#6)', () => {
     expect(lookupSpy).toHaveBeenCalledWith(PICK.url);
   });
 
-  it.each(['rating', 'miles', 'feet'] as const)(
-    'looks up a trail chosen without its %s',
-    async (missing) => {
-      const BEAR = {
-        ...OTHER,
-        url: `${T}bear-valley`,
-        title: 'Bear Valley',
-        rating: 4.6,
-        miles: 13.4,
-        feet: 2034,
-        [missing]: undefined,
-      };
-      await draft({ ...generated, allTrailsOptions: [PICK, BEAR] });
-      await userEvent.click(screen.getByRole('button', { name: /Not the right trail/ }));
-      await userEvent.click(screen.getByText('Bear Valley'));
-      expect(await saved()).toMatchObject({ allTrailsUrl: BEAR.url, hikeDistanceMiles: 7 });
-      expect(lookupSpy).toHaveBeenCalledWith(BEAR.url);
-    },
-  );
+  it.each(['rating', 'miles', 'feet'] as const)('looks up a trail chosen without its %s', async (missing) => {
+    const BEAR = {
+      ...OTHER,
+      url: `${T}bear-valley`,
+      title: 'Bear Valley',
+      rating: 4.6,
+      miles: 13.4,
+      feet: 2034,
+      [missing]: undefined,
+    };
+    await draft({ ...generated, allTrailsOptions: [PICK, BEAR] });
+    await userEvent.click(screen.getByRole('button', { name: /Not the right trail/ }));
+    await userEvent.click(screen.getByText('Bear Valley'));
+    expect(await saved()).toMatchObject({ allTrailsUrl: BEAR.url, hikeDistanceMiles: 7 });
+    expect(lookupSpy).toHaveBeenCalledWith(BEAR.url);
+  });
 
   it('looks up and saves a drafted link without the spaces around it', async () => {
     await draft({ ...generated, allTrailsUrl: ` ${PICK.url} ` });
@@ -720,18 +707,14 @@ describe('AddActivity — cover credit (#36)', () => {
   });
 
   it('keeps the credit when the cover URL is untouched', async () => {
-    render(
-      <AddActivity onClose={() => {}} editActivity={{ ...baseActivity, coverCredit: credit }} />,
-    );
+    render(<AddActivity onClose={() => {}} editActivity={{ ...baseActivity, coverCredit: credit }} />);
     await userEvent.click(screen.getByRole('button', { name: /Save activity/ }));
     await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(1));
     expect((saveSpy.mock.calls[0] as [Activity])[0].coverCredit).toBe(credit);
   });
 
   it('drops the credit when the owner pastes a different cover URL', async () => {
-    render(
-      <AddActivity onClose={() => {}} editActivity={{ ...baseActivity, coverCredit: credit }} />,
-    );
+    render(<AddActivity onClose={() => {}} editActivity={{ ...baseActivity, coverCredit: credit }} />);
     const cover = screen.getByLabelText('Cover image URL');
     await userEvent.clear(cover);
     await userEvent.type(cover, 'https://example.com/mine.jpg');
@@ -779,21 +762,13 @@ describe('AddActivity — contributors (#9)', () => {
     await userEvent.click(screen.getByRole('button', { name: /Generate/ }));
     const picker = await screen.findByRole('combobox', { name: 'Add contributor' });
     expect(screen.getByRole('group', { name: 'Contributors' })).toHaveTextContent('Owner');
-    expect([...picker.querySelectorAll('option')].map((o) => o.textContent)).toEqual([
-      '+ Add contributor',
-      'Tarun',
-    ]);
+    expect([...picker.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['+ Add contributor', 'Tarun']);
     await userEvent.selectOptions(picker, 'tarun@example.com');
     expect((await saved()).contributors).toEqual(['owner@example.com', 'tarun@example.com']);
   });
 
   it("keeps an edited activity's contributors as they were", async () => {
-    render(
-      <AddActivity
-        onClose={() => {}}
-        editActivity={{ ...baseActivity, contributors: ['tarun@example.com'] }}
-      />,
-    );
+    render(<AddActivity onClose={() => {}} editActivity={{ ...baseActivity, contributors: ['tarun@example.com'] }} />);
     // The only contributor can't be removed.
     expect(screen.queryByRole('button', { name: 'Remove Tarun' })).not.toBeInTheDocument();
     expect((await saved()).contributors).toEqual(['tarun@example.com']);
@@ -823,20 +798,12 @@ describe('AddActivity — contributors (#9)', () => {
     await userEvent.click(screen.getByRole('button', { name: /Generate/ }));
     const picker = await screen.findByRole('combobox', { name: 'Add contributor' });
     await settle(late, [{ email: 'zed@example.com', display_name: null }]);
-    expect([...picker.querySelectorAll('option')].map((o) => o.textContent)).toEqual([
-      '+ Add contributor',
-      'Tarun',
-    ]);
+    expect([...picker.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['+ Add contributor', 'Tarun']);
   });
 
   it('still saves when the accounts cannot be loaded', async () => {
     usersSpy.mockRejectedValue(new Error('offline'));
-    render(
-      <AddActivity
-        onClose={() => {}}
-        editActivity={{ ...baseActivity, contributors: ['tarun@example.com'] }}
-      />,
-    );
+    render(<AddActivity onClose={() => {}} editActivity={{ ...baseActivity, contributors: ['tarun@example.com'] }} />);
     await waitFor(() => expect(usersSpy).toHaveBeenCalled());
     expect(screen.queryByRole('combobox', { name: 'Add contributor' })).not.toBeInTheDocument();
     expect((await saved()).contributors).toEqual(['tarun@example.com']);
@@ -921,14 +888,10 @@ describe('AddActivity — card copy (#295)', () => {
 
   it('carries the drafted card line, and saves it', async () => {
     await draft(generated);
-    expect(screen.getByLabelText('Card line')).toHaveValue(
-      'Sandstone boulders, oak woods, a falls overlook.',
-    );
+    expect(screen.getByLabelText('Card line')).toHaveValue('Sandstone boulders, oak woods, a falls overlook.');
     await save();
     await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(1));
-    expect((saveSpy.mock.calls[0] as [Activity])[0].cardLine).toBe(
-      'Sandstone boulders, oak woods, a falls overlook.',
-    );
+    expect((saveSpy.mock.calls[0] as [Activity])[0].cardLine).toBe('Sandstone boulders, oak woods, a falls overlook.');
   });
 
   it('asks for a card name only for a name too long for a card', async () => {
@@ -1004,9 +967,7 @@ describe('AddActivity — card copy (#295)', () => {
   });
 
   it('saves an edit of a place from before card lines without one', async () => {
-    render(
-      <AddActivity onClose={() => {}} editActivity={{ ...baseActivity, cardLine: undefined }} />,
-    );
+    render(<AddActivity onClose={() => {}} editActivity={{ ...baseActivity, cardLine: undefined }} />);
     await save();
     await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(1));
     expect((saveSpy.mock.calls[0] as [Activity])[0].cardLine).toBeUndefined();
@@ -1145,21 +1106,15 @@ describe('AddActivity — duplicates (#17)', () => {
     await screen.findByRole('alert');
     await userEvent.type(screen.getByLabelText('Name'), ' Trailhead');
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
-    expect(dupSpy).toHaveBeenLastCalledWith(
-      expect.objectContaining({ name: 'Castle Rock Trailhead' }),
-    );
+    expect(dupSpy).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Castle Rock Trailhead' }));
   });
 
   it("holds a Save anyway when a match turns up that wasn't on screen", async () => {
-    dupSpy
-      .mockResolvedValueOnce([match('high')])
-      .mockResolvedValue([match('high'), match('high', 'castle-rock-ii')]);
+    dupSpy.mockResolvedValueOnce([match('high')]).mockResolvedValue([match('high'), match('high', 'castle-rock-ii')]);
     await review();
     await userEvent.click(await screen.findByRole('button', { name: 'Save anyway' }));
     expect(
-      await screen.findByText(
-        'Another saved activity looks like this one too. Check it before saving.',
-      ),
+      await screen.findByText('Another saved activity looks like this one too. Check it before saving.'),
     ).toBeInTheDocument();
     expect(saveSpy).not.toHaveBeenCalled();
   });
@@ -1175,9 +1130,7 @@ describe('AddActivity — duplicates (#17)', () => {
   it('lets a possible match through as a plain create', async () => {
     dupSpy.mockResolvedValue([match('possible')]);
     await review();
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'You may already have Castle Rock in Los Gatos saved.',
-    );
+    expect(await screen.findByRole('status')).toHaveTextContent('You may already have Castle Rock in Los Gatos saved.');
     await userEvent.click(saveButton());
     await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(1));
     expect((saveSpy.mock.calls[0] as SaveCall)[1]).toEqual({ create: true, allowDuplicate: false });
@@ -1209,18 +1162,14 @@ describe('AddActivity — duplicates (#17)', () => {
     );
     await review();
     await userEvent.click(saveButton());
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'This looks like a duplicate of Castle Rock',
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('This looks like a duplicate of Castle Rock');
     expect(screen.getByText('looks like a duplicate of Castle Rock')).toBeInTheDocument();
   });
 
   it('re-checks when the pin moves either way, not when only something else changes', async () => {
     await review();
     await waitFor(() => expect(dupSpy).toHaveBeenCalledTimes(1));
-    await afterTimers(() =>
-      fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Saratoga' } }),
-    );
+    await afterTimers(() => fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Saratoga' } }));
     expect(dupSpy).toHaveBeenCalledTimes(1);
     await afterTimers(() => dropPin(37.3, -122.1));
     expect(dupSpy).toHaveBeenCalledTimes(2);
@@ -1295,9 +1244,7 @@ describe('AddActivity — duplicates (#17)', () => {
 
   it('checks nothing while an edit is renamed', async () => {
     render(<AddActivity onClose={() => {}} editActivity={baseActivity} />);
-    await afterTimers(() =>
-      fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Renamed' } }),
-    );
+    await afterTimers(() => fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Renamed' } }));
     expect(dupSpy).not.toHaveBeenCalled();
   });
 
@@ -1389,10 +1336,7 @@ describe('AddActivity — suggest mode (#73)', () => {
       expect(screen.getByRole('button', { name: /Not the right trail/ })).toBeInTheDocument();
       await userEvent.click(screen.getByRole('button', { name: 'Back' }));
       await userEvent.click(await screen.findByRole('button', { name: 'Fill them in yourself' }));
-      await userEvent.type(
-        screen.getByLabelText('AllTrails URL'),
-        'https://www.alltrails.com/trail/a/b/c',
-      );
+      await userEvent.type(screen.getByLabelText('AllTrails URL'), 'https://www.alltrails.com/trail/a/b/c');
       expect(screen.queryByRole('button', { name: /Not the right trail|Pick from/ })).toBeNull();
     } finally {
       delete generated.allTrailsOptions;
@@ -1470,9 +1414,7 @@ describe('AddActivity — suggest mode (#73)', () => {
     render(<AddActivity onClose={() => {}} suggest />);
     await userEvent.type(screen.getByLabelText('Title'), 'Castle Rock');
     await userEvent.click(screen.getByRole('button', { name: /Generate/ }));
-    expect(
-      await screen.findByText("You've used today's AI drafts. Try again tomorrow."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("You've used today's AI drafts. Try again tomorrow.")).toBeInTheDocument();
   });
 });
 
@@ -1600,9 +1542,7 @@ describe('AddActivity — a suggestion filled in by hand (#260)', () => {
     await userEvent.type(screen.getByLabelText('Card line'), 'A line that fits on a card.');
     await choose();
     // The message follows the fields, without another Send.
-    expect(
-      screen.getByText('Add a name, a city and a pin on the map before sending.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Add a name, a city and a pin on the map before sending.')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Name'), 'Castle Rock');
     await userEvent.type(screen.getByLabelText('City'), 'Los Gatos');
     expect(screen.getByText('Add a pin on the map before sending.')).toBeInTheDocument();
@@ -1620,9 +1560,7 @@ describe('AddActivity — a suggestion filled in by hand (#260)', () => {
     await choose();
     dropPin(37.23, -122.1);
     await userEvent.click(screen.getByRole('button', { name: 'Send suggestion' }));
-    expect(
-      screen.getByText('Add a short description, a card line and a city before sending.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Add a short description, a card line and a city before sending.')).toBeInTheDocument();
   });
 
   it('asks for each menu left unchosen', async () => {
@@ -1632,9 +1570,7 @@ describe('AddActivity — a suggestion filled in by hand (#260)', () => {
     await userEvent.type(screen.getByLabelText('City'), 'Los Gatos');
     dropPin(37.23, -122.1);
     await userEvent.click(screen.getByRole('button', { name: 'Send suggestion' }));
-    expect(
-      screen.getByText('Add a category, a region and a duration before sending.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Add a category, a region and a duration before sending.')).toBeInTheDocument();
     await pickRegion('oregon', 'Oregon, United States');
     expect(screen.getByText('Add a category and a duration before sending.')).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText('Duration'), 'Weekend');
@@ -1779,9 +1715,7 @@ describe('AddActivity — a suggestion filled in by hand (#260)', () => {
     render(<AddActivity onClose={() => {}} />);
     await userEvent.type(screen.getByLabelText('Title'), 'Castle Rock');
     await userEvent.click(screen.getByRole('button', { name: /Generate/ }));
-    expect(
-      await screen.findByText("You've used today's AI drafts. Try again tomorrow."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("You've used today's AI drafts. Try again tomorrow.")).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Fill/ })).not.toBeInTheDocument();
   });
 
@@ -1849,26 +1783,14 @@ describe('AddActivity — seeded from a shared post (#6)', () => {
   it('keeps it for a place added by hand from a post too', async () => {
     ownerState.isOwner = false;
     const reel = 'https://www.instagram.com/reel/x/';
-    render(
-      <AddActivity
-        onClose={() => {}}
-        suggest
-        seed={{ title: '', notes: seed.notes }}
-        source={reel}
-      />,
-    );
+    render(<AddActivity onClose={() => {}} suggest seed={{ title: '', notes: seed.notes }} source={reel} />);
     await userEvent.type(screen.getByLabelText('Title'), 'Carson Falls');
     await userEvent.click(screen.getByRole('button', { name: 'Fill them in yourself' }));
     expect(await screen.findByLabelText('Where you found it (optional)')).toHaveValue(reel);
   });
 
   it('lets where it was found be changed, or cleared', async () => {
-    render(
-      <AddActivity
-        onClose={() => {}}
-        editActivity={{ ...baseActivity, sourceUrl: 'https://example.com/a' }}
-      />,
-    );
+    render(<AddActivity onClose={() => {}} editActivity={{ ...baseActivity, sourceUrl: 'https://example.com/a' }} />);
     const field = screen.getByLabelText('Where you found it (optional)');
     expect(field).toHaveValue('https://example.com/a');
     await userEvent.clear(field);
@@ -1879,12 +1801,7 @@ describe('AddActivity — seeded from a shared post (#6)', () => {
   });
 
   it('saves no source once it’s cleared', async () => {
-    render(
-      <AddActivity
-        onClose={() => {}}
-        editActivity={{ ...baseActivity, sourceUrl: 'https://example.com/a' }}
-      />,
-    );
+    render(<AddActivity onClose={() => {}} editActivity={{ ...baseActivity, sourceUrl: 'https://example.com/a' }} />);
     await userEvent.clear(screen.getByLabelText('Where you found it (optional)'));
     await userEvent.click(screen.getByRole('button', { name: /Save/ }));
     await waitFor(() => expect(saveSpy).toHaveBeenCalledTimes(1));
@@ -1892,9 +1809,7 @@ describe('AddActivity — seeded from a shared post (#6)', () => {
   });
 
   it('asks for a dog rules page only for a dog-friendly place (#296)', async () => {
-    render(
-      <AddActivity onClose={() => {}} editActivity={{ ...baseActivity, dogFriendly: false }} />,
-    );
+    render(<AddActivity onClose={() => {}} editActivity={{ ...baseActivity, dogFriendly: false }} />);
     expect(screen.queryByLabelText('Dog rules page (optional)')).not.toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText('Dog friendly'), 'yes');
     const field = screen.getByLabelText('Dog rules page (optional)');
@@ -1953,9 +1868,7 @@ describe('AddActivity — seeded from a shared post (#6)', () => {
       dogRulesUrl: 'https://www.ebparks.org/dogs',
     });
     render(<AddActivity onClose={() => {}} seed={seed} />);
-    expect(await screen.findByLabelText('Dog rules page (optional)')).toHaveValue(
-      'https://www.ebparks.org/dogs',
-    );
+    expect(await screen.findByLabelText('Dog rules page (optional)')).toHaveValue('https://www.ebparks.org/dogs');
   });
 
   it('opens on the form, with the notes kept, for a seed with no place yet', async () => {
@@ -2176,9 +2089,7 @@ describe('AddActivity — opening and closing', () => {
   });
 
   it('drafts nothing from a seed when closed before it starts', async () => {
-    const { unmount } = render(
-      <AddActivity onClose={() => {}} seed={{ title: 'Carson Falls', notes: '' }} />,
-    );
+    const { unmount } = render(<AddActivity onClose={() => {}} seed={{ title: 'Carson Falls', notes: '' }} />);
     unmount();
     // A turn: the draft would start on one (setTimeout 0).
     await act(() => new Promise((r) => setTimeout(r, 0)));
@@ -2259,13 +2170,14 @@ describe('AddActivity — the review’s fields', () => {
     expect(field('Dietary options (comma-separated)')).toHaveValue('vegan, gluten-free');
     expect(field('Reservation URL')).toHaveValue('https://resy.com/a');
     expect(field('Menu / website URL')).toHaveValue('https://example.com/menu');
-    expect(
-      [...screen.getByLabelText<HTMLSelectElement>('Price range').options].map(
-        (o) => o.textContent,
-      ),
-    ).toEqual(['—', '$', '$$', '$$$', '$$$$']);
-    const change = (label: string, value: string) =>
-      fireEvent.change(field(label), { target: { value } });
+    expect([...screen.getByLabelText<HTMLSelectElement>('Price range').options].map((o) => o.textContent)).toEqual([
+      '—',
+      '$',
+      '$$',
+      '$$$',
+      '$$$$',
+    ]);
+    const change = (label: string, value: string) => fireEvent.change(field(label), { target: { value } });
     change('Cuisine', 'Lao');
     change('Price range', '$$$');
     change('Hours', 'Thu–Mon 11am–8pm');
@@ -2295,8 +2207,7 @@ describe('AddActivity — the pin’s map', () => {
     ...baseActivity,
     location: { ...baseActivity.location, coords: { lat, lng } },
   });
-  const open = (activity: Activity) =>
-    render(<AddActivity onClose={() => {}} editActivity={activity} />);
+  const open = (activity: Activity) => render(<AddActivity onClose={() => {}} editActivity={activity} />);
 
   it('opens on the pin, drawn by its tip, in a map with room to show', () => {
     open(at(37.5, -122.5));

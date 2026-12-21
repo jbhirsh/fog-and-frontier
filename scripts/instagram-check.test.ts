@@ -31,10 +31,7 @@ const reel: InstagramPost = {
   caption: 'Waterfalls',
   imageUrl: 'https://scontent.cdninstagram.com/poster.jpg',
   isVideo: true,
-  videoUrls: [
-    'https://scontent.cdninstagram.com/small.mp4',
-    'https://scontent.cdninstagram.com/big.mp4',
-  ],
+  videoUrls: ['https://scontent.cdninstagram.com/small.mp4', 'https://scontent.cdninstagram.com/big.mp4'],
   geotag: { name: 'Cataract Falls', lat: 37.9, lng: -122.6 },
 };
 const photo: InstagramPost = {
@@ -86,9 +83,9 @@ describe('judge', () => {
   });
 
   it('fails on an embed page that went wrong, even with a caption', () => {
-    expect(
-      judge([{ url: REEL, post: reel, steps: { embed: 'HTTP 500', page: 'ok' } }]).failures,
-    ).toEqual([`${REEL}: the embed page gave no caption (HTTP 500)`]);
+    expect(judge([{ url: REEL, post: reel, steps: { embed: 'HTTP 500', page: 'ok' } }]).failures).toEqual([
+      `${REEL}: the embed page gave no caption (HTTP 500)`,
+    ]);
   });
 
   it('fails when the post page reads for no post, but not for one', () => {
@@ -120,9 +117,7 @@ describe('readAll', () => {
       Promise.resolve({ post: shortcode === 'Ddl9QKSv0D7' ? reel : photo, steps: OK }),
     );
     mocks.fetchMedia.mockImplementation((url: string) =>
-      Promise.resolve(
-        url.endsWith('.jpg') ? { data: Buffer.from('x'), mimeType: 'image/jpeg' } : null,
-      ),
+      Promise.resolve(url.endsWith('.jpg') ? { data: Buffer.from('x'), mimeType: 'image/jpeg' } : null),
     );
     const fetchImpl = vi.fn<typeof fetch>();
     const reads = await readAll([REEL, PHOTO], fetchImpl);
@@ -130,10 +125,7 @@ describe('readAll', () => {
       { url: REEL, post: reel, steps: OK, image: true, video: false },
       { url: PHOTO, post: photo, steps: OK },
     ]);
-    expect(mocks.readInstagramPost).toHaveBeenCalledWith(
-      { shortcode: 'Ddl9QKSv0D7', url: REEL },
-      fetchImpl,
-    );
+    expect(mocks.readInstagramPost).toHaveBeenCalledWith({ shortcode: 'Ddl9QKSv0D7', url: REEL }, fetchImpl);
     expect(mocks.fetchMedia.mock.calls).toEqual([
       [reel.imageUrl, MAX_IMAGE_BYTES, fetchImpl],
       [reel.videoUrls?.[0], MAX_VIDEO_BYTES, fetchImpl],
@@ -163,8 +155,7 @@ describe('readAll', () => {
 
   it('reads Instagram posts only', () => {
     expect(CANARY_POSTS).toHaveLength(4);
-    for (const url of CANARY_POSTS)
-      expect(url).toMatch(/^https:\/\/www\.instagram\.com\/(p|reel)\/[\w-]+\/$/);
+    for (const url of CANARY_POSTS) expect(url).toMatch(/^https:\/\/www\.instagram\.com\/(p|reel)\/[\w-]+\/$/);
   });
 });
 
@@ -208,9 +199,7 @@ describe('recheck', () => {
   it('keeps a failure that lasts, fetching the first post’s media again', async () => {
     mocks.readInstagramPost.mockResolvedValue({ post: reel, steps: bad });
     mocks.fetchMedia.mockResolvedValue(null);
-    const { reads, blips } = await recheck([
-      { url: REEL, post: reel, steps: bad, image: true, video: true },
-    ]);
+    const { reads, blips } = await recheck([{ url: REEL, post: reel, steps: bad, image: true, video: true }]);
     expect(blips).toEqual([]);
     expect(reads).toEqual([{ url: REEL, post: reel, steps: bad, image: false, video: false }]);
     expect(judge(reads, blips).failures).toHaveLength(3);
@@ -255,9 +244,7 @@ describe('debug', () => {
       if (url.endsWith('/embed/captioned/')) return Promise.resolve(page(embed, url));
       if (url === 'https://www.instagram.com/')
         return Promise.resolve(page('', url, { headers: { 'set-cookie': 'csrftoken=a; Path=/' } }));
-      return Promise.resolve(
-        page('<html>login SECRET</html>', 'https://www.instagram.com/accounts/login/'),
-      );
+      return Promise.resolve(page('<html>login SECRET</html>', 'https://www.instagram.com/accounts/login/'));
     });
     const text = await debug([PHOTO], fetchImpl);
     expect(text).not.toContain('SECRET');
@@ -278,9 +265,7 @@ describe('debug', () => {
 
 describe('the script', () => {
   const main = () => {
-    expect(mocks.script).toEqual([
-      [expect.stringMatching(/\/scripts\/instagram-check\.ts$/), expect.any(Function)],
-    ]);
+    expect(mocks.script).toEqual([[expect.stringMatching(/\/scripts\/instagram-check\.ts$/), expect.any(Function)]]);
     return (mocks.script[0][1] as () => Promise<void>)();
   };
   const reads = (post: InstagramPost) => {

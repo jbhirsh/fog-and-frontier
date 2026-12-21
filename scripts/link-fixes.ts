@@ -75,8 +75,7 @@ const PRODUCTION = 'https://fog-and-frontier.vercel.app';
 
 export type Entry = { id: string; field: FixField; old: string; new: string; why: string };
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 const isText = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
 
@@ -84,8 +83,7 @@ const isText = (v: unknown): v is string => typeof v === 'string' && v.trim() !=
 export function linkProblem(field: FixField, url: string): string | null {
   if (!URL.canParse(url) || new URL(url).protocol !== 'https:') return 'is not an https link';
   if (!isSavableUrl(url, null)) return 'is not a link a save keeps';
-  if (field === 'dogRulesUrl' && !isDogRulesPage(url))
-    return "is a listing site, not the place's own page";
+  if (field === 'dogRulesUrl' && !isDogRulesPage(url)) return "is a listing site, not the place's own page";
   if (field === 'coverImage' && !(CDN_HOSTS as readonly string[]).includes(new URL(url).hostname)) {
     return 'is not on an image host the app serves (CDN_HOSTS)';
   }
@@ -123,8 +121,7 @@ export function parseFixes(text: string): { entries: Entry[] } | { problems: str
       return problems.push(`${at}: old, new and why must be text`);
     }
     const f = field as FixField;
-    if (id === SENTINEL_ID)
-      return problems.push(`${at}: the smoke check's activity is never changed`);
+    if (id === SENTINEL_ID) return problems.push(`${at}: the smoke check's activity is never changed`);
     if (next === old) return problems.push(`${at}: new is the old link`);
     const bad = linkProblem(f, next);
     if (bad) return problems.push(`${at}: new ${bad}`);
@@ -137,10 +134,7 @@ export function parseFixes(text: string): { entries: Entry[] } | { problems: str
 }
 
 /** Every file's entries, or every problem, each named by its file. */
-export function readFiles(
-  files: string[],
-  read: (file: string) => string = (f) => readFileSync(f, 'utf8'),
-): Entry[] {
+export function readFiles(files: string[], read: (file: string) => string = (f) => readFileSync(f, 'utf8')): Entry[] {
   if (files.length === 0) throw new ScriptError('name the fixes files to read', 2);
   const problems: string[] = [];
   const entries: Entry[] = [];
@@ -168,8 +162,7 @@ export function readFiles(
  * link trimmed (link-check.mjs), so a value stored with spaces around it
  * still matches, here and in apply's UPDATE.
  */
-export const holds = (value: unknown, old: string) =>
-  typeof value === 'string' && value.trim() === old.trim();
+export const holds = (value: unknown, old: string) => typeof value === 'string' && value.trim() === old.trim();
 
 /**
  * One activity's row after the change, or why not: the field must still
@@ -193,8 +186,7 @@ export function changeRow(
   const json = JSON.stringify(changed);
   if (json.length > MAX_ACTIVITY_JSON) return { ok: false, why: 'the row would be too long' };
   const result = parseCatalogActivity(changed, entry.id);
-  if (!result.ok)
-    return { ok: false, why: `the catalog would refuse it (${result.invalid.join(', ')})` };
+  if (!result.ok) return { ok: false, why: `the catalog would refuse it (${result.invalid.join(', ')})` };
   return { ok: true, json };
 }
 
@@ -250,9 +242,7 @@ export async function check(files: string[], deps: Deps) {
       const link = { url: entry.new, image: entry.field === 'coverImage' };
       const verdict = judge(link, await probe(entry.new, deps.net));
       result =
-        verdict.verdict === 'ok'
-          ? `ok: new answers ${verdict.reason}`
-          : `new is ${verdict.verdict}: ${verdict.reason}`;
+        verdict.verdict === 'ok' ? `ok: new answers ${verdict.reason}` : `new is ${verdict.verdict}: ${verdict.reason}`;
     }
     if (!result.startsWith('ok')) failed = true;
     rows.push({ entry, result });
@@ -282,8 +272,7 @@ async function pipeline(
 ): Promise<NonNullable<PipelineResult['response']>['result'][]> {
   const host = deps.env.TURSO_HOST;
   const token = deps.env.TURSO_LINK_FIXES_TOKEN;
-  if (!host || !token)
-    throw new ScriptError('TURSO_HOST and TURSO_LINK_FIXES_TOKEN must be set', 2);
+  if (!host || !token) throw new ScriptError('TURSO_HOST and TURSO_LINK_FIXES_TOKEN must be set', 2);
   const res = await deps.net.fetch(`https://${host}/v2/pipeline`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
@@ -297,8 +286,7 @@ async function pipeline(
       `Turso refused the token (HTTP ${res.status}): it may have expired. Make a new one with \`turso db tokens create fog-and-frontier-prod -p a:data_read,data_update -e 365d\` and store it as the Production environment's TURSO_LINK_FIXES_TOKEN.`,
     );
   }
-  if (!res.ok)
-    throw new Error(`Turso answered HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) throw new Error(`Turso answered HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const body = (await res.json()) as { results?: PipelineResult[] };
   const results = (body.results ?? []).slice(0, requests.length);
   const failed = results.find((r) => r.type !== 'ok');
@@ -329,9 +317,7 @@ async function transaction(stmts: Stmt[], deps: Deps): Promise<number[]> {
   const error = (batch?.step_errors ?? []).find((e) => e);
   const results = batch?.step_results ?? [];
   if (error || !results[commit]) {
-    throw new Error(
-      `Turso refused the change, so no link changed: ${error?.message ?? 'no result'}`,
-    );
+    throw new Error(`Turso refused the change, so no link changed: ${error?.message ?? 'no result'}`);
   }
   return results.slice(1, commit).map((r) => r?.affected_row_count ?? 0);
 }
@@ -357,19 +343,12 @@ export async function apply(files: string[], deps: Deps) {
   for (const entry of entries) {
     const j = rowsById.get(entry.id);
     // An activity deleted since the PR: nothing left to fix.
-    const change =
-      j === undefined
-        ? { ok: false as const, why: 'no such activity', skip: true }
-        : changeRow(j, entry);
-    const result = change.ok
-      ? 'to change'
-      : `${change.skip ? 'skipped' : 'refused'}: ${change.why}`;
+    const change = j === undefined ? { ok: false as const, why: 'no such activity', skip: true } : changeRow(j, entry);
+    const result = change.ok ? 'to change' : `${change.skip ? 'skipped' : 'refused'}: ${change.why}`;
     planned.push({ entry, result });
   }
   if (planned.some((p) => p.result.startsWith('refused'))) {
-    deps.write(
-      `# Link fixes: nothing applied\n\nAn entry was refused, so no link changed.\n\n${table(planned)}\n`,
-    );
+    deps.write(`# Link fixes: nothing applied\n\nAn entry was refused, so no link changed.\n\n${table(planned)}\n`);
     return 1;
   }
   const writes = planned.filter((p) => p.result === 'to change');
@@ -391,9 +370,7 @@ export async function apply(files: string[], deps: Deps) {
   // A read that fails still leaves the table, with every old value.
   if (changed.length > 0) {
     try {
-      const live = byId(
-        (await fetchCatalog(deps.env.LINKS_BASE_URL ?? PRODUCTION, deps.net)) as Activity[],
-      );
+      const live = byId((await fetchCatalog(deps.env.LINKS_BASE_URL ?? PRODUCTION, deps.net)) as Activity[]);
       for (const p of changed) {
         const now = live.get(p.entry.id)?.[p.entry.field];
         if (now !== p.entry.new) p.result = `changed, but the catalog reads ${shown(now)}`;

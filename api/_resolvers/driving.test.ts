@@ -1,13 +1,4 @@
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-  type MockInstance,
-} from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { ApolloServer } from '@apollo/server';
 
 // Driving miles (#66). Exercised through the schema, mocking only the `db`
@@ -41,20 +32,12 @@ type Result = {
   errors?: { extensions?: Record<string, unknown> }[];
 };
 
-const QUERY =
-  'query ($lat: Float!, $lng: Float!) { drivingMiles(lat: $lat, lng: $lng) { id miles } }';
+const QUERY = 'query ($lat: Float!, $lng: Float!) { drivingMiles(lat: $lat, lng: $lng) { id miles } }';
 
 const SIGNED_IN = { email: 'jess@example.com', role: 'owner' as const };
 
-async function run(
-  lat: number,
-  lng: number,
-  caller: typeof SIGNED_IN | null = null,
-): Promise<Result> {
-  const res = await server.executeOperation(
-    { query: QUERY, variables: { lat, lng } },
-    { contextValue: { caller } },
-  );
+async function run(lat: number, lng: number, caller: typeof SIGNED_IN | null = null): Promise<Result> {
+  const res = await server.executeOperation({ query: QUERY, variables: { lat, lng } }, { contextValue: { caller } });
   if (res.body.kind !== 'single') throw new Error('expected single result');
   return res.body.singleResult as Result;
 }
@@ -104,9 +87,7 @@ function sqlCalls(prefix: string) {
 function orsReplies(...rows: unknown[][]) {
   const fetchMock = vi.fn();
   for (const distances of rows) {
-    fetchMock.mockResolvedValueOnce(
-      new Response(JSON.stringify({ distances: [distances] }), { status: 200 }),
-    );
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ distances: [distances] }), { status: 200 }));
   }
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
@@ -246,16 +227,13 @@ describe('drivingMiles', () => {
     ['north', SERVICE_AREA.north + 0.01, -120],
     ['west', 40, SERVICE_AREA.west - 0.01],
     ['east', 40, SERVICE_AREA.east + 0.01],
-  ])(
-    'returns nothing, without calling out, for an origin %s of the West Coast',
-    async (_, lat, lng) => {
-      catalog([row('a', at(37, -122))]);
-      const fetchMock = orsReplies([5]);
-      expect((await run(lat, lng)).data?.drivingMiles).toEqual([]);
-      expect(fetchMock).not.toHaveBeenCalled();
-      expect(execute).not.toHaveBeenCalled();
-    },
-  );
+  ])('returns nothing, without calling out, for an origin %s of the West Coast', async (_, lat, lng) => {
+    catalog([row('a', at(37, -122))]);
+    const fetchMock = orsReplies([5]);
+    expect((await run(lat, lng)).data?.drivingMiles).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(execute).not.toHaveBeenCalled();
+  });
 
   it('leaves out an origin beyond the West Coast, like Salt Lake City', async () => {
     catalog([row('a', at(37, -122))]);
@@ -403,9 +381,7 @@ describe('drivingMiles', () => {
 
     it('drops the least recently computed origin past its size cap', async () => {
       catalog([row('a', at(37, -122))]);
-      const fetchMock = vi.fn(() =>
-        Promise.resolve(new Response(JSON.stringify({ distances: [[1]] }))),
-      );
+      const fetchMock = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ distances: [[1]] }))));
       vi.stubGlobal('fetch', fetchMock);
       const origin = (i: number) => [33 + i / 100, -118] as const;
       for (let i = 0; i <= CACHE_MAX; i++) {
@@ -425,9 +401,7 @@ describe('drivingMiles', () => {
     it('counts a recomputed origin as new', async () => {
       vi.useFakeTimers({ toFake: ['Date'] });
       catalog([row('a', at(37, -122))]);
-      const fetchMock = vi.fn(() =>
-        Promise.resolve(new Response(JSON.stringify({ distances: [[1]] }))),
-      );
+      const fetchMock = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ distances: [[1]] }))));
       vi.stubGlobal('fetch', fetchMock);
       const origin = (i: number) => [33 + i / 100, -118] as const;
       await run(...origin(0));
@@ -471,9 +445,7 @@ describe('drivingMiles hourly budget', () => {
     expect((await run(...origin(ANON_HOURLY_BUDGET))).data?.drivingMiles).toEqual([]);
     expect(fetchMock).toHaveBeenCalledTimes(ANON_HOURLY_BUDGET);
     // Signed-in callers keep the rest of the hour.
-    expect((await run(...origin(ANON_HOURLY_BUDGET), SIGNED_IN)).data?.drivingMiles).toEqual([
-      { id: 'a', miles: 1 },
-    ]);
+    expect((await run(...origin(ANON_HOURLY_BUDGET), SIGNED_IN)).data?.drivingMiles).toEqual([{ id: 'a', miles: 1 }]);
   });
 
   it('caps signed-in callers at the hourly budget', async () => {
@@ -485,9 +457,7 @@ describe('drivingMiles hourly budget', () => {
   it('starts afresh the next hour', async () => {
     for (let i = 0; i < ORS_HOURLY_BUDGET; i++) await run(...origin(i), SIGNED_IN);
     vi.setSystemTime(new Date('2026-10-08T17:00:00Z'));
-    expect((await run(...origin(ORS_HOURLY_BUDGET))).data?.drivingMiles).toEqual([
-      { id: 'a', miles: 1 },
-    ]);
+    expect((await run(...origin(ORS_HOURLY_BUDGET))).data?.drivingMiles).toEqual([{ id: 'a', miles: 1 }]);
   });
 
   it('serves cached origins without spending budget', async () => {
@@ -537,10 +507,7 @@ describe('drivingMiles after a catalog write', () => {
   const DELETE = 'mutation($i: DeleteActivityInput!){ deleteActivity(input:$i){ deletedId } }';
 
   async function write(query: string, variables: Record<string, unknown>) {
-    const res = await server.executeOperation(
-      { query, variables },
-      { contextValue: { caller: OWNER } },
-    );
+    const res = await server.executeOperation({ query, variables }, { contextValue: { caller: OWNER } });
     if (res.body.kind !== 'single') throw new Error('expected single result');
     expect(res.body.singleResult.errors).toBeUndefined();
   }

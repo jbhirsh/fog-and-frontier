@@ -74,8 +74,7 @@ const seconds = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
 
 /** The usage as lines for the run's log. */
 export function renderUsage(usage: Usage): string {
-  const searchesUsd =
-    usage.googleSearches * GOOGLE_SEARCH_USD + usage.allTrailsSearches * AGENT_SEARCH_USD;
+  const searchesUsd = usage.googleSearches * GOOGLE_SEARCH_USD + usage.allTrailsSearches * AGENT_SEARCH_USD;
   const lines = [
     'USAGE',
     `  ${usage.drafts} drafts · ${usage.googleSearches} Google searches by drafts · ${usage.allTrailsSearches} AllTrails searches · ${usage.judgeCalls} judge calls`,

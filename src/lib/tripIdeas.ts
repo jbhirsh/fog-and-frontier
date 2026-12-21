@@ -29,9 +29,6 @@ export async function suggestTripActivities(
 }
 
 /** A new trip's starting activities: those brought in, then the ideas picked, once each. */
-export function startingActivityIds(
-  seeded: readonly string[],
-  picked: readonly string[],
-): string[] {
+export function startingActivityIds(seeded: readonly string[], picked: readonly string[]): string[] {
   return [...new Set([...seeded, ...picked])];
 }

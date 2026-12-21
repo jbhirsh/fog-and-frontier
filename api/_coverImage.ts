@@ -216,15 +216,10 @@ export function isUnwantedTitle(title: string): boolean {
   const titleWords = words(title);
   // Space-padded so a phrase only matches whole words.
   const text = ` ${titleWords.join(' ')} `;
-  return (
-    UNWANTED_PHRASES.some((p) => text.includes(` ${p} `)) ||
-    titleWords.some((w) => UNWANTED_WORDS.has(w))
-  );
+  return UNWANTED_PHRASES.some((p) => text.includes(` ${p} `)) || titleWords.some((w) => UNWANTED_WORDS.has(w));
 }
 
-const OUTDOOR = new Set(
-  Object.keys(RADIUS_BY_CATEGORY).filter((c) => RADIUS_BY_CATEGORY[c] === OUTDOOR_RADIUS_M),
-);
+const OUTDOOR = new Set(Object.keys(RADIUS_BY_CATEGORY).filter((c) => RADIUS_BY_CATEGORY[c] === OUTDOOR_RADIUS_M));
 
 // Filter and order Commons geosearch hits, best first. Score = name match
 // (0–1, weighted ×2 so any real match beats a merely close photo) plus
@@ -245,16 +240,12 @@ export function rankCommonsCandidates(
 }
 
 // Great-circle distance in metres.
-export function haversineMeters(
-  a: { lat: number; lng: number },
-  b: { lat: number; lng: number },
-): number {
+export function haversineMeters(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
   const R = 6371000;
   const rad = (d: number) => (d * Math.PI) / 180;
   const dLat = rad(b.lat - a.lat);
   const dLng = rad(b.lng - a.lng);
-  const h =
-    Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
@@ -322,11 +313,7 @@ export function pickImage(info: ImageInfo | undefined): CoverImage | null {
 
 // --- fetch flow ------------------------------------------------------------
 
-async function getJson(
-  base: string,
-  params: Record<string, string>,
-  signal: AbortSignal,
-): Promise<unknown> {
+async function getJson(base: string, params: Record<string, string>, signal: AbortSignal): Promise<unknown> {
   const qs = new URLSearchParams({ format: 'json', formatversion: '2', ...params });
   const r = await fetch(`${base}?${qs.toString()}`, {
     headers: WIKIMEDIA_HEADERS,
@@ -352,9 +339,7 @@ async function commonsGeosearch(place: CoverPlace, signal: AbortSignal): Promise
     signal,
   )) as QueryResponse<{ geosearch?: { title?: unknown; dist?: unknown }[] }>;
   return (data.query?.geosearch ?? []).flatMap((g) =>
-    typeof g.title === 'string' && typeof g.dist === 'number'
-      ? [{ title: g.title, dist: g.dist }]
-      : [],
+    typeof g.title === 'string' && typeof g.dist === 'number' ? [{ title: g.title, dist: g.dist }] : [],
   );
 }
 
@@ -362,18 +347,10 @@ type CommonsPage = { title?: unknown; imageinfo?: ImageInfo[]; categories?: { ti
 
 // The titles, those filed under a category naming the place first, each
 // group in the order given.
-export function placeFilesFirst(
-  place: Pick<CoverPlace, 'name'>,
-  titles: string[],
-  pages: CommonsPage[],
-): string[] {
+export function placeFilesFirst(place: Pick<CoverPlace, 'name'>, titles: string[], pages: CommonsPage[]): string[] {
   const named = new Set(
     pages.flatMap((p) =>
-      (p.categories ?? []).some(
-        (c) => typeof c.title === 'string' && namesPlace(place.name, c.title),
-      )
-        ? [p.title]
-        : [],
+      (p.categories ?? []).some((c) => typeof c.title === 'string' && namesPlace(place.name, c.title)) ? [p.title] : [],
     ),
   );
   return [...titles.filter((t) => named.has(t)), ...titles.filter((t) => !named.has(t))];
@@ -383,11 +360,7 @@ export function placeFilesFirst(
 // order given, or for a Commons search, with photos filed under the place
 // first. Only visible categories count: the hidden ones are licences and
 // upkeep.
-async function firstUsableImage(
-  titles: string[],
-  signal: AbortSignal,
-  place?: CoverPlace,
-): Promise<CoverImage | null> {
+async function firstUsableImage(titles: string[], signal: AbortSignal, place?: CoverPlace): Promise<CoverImage | null> {
   if (titles.length === 0) return null;
   const data = (await getJson(
     COMMONS_API,
@@ -404,9 +377,7 @@ async function firstUsableImage(
     signal,
   )) as QueryResponse<{ pages?: CommonsPage[] }>;
   const pages = data.query?.pages ?? [];
-  const byTitle = new Map<unknown, ImageInfo | undefined>(
-    pages.map((p) => [p.title, p.imageinfo?.[0]]),
-  );
+  const byTitle = new Map<unknown, ImageInfo | undefined>(pages.map((p) => [p.title, p.imageinfo?.[0]]));
   for (const title of place ? placeFilesFirst(place, titles, pages) : titles) {
     const image = pickImage(byTitle.get(title));
     if (image) return image;
@@ -445,10 +416,7 @@ export function nearbyPageImages(place: CoverPlace, pages: WikiPage[]): string[]
     });
 }
 
-async function wikipediaFallback(
-  place: CoverPlace,
-  signal: AbortSignal,
-): Promise<CoverImage | null> {
+async function wikipediaFallback(place: CoverPlace, signal: AbortSignal): Promise<CoverImage | null> {
   const data = (await getJson(
     WIKIPEDIA_API,
     {
@@ -476,8 +444,7 @@ export async function findCoverImage(
     const ranked = rankCommonsCandidates(place, await commonsGeosearch(place, controller.signal));
     const titles = ranked.slice(0, MAX_CANDIDATES).map((c) => c.title);
     return (
-      (await firstUsableImage(titles, controller.signal, place)) ??
-      (await wikipediaFallback(place, controller.signal))
+      (await firstUsableImage(titles, controller.signal, place)) ?? (await wikipediaFallback(place, controller.signal))
     );
   } catch {
     return null;

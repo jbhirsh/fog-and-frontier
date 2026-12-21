@@ -31,9 +31,7 @@ describe('PhoneHeading', () => {
   });
 
   it('colours a free place’s cost green, and no other', () => {
-    const { unmount } = render(
-      <PhoneHeading activity={{ ...muirWoods, costTier: 'free' }} park={undefined} />,
-    );
+    const { unmount } = render(<PhoneHeading activity={{ ...muirWoods, costTier: 'free' }} park={undefined} />);
     expect(screen.getByText('Free')).toHaveClass('text-[#1b6b3a]');
     unmount();
     render(<PhoneHeading activity={{ ...muirWoods, costTier: '$$' }} park={undefined} />);
@@ -53,9 +51,7 @@ describe('ClampedText', () => {
   /** A paragraph overflows its three lines by `over`px once it holds more than 20 characters. */
   function measure(over: number) {
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(100);
-    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (
-      this: HTMLElement,
-    ) {
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (this: HTMLElement) {
       return (this.textContent ?? '').length > 20 ? 100 + over : 100;
     });
   }

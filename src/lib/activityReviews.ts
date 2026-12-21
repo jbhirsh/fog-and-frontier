@@ -22,19 +22,13 @@ export const MAX_RATING = 5;
 // Reviews for one activity, most recently updated first (the server's order,
 // re-applied here because the cached list spans every activity). `filter`
 // returns a fresh array, so the in-place sort never touches the cached `rows`.
-export function reviewsForActivity(
-  rows: readonly ActivityReview[],
-  activityId: string,
-): ActivityReview[] {
+export function reviewsForActivity(rows: readonly ActivityReview[], activityId: string): ActivityReview[] {
   return rows
     .filter((r) => r.activityId === activityId)
     .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
 }
 
-export function findOwnReview(
-  rows: readonly ActivityReview[],
-  email: string | null,
-): ActivityReview | null {
+export function findOwnReview(rows: readonly ActivityReview[], email: string | null): ActivityReview | null {
   if (!email) return null;
   const lower = email.toLowerCase();
   return rows.find((r) => r.authorEmail.toLowerCase() === lower) ?? null;
@@ -72,10 +66,7 @@ export function formatReviewDate(iso: string): string {
 export function validateDraft(rating: number | null, note: string): string | null {
   const trimmed = note.trim();
   if (rating === null && !trimmed) return 'Add a rating or a note.';
-  if (
-    rating !== null &&
-    (!Number.isInteger(rating) || rating < MIN_RATING || rating > MAX_RATING)
-  ) {
+  if (rating !== null && (!Number.isInteger(rating) || rating < MIN_RATING || rating > MAX_RATING)) {
     return 'Rating must be between 1 and 5 stars.';
   }
   if (trimmed.length > MAX_NOTE_LENGTH) {
@@ -100,9 +91,7 @@ function writeReview(
   // publish a one-entry list for the whole catalog, which the in-flight read
   // would then overwrite. Let that read land instead.
   if (!existing) return;
-  const filtered = existing.filter(
-    (r) => !(r.activityId === activityId && r.authorEmail === authorEmail),
-  );
+  const filtered = existing.filter((r) => !(r.activityId === activityId && r.authorEmail === authorEmail));
   cache.writeQuery({
     query: ACTIVITY_REVIEWS_QUERY,
     data: { activityReviews: review ? [...filtered, review] : filtered },

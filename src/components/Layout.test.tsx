@@ -157,10 +157,7 @@ describe('Layout', () => {
   it('gives a phone the search and the account on the catalog, the brand elsewhere (#289)', () => {
     const { unmount } = renderAt('/');
     // The search stands in for the brand until xl, where the row has room.
-    expect(header().getByRole('link', { name: 'Fog and Frontier' })).toHaveClass(
-      'hidden',
-      'xl:block',
-    );
+    expect(header().getByRole('link', { name: 'Fog and Frontier' })).toHaveClass('hidden', 'xl:block');
     expect(screen.getByRole('search')).toHaveClass('flex-1');
     unmount();
     renderAt('/trips');
@@ -176,10 +173,7 @@ describe('Layout', () => {
   it('asks for a search in a word, and in full only where the box has room', () => {
     // jsdom matches no media query: as narrow as a phone or a tablet.
     renderAt('/');
-    expect(screen.getByRole('textbox', { name: 'Search adventures' })).toHaveAttribute(
-      'placeholder',
-      'Search',
-    );
+    expect(screen.getByRole('textbox', { name: 'Search adventures' })).toHaveAttribute('placeholder', 'Search');
     cleanup();
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: query === '(min-width: 64rem)',
@@ -252,9 +246,7 @@ describe('Layout’s search box and nav', () => {
 
   it('sizes the search button’s arrow to the button', () => {
     renderAt('/');
-    const arrow = screen
-      .getByRole('button', { name: 'Search' })
-      .querySelector('[data-icon="arrow_forward"]');
+    const arrow = screen.getByRole('button', { name: 'Search' }).querySelector('[data-icon="arrow_forward"]');
     expect(arrow).toHaveStyle({ fontSize: '20px' });
   });
 

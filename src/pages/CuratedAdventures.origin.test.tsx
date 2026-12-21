@@ -4,19 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route } from 'react-router-dom';
 import { ActivityPermalinkRoutes } from '../components/ActivityPermalinkRoutes';
 import { muirWoods } from '../test/fixtures';
-import {
-  deviceOrigin,
-  DistanceOriginCtx,
-  HOME_ORIGIN,
-  type DistanceOrigin,
-} from '../lib/distanceOrigin';
-import {
-  DrivingMilesCtx,
-  NO_DRIVING_MILES,
-  distanceTo,
-  formatMiles,
-  type DrivingMiles,
-} from '../lib/drivingMiles';
+import { deviceOrigin, DistanceOriginCtx, HOME_ORIGIN, type DistanceOrigin } from '../lib/distanceOrigin';
+import { DrivingMilesCtx, NO_DRIVING_MILES, distanceTo, formatMiles, type DrivingMiles } from '../lib/drivingMiles';
 import { CuratedAdventures } from './CuratedAdventures';
 
 // Distances say where they're measured from (#66): "from you" once the
@@ -55,9 +44,7 @@ async function openFilters() {
 /** Picks how far in the open sheet. */
 async function within25() {
   const sheet = within(screen.getByRole('dialog', { name: 'Filters' }));
-  await userEvent.click(
-    within(sheet.getByRole('group', { name: 'How far' })).getByRole('button', { name: '25 mi' }),
-  );
+  await userEvent.click(within(sheet.getByRole('group', { name: 'How far' })).getByRole('button', { name: '25 mi' }));
 }
 
 describe('Curated Adventures — distance origin (#66)', () => {

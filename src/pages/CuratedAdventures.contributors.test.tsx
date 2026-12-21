@@ -62,9 +62,7 @@ describe('Curated Adventures — contributors filter (#9)', () => {
   it('filters to the accounts in ?contributors=, any of them', () => {
     renderAs(SIGNED_IN, `/?contributors=${encodeURIComponent(JESS)}`);
     expect(shown()).toEqual(['Test Completed Hike', 'Test Tide Pools']);
-    expect(
-      screen.getByRole('button', { name: 'Remove filter: Added by Jess' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove filter: Added by Jess' })).toBeInTheDocument();
   });
 
   it('picks a contributor into the URL, and its chip takes them off again', async () => {
@@ -72,9 +70,7 @@ describe('Curated Adventures — contributors filter (#9)', () => {
     const people = await openAddedBy();
     await userEvent.click(people.getByRole('checkbox', { name: 'Tarun' }));
     await userEvent.keyboard('{Escape}{Escape}');
-    expect(screen.getByTestId('search')).toHaveTextContent(
-      `?contributors=${encodeURIComponent(TARUN)}`,
-    );
+    expect(screen.getByTestId('search')).toHaveTextContent(`?contributors=${encodeURIComponent(TARUN)}`);
     expect(shown()).toEqual(['Test Muir Woods', 'Test Tide Pools']);
 
     await userEvent.click(screen.getByRole('button', { name: 'Remove filter: Added by Tarun' }));
@@ -99,9 +95,7 @@ describe('Curated Adventures — contributors filter (#9)', () => {
     ).not.toBeInTheDocument();
     expect(shown()).toHaveLength(3);
     // The link is left as it was, for when they sign in.
-    expect(screen.getByTestId('search')).toHaveTextContent(
-      `?contributors=${encodeURIComponent(TARUN)}`,
-    );
+    expect(screen.getByTestId('search')).toHaveTextContent(`?contributors=${encodeURIComponent(TARUN)}`);
   });
 
   it('offers no Added by when nothing is credited', async () => {
@@ -134,9 +128,7 @@ describe('Curated Adventures — contributors as the catalog changes', () => {
       cache.writeQuery({
         query: ACTIVITIES_QUERY,
         data: {
-          activities: data.activities.map((a) =>
-            a.id === muirWoods.id ? { ...a, contributors: [TARUN] } : a,
-          ),
+          activities: data.activities.map((a) => (a.id === muirWoods.id ? { ...a, contributors: [TARUN] } : a)),
         },
       });
     });

@@ -71,9 +71,7 @@ describe('main', () => {
     writeFileSync(join(dir, 'iso_3166-1.json'), JSON.stringify({ '3166-1': countries }));
     writeFileSync(join(dir, 'iso_3166-2.json'), '{}');
     const out = join(dir, 'out.ts');
-    await expect(main([dir], out)).rejects.toThrow(
-      `gen-regions: ${dir}/iso_3166-2.json has no "3166-2" list`,
-    );
+    await expect(main([dir], out)).rejects.toThrow(`gen-regions: ${dir}/iso_3166-2.json has no "3166-2" list`);
     expect(existsSync(out)).toBe(false);
   });
 });

@@ -34,9 +34,7 @@ describe('production', () => {
   it('is the live site unless --production names another, without its trailing slash', () => {
     expect(production({})).toBe(PRODUCTION);
     expect(production({ production: 'https://x.app/' })).toBe('https://x.app');
-    expect(() => production({ production: 'x.app' })).toThrow(
-      '--production must be an http(s) URL',
-    );
+    expect(() => production({ production: 'x.app' })).toThrow('--production must be an http(s) URL');
   });
 
   it('takes http as well as https, and drops every trailing slash', () => {
@@ -45,9 +43,7 @@ describe('production', () => {
 
   it('refuses a URL with anything before its scheme, or no host', () => {
     for (const given of ['see https://x.app', 'https:///x.app', 'https:// x.app']) {
-      expect(() => production({ production: given })).toThrow(
-        '--production must be an http(s) URL',
-      );
+      expect(() => production({ production: given })).toThrow('--production must be an http(s) URL');
     }
   });
 

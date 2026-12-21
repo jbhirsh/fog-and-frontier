@@ -13,11 +13,7 @@ describe('trailNumbers', () => {
   });
 
   it('rounds to a tenth, keeping a whole number whole', () => {
-    expect(trailNumbers({ ...TRAIL, rating: 5, miles: 13.04, feet: 905 })).toEqual([
-      '★ 5.0',
-      '13 mi',
-      '905 ft gain',
-    ]);
+    expect(trailNumbers({ ...TRAIL, rating: 5, miles: 13.04, feet: 905 })).toEqual(['★ 5.0', '13 mi', '905 ft gain']);
     expect(trailNumbers({ ...TRAIL, miles: 0.95 })).toEqual(['0.9 mi']);
   });
 

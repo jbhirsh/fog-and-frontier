@@ -60,8 +60,8 @@ export function PromoteToPlanningModal({ candidates, onCancel, onConfirm }: Prop
         <h2 className="font-headline-md text-h2 text-on-surface">{title}</h2>
 
         <p className="font-body-md text-emphasis leading-5 text-on-surface-variant">
-          Select the activities to carry into the planning phase. Any unchecked candidates will be
-          permanently removed from the trip.
+          Select the activities to carry into the planning phase. Any unchecked candidates will be permanently removed
+          from the trip.
         </p>
 
         {/* Candidate checklist */}

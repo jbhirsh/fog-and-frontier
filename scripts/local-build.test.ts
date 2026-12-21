@@ -111,14 +111,10 @@ describe('serve and stopServers', () => {
     const servers: ReturnType<typeof spawn>[] = [];
     vi.stubEnv('VITE_FAKE', 'exit');
     try {
-      await expect(serve(root, root, 'dist', servers)).rejects.toThrow(
-        'vite preview for dist exited (4)',
-      );
+      await expect(serve(root, root, 'dist', servers)).rejects.toThrow('vite preview for dist exited (4)');
       // Its banner isn't the "Local:" line: it still exits unserved.
       vi.stubEnv('VITE_FAKE', 'talk');
-      await expect(serve(root, root, 'dist', servers)).rejects.toThrow(
-        'vite preview for dist exited (4)',
-      );
+      await expect(serve(root, root, 'dist', servers)).rejects.toThrow('vite preview for dist exited (4)');
       vi.stubEnv('VITE_FAKE', 'hang');
       await expect(serve(root, root, 'dist', servers, 600)).rejects.toThrow(
         "vite preview for dist didn't answer at http://localhost:",

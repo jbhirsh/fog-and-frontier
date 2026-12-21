@@ -45,9 +45,7 @@ export function parkOf(activity: Activity, all: readonly Activity[]): Activity |
 
 /** A park's hikes and stops in `all`, by name. */
 export function subItemsOf(park: Activity, all: readonly Activity[]): Activity[] {
-  return all
-    .filter((a) => a.parentId === park.id && a.id !== park.id)
-    .sort((a, b) => a.name.localeCompare(b.name));
+  return all.filter((a) => a.parentId === park.id && a.id !== park.id).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** The id of a park's bar, which takes focus back when its section closes. */
@@ -70,7 +68,5 @@ export function subItemsLabel(count: number): string {
  * another itself (one level only), other than `activity`, by name.
  */
 export function parkChoices(activity: Activity, all: readonly Activity[]): Activity[] {
-  return all
-    .filter((a) => !a.parentId && a.id !== activity.id)
-    .sort((a, b) => a.name.localeCompare(b.name));
+  return all.filter((a) => !a.parentId && a.id !== activity.id).sort((a, b) => a.name.localeCompare(b.name));
 }

@@ -60,10 +60,7 @@ function skipped(name: string, detail: string): CheckResult {
 
 // --- geo --------------------------------------------------------------------
 
-export function haversineKm(
-  a: { lat: number; lng: number },
-  b: { lat: number; lng: number },
-): number {
+export function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
   const R = 6371; // mean Earth radius, km
   const toRad = (deg: number): number => (deg * Math.PI) / 180;
   const dLat = toRad(b.lat - a.lat);
@@ -225,10 +222,7 @@ function checkValueExpectation(
 function checkCity(activity: Record<string, unknown>, accept: string[]): CheckResult {
   const v = activity.city;
   if (typeof v !== 'string') {
-    return fail(
-      'expect:city',
-      `city missing or non-string; expected one of [${accept.join(', ')}]`,
-    );
+    return fail('expect:city', `city missing or non-string; expected one of [${accept.join(', ')}]`);
   }
   const norm = v.trim().toLowerCase();
   const match = accept.some((c) => c.trim().toLowerCase() === norm);
@@ -237,11 +231,7 @@ function checkCity(activity: Record<string, unknown>, accept: string[]): CheckRe
     : fail('expect:city', `city=${v}, expected one of [${accept.join(', ')}]`);
 }
 
-function checkGeo(
-  name: string,
-  activity: Record<string, unknown>,
-  geo: GeoExpectation,
-): CheckResult {
+function checkGeo(name: string, activity: Record<string, unknown>, geo: GeoExpectation): CheckResult {
   const lat = activity.lat;
   const lng = activity.lng;
   if (!isFiniteNumber(lat) || !isFiniteNumber(lng)) {
@@ -356,8 +346,7 @@ export function checkGenerateHappy(value: unknown, expect: GenerateHappyExpect):
 
 // --- generateActivity: the AllTrails search ------------------------------
 
-const seconds = (ms: unknown) =>
-  typeof ms === 'number' ? ` after ${(ms / 1000).toFixed(1)}s` : '';
+const seconds = (ms: unknown) => (typeof ms === 'number' ? ` after ${(ms / 1000).toFixed(1)}s` : '');
 
 // A search Gemini or Agent Search couldn't serve (rate-limited or down) or
 // the network dropped (fetch's TypeError): infrastructure, like the same
@@ -374,11 +363,7 @@ function searchUnavailable(failed: Record<string, unknown>): boolean {
 function searchSummary(answered: Record<string, unknown>): string {
   const queries: unknown = answered.queries;
   if (!Array.isArray(queries)) return '';
-  const pick = answered.kept
-    ? 'kept its pick'
-    : answered.chosen
-      ? 'its pick wasn’t among them'
-      : 'it chose none';
+  const pick = answered.kept ? 'kept its pick' : answered.chosen ? 'its pick wasn’t among them' : 'it chose none';
   const asked = (queries as unknown[]).map((q) => JSON.stringify(q)).join(', ');
   return `: searched ${asked || 'nothing'}, found ${String(answered.results)} trails, ${pick}`;
 }
@@ -404,31 +389,20 @@ export function withTrailSearch(
     if (!searchUnavailable(failed)) return [...checks, fail('trailSearch', detail)];
     return [
       ...checks.map((c) =>
-        c.name === 'expect:allTrailsUrl' && c.status === 'fail'
-          ? errored(c.name, `${c.detail}, since ${detail}`)
-          : c,
+        c.name === 'expect:allTrailsUrl' && c.status === 'fail' ? errored(c.name, `${c.detail}, since ${detail}`) : c,
       ),
       errored('trailSearch', detail),
     ];
   }
   const answered = events.find((e) => e.event === 'draft.trail_search');
   return answered
-    ? [
-        ...checks,
-        pass(
-          'trailSearch',
-          `the AllTrails search answered${seconds(answered.ms)}${searchSummary(answered)}`,
-        ),
-      ]
+    ? [...checks, pass('trailSearch', `the AllTrails search answered${seconds(answered.ms)}${searchSummary(answered)}`)]
     : [...checks];
 }
 
 // --- generateActivity: graceful (adversarial) path -------------------------
 
-export function checkGenerateGraceful(
-  outcome: ResolverOutcome,
-  expect: GenerateGracefulExpect,
-): CheckResult[] {
+export function checkGenerateGraceful(outcome: ResolverOutcome, expect: GenerateGracefulExpect): CheckResult[] {
   const { allowedErrors, ifReturned } = expect.graceful;
 
   if (!outcome.ok) {
@@ -442,20 +416,14 @@ export function checkGenerateGraceful(
       return [pass('graceful:error', `rejected with ${cls.code}: ${cls.message}`)];
     }
     return [
-      fail(
-        'graceful:error',
-        `error code ${cls.code} (${cls.message}) not in allowed [${allowedErrors.join(', ')}]`,
-      ),
+      fail('graceful:error', `error code ${cls.code} (${cls.message}) not in allowed [${allowedErrors.join(', ')}]`),
     ];
   }
 
   // Success path: the resolver returned a record.
   if (ifReturned === null) {
     return [
-      fail(
-        'graceful:no-fabrication',
-        'model fabricated a record for garbage input; expected a graceful rejection',
-      ),
+      fail('graceful:no-fabrication', 'model fabricated a record for garbage input; expected a graceful rejection'),
     ];
   }
 
@@ -518,21 +486,13 @@ function checkAllNull(lookup: Record<string, unknown>): CheckResult {
     : fail('alltrails:allNull', `expected all fields null, got ${nonNull.join(', ')}`);
 }
 
-function checkAlltrailsRanges(
-  outcome: ResolverOutcome,
-  expect: AlltrailsRangesExpect,
-): CheckResult[] {
+function checkAlltrailsRanges(outcome: ResolverOutcome, expect: AlltrailsRangesExpect): CheckResult[] {
   if (!outcome.ok) {
     const cls = classifyGeminiError(outcome.error);
     if (cls.infra) {
       return [errored('alltrails:ranges', `infrastructure failure, not gradeable: ${cls.message}`)];
     }
-    return [
-      fail(
-        'alltrails:ranges',
-        `expected a numeric lookup, but resolver threw ${cls.code}: ${cls.message}`,
-      ),
-    ];
+    return [fail('alltrails:ranges', `expected a numeric lookup, but resolver threw ${cls.code}: ${cls.message}`)];
   }
 
   const lookup = asLookup(outcome.value);
@@ -549,18 +509,13 @@ function checkAlltrailsRanges(
   return results;
 }
 
-function checkAlltrailsGraceful(
-  outcome: ResolverOutcome,
-  expect: AlltrailsGracefulExpect,
-): CheckResult[] {
+function checkAlltrailsGraceful(outcome: ResolverOutcome, expect: AlltrailsGracefulExpect): CheckResult[] {
   const { allNull, allowedErrors } = expect.graceful;
 
   if (!outcome.ok) {
     const cls = classifyGeminiError(outcome.error);
     if (cls.infra) {
-      return [
-        errored('alltrails:graceful', `infrastructure failure, not gradeable: ${cls.message}`),
-      ];
+      return [errored('alltrails:graceful', `infrastructure failure, not gradeable: ${cls.message}`)];
     }
     if (cls.code === 'OTHER') {
       return [fail('alltrails:graceful', `unexpected non-graceful error: ${cls.message}`)];
@@ -586,9 +541,7 @@ function checkAlltrailsGraceful(
   }
   if (allNull) return [checkAllNull(lookup)];
   // allowedErrors-only variant expected a throw; a returned lookup is a failure.
-  return [
-    fail('alltrails:graceful', 'expected a graceful error, but the resolver returned a lookup'),
-  ];
+  return [fail('alltrails:graceful', 'expected a graceful error, but the resolver returned a lookup')];
 }
 
 export function checkAlltrails(outcome: ResolverOutcome, expect: AlltrailsExpect): CheckResult[] {
@@ -690,10 +643,7 @@ function checkCount(events: Record<string, unknown>[], expect: DiscoverExpect): 
     : fail('structural:count', `${n} events, expected ${minEvents}-${maxEvents}`);
 }
 
-function checkFieldCoverage(
-  events: Record<string, unknown>[],
-  expect: DiscoverExpect,
-): CheckResult {
+function checkFieldCoverage(events: Record<string, unknown>[], expect: DiscoverExpect): CheckResult {
   const total = events.length;
   const covered = events.filter((e) => {
     const name = eventStr(e, 'name');
@@ -724,11 +674,7 @@ function checkIsoDates(events: Record<string, unknown>[]): CheckResult {
     : fail('structural:iso-dates', bad.join('; '));
 }
 
-function checkDateWindow(
-  events: Record<string, unknown>[],
-  range: DiscoverRange,
-  now: Date,
-): CheckResult {
+function checkDateWindow(events: Record<string, unknown>[], range: DiscoverRange, now: Date): CheckResult {
   const { start: winStart, end: winEnd } = windowFor(range, now);
   const offenders: string[] = [];
   let graded = 0;
@@ -753,10 +699,7 @@ function checkDateWindow(
   }
   return offenders.length === 0
     ? pass('structural:date-window', `all ${graded} dated events overlap ${window}`)
-    : fail(
-        'structural:date-window',
-        `${offenders.length}/${graded} events outside ${window}: ${offenders.join(', ')}`,
-      );
+    : fail('structural:date-window', `${offenders.length}/${graded} events outside ${window}: ${offenders.join(', ')}`);
 }
 
 function checkSourceUrls(events: Record<string, unknown>[]): CheckResult {
@@ -769,9 +712,7 @@ function checkSourceUrls(events: Record<string, unknown>[]): CheckResult {
     if (kind === 'bad') bad.push(`event[${i}].sourceUrl=${JSON.stringify(s)}`);
     else if (kind === 'redirect') redirects.push(`event[${i}]`);
   });
-  const note = redirects.length
-    ? ` (${redirects.length} grounding-redirect host(s): ${redirects.join(', ')})`
-    : '';
+  const note = redirects.length ? ` (${redirects.length} grounding-redirect host(s): ${redirects.join(', ')})` : '';
   if (bad.length > 0) {
     return fail('structural:source-urls', `invalid url(s): ${bad.join('; ')}${note}`);
   }
@@ -820,11 +761,7 @@ export function checkDiscoverStructural(
 
   results.push(checkSourceUrls(events));
 
-  results.push(
-    expect.dedupe
-      ? checkDedupe(events)
-      : skipped('structural:dedupe', 'dedupe is false; not graded'),
-  );
+  results.push(expect.dedupe ? checkDedupe(events) : skipped('structural:dedupe', 'dedupe is false; not graded'));
 
   return results;
 }
@@ -836,9 +773,7 @@ export function checkDiscoverStructural(
  * one activity that clearly fits, and none that breaks a hard constraint.
  */
 export function checkTripSuggestions(value: unknown, expect: TripSuggestionsExpect): CheckResult[] {
-  const picks = Array.isArray(value)
-    ? (value as { activityId?: unknown }[]).map((p) => String(p.activityId))
-    : null;
+  const picks = Array.isArray(value) ? (value as { activityId?: unknown }[]).map((p) => String(p.activityId)) : null;
   if (!picks) return [fail('trip:shape', 'expected an array of picks')];
   const listed = `[${picks.join(', ')}]`;
   const results: CheckResult[] = [

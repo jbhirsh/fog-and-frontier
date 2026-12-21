@@ -2,15 +2,7 @@ import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import type {
-  Activity,
-  Category,
-  CostTier,
-  Difficulty,
-  Duration,
-  ParkType,
-  PriceRange,
-} from '../data/types';
+import type { Activity, Category, CostTier, Difficulty, Duration, ParkType, PriceRange } from '../data/types';
 import { saveUserActivity } from '../lib/userActivities';
 import { suggestUserActivity } from '../lib/suggestions';
 import { checkDuplicates, unacknowledgedHigh, type DuplicateMatch } from '../lib/duplicates';
@@ -68,24 +60,9 @@ const CATEGORIES: Category[] = [
   'camping',
   'other',
 ];
-const DURATIONS: Duration[] = [
-  '1-2 Hours',
-  '2-3 Hours',
-  'Half Day',
-  'Full Day',
-  'Weekend',
-  'Multi-Day',
-];
+const DURATIONS: Duration[] = ['1-2 Hours', '2-3 Hours', 'Half Day', 'Full Day', 'Weekend', 'Multi-Day'];
 const DIFFICULTIES: Difficulty[] = ['easy', 'moderate', 'advanced'];
-const PARK_TYPES: ParkType[] = [
-  'national',
-  'state',
-  'regional',
-  'county',
-  'city',
-  'private',
-  'none',
-];
+const PARK_TYPES: ParkType[] = ['national', 'state', 'regional', 'county', 'city', 'private', 'none'];
 const PRICE_RANGES: PriceRange[] = ['$', '$$', '$$$', '$$$$'];
 
 // When the AllTrails URL changes (or is newly added), refresh rating /
@@ -153,15 +130,7 @@ function slugify(name: string): string {
   );
 }
 
-export function AddActivity({
-  onClose,
-  editActivity,
-  onSaved,
-  onOpenActivity,
-  suggest = false,
-  seed,
-  source,
-}: Props) {
+export function AddActivity({ onClose, editActivity, onSaved, onOpenActivity, suggest = false, seed, source }: Props) {
   // The button that opened the dialog gets focus back when it closes, so a keyboard user isn't dropped at the top of the page.
   useReturnFocus();
   const titleInputRef = useRef<HTMLInputElement>(null);
@@ -283,8 +252,7 @@ export function AddActivity({
       setDraft(numbered);
       setTrailOptions(g.allTrailsOptions ?? []);
       // Known only when its page gave all three; a gap Gemini filled is a guess.
-      const complete =
-        picked?.rating !== undefined && picked.miles !== undefined && picked.feet !== undefined;
+      const complete = picked?.rating !== undefined && picked.miles !== undefined && picked.feet !== undefined;
       setNumbersFor(complete ? picked.url : undefined);
       setStep('review');
       void lookAlikes(numbered);
@@ -462,9 +430,7 @@ export function AddActivity({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={
-          mode === 'edit' ? 'Edit activity' : suggest ? 'Suggest activity' : 'Add activity'
-        }
+        aria-label={mode === 'edit' ? 'Edit activity' : suggest ? 'Suggest activity' : 'Add activity'}
         className="relative max-h-[95dvh] w-full max-w-2xl overflow-y-auto rounded-t-2xl bg-surface-container-lowest shadow-2xl md:rounded-xl"
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-outline-variant/30 bg-surface-container-lowest p-md">
@@ -563,9 +529,7 @@ function missingForSuggestion(a: Activity): string[] {
 
 /** "a, b and c". */
 function listOf(items: readonly string[]): string {
-  return items.length < 2
-    ? items.join('')
-    : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+  return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 }
 
 function SentStep({ onDone }: { onDone: () => void }) {
@@ -686,11 +650,7 @@ function FormStep({
       </Field>
 
       {draftsUsed && (
-        <p
-          id={usedId}
-          role="status"
-          className="rounded-lg bg-surface-container-low p-sm font-body-md text-on-surface"
-        >
+        <p id={usedId} role="status" className="rounded-lg bg-surface-container-low p-sm font-body-md text-on-surface">
           You&apos;ve used today&apos;s AI drafts. You can still fill in the details yourself.
         </p>
       )}
@@ -735,11 +695,7 @@ function FormStep({
       {onFillByHand && !draftsUsed && (
         <p className="text-right font-body-sm text-on-surface-variant">
           Know the details already?{' '}
-          <button
-            type="button"
-            onClick={onFillByHand}
-            className="min-h-11 font-semibold text-primary underline"
-          >
+          <button type="button" onClick={onFillByHand} className="min-h-11 font-semibold text-primary underline">
             Fill them in yourself
           </button>
         </p>
@@ -760,8 +716,8 @@ function GeneratingStep({ title }: { title: string }) {
         …
       </div>
       <p className="mx-auto max-w-112 font-body-md text-on-surface-variant">
-        Gemini is pulling together a description, location, duration, photo, and trail details. This
-        usually takes a few seconds.
+        Gemini is pulling together a description, location, duration, photo, and trail details. This usually takes a few
+        seconds.
       </p>
     </div>
   );
@@ -822,12 +778,7 @@ function ReviewStep({
       )}
 
       <Field label="Name">
-        <input
-          type="text"
-          value={draft.name}
-          onChange={(e) => patch('name', e.target.value)}
-          className={inputCls}
-        />
+        <input type="text" value={draft.name} onChange={(e) => patch('name', e.target.value)} className={inputCls} />
       </Field>
 
       {/* Only a name too long for a card asks for a shorter one (#295), or
@@ -879,9 +830,7 @@ function ReviewStep({
         <input
           type="url"
           value={draft.coverImage}
-          onChange={(e) =>
-            onChange({ ...draft, coverImage: e.target.value, coverCredit: undefined })
-          }
+          onChange={(e) => onChange({ ...draft, coverImage: e.target.value, coverCredit: undefined })}
           className={inputCls}
         />
       </Field>
@@ -941,9 +890,7 @@ function ReviewStep({
         <Field label="Difficulty">
           <select
             value={draft.difficulty ?? ''}
-            onChange={(e) =>
-              patch('difficulty', (e.target.value || undefined) as Difficulty | undefined)
-            }
+            onChange={(e) => patch('difficulty', (e.target.value || undefined) as Difficulty | undefined)}
             className={selectCls}
           >
             <option value="">—</option>
@@ -957,9 +904,7 @@ function ReviewStep({
         <Field label="Park type (optional)">
           <select
             value={draft.parkType ?? ''}
-            onChange={(e) =>
-              patch('parkType', (e.target.value || undefined) as ParkType | undefined)
-            }
+            onChange={(e) => patch('parkType', (e.target.value || undefined) as ParkType | undefined)}
             className={selectCls}
           >
             {/* The empty option is the sole "not in a park" representation;
@@ -975,11 +920,7 @@ function ReviewStep({
         {/* Which park it's part of (#269): the owners decide, so suggestions don't ask. */}
         {!suggest && (
           <Field label="Part of (optional)">
-            <PartOfSelect
-              activity={draft}
-              className={selectCls}
-              onChange={(parentId) => patch('parentId', parentId)}
-            />
+            <PartOfSelect activity={draft} className={selectCls} onChange={(parentId) => patch('parentId', parentId)} />
           </Field>
         )}
         <Field label="City">
@@ -1013,9 +954,7 @@ function ReviewStep({
         <Field label="Cost per person">
           <select
             value={draft.costTier ?? ''}
-            onChange={(e) =>
-              patch('costTier', (e.target.value || undefined) as CostTier | undefined)
-            }
+            onChange={(e) => patch('costTier', (e.target.value || undefined) as CostTier | undefined)}
             className={selectCls}
           >
             <option value="">—</option>
@@ -1044,8 +983,7 @@ function ReviewStep({
             suggestion isn't saved, so there's no refresh to promise. */}
         {!suggest && (
           <p className="font-body-sm text-on-surface-variant">
-            On save, rating, distance, and elevation will be refreshed from AllTrails when the URL
-            changes.
+            On save, rating, distance, and elevation will be refreshed from AllTrails when the URL changes.
           </p>
         )}
       </div>
@@ -1054,9 +992,7 @@ function ReviewStep({
           the way for every other category. All optional. */}
       {draft.category === 'food' && (
         <div className="space-y-md rounded-lg border border-outline-variant/40 p-md">
-          <div className="font-label-caps label-caps text-on-surface-variant">
-            RESTAURANT DETAILS
-          </div>
+          <div className="font-label-caps label-caps text-on-surface-variant">RESTAURANT DETAILS</div>
           <div className="grid grid-cols-1 gap-md sm:grid-cols-2">
             <Field label="Cuisine">
               <input
@@ -1070,9 +1006,7 @@ function ReviewStep({
             <Field label="Price range">
               <select
                 value={draft.priceRange ?? ''}
-                onChange={(e) =>
-                  patch('priceRange', (e.target.value || undefined) as PriceRange | undefined)
-                }
+                onChange={(e) => patch('priceRange', (e.target.value || undefined) as PriceRange | undefined)}
                 className={selectCls}
               >
                 <option value="">—</option>
@@ -1227,17 +1161,13 @@ function ReviewStep({
               cross-fade. Only the active label is visible. */}
           <span
             aria-hidden={saving}
-            className={`col-start-1 row-start-1 flex items-center justify-center gap-xs ${
-              saving ? 'invisible' : ''
-            }`}
+            className={`col-start-1 row-start-1 flex items-center justify-center gap-xs ${saving ? 'invisible' : ''}`}
           >
             {suggest ? 'Send suggestion' : 'Save activity'}
           </span>
           <span
             aria-hidden={!saving}
-            className={`col-start-1 row-start-1 flex items-center justify-center gap-xs ${
-              saving ? '' : 'invisible'
-            }`}
+            className={`col-start-1 row-start-1 flex items-center justify-center gap-xs ${saving ? '' : 'invisible'}`}
           >
             <span
               className="size-4 animate-spin rounded-full border-2 border-on-primary border-t-transparent"
@@ -1305,12 +1235,7 @@ function LocationPicker({
         className="relative isolate overflow-hidden rounded-md border border-outline-variant"
         style={{ height: '280px' }}
       >
-        <MapContainer
-          center={center}
-          zoom={valid ? 11 : 8}
-          scrollWheelZoom
-          style={{ height: '100%', width: '100%' }}
-        >
+        <MapContainer center={center} zoom={valid ? 11 : 8} scrollWheelZoom style={{ height: '100%', width: '100%' }}>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

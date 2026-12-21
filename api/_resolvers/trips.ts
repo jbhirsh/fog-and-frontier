@@ -1,13 +1,6 @@
 import { notFound } from '../_gqlError.js';
 import { dateToIso, mapTrip, mapTripListItem } from '../_gqlMap.js';
-import {
-  createTrip,
-  deleteTripById,
-  getTripDetail,
-  listTrips,
-  patchTrip,
-  type TripStatus,
-} from '../_trips.js';
+import { createTrip, deleteTripById, getTripDetail, listTrips, patchTrip, type TripStatus } from '../_trips.js';
 import {
   loadTripForMemberOrNull,
   requireCreatorCtx,
@@ -42,11 +35,7 @@ type CreateTripInput = {
   status?: TripStatus | null;
 };
 
-async function createTripResolver(
-  _parent: unknown,
-  { input }: { input: CreateTripInput },
-  ctx: GqlContext,
-) {
+async function createTripResolver(_parent: unknown, { input }: { input: CreateTripInput }, ctx: GqlContext) {
   const owner = requireOwnerCtx(ctx);
   // startDate/endDate are required Date scalars → always Date objects here.
   const created = await createTrip(
@@ -75,11 +64,7 @@ type PatchTripInput = {
   };
 };
 
-async function patchTripResolver(
-  _parent: unknown,
-  { input }: { input: PatchTripInput },
-  ctx: GqlContext,
-) {
+async function patchTripResolver(_parent: unknown, { input }: { input: PatchTripInput }, ctx: GqlContext) {
   await requireMemberCtx(ctx, input.id);
   const p = input.patch;
   // Absent-vs-null survives the hand-off: a key the client didn't send reads
@@ -97,11 +82,7 @@ async function patchTripResolver(
   return { trip: mapTrip(full) };
 }
 
-async function deleteTripResolver(
-  _parent: unknown,
-  { input }: { input: { id: string } },
-  ctx: GqlContext,
-) {
+async function deleteTripResolver(_parent: unknown, { input }: { input: { id: string } }, ctx: GqlContext) {
   await requireCreatorCtx(ctx, input.id);
   await deleteTripById(input.id);
   return { deletedId: input.id };

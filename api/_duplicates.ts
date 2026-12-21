@@ -30,22 +30,7 @@ const POSSIBLE_METERS = 2000;
 const POSSIBLE_OVERLAP = 0.6;
 
 // Words that say nothing about which place it is.
-const STOPWORDS = new Set([
-  'a',
-  'an',
-  'and',
-  'at',
-  'by',
-  'de',
-  'el',
-  'for',
-  'in',
-  'la',
-  'of',
-  'on',
-  'the',
-  'to',
-]);
+const STOPWORDS = new Set(['a', 'an', 'and', 'at', 'by', 'de', 'el', 'for', 'in', 'la', 'of', 'on', 'the', 'to']);
 
 // Letters NFKD doesn't split into a base letter and an accent.
 const FOLDED: Record<string, string> = {
@@ -91,16 +76,11 @@ export function wordOverlap(a: readonly string[], b: readonly string[]): number 
 }
 
 /** Great-circle distance in metres. */
-export function distanceMeters(
-  a: { lat: number; lng: number },
-  b: { lat: number; lng: number },
-): number {
+export function distanceMeters(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
   const dLat = toRad(b.lat - a.lat);
   const dLng = toRad(b.lng - a.lng);
-  const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.sin(dLng / 2) ** 2 * Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat));
+  const h = Math.sin(dLat / 2) ** 2 + Math.sin(dLng / 2) ** 2 * Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat));
   return 2 * 6_371_000 * Math.asin(Math.sqrt(h));
 }
 
@@ -133,9 +113,7 @@ export function findDuplicates(
     }
   }
   return matches.sort(
-    (x, y) =>
-      Number(y.confidence === 'high') - Number(x.confidence === 'high') ||
-      x.distanceMeters - y.distanceMeters,
+    (x, y) => Number(y.confidence === 'high') - Number(x.confidence === 'high') || x.distanceMeters - y.distanceMeters,
   );
 }
 
@@ -143,10 +121,7 @@ export function findDuplicates(
  * An id for a new activity that won't save over another: `id`, or the first
  * of `id-2`, `id-3`, … that `isTaken` says is free.
  */
-export async function freeId(
-  id: string,
-  isTaken: (candidate: string) => Promise<boolean>,
-): Promise<string> {
+export async function freeId(id: string, isTaken: (candidate: string) => Promise<boolean>): Promise<string> {
   let candidate = id;
   for (let n = 2; await isTaken(candidate); n += 1) candidate = `${id}-${n}`;
   return candidate;

@@ -36,9 +36,7 @@ function whenSettled(start: () => void): () => void {
 
 /** Closes a One Tap prompt that's showing: the library has no way to. */
 function cancelPrompt() {
-  (
-    window as { google?: { accounts?: { id?: { cancel?: () => void } } } }
-  ).google?.accounts?.id?.cancel?.();
+  (window as { google?: { accounts?: { id?: { cancel?: () => void } } } }).google?.accounts?.id?.cancel?.();
 }
 
 let held = 0;

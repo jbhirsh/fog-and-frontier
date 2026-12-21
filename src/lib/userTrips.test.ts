@@ -116,11 +116,7 @@ describe('approxDurationMinutes', () => {
   });
 
   it('falls back to 60 for a duration it doesn’t know', () => {
-    expect(
-      approxDurationMinutes(
-        snapshot({ duration: 'Fortnight' as TripActivitySnapshot['duration'] }),
-      ),
-    ).toBe(60);
+    expect(approxDurationMinutes(snapshot({ duration: 'Fortnight' as TripActivitySnapshot['duration'] }))).toBe(60);
   });
 
   it('falls back to 60 when snapshot is missing', () => {
@@ -223,11 +219,7 @@ describe('defaultStartTimeForDay', () => {
 
 // ── Members + invite pure helpers ────────────────────────────────────────────
 
-function member(
-  email: string,
-  display_name: string | null = null,
-  overrides: Partial<TripMember> = {},
-): TripMember {
+function member(email: string, display_name: string | null = null, overrides: Partial<TripMember> = {}): TripMember {
   return {
     email,
     display_name,
@@ -254,9 +246,7 @@ describe('inviteLinkPath', () => {
   });
 
   it('encodes special characters in tripId', () => {
-    expect(inviteLinkPath('trip/with/slashes', 'tok')).toBe(
-      '/trips/trip%2Fwith%2Fslashes?invite=tok',
-    );
+    expect(inviteLinkPath('trip/with/slashes', 'tok')).toBe('/trips/trip%2Fwith%2Fslashes?invite=tok');
   });
 
   it('encodes special characters in inviteToken', () => {
@@ -275,26 +265,20 @@ describe('memberVoteBreakdown', () => {
     const votes = [vote(ACTIVITY_ID, 'alice@x.com', 1)];
     const members = [member('alice@x.com', 'Alice')];
     const result = memberVoteBreakdown(votes, members, ACTIVITY_ID);
-    expect(result).toEqual([
-      { email: 'alice@x.com', display_name: 'Alice', value: 1, leftTrip: false },
-    ]);
+    expect(result).toEqual([{ email: 'alice@x.com', display_name: 'Alice', value: 1, leftTrip: false }]);
   });
 
   it('returns a downvote entry correctly', () => {
     const votes = [vote(ACTIVITY_ID, 'bob@x.com', -1)];
     const members = [member('bob@x.com', 'Bob')];
     const result = memberVoteBreakdown(votes, members, ACTIVITY_ID);
-    expect(result).toEqual([
-      { email: 'bob@x.com', display_name: 'Bob', value: -1, leftTrip: false },
-    ]);
+    expect(result).toEqual([{ email: 'bob@x.com', display_name: 'Bob', value: -1, leftTrip: false }]);
   });
 
   it('marks a voter not in members as leftTrip true with display_name null', () => {
     const votes = [vote(ACTIVITY_ID, 'ghost@x.com', 1)];
     const result = memberVoteBreakdown(votes, [], ACTIVITY_ID);
-    expect(result).toEqual([
-      { email: 'ghost@x.com', display_name: null, value: 1, leftTrip: true },
-    ]);
+    expect(result).toEqual([{ email: 'ghost@x.com', display_name: null, value: 1, leftTrip: true }]);
   });
 
   it('sorts upvotes before downvotes, then email ascending', () => {
@@ -304,25 +288,14 @@ describe('memberVoteBreakdown', () => {
       vote(ACTIVITY_ID, 'bob@x.com', -1),
       vote(ACTIVITY_ID, 'carol@x.com', 1),
     ];
-    const members = [
-      member('alice@x.com'),
-      member('bob@x.com'),
-      member('carol@x.com'),
-      member('zoe@x.com'),
-    ];
+    const members = [member('alice@x.com'), member('bob@x.com'), member('carol@x.com'), member('zoe@x.com')];
     const result = memberVoteBreakdown(votes, members, ACTIVITY_ID);
-    expect(result.map((r) => r.email)).toEqual([
-      'alice@x.com',
-      'carol@x.com',
-      'bob@x.com',
-      'zoe@x.com',
-    ]);
+    expect(result.map((r) => r.email)).toEqual(['alice@x.com', 'carol@x.com', 'bob@x.com', 'zoe@x.com']);
     expect(result.map((r) => r.value)).toEqual([1, 1, -1, -1]);
   });
 
   it('keeps the order of emails that differ only by case', () => {
-    const emails = (votes: TripVote[]) =>
-      memberVoteBreakdown(votes, [], ACTIVITY_ID).map((r) => r.email);
+    const emails = (votes: TripVote[]) => memberVoteBreakdown(votes, [], ACTIVITY_ID).map((r) => r.email);
     expect(emails([vote(ACTIVITY_ID, 'Sam@x.com', 1), vote(ACTIVITY_ID, 'sam@x.com', 1)])).toEqual([
       'Sam@x.com',
       'sam@x.com',
@@ -363,11 +336,7 @@ function vote(trip_activity_id: string, member_email: string, value: -1 | 1): Tr
 
 describe('tallyFor', () => {
   it('counts ups and downs and computes net', () => {
-    const votes = [
-      vote('a1', 'alice@x.com', 1),
-      vote('a1', 'bob@x.com', 1),
-      vote('a1', 'carol@x.com', -1),
-    ];
+    const votes = [vote('a1', 'alice@x.com', 1), vote('a1', 'bob@x.com', 1), vote('a1', 'carol@x.com', -1)];
     expect(tallyFor(votes, 'a1')).toEqual({ up: 2, down: 1, net: 1 });
   });
 

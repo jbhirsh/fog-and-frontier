@@ -44,19 +44,18 @@ export function glyphBleed(icon: IconName): string {
 // knife's tines high). From iconGeometry's opticalOffset, as the bearings
 // are; a glyph within half a hundredth of an em of the middle (explore)
 // isn't listed.
-export const ICON_OPTICAL_OFFSET: Readonly<Partial<Record<PinIconName, { x: number; y: number }>>> =
-  {
-    check: { x: -0.001, y: 0.017 },
-    directions_walk: { x: -0.012, y: 0.008 },
-    forest: { x: -0.007, y: 0.019 },
-    home: { x: 0, y: 0.026 },
-    landscape: { x: 0.011, y: 0.066 },
-    museum: { x: 0, y: 0.04 },
-    pedal_bike: { x: 0.005, y: 0.058 },
-    restaurant: { x: 0.003, y: -0.064 },
-    terrain: { x: 0.011, y: 0.066 },
-    water: { x: 0, y: 0.023 },
-  };
+export const ICON_OPTICAL_OFFSET: Readonly<Partial<Record<PinIconName, { x: number; y: number }>>> = {
+  check: { x: -0.001, y: 0.017 },
+  directions_walk: { x: -0.012, y: 0.008 },
+  forest: { x: -0.007, y: 0.019 },
+  home: { x: 0, y: 0.026 },
+  landscape: { x: 0.011, y: 0.066 },
+  museum: { x: 0, y: 0.04 },
+  pedal_bike: { x: 0.005, y: 0.058 },
+  restaurant: { x: 0.003, y: -0.064 },
+  terrain: { x: 0.011, y: 0.066 },
+  water: { x: 0, y: 0.023 },
+};
 
 /** A transform that moves `icon` to where it looks centred ('' if it's there already). */
 export function glyphNudge(icon: PinIconName): string {

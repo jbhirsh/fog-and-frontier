@@ -2,12 +2,7 @@
 // and graceful path, the AllTrails lookup, and discover's structural checks.
 import { describe, expect, it } from 'vitest';
 import { badGateway, badInput, notFound } from '../api/_gqlError.js';
-import {
-  checkAlltrails,
-  checkDiscoverStructural,
-  checkGenerateGraceful,
-  checkGenerateHappy,
-} from './checks.js';
+import { checkAlltrails, checkDiscoverStructural, checkGenerateGraceful, checkGenerateHappy } from './checks.js';
 import type { CheckResult, DiscoverExpect, ResolverOutcome } from './types.js';
 
 const activity = (overrides: Record<string, unknown> = {}) => ({
@@ -29,8 +24,7 @@ const activity = (overrides: Record<string, unknown> = {}) => ({
     ...overrides,
   },
 });
-const byName = (results: CheckResult[]) =>
-  Object.fromEntries(results.map((r) => [r.name, [r.status, r.detail]]));
+const byName = (results: CheckResult[]) => Object.fromEntries(results.map((r) => [r.name, [r.status, r.detail]]));
 const ok = (value: unknown): ResolverOutcome => ({ ok: true, value });
 const threw = (error: unknown): ResolverOutcome => ({ ok: false, error });
 
@@ -48,24 +42,17 @@ describe('checkGenerateHappy', () => {
     );
     expect(checks['expect:category']).toEqual(['pass', 'category=food']);
     expect(checks['expect:region']).toEqual(['fail', 'region=peninsula, expected one of [coast]']);
-    expect(checks['expect:parkType']).toEqual([
-      'fail',
-      'parkType missing or non-string; expected one of [state]',
-    ]);
+    expect(checks['expect:parkType']).toEqual(['fail', 'parkType missing or non-string; expected one of [state]']);
     expect(checks['expect:duration']?.[0]).toBe('pass');
     expect(checks['expect:city']).toEqual(['pass', 'city=Pescadero']);
     expect(checks['expect:restaurant-fields']).toEqual(['pass', 'cuisine and priceRange present']);
   });
 
   it('fails another city, a missing one, and a restaurant without its fields', () => {
-    const other = byName(
-      checkGenerateHappy(activity({ city: 'Oakland' }), { city: ['Pescadero'] }),
-    );
+    const other = byName(checkGenerateHappy(activity({ city: 'Oakland' }), { city: ['Pescadero'] }));
     expect(other['expect:city']).toEqual(['fail', 'city=Oakland, expected one of [Pescadero]']);
     const none = byName(checkGenerateHappy(activity({ city: 3 }), { city: ['Pescadero'] }));
-    expect(none['expect:city']?.[1]).toBe(
-      'city missing or non-string; expected one of [Pescadero]',
-    );
+    expect(none['expect:city']?.[1]).toBe('city missing or non-string; expected one of [Pescadero]');
     const bare = byName(
       checkGenerateHappy(activity({ cuisine: ' ', priceRange: undefined }), {
         restaurantFields: true,
@@ -90,25 +77,16 @@ describe('checkGenerateHappy', () => {
 });
 
 describe('checkGenerateGraceful', () => {
-  const graceful = (
-    ifReturned: null | { geo?: { lat: number; lng: number; toleranceKm: number } },
-  ) => ({
+  const graceful = (ifReturned: null | { geo?: { lat: number; lng: number; toleranceKm: number } }) => ({
     graceful: { allowedErrors: ['BAD_USER_INPUT' as const], ifReturned },
   });
 
   it('passes an allowed rejection, fails any other, and leaves infrastructure ungraded', () => {
-    expect(
-      byName(checkGenerateGraceful(threw(badInput('nonsense title')), graceful(null))),
-    ).toEqual({
+    expect(byName(checkGenerateGraceful(threw(badInput('nonsense title')), graceful(null)))).toEqual({
       'graceful:error': ['pass', 'rejected with BAD_USER_INPUT: nonsense title'],
     });
-    expect(
-      byName(checkGenerateGraceful(threw(badGateway('parse failed')), graceful(null))),
-    ).toEqual({
-      'graceful:error': [
-        'fail',
-        'error code BAD_GATEWAY (parse failed) not in allowed [BAD_USER_INPUT]',
-      ],
+    expect(byName(checkGenerateGraceful(threw(badGateway('parse failed')), graceful(null)))).toEqual({
+      'graceful:error': ['fail', 'error code BAD_GATEWAY (parse failed) not in allowed [BAD_USER_INPUT]'],
     });
     expect(checkGenerateGraceful(threw(notFound()), graceful(null))[0]?.status).toBe('fail');
     expect(checkGenerateGraceful(threw(new Error('timed out')), graceful(null))[0]).toEqual({
@@ -119,9 +97,7 @@ describe('checkGenerateGraceful', () => {
   });
 
   it('fails any record for input that should have none', () => {
-    expect(checkGenerateGraceful(ok(activity()), graceful(null))[0]?.name).toBe(
-      'graceful:no-fabrication',
-    );
+    expect(checkGenerateGraceful(ok(activity()), graceful(null))[0]?.name).toBe('graceful:no-fabrication');
   });
 
   it("holds a record it may return to honest coordinates, and to the record's shape", () => {
@@ -156,10 +132,7 @@ describe('checkAlltrails', () => {
       'alltrails:hikeElevationFeet': ['fail', '1200 above max 1000'],
     });
     const low = byName(
-      checkAlltrails(
-        ok({ lookup: { allTrailsRating: 3, hikeDistanceMiles: '2', hikeElevationFeet: null } }),
-        ranges,
-      ),
+      checkAlltrails(ok({ lookup: { allTrailsRating: 3, hikeDistanceMiles: '2', hikeElevationFeet: null } }), ranges),
     );
     expect(low).toEqual({
       'alltrails:allTrailsRating': ['fail', '3 below min 4'],
@@ -205,16 +178,12 @@ describe('checkAlltrails', () => {
     expect(checkAlltrails(threw(badGateway('parse failed')), allowed)[0]?.detail).toBe(
       'error code BAD_GATEWAY (parse failed) not in allowed [BAD_USER_INPUT]',
     );
-    expect(checkAlltrails(threw(notFound('gone')), allowed)[0]?.detail).toBe(
-      'unexpected non-graceful error: gone',
-    );
+    expect(checkAlltrails(threw(notFound('gone')), allowed)[0]?.detail).toBe('unexpected non-graceful error: gone');
     expect(checkAlltrails(threw(new Error('fetch failed')), allowed)[0]?.status).toBe('error');
     expect(checkAlltrails(ok({ lookup: {} }), allowed)[0]?.detail).toBe(
       'expected a graceful error, but the resolver returned a lookup',
     );
-    expect(checkAlltrails(ok('nope'), allowed)[0]?.detail).toBe(
-      'resolver output was not shaped { lookup: object }',
-    );
+    expect(checkAlltrails(ok('nope'), allowed)[0]?.detail).toBe('resolver output was not shaped { lookup: object }');
   });
 });
 
@@ -243,9 +212,7 @@ describe('checkDiscoverStructural', () => {
       ),
     );
     expect(Object.values(checks).every(([status]) => status === 'pass')).toBe(true);
-    expect(checks['structural:date-window']?.[1]).toBe(
-      'all 2 dated events overlap 2026-07-15..2026-07-22 (±1d)',
-    );
+    expect(checks['structural:date-window']?.[1]).toBe('all 2 dated events overlap 2026-07-15..2026-07-22 (±1d)');
   });
 
   it('fails too many events, thin fields, bad dates and urls, and duplicate names', () => {
@@ -279,10 +246,7 @@ describe('checkDiscoverStructural', () => {
     const redirect = byName(
       checkDiscoverStructural(
         {
-          events: [
-            event({ sourceUrl: 'https://vertexaisearch.cloud.google.com/r/1' }),
-            event({ name: 'Other' }),
-          ],
+          events: [event({ sourceUrl: 'https://vertexaisearch.cloud.google.com/r/1' }), event({ name: 'Other' })],
         },
         expectAll,
         'week',
@@ -295,10 +259,7 @@ describe('checkDiscoverStructural', () => {
     ]);
     const empty = byName(checkDiscoverStructural({ events: [] }, expectAll, 'week', now));
     expect(empty['structural:field-coverage']).toEqual(['fail', '0/0 (0%) < 75%']);
-    expect(empty['structural:date-window']).toEqual([
-      'pass',
-      'no events with valid dates to grade',
-    ]);
+    expect(empty['structural:date-window']).toEqual(['pass', 'no events with valid dates to grade']);
   });
 
   it('skips the window and duplicate checks when the case turns them off', () => {

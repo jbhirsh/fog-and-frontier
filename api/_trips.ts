@@ -495,11 +495,7 @@ export async function getAllUsers(): Promise<UserSummary[]> {
 // Create a pending invite with a fresh token (the credential, #51 c2). The
 // invited_email is informational only — used to label the picker. Returns the
 // new invite row.
-async function createInvite(
-  tripId: string,
-  invitedEmail: string,
-  invitedByEmail: string,
-): Promise<TripInvite> {
+async function createInvite(tripId: string, invitedEmail: string, invitedByEmail: string): Promise<TripInvite> {
   const invite_token = newId();
   const invited_at = Date.now();
   await db().execute({
@@ -672,10 +668,7 @@ export async function createTrip(args: CreateTripArgs, creatorEmail: string): Pr
   }
 
   const MAX_INITIAL_ACTIVITIES = 50;
-  if (
-    Array.isArray(args.initialActivityIds) &&
-    args.initialActivityIds.length > MAX_INITIAL_ACTIVITIES
-  ) {
+  if (Array.isArray(args.initialActivityIds) && args.initialActivityIds.length > MAX_INITIAL_ACTIVITIES) {
     throw badInput(`too many initialActivityIds (max ${MAX_INITIAL_ACTIVITIES})`);
   }
 
@@ -699,17 +692,7 @@ export async function createTrip(args: CreateTripArgs, creatorEmail: string): Pr
               start_date, end_date, cover_image_url,
               status, created_at, marked_past_at
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`,
-      args: [
-        id,
-        creatorEmail,
-        title,
-        description,
-        start_date,
-        end_date,
-        cover_image_url,
-        status,
-        created_at,
-      ],
+      args: [id, creatorEmail, title, description, start_date, end_date, cover_image_url, status, created_at],
     },
     {
       sql: `INSERT OR IGNORE INTO trip_members
@@ -827,8 +810,7 @@ export async function patchTrip(tripId: string, patch: PatchTripArgs): Promise<T
 
   // If the date range changed, slide any now-out-of-range slot back to
   // Unscheduled so it still renders somewhere.
-  const dateChanged =
-    proposed.start_date !== existing.start_date || proposed.end_date !== existing.end_date;
+  const dateChanged = proposed.start_date !== existing.start_date || proposed.end_date !== existing.end_date;
   if (dateChanged) {
     const newDayCount = tripDateRangeDayCount(proposed.start_date, proposed.end_date);
     stmts.push({
@@ -873,11 +855,7 @@ export async function getTripActivityRow(taId: string): Promise<TripActivity | n
 
 // Add a catalog activity as a candidate on a trip. `trip` is the already-loaded
 // (and membership-verified) row.
-export async function addCandidate(
-  trip: TripRow,
-  activityId: string,
-  adderEmail: string,
-): Promise<TripActivity> {
+export async function addCandidate(trip: TripRow, activityId: string, adderEmail: string): Promise<TripActivity> {
   if (trip.status === 'past') throw conflict('trip is past', 'trip_past');
   const existing = await db().execute({
     sql: 'SELECT id FROM trip_activities WHERE trip_id = ? AND activity_id = ?',
@@ -913,11 +891,7 @@ export type SlotPatch = {
   displayOrder?: number | null;
 };
 
-export async function patchTripActivity(
-  ta: TripActivity,
-  trip: TripRow,
-  patch: SlotPatch,
-): Promise<TripActivity> {
+export async function patchTripActivity(ta: TripActivity, trip: TripRow, patch: SlotPatch): Promise<TripActivity> {
   if (trip.status === 'past') throw conflict('trip is past', 'trip_past');
 
   const dayProvided = patch.dayIndex !== undefined;
@@ -1018,11 +992,7 @@ export async function setStartTimes(
 
 // Remove a candidate. Only the member who added it, or the trip creator, may
 // remove it (#51). Cascade: drop the row and any votes on it in one tx.
-export async function removeCandidate(
-  ta: TripActivity,
-  trip: TripRow,
-  ctx: MemberContext,
-): Promise<void> {
+export async function removeCandidate(ta: TripActivity, trip: TripRow, ctx: MemberContext): Promise<void> {
   if (trip.status === 'past') throw conflict('trip is past', 'trip_past');
   if (ta.added_by_email !== ctx.email && !ctx.isCreator) {
     throw forbidden('forbidden', 'not_adder');
@@ -1075,10 +1045,7 @@ export async function castVote(
 
 // Finalize voting → planning: cull unselected candidates + their votes,
 // normalize display_order on survivors, flip status. One tx (#51 c9).
-export async function transitionToPlanning(
-  trip: TripRow,
-  rawKept: readonly unknown[],
-): Promise<{ kept: number }> {
+export async function transitionToPlanning(trip: TripRow, rawKept: readonly unknown[]): Promise<{ kept: number }> {
   if (trip.status !== 'voting') {
     throw conflict('trip is not in voting', 'not_voting');
   }
@@ -1148,10 +1115,7 @@ export type MarkPastResult = {
 };
 
 // Mark a trip past: write through completion to the `c` table and freeze it.
-export async function transitionToPast(
-  trip: TripRow,
-  rawCompletedIds: readonly unknown[],
-): Promise<MarkPastResult> {
+export async function transitionToPast(trip: TripRow, rawCompletedIds: readonly unknown[]): Promise<MarkPastResult> {
   if (trip.status === 'past') {
     throw conflict('trip is already past');
   }
@@ -1160,14 +1124,10 @@ export async function transitionToPast(
   // catalog row. Orphaned snapshot-only rows have nowhere to land completion.
   const onTrip = await getTripActivities(trip.id);
   const eligibleIds = new Set(
-    onTrip
-      .filter((a) => a.activity_id !== null && a.day_index !== null)
-      .map((a) => a.activity_id as string),
+    onTrip.filter((a) => a.activity_id !== null && a.day_index !== null).map((a) => a.activity_id as string),
   );
   // eligibleIds holds only strings, so it holds no id of any other type.
-  const checkedSet = new Set(
-    (rawCompletedIds as readonly string[]).filter((aid) => eligibleIds.has(aid)),
-  );
+  const checkedSet = new Set((rawCompletedIds as readonly string[]).filter((aid) => eligibleIds.has(aid)));
   const toMark = Array.from(checkedSet);
   const toUnmark = Array.from(eligibleIds).filter((aid) => !checkedSet.has(aid));
 
@@ -1207,11 +1167,7 @@ export async function transitionToPast(
 
 // Invite by email — any member. invited_email is informational (labels the
 // picker); the token is the credential (#51 c2). Returns the new invite.
-export async function inviteMember(
-  tripId: string,
-  rawEmail: string,
-  inviterEmail: string,
-): Promise<TripInvite> {
+export async function inviteMember(tripId: string, rawEmail: string, inviterEmail: string): Promise<TripInvite> {
   const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
   if (!EMAIL_RE.test(email)) throw badInput('invalid email');
   if (await isTripMember(tripId, email)) {
@@ -1223,11 +1179,7 @@ export async function inviteMember(
 // Remove a member — the creator removes anyone; a member removes themselves
 // ("Leave trip"). The creator can't leave (delete the trip instead). Returns
 // the removed email. ctx.isCreator ⟺ caller is the trip creator.
-export async function removeMember(
-  tripId: string,
-  rawEmail: string,
-  ctx: MemberContext,
-): Promise<string> {
+export async function removeMember(tripId: string, rawEmail: string, ctx: MemberContext): Promise<string> {
   const email = (rawEmail ?? '').trim().toLowerCase();
   if (!email) throw badInput('missing email');
   const isSelf = email === ctx.email;

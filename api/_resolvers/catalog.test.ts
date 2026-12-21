@@ -30,10 +30,7 @@ function rows(...r: { id: unknown; j: unknown }[]) {
 
 /** The reason each skipped row was logged with, by row id. */
 function skipped(): [string, string][] {
-  return logServerError.mock.calls.map(([err, ctx]) => [
-    (ctx as { detail: string }).detail,
-    (err as Error).message,
-  ]);
+  return logServerError.mock.calls.map(([err, ctx]) => [(ctx as { detail: string }).detail, (err as Error).message]);
 }
 
 beforeEach(() => {
@@ -56,9 +53,7 @@ describe('catalogActivities', () => {
     rows({ id: 'bad', j: 'not json' }, { id: 'a1', j: JSON.stringify(TRAIL) });
     const out = await catalogActivities();
     expect(out.map((a) => a.id)).toEqual(['a1']);
-    expect(skipped()).toEqual([
-      ['activities: row id bad', 'skipped invalid catalog row: malformed JSON'],
-    ]);
+    expect(skipped()).toEqual([['activities: row id bad', 'skipped invalid catalog row: malformed JSON']]);
     expect(logServerError.mock.calls[0][1]).toMatchObject({ route: '/api/graphql' });
   });
 });

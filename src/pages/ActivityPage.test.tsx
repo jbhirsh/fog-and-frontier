@@ -1,13 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import {
-  Link,
-  MemoryRouter,
-  Route,
-  useLocation,
-  useNavigate,
-  type InitialEntry,
-} from 'react-router-dom';
+import { Link, MemoryRouter, Route, useLocation, useNavigate, type InitialEntry } from 'react-router-dom';
 import { act, fireEvent, render, screen, waitFor, within } from '../test/render';
 import { completedHike, dogFriendlyTidepools, muirWoods } from '../test/fixtures';
 import type { Activity } from '../data/types';
@@ -190,9 +183,7 @@ describe('ActivityPage (#86)', () => {
   it('opens a nearby activity at its own permalink, and closes past both', async () => {
     renderAt(['/'], CATALOG);
     await userEvent.click(screen.getByRole('button', { name: 'open Muir Woods' }));
-    await userEvent.click(
-      within(screen.getByRole('dialog')).getByRole('button', { name: /Test Completed Hike/ }),
-    );
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Test Completed Hike/ }));
     expect(path()).toBe(`/activity/${completedHike.id}`);
     expect(screen.getByRole('dialog', { name: completedHike.name })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Back' }));
@@ -203,8 +194,7 @@ describe('ActivityPage (#86)', () => {
   describe('stepping through the list (#64)', () => {
     const prev = () => screen.getByRole('button', { name: 'Previous adventure' });
     const next = () => screen.getByRole('button', { name: 'Next adventure' });
-    const openFromList = () =>
-      userEvent.click(screen.getByRole('button', { name: 'open the hike from the list' }));
+    const openFromList = () => userEvent.click(screen.getByRole('button', { name: 'open the hike from the list' }));
 
     it('steps to the neighbours in the order of the list it was opened from', async () => {
       renderAt(['/'], CATALOG);
@@ -390,9 +380,7 @@ describe('ActivityPage (#86)', () => {
         // The last in the list: nothing to preview after it.
         expect(screen.queryByTestId('peek-next')).toBeNull();
         await swipeTo(300, `/activity/${completedHike.id}`);
-        expect(screen.getByRole('dialog', { name: completedHike.name }).className).not.toContain(
-          'animate-',
-        );
+        expect(screen.getByRole('dialog', { name: completedHike.name }).className).not.toContain('animate-');
         // One step deeper each time: close leaves them all.
         await userEvent.click(screen.getByRole('button', { name: 'Back' }));
         expect(path()).toBe('/');
@@ -411,9 +399,7 @@ describe('ActivityPage (#86)', () => {
         await openFromList();
         await userEvent.click(next());
         // A nearby pick from there, then Back onto the stepped-to activity.
-        await userEvent.click(
-          within(screen.getByRole('dialog')).getByRole('button', { name: /Test Completed Hike/ }),
-        );
+        await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Test Completed Hike/ }));
         await userEvent.click(screen.getByRole('button', { name: 'back' }));
         const back = screen.getByRole('dialog', { name: muirWoods.name });
         expect(back.className).not.toContain('animate-step-in');
@@ -421,9 +407,7 @@ describe('ActivityPage (#86)', () => {
         // Back past the step, then Forward onto it again.
         await userEvent.click(screen.getByRole('button', { name: 'back' }));
         await userEvent.click(screen.getByRole('button', { name: 'forward' }));
-        expect(screen.getByRole('dialog', { name: muirWoods.name }).className).not.toContain(
-          'animate-step-in',
-        );
+        expect(screen.getByRole('dialog', { name: muirWoods.name }).className).not.toContain('animate-step-in');
         expect(prev()).not.toHaveFocus();
       });
 
@@ -439,9 +423,7 @@ describe('ActivityPage (#86)', () => {
         expect(screen.getByRole('dialog', { name: muirWoods.name }).className).toContain(
           'motion-safe:animate-step-in-from-right',
         );
-        await userEvent.click(
-          within(screen.getByRole('dialog')).getByRole('button', { name: /Test Completed Hike/ }),
-        );
+        await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Test Completed Hike/ }));
         expect(screen.getByRole('dialog', { name: completedHike.name }).className).not.toContain(
           'motion-safe:animate-',
         );
@@ -473,9 +455,7 @@ describe('ActivityPage (#86)', () => {
     it("doesn't replay when it moves to another activity, or back", async () => {
       renderAt(['/'], CATALOG);
       await userEvent.click(screen.getByRole('button', { name: 'open Muir Woods' }));
-      await userEvent.click(
-        within(screen.getByRole('dialog')).getByRole('button', { name: /Test Completed Hike/ }),
-      );
+      await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Test Completed Hike/ }));
       expect(animated(screen.getByRole('dialog', { name: completedHike.name }))).toBe(false);
       expect(animated(scrim())).toBe(false);
       await userEvent.click(screen.getByRole('button', { name: 'back' }));
@@ -489,9 +469,7 @@ describe('ActivityPage (#86)', () => {
       expect(screen.getByRole('dialog', { name: 'Activity not found' }).className).toContain(
         'motion-safe:animate-dialog-in',
       );
-      expect(screen.getByRole('button', { name: 'Close' }).className).toContain(
-        'motion-safe:animate-scrim-in',
-      );
+      expect(screen.getByRole('button', { name: 'Close' }).className).toContain('motion-safe:animate-scrim-in');
       unmount();
       // Back from a dead link onto an open detail... and forward again.
       renderAt(['/', `/activity/${muirWoods.id}`, '/activity/no-such-thing'], CATALOG);
@@ -545,9 +523,7 @@ describe('ActivityPage (#86)', () => {
       expect(card).toHaveFocus();
 
       await userEvent.click(card);
-      await userEvent.click(
-        within(screen.getByRole('dialog')).getByRole('button', { name: 'Back' }),
-      );
+      await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Back' }));
       expect(card).toHaveFocus();
     });
 
@@ -557,9 +533,7 @@ describe('ActivityPage (#86)', () => {
       await userEvent.click(card);
       await userEvent.click(screen.getByRole('button', { name: 'Next adventure' }));
       expect(path()).toBe(`/activity/${muirWoods.id}`);
-      await userEvent.click(
-        within(screen.getByRole('dialog')).getByRole('button', { name: /Test Completed Hike/ }),
-      );
+      await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Test Completed Hike/ }));
       expect(screen.getByRole('dialog', { name: completedHike.name })).toHaveFocus();
       await userEvent.keyboard('{Escape}');
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -569,9 +543,7 @@ describe('ActivityPage (#86)', () => {
     it('focuses the detail again when Back brings up another one', async () => {
       renderAt(['/'], CATALOG);
       await userEvent.click(screen.getByRole('button', { name: 'open Muir Woods' }));
-      await userEvent.click(
-        within(screen.getByRole('dialog')).getByRole('button', { name: /Test Completed Hike/ }),
-      );
+      await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Test Completed Hike/ }));
       await userEvent.click(screen.getByRole('button', { name: 'back' }));
       expect(screen.getByRole('dialog', { name: muirWoods.name })).toHaveFocus();
     });
@@ -686,9 +658,7 @@ describe('ActivityPage (#86)', () => {
     it("drops one activity's open edit form when Back moves to another", async () => {
       renderAt(['/'], CATALOG);
       await userEvent.click(screen.getByRole('button', { name: 'open Muir Woods' }));
-      await userEvent.click(
-        within(screen.getByRole('dialog')).getByRole('button', { name: /Test Completed Hike/ }),
-      );
+      await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Test Completed Hike/ }));
       await userEvent.click(screen.getByRole('button', { name: /EDIT ACTIVITY/ }));
       expect(screen.getByRole('dialog', { name: 'Edit activity' })).toBeInTheDocument();
 

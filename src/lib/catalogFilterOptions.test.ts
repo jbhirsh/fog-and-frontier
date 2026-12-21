@@ -59,8 +59,7 @@ describe('appliedFilters', () => {
   });
 
   it('names each duration group as the sheet does (#292)', () => {
-    const label = (duration: FilterValues['duration']) =>
-      appliedFilters({ ...NO_FILTERS, duration }, name)[0]?.label;
+    const label = (duration: FilterValues['duration']) => appliedFilters({ ...NO_FILTERS, duration }, name)[0]?.label;
     expect(label('hours')).toBe('A few hours');
     expect(label('half')).toBe('Half day');
     expect(label('day')).toBe('A day or more');

@@ -179,8 +179,7 @@ function Switch({
   );
 }
 
-const CHEVRON =
-  'inline-flex size-5 shrink-0 items-center justify-center overflow-hidden text-icon-md';
+const CHEVRON = 'inline-flex size-5 shrink-0 items-center justify-center overflow-hidden text-icon-md';
 
 /** A row naming a rarer filter and what it's set to, opening its own list. */
 function ListRow({
@@ -241,9 +240,7 @@ export function FilterSheet({
   }, [page]);
   // The list last open, whose row focus goes back to with the filters.
   const cameFrom = useRef<Page>('main');
-  const [moreOpen, setMoreOpen] = useState(() =>
-    MORE_TILES.some((t) => t.category === values.category),
-  );
+  const [moreOpen, setMoreOpen] = useState(() => MORE_TILES.some((t) => t.category === values.category));
   useFocusTrap(dialogRef);
   useReturnFocus();
   // Swiped down, as a place's sheet is, it closes: from anywhere on it once
@@ -305,9 +302,7 @@ export function FilterSheet({
   function toggleContributor(email: string) {
     const on = values.contributors.includes(email);
     onChange({
-      contributors: on
-        ? values.contributors.filter((e) => e !== email)
-        : [...values.contributors, email],
+      contributors: on ? values.contributors.filter((e) => e !== email) : [...values.contributors, email],
     });
   }
 
@@ -388,11 +383,7 @@ export function FilterSheet({
         </Section>
       )}
       <div className="border-t border-outline-variant/40">
-        <Switch
-          label="Dogs welcome"
-          checked={values.dogOnly}
-          onChange={(dogOnly) => onChange({ dogOnly })}
-        />
+        <Switch label="Dogs welcome" checked={values.dogOnly} onChange={(dogOnly) => onChange({ dogOnly })} />
         <Switch
           label="Only places we’ve done"
           checked={values.completedOnly}
@@ -405,12 +396,7 @@ export function FilterSheet({
           buttonRef={parkRowRef}
         />
         {contributorOptions.length > 0 && (
-          <ListRow
-            label="Added by"
-            value={peopleValue}
-            onOpen={() => open('people')}
-            buttonRef={peopleRowRef}
-          />
+          <ListRow label="Added by" value={peopleValue} onOpen={() => open('people')} buttonRef={peopleRowRef} />
         )}
       </div>
     </>
@@ -504,10 +490,7 @@ export function FilterSheet({
             />
           </button>
         </div>
-        <div
-          ref={bodyRef}
-          className="min-h-0 flex-1 space-y-md overflow-y-auto overscroll-contain px-md py-xs"
-        >
+        <div ref={bodyRef} className="min-h-0 flex-1 space-y-md overflow-y-auto overscroll-contain px-md py-xs">
           {page === 'park' ? parkPage : page === 'people' ? peoplePage : mainPage}
         </div>
         <div className="flex shrink-0 items-center justify-between gap-md border-t border-outline-variant/40 px-md pt-sm pb-[calc(var(--spacing-sm)+env(safe-area-inset-bottom))]">

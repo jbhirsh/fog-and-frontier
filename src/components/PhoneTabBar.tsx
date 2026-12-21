@@ -6,8 +6,7 @@ import { useTyping } from '../lib/useTyping';
 import { Icon } from './Icon';
 import type { IconName } from '../lib/iconPaths';
 
-const TAB =
-  'flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-subtext transition-colors';
+const TAB = 'flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-subtext transition-colors';
 const ON = 'font-semibold text-primary';
 const OFF = 'font-medium text-on-surface-variant hover:text-primary';
 

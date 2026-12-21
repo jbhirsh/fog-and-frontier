@@ -170,9 +170,7 @@ describe('minorPin', () => {
 describe('groupPin', () => {
   it('draws the count in a navy circle sized by it, named for a screen reader', () => {
     const icon = groupPin(12, '12 places, zoom in');
-    expect(icon.options.html).toMatch(
-      /<span aria-hidden="true"[^>]*font-size:14px[^>]*>12<\/span>/,
-    );
+    expect(icon.options.html).toMatch(/<span aria-hidden="true"[^>]*font-size:14px[^>]*>12<\/span>/);
     expect(icon.options.html).toContain('<span class="sr-only">12 places, zoom in</span>');
     expect(icon.options.html).toContain('background:#001e37');
     expect(icon.options.html).toContain('width:42px;height:42px');
@@ -228,18 +226,14 @@ describe('homePin', () => {
     expect(icon.options.html).toContain('background:#dc2626');
     expect(icon.options.html).toMatch(/aria-hidden="true"[^>]*background:#001e37[^>]*>3<\/span>/);
     expect(icon.options.html).toContain('top:-3px;right:-3px');
-    expect(icon.options.html).toContain(
-      '<span class="sr-only">Home, 3 places beside it, zoom in</span>',
-    );
+    expect(icon.options.html).toContain('<span class="sr-only">Home, 3 places beside it, zoom in</span>');
     expect(icon.options.iconSize).toEqual([30, 30]);
     expect(icon.options.iconAnchor).toEqual([15, 15]);
     expect(icon.options.className).toBe('glyph-pin pin-group');
   });
 
   it('turns the badge blue when highlighted', () => {
-    expect(homePin('#dc2626', 3, '', { highlighted: true }).options.html).toMatch(
-      /background:#0ea5e9[^>]*>3<\/span>/,
-    );
+    expect(homePin('#dc2626', 3, '', { highlighted: true }).options.html).toMatch(/background:#0ea5e9[^>]*>3<\/span>/);
   });
 });
 

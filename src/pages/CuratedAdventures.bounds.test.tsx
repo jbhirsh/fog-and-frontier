@@ -10,13 +10,7 @@ import type { MapBounds } from '../lib/mapBounds';
 // filter deterministically. The fixtures sit in California (lng ~ -122). The
 // re-fit signal (#106) is exposed as an attribute.
 vi.mock('../components/ActivityMap', () => ({
-  ActivityMap: ({
-    onBoundsChange,
-    fitSignal,
-  }: {
-    onBoundsChange?: (b: MapBounds) => void;
-    fitSignal?: number;
-  }) => (
+  ActivityMap: ({ onBoundsChange, fitSignal }: { onBoundsChange?: (b: MapBounds) => void; fitSignal?: number }) => (
     <div data-testid="activity-map" data-fit-signal={fitSignal}>
       <button
         data-testid="pan-world"
@@ -24,10 +18,7 @@ vi.mock('../components/ActivityMap', () => ({
       >
         pan world
       </button>
-      <button
-        data-testid="pan-empty"
-        onClick={() => onBoundsChange?.({ north: 1, south: 0, east: 1, west: 0 })}
-      >
+      <button data-testid="pan-empty" onClick={() => onBoundsChange?.({ north: 1, south: 0, east: 1, west: 0 })}>
         pan empty
       </button>
     </div>

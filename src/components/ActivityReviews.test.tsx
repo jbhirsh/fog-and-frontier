@@ -31,8 +31,7 @@ const deleteSpy = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const hookState = vi.hoisted(() => ({ loading: false }));
 
 vi.mock('../lib/activityReviews', async () => {
-  const actual =
-    await vi.importActual<typeof import('../lib/activityReviews')>('../lib/activityReviews');
+  const actual = await vi.importActual<typeof import('../lib/activityReviews')>('../lib/activityReviews');
   return {
     ...actual,
     saveActivityReview: saveSpy,
@@ -130,9 +129,7 @@ describe('reading reviews', () => {
   it('renders the note as its own paragraph', async () => {
     renderReviews([TARUN]);
     const article = (await screen.findByText('Tarun')).closest('article');
-    expect(within(article as HTMLElement).getByRole('paragraph')).toHaveTextContent(
-      'Too windy for me.',
-    );
+    expect(within(article as HTMLElement).getByRole('paragraph')).toHaveTextContent('Too windy for me.');
   });
 
   it('drops the empty-state line once there is a review', async () => {
@@ -190,9 +187,7 @@ describe('role gate', () => {
     renderReviews([seed(), TARUN]);
     const own = (await screen.findByText('Jess')).closest('article');
     const theirs = screen.getByText('Tarun').closest('article');
-    expect(
-      within(own as HTMLElement).getByRole('button', { name: /edit review/i }),
-    ).toBeInTheDocument();
+    expect(within(own as HTMLElement).getByRole('button', { name: /edit review/i })).toBeInTheDocument();
     expect(within(theirs as HTMLElement).queryByRole('button')).not.toBeInTheDocument();
   });
 
@@ -229,20 +224,8 @@ describe('writing a review', () => {
     await userEvent.click(await screen.findByRole('button', { name: /write a review/i }));
     await userEvent.click(screen.getByRole('button', { name: '4 stars' }));
     const stars = within(screen.getByRole('group', { name: 'Rating' })).getAllByRole('button');
-    expect(stars.map((b) => b.getAttribute('aria-pressed'))).toEqual([
-      'true',
-      'true',
-      'true',
-      'true',
-      'false',
-    ]);
-    expect(stars.map((b) => isFilled(b.firstElementChild as Element))).toEqual([
-      true,
-      true,
-      true,
-      true,
-      false,
-    ]);
+    expect(stars.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'true', 'true', 'true', 'false']);
+    expect(stars.map((b) => isFilled(b.firstElementChild as Element))).toEqual([true, true, true, true, false]);
   });
 
   it('pre-fills the editor from the existing review', async () => {
@@ -256,10 +239,7 @@ describe('writing a review', () => {
     renderReviews([seed()]);
     await userEvent.click(await screen.findByRole('button', { name: /edit review/i }));
     await userEvent.click(screen.getByRole('button', { name: '5 stars' }));
-    expect(screen.getByRole('button', { name: '5 stars' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
+    expect(screen.getByRole('button', { name: '5 stars' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('refuses to save an empty review without calling the server', async () => {

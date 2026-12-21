@@ -73,14 +73,8 @@ describe('PhoneTabBar (#289)', () => {
   it('marks Map on the map, and keeps the catalog’s search and filters both ways', () => {
     renderAt('/?q=redwood&completed=1&view=map');
     expect(tabs().getByRole('link', { name: 'Map' })).toHaveAttribute('aria-current', 'page');
-    expect(tabs().getByRole('link', { name: 'Map' })).toHaveAttribute(
-      'href',
-      '/?q=redwood&completed=1&view=map',
-    );
-    expect(tabs().getByRole('link', { name: 'Places' })).toHaveAttribute(
-      'href',
-      '/?q=redwood&completed=1',
-    );
+    expect(tabs().getByRole('link', { name: 'Map' })).toHaveAttribute('href', '/?q=redwood&completed=1&view=map');
+    expect(tabs().getByRole('link', { name: 'Places' })).toHaveAttribute('href', '/?q=redwood&completed=1');
   });
 
   it('drops another page’s params on the way to the catalog', () => {

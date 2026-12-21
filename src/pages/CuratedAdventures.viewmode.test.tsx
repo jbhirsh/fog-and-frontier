@@ -25,10 +25,7 @@ vi.mock('../components/ActivityMap', () => ({
   }) => (
     <div data-testid="activity-map" data-fullbleed={String(!!fullBleed)}>
       map:{activities.length}
-      <button
-        type="button"
-        onClick={() => onBoundsChange?.({ north: 1, south: 0, east: 1, west: 0 })}
-      >
+      <button type="button" onClick={() => onBoundsChange?.({ north: 1, south: 0, east: 1, west: 0 })}>
         pan empty
       </button>
     </div>
@@ -56,8 +53,7 @@ function renderAt(path: string, opts: { activitiesError?: boolean; email?: strin
 
 const sheet = () => screen.getByRole('region', { name: 'Activities on the map' });
 const showMap = () => screen.getByRole('button', { name: 'Show map' });
-const grabber = (snap: string) =>
-  screen.getByRole('button', { name: `Resize list, currently ${snap}` });
+const grabber = (snap: string) => screen.getByRole('button', { name: `Resize list, currently ${snap}` });
 
 // jsdom has no `matchMedia`; stub it so `useMediaQuery('(min-width:1024px)')`
 // can report either a desktop (lg) or mobile viewport per test.
@@ -149,11 +145,7 @@ describe('Curated Adventures — view modes (#93)', () => {
     renderAt('/?view=map');
     // The legend and attribution sit a set height above the map's foot,
     // clear of the peeking sheet, which itself sits on the tab bar.
-    expect(screen.getByTestId('activity-map').parentElement).toHaveClass(
-      'fixed',
-      'top-0',
-      'bottom-(--tab-bar)',
-    );
+    expect(screen.getByTestId('activity-map').parentElement).toHaveClass('fixed', 'top-0', 'bottom-(--tab-bar)');
   });
 
   it('filters the mobile map from Filters in its sheet', async () => {

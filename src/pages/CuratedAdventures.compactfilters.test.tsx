@@ -74,9 +74,7 @@ describe('Curated Adventures — the phone’s Filters sheet', () => {
     await userEvent.click(sheet.getByRole('button', { name: /^Added by/ }));
     const people = within(screen.getByRole('dialog', { name: 'Added by' }));
     await userEvent.click(people.getByRole('checkbox', { name: /Tarun/ }));
-    expect(screen.getByTestId('search')).toHaveTextContent(
-      `?completed=1&contributors=${encodeURIComponent(TARUN)}`,
-    );
+    expect(screen.getByTestId('search')).toHaveTextContent(`?completed=1&contributors=${encodeURIComponent(TARUN)}`);
     await userEvent.click(sheet.getByRole('button', { name: 'Clear all' }));
     expect(screen.getByTestId('search').textContent).toBe('');
     expect(shown()).toHaveLength(3);
@@ -139,9 +137,7 @@ describe('Curated Adventures — the phone’s Filters sheet', () => {
     await userEvent.click(screen.getByRole('button', { name: 'National park' }));
     expect(shown()).toEqual(['Test Muir Woods']);
     await userEvent.click(sheet.getByRole('button', { name: 'Clear all' }));
-    await userEvent.click(
-      within(sheet.getByRole('group', { name: 'How much' })).getByRole('button', { name: 'Free' }),
-    );
+    await userEvent.click(within(sheet.getByRole('group', { name: 'How much' })).getByRole('button', { name: 'Free' }));
     expect(shown()).toEqual(['Test Completed Hike']);
     await userEvent.click(sheet.getByRole('button', { name: 'Clear all' }));
     // From San Jose: the tide pools are under 50 miles, Mill Valley over.

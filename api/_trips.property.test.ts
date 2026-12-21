@@ -17,22 +17,14 @@ const nearly = (length: number) =>
     maxLength: length + 1,
   });
 
-const anyInput = fc.oneof(
-  fc.anything(),
-  fc.string({ unit: 'binary', maxLength: 12 }),
-  nearly(5),
-  nearly(10),
-);
+const anyInput = fc.oneof(fc.anything(), fc.string({ unit: 'binary', maxLength: 12 }), nearly(5), nearly(10));
 
 const asciiDigit = (c: string | undefined) => c !== undefined && c >= '0' && c <= '9';
 
 // What a date's format is, said a second way: ten characters, ASCII digits
 // with dashes at 4 and 7. Whether the day exists isn't the check's job.
 function hasDateFormat(value: string): boolean {
-  return (
-    value.length === 10 &&
-    [...value].every((c, i) => (i === 4 || i === 7 ? c === '-' : asciiDigit(c)))
-  );
+  return value.length === 10 && [...value].every((c, i) => (i === 4 || i === 7 ? c === '-' : asciiDigit(c)));
 }
 
 // A time of day, said a second way: HH:MM, ASCII digits, the hour under 24 and

@@ -69,9 +69,7 @@ describe('isIgnorable', () => {
 
 describe('shouldBuild', () => {
   it('skips a push of only ignorable files, or of none', async () => {
-    expect(await shouldBuild(PREVIEW, diffing(['README.md', 'tests/visual/pages.spec.ts']))).toBe(
-      false,
-    );
+    expect(await shouldBuild(PREVIEW, diffing(['README.md', 'tests/visual/pages.spec.ts']))).toBe(false);
     expect(await shouldBuild(PREVIEW, diffing([]))).toBe(false);
   });
 
@@ -86,13 +84,9 @@ describe('shouldBuild', () => {
   });
 
   it('builds when it cannot tell: a bad sha, a git error', async () => {
-    expect(await shouldBuild({ ...PREVIEW, VERCEL_GIT_COMMIT_SHA: undefined }, diffing([]))).toBe(
-      true,
-    );
+    expect(await shouldBuild({ ...PREVIEW, VERCEL_GIT_COMMIT_SHA: undefined }, diffing([]))).toBe(true);
     for (const bad of ['--output=x', 'z' + A, A + 'z']) {
-      expect(await shouldBuild({ ...PREVIEW, VERCEL_GIT_PREVIOUS_SHA: bad }, diffing([]))).toBe(
-        true,
-      );
+      expect(await shouldBuild({ ...PREVIEW, VERCEL_GIT_PREVIOUS_SHA: bad }, diffing([]))).toBe(true);
       expect(await shouldBuild({ ...PREVIEW, VERCEL_GIT_COMMIT_SHA: bad }, diffing([]))).toBe(true);
     }
     expect(await shouldBuild(PREVIEW, diffing(null))).toBe(true);
@@ -102,9 +96,7 @@ describe('shouldBuild', () => {
     const first = { ...PREVIEW, VERCEL_GIT_PREVIOUS_SHA: undefined };
     expect(await shouldBuild(first, diffing(['README.md']))).toBe(false);
     expect(await shouldBuild(first, diffing(['src/App.tsx']))).toBe(true);
-    expect(
-      await shouldBuild({ ...first, VERCEL_GIT_PREVIOUS_SHA: '' }, diffing(['README.md'])),
-    ).toBe(false);
+    expect(await shouldBuild({ ...first, VERCEL_GIT_PREVIOUS_SHA: '' }, diffing(['README.md']))).toBe(false);
     expect(await shouldBuild(first, diffing([], null))).toBe(true);
   });
 
@@ -162,9 +154,7 @@ describe('firstPushBase', () => {
     const w = world({ base: { sha: BASE } });
     expect(await firstPushBase(PULL, w.fetchApi, w.fetchRef)).toBe('fetched');
     expect(w.requests).toHaveLength(1);
-    expect(w.requests[0]?.url).toBe(
-      'https://api.github.com/repos/jbhirsh/fog-and-frontier/pulls/388',
-    );
+    expect(w.requests[0]?.url).toBe('https://api.github.com/repos/jbhirsh/fog-and-frontier/pulls/388');
     expect(w.requests[0]?.init?.headers).toEqual({
       Accept: 'application/vnd.github+json',
       'User-Agent': 'vercel-ignore',

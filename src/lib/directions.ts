@@ -31,9 +31,7 @@ const GOOGLE_MAPS_DIR = 'https://www.google.com/maps/dir/';
 
 /** Whether the browser runs on an Apple platform (iOS, iPadOS or macOS). */
 export function isApplePlatform(hints: PlatformHints = navigator): boolean {
-  const text = [hints.userAgentData?.platform, hints.platform, hints.userAgent]
-    .join(' ')
-    .toLowerCase();
+  const text = [hints.userAgentData?.platform, hints.platform, hints.userAgent].join(' ').toLowerCase();
   return APPLE_TOKENS.some((token) => text.includes(token));
 }
 

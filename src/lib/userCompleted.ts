@@ -16,18 +16,11 @@ export function isEffectivelyCompleted(activity: Activity, overrides: Overrides)
 // result. `completed === null` clears the override (removes the row). Returns
 // false, writing nothing, when the list isn't cached yet: a one-entry list
 // would stand in for the whole set until the first read lands.
-function writeCompletedEntry(
-  cache: typeof apolloClient.cache,
-  id: string,
-  completed: boolean | null,
-): boolean {
+function writeCompletedEntry(cache: typeof apolloClient.cache, id: string, completed: boolean | null): boolean {
   const existing = cache.readQuery({ query: COMPLETED_QUERY })?.completed;
   if (!existing) return false;
   const filtered = existing.filter((e) => e.id !== id);
-  const next =
-    completed === null
-      ? filtered
-      : [...filtered, { __typename: 'CompletedEntry' as const, id, completed }];
+  const next = completed === null ? filtered : [...filtered, { __typename: 'CompletedEntry' as const, id, completed }];
   cache.writeQuery({ query: COMPLETED_QUERY, data: { completed: next } });
   return true;
 }

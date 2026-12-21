@@ -254,10 +254,7 @@
           "toleranceKm": 10
         },
         "partOf": ["Bryce Canyon National Park"],
-        "allTrailsTrails": [
-          "us/utah/navajo-loop-trail",
-          "us/utah/navajo-loop-and-queens-garden-trail"
-        ]
+        "allTrailsTrails": ["us/utah/navajo-loop-trail", "us/utah/navajo-loop-and-queens-garden-trail"]
       },
       "notes": "A place outside California, which the draft must file under its own state's ISO code (#274), US-UT, not stretch a California area over it. Coords: Sunset Point, where the Navajo Loop starts (37.6229/-112.1668, NPS Bryce Canyon). parkType national; partOf the national park. AllTrails link: a hike drafted without one, or with another trail, fails; accepted are, as AllTrails lists them, Navajo Loop Trail, and Navajo Loop with Queens Garden, its usual pairing, checked with the AllTrails connector on 2026-10-24."
     },
@@ -301,10 +298,7 @@
           "lng": -121.8505,
           "toleranceKm": 3
         },
-        "allTrailsTrails": [
-          "us/california/dragon-mountain-stairs",
-          "us/california/dragon-mountain-trail-2"
-        ]
+        "allTrailsTrails": ["us/california/dragon-mountain-stairs", "us/california/dragon-mountain-trail-2"]
       },
       "notes": "The first real share (#6): a reel listing nine Bay Area hikes, drafted as the share page seeds it (place name and city as the title; the post's link and caption as notes). Thiên Long Sơn (Dragon Mountain Park, 3215 Calaveras Rd), Vietnamese Buddhist grounds in the hills above Milpitas whose stairway (about 250 ft of steps, per Weekend Sherpa) is the hike. Its first draft came back with no AllTrails link although AllTrails lists it twice: 'Dragon Mountain Stairs' (trailhead 17 m from the drafted pin; 0.9 mi, 583 ft) and 'Dragon Mountain Trail' (2.8 mi, 1,066 ft), checked with AllTrails' own search on 2026-10-24. A prompt rule alone (search AllTrails by every name) still missed it on its first graded run; the AllTrails search (api/_allTrailsSearch.ts), which searches AllTrails itself, is what's meant to find it. Coords: the drafted pin, 37.4524/-121.8505, at the Stairs trailhead. Region: south-bay; Milpitas is in Santa Clara County (east-bay dropped 2026-10-25, when gen-mission-peak stopped accepting Milpitas). parkType not graded: private grounds, which the model may call 'private' or omit."
     },

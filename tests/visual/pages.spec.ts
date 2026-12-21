@@ -51,9 +51,7 @@ async function openAdd(page: Page, mobile: boolean) {
   await page.goto('/');
   await waitForVisualReady(page);
   const add = mobile
-    ? page
-        .getByRole('navigation', { name: 'Main' })
-        .getByRole('button', { name: 'Add', exact: true })
+    ? page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Add', exact: true })
     : page.getByRole('button', { name: /Add activity/ });
   await add.click();
 }
@@ -218,11 +216,7 @@ const SCREENS: Screen[] = [
  * ("filled").
  */
 function why(name: string) {
-  const description = name.includes('empty')
-    ? 'empty'
-    : name.includes('not-found')
-      ? 'error'
-      : 'filled';
+  const description = name.includes('empty') ? 'empty' : name.includes('not-found') ? 'error' : 'filled';
   return { type: 'why', description };
 }
 

@@ -47,9 +47,7 @@ async function askTerminal(/** @type {string} */ question) {
 export function loadEnvFile(cwd, file) {
   const path = resolve(cwd, file);
   if (!existsSync(path)) {
-    console.error(
-      `Missing ${file}. Run: vercel env pull ${file} --environment=${file.replace('.env.', '')}`,
-    );
+    console.error(`Missing ${file}. Run: vercel env pull ${file} --environment=${file.replace('.env.', '')}`);
     return null;
   }
   /** @type {Record<string, string>} */
@@ -73,10 +71,7 @@ export function loadEnvFile(cwd, file) {
  * }} [deps]
  * @returns {Promise<number>}
  */
-export async function main(
-  _argv,
-  { cwd = process.cwd(), connect = createClient, ask = askTerminal } = {},
-) {
+export async function main(_argv, { cwd = process.cwd(), connect = createClient, ask = askTerminal } = {}) {
   const prodEnv = loadEnvFile(cwd, PROD_ENV_FILE);
   const previewEnv = prodEnv && loadEnvFile(cwd, PREVIEW_ENV_FILE);
   if (!prodEnv || !previewEnv) return 2;
@@ -99,9 +94,7 @@ export async function main(
   }
 
   if (PROD_URL === PREVIEW_URL) {
-    console.error(
-      'PROD and PREVIEW TURSO_DATABASE_URL are identical — they already share a database, no seed needed.',
-    );
+    console.error('PROD and PREVIEW TURSO_DATABASE_URL are identical — they already share a database, no seed needed.');
     console.error(`URL: ${PROD_URL}`);
     return 2;
   }
@@ -115,9 +108,7 @@ export async function main(
   const activities = (await prod.execute('SELECT id, j, t FROM a ORDER BY t DESC')).rows;
   const completed = (await prod.execute('SELECT id, v FROM c')).rows;
 
-  console.log(
-    `Prod has ${activities.length} activities and ${completed.length} completed entries.`,
-  );
+  console.log(`Prod has ${activities.length} activities and ${completed.length} completed entries.`);
   if (activities.length === 0) {
     console.error('Prod has no activities — nothing to seed. Aborting.');
     return 1;
@@ -129,9 +120,7 @@ export async function main(
     return 0;
   }
 
-  await preview.execute(
-    'CREATE TABLE IF NOT EXISTS a (id TEXT PRIMARY KEY, j TEXT NOT NULL, t INTEGER NOT NULL)',
-  );
+  await preview.execute('CREATE TABLE IF NOT EXISTS a (id TEXT PRIMARY KEY, j TEXT NOT NULL, t INTEGER NOT NULL)');
   await preview.execute('CREATE TABLE IF NOT EXISTS c (id TEXT PRIMARY KEY, v INTEGER NOT NULL)');
 
   for (const row of activities) {
@@ -147,9 +136,7 @@ export async function main(
     });
   }
 
-  console.log(
-    `Wrote ${activities.length} activities and ${completed.length} completed entries to preview.`,
-  );
+  console.log(`Wrote ${activities.length} activities and ${completed.length} completed entries to preview.`);
   return 0;
 }
 

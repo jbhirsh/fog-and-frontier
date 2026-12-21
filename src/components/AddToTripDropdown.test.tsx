@@ -100,9 +100,7 @@ describe('AddToTripDropdown', () => {
     ];
     renderDropdown();
     await userEvent.click(toggle());
-    expect(screen.getByRole('button', { name: /Big Sur/ })).toHaveTextContent(
-      '2026-03-03 – 2026-03-05',
-    );
+    expect(screen.getByRole('button', { name: /Big Sur/ })).toHaveTextContent('2026-03-03 – 2026-03-05');
     expect(screen.getByRole('button', { name: /Tahoe/ })).toBeEnabled();
     expect(screen.queryByText('Voting trip')).not.toBeInTheDocument();
     expect(screen.queryByText('Past trip')).not.toBeInTheDocument();
@@ -185,9 +183,7 @@ describe('AddToTripDropdown', () => {
     const { outside } = renderDropdown();
     await userEvent.click(toggle());
     await userEvent.click(screen.getByRole('button', { name: /New trip from this/ }));
-    expect(screen.getByTestId('route-state')).toHaveTextContent(
-      '/trips/new {"initial_activity_ids":["act-1"]}',
-    );
+    expect(screen.getByTestId('route-state')).toHaveTextContent('/trips/new {"initial_activity_ids":["act-1"]}');
     expect(outside).not.toHaveBeenCalled();
   });
 
@@ -226,9 +222,7 @@ describe('AddToTripDropdown', () => {
     renderDropdown(onAdded);
     await userEvent.click(toggle());
     await userEvent.click(screen.getByRole('button', { name: /Big Sur/ }));
-    expect(
-      screen.getByText('"Big Sur" was just marked past — refresh to retry.'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('"Big Sur" was just marked past — refresh to retry.')).toBeInTheDocument();
     expect(onAdded).not.toHaveBeenCalled();
     // Not busy any more: the trips can be picked again.
     expect(screen.getByRole('button', { name: /Big Sur/ })).toBeEnabled();

@@ -84,8 +84,7 @@ export async function findSharedPlaces(url: string, hint = ''): Promise<SharedPl
 
 // A link to an Instagram post or reel, as the server reads one: on
 // instagram.com, maybe after the account's name.
-const INSTAGRAM_POST =
-  /https?:\/\/(?:www\.|m\.)?instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/[\w-]{5,64}[^\s<>"']*/i;
+const INSTAGRAM_POST = /https?:\/\/(?:www\.|m\.)?instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/[\w-]{5,64}[^\s<>"']*/i;
 
 /** The first link to an Instagram post or reel in `text`. */
 export function instagramLink(text: string): string | null {

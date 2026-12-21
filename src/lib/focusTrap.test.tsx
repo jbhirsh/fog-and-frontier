@@ -32,14 +32,7 @@ describe('tabbables', () => {
       <span id="plain">text</span>
       <div tabindex="0" id="custom"></div>
     `);
-    expect(tabbables(box).map((el) => el.id)).toEqual([
-      'link',
-      'button',
-      'input',
-      'select',
-      'text',
-      'custom',
-    ]);
+    expect(tabbables(box).map((el) => el.id)).toEqual(['link', 'button', 'input', 'select', 'text', 'custom']);
   });
 
   it('skips the disabled, the untabbable, the inert and the hidden', () => {

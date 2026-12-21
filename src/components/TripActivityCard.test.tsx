@@ -53,14 +53,7 @@ describe('TripActivityCard', () => {
     const onOpen = vi.fn();
     const onAssignToDay = vi.fn();
     const onRemove = vi.fn();
-    render(
-      <TripActivityCard
-        activity={activity}
-        onOpen={onOpen}
-        onAssignToDay={onAssignToDay}
-        onRemove={onRemove}
-      />,
-    );
+    render(<TripActivityCard activity={activity} onOpen={onOpen} onAssignToDay={onAssignToDay} onRemove={onRemove} />);
     await userEvent.click(screen.getByRole('button', { name: (n) => n.includes(LONG) }));
     expect(onOpen).toHaveBeenCalledOnce();
     await userEvent.click(screen.getByRole('button', { name: 'Assign to day' }));
@@ -75,9 +68,7 @@ describe('TripActivityCard', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     unmount();
 
-    const { container } = render(
-      <TripActivityCard activity={{ ...activity, snapshot: null }} onOpen={() => {}} />,
-    );
+    const { container } = render(<TripActivityCard activity={{ ...activity, snapshot: null }} onOpen={() => {}} />);
     expect(screen.getByText('(deleted activity)')).toBeInTheDocument();
     expect(screen.getByText('Original activity was deleted.')).toBeInTheDocument();
     expect(container).not.toHaveTextContent('·');

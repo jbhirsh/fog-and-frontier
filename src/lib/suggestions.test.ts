@@ -44,9 +44,7 @@ function stubReply(body: unknown) {
   vi.stubGlobal(
     'fetch',
     vi.fn((_url: string, opts: { body: string }) => {
-      sent.push(
-        (JSON.parse(opts.body) as { variables: { input: Record<string, unknown> } }).variables,
-      );
+      sent.push((JSON.parse(opts.body) as { variables: { input: Record<string, unknown> } }).variables);
       return Promise.resolve(reply(body));
     }),
   );
@@ -120,9 +118,7 @@ describe('acceptSuggestion (#73)', () => {
     const calls = stubOps({ AcceptSuggestion: ACCEPTED });
     expect(await acceptSuggestion('s1')).toBe('fort-funston');
     expect(calls[0]).toEqual({ op: 'AcceptSuggestion', variables: { id: 's1' } });
-    expect(calls.map((c) => c.op)).toEqual(
-      expect.arrayContaining(['Activities', 'PendingSuggestions']),
-    );
+    expect(calls.map((c) => c.op)).toEqual(expect.arrayContaining(['Activities', 'PendingSuggestions']));
   });
 
   it('says when to accept a look-alike anyway', async () => {
@@ -155,9 +151,7 @@ describe('refreshSuggestions (#73)', () => {
   it('refetches the queue and the catalog that are being watched', async () => {
     const spy = vi
       .spyOn(apolloClient, 'refetchQueries')
-      .mockReturnValue(
-        Promise.resolve([]) as unknown as ReturnType<typeof apolloClient.refetchQueries>,
-      );
+      .mockReturnValue(Promise.resolve([]) as unknown as ReturnType<typeof apolloClient.refetchQueries>);
     await refreshSuggestions();
     expect(spy).toHaveBeenCalledWith({ include: [PENDING_SUGGESTIONS, ACTIVITIES_QUERY] });
     spy.mockRestore();

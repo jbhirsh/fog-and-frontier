@@ -121,9 +121,7 @@ export function trailRequest(contents: readonly unknown[], last: boolean) {
     contents,
     tools: TOOLS,
     toolConfig: {
-      functionCallingConfig: last
-        ? { mode: 'ANY', allowedFunctionNames: ['choose_trail'] }
-        : { mode: 'AUTO' },
+      functionCallingConfig: last ? { mode: 'ANY', allowedFunctionNames: ['choose_trail'] } : { mode: 'AUTO' },
     },
     generationConfig: { thinkingConfig: { thinkingLevel: 'low' } },
   };
@@ -131,8 +129,7 @@ export function trailRequest(contents: readonly unknown[], last: boolean) {
 
 // /trail/<country>/<region>/<trail>, as every AllTrails trail page is.
 // A page in another language (/de/trail/…) is the same trail's.
-const TRAIL_PATH =
-  /^(?:\/[a-z]{2}(?:-[a-z]{2})?)?(\/trail\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9-]+)\/?$/i;
+const TRAIL_PATH = /^(?:\/[a-z]{2}(?:-[a-z]{2})?)?(\/trail\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9-]+)\/?$/i;
 
 /**
  * `value` as a link to an AllTrails trail page, or null: rebuilt from its
@@ -205,10 +202,7 @@ export function trailImage(value: unknown): string | null {
   try {
     // Anything but a string is '', which isn't a URL.
     const url = new URL(text(value));
-    return url.protocol === 'https:' &&
-      IMAGE_HOST.test(url.hostname) &&
-      !url.username &&
-      !url.password
+    return url.protocol === 'https:' && IMAGE_HOST.test(url.hostname) && !url.username && !url.password
       ? url.href
       : null;
   } catch {
@@ -269,10 +263,7 @@ const N = String.raw`(\d[\d,]*(?:\.\d+)?)`;
  * trail") is preferred to any other distance its words give ("2 miles from
  * town"). What isn't there, or isn't a sensible number, is null.
  */
-export function trailStats(
-  pagemap: Record<string, unknown> | undefined,
-  words: string,
-): TrailStats {
+export function trailStats(pagemap: Record<string, unknown> | undefined, words: string): TrailStats {
   const rated = firstOf(pagemap?.aggregaterating);
   const rating = numberIn(rated?.ratingvalue);
   const reviews =
@@ -294,10 +285,7 @@ export function trailStats(
   );
   return {
     rating: rating !== null && rating > 0 && rating <= 5 ? rating : null,
-    reviews:
-      reviews !== null && Number.isInteger(reviews) && reviews >= 0 && reviews <= MOST_REVIEWS
-        ? reviews
-        : null,
+    reviews: reviews !== null && Number.isInteger(reviews) && reviews >= 0 && reviews <= MOST_REVIEWS ? reviews : null,
     miles: miles !== null && miles > 0 && miles < 1000 ? miles : null,
     // (Never negative: the patterns read digits alone.)
     feet: feet !== null && feet <= MOST_FEET ? Math.round(feet) : null,
@@ -310,8 +298,8 @@ export function trailResults(response: unknown): TrailResult[] {
   if (!Array.isArray(results)) return [];
   const trails = new Map<string, TrailResult>();
   for (const result of results as unknown[]) {
-    const page = ((result as { document?: { derivedStructData?: unknown } } | null)?.document
-      ?.derivedStructData ?? {}) as {
+    const page = ((result as { document?: { derivedStructData?: unknown } } | null)?.document?.derivedStructData ??
+      {}) as {
       link?: unknown;
       title?: unknown;
       snippets?: unknown;
@@ -345,8 +333,7 @@ interface FunctionCall {
 // The reply's content, kept whole to send back (a Gemini 3 reply carries
 // thought signatures it must get back), and the calls it makes.
 function replyOf(data: unknown): { content: unknown; calls: FunctionCall[] } {
-  const content: unknown = (data as { candidates?: { content?: unknown }[] } | null)
-    ?.candidates?.[0]?.content;
+  const content: unknown = (data as { candidates?: { content?: unknown }[] } | null)?.candidates?.[0]?.content;
   const parts: unknown = (content as { parts?: unknown } | null)?.parts;
   if (!Array.isArray(parts)) throw Object.assign(new Error('no reply'), { name: 'NoReply' });
   const calls = (parts as unknown[])
@@ -397,10 +384,7 @@ function offered(links: readonly unknown[], found: ReadonlyMap<string, TrailResu
  * with the trails to choose from should it be wrong; undefined when the
  * search failed, so it can't say.
  */
-export async function findAllTrailsUrl(
-  hike: DraftedHike,
-  tools: TrailTools,
-): Promise<TrailFind | undefined> {
+export async function findAllTrailsUrl(hike: DraftedHike, tools: TrailTools): Promise<TrailFind | undefined> {
   const started = Date.now();
   const ms = () => Date.now() - started;
   const queries: string[] = [];
@@ -424,9 +408,7 @@ export async function findAllTrailsUrl(
     let contents: readonly unknown[] = [{ role: 'user', parts: [{ text: trailQuestion(hike) }] }];
     for (let round = 0; ; round++) {
       step = 'gemini';
-      const { content, calls } = replyOf(
-        await tools.gemini(trailRequest(contents, round === MAX_ROUNDS)),
-      );
+      const { content, calls } = replyOf(await tools.gemini(trailRequest(contents, round === MAX_ROUNDS)));
       const choice = calls.find((c) => c.name === 'choose_trail');
       if (choice || calls.length === 0 || round === MAX_ROUNDS) {
         const chosen = choice ? trailPage(argOf(choice, 'url')) : null;

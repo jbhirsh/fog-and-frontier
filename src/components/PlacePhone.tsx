@@ -107,16 +107,12 @@ export function PhoneHeading({
         {activity.allTrailsRating.toFixed(1)}
       </span>
     ),
-    cost && (
-      <span className={cost === 'Free' ? 'font-medium text-[#1b6b3a]' : undefined}>{cost}</span>
-    ),
+    cost && <span className={cost === 'Free' ? 'font-medium text-[#1b6b3a]' : undefined}>{cost}</span>,
   ].filter(Boolean);
   return (
     <div className="space-y-xs">
       <div className="flex items-start justify-between gap-xs">
-        <h2 className="font-display text-h2 leading-tight font-bold text-primary">
-          {activity.name}
-        </h2>
+        <h2 className="font-display text-h2 leading-tight font-bold text-primary">{activity.name}</h2>
         <DogRulesLink activity={activity} />
       </div>
       <p className="text-emphasis text-on-surface-variant">

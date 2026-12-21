@@ -7,13 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const { execute, batch } = vi.hoisted(() => ({ execute: vi.fn(), batch: vi.fn() }));
 vi.mock('./_db.js', () => ({ db: () => ({ execute, batch }) }));
 
-const {
-  ACCOUNT_DAILY_ASSISTS,
-  TOTAL_DAILY_ASSISTS,
-  claimAssist,
-  releaseAssist,
-  resetAssistBudgetForTests,
-} = await import('./_assistBudget.js');
+const { ACCOUNT_DAILY_ASSISTS, TOTAL_DAILY_ASSISTS, claimAssist, releaseAssist, resetAssistBudgetForTests } =
+  await import('./_assistBudget.js');
 
 let counts: Map<string, number>;
 let creates: number;
@@ -35,9 +30,7 @@ function runStatement(q: { sql: string; args: unknown[] }, previous: number) {
     return { rows: [], rowsAffected: 1 };
   }
   // The account's count: under its own cap, while the shared one has room.
-  expect(q.sql).toMatch(
-    /^INSERT INTO gemini_assists \(day, who, n\)\s+SELECT \?, \?, 1 WHERE COALESCE/,
-  );
+  expect(q.sql).toMatch(/^INSERT INTO gemini_assists \(day, who, n\)\s+SELECT \?, \?, 1 WHERE COALESCE/);
   const [day, who, , total, cap] = q.args as [string, string, string, number, number];
   if ((counts.get(`${day}|*`) ?? 0) >= total) return { rows: [], rowsAffected: 0 };
   const n = counts.get(`${day}|${who}`) ?? 0;

@@ -2,25 +2,15 @@ import { useId, type ReactNode } from 'react';
 import type { Activity, Category } from '../data/types';
 import { glyphBleed } from '../lib/iconMetrics';
 import { CATEGORY_ICON } from '../lib/mapPins';
-import {
-  NEARBY_GROUP_HEADING,
-  NEARBY_RADIUS_MILES,
-  type NearbyGroup,
-} from '../lib/nearbyActivities';
+import { NEARBY_GROUP_HEADING, NEARBY_RADIUS_MILES, type NearbyGroup } from '../lib/nearbyActivities';
 import { CoverImage } from './CoverImage';
 import { Icon } from './Icon';
 
 /** A Nearby group's heading: its kind's symbol and name, in small capitals. */
 export function NearbyHeading({ id, category }: { id: string; category: Category }) {
   return (
-    <h4
-      id={id}
-      className="flex items-center gap-xs font-label-caps label-caps text-on-surface-variant"
-    >
-      <Icon
-        name={CATEGORY_ICON[category]}
-        style={{ fontSize: 16, marginLeft: glyphBleed(CATEGORY_ICON[category]) }}
-      />
+    <h4 id={id} className="flex items-center gap-xs font-label-caps label-caps text-on-surface-variant">
+      <Icon name={CATEGORY_ICON[category]} style={{ fontSize: 16, marginLeft: glyphBleed(CATEGORY_ICON[category]) }} />
       {NEARBY_GROUP_HEADING[category]}
     </h4>
   );
@@ -40,11 +30,7 @@ export function PlaceRow({
   children: ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(a)}
-      className="flex min-h-14 w-full items-center gap-sm text-left"
-    >
+    <button type="button" onClick={() => onSelect(a)} className="flex min-h-14 w-full items-center gap-sm text-left">
       <span className="block h-14 w-18 shrink-0 overflow-hidden rounded-[10px] bg-surface-variant">
         <CoverImage
           src={a.coverImage}
@@ -56,9 +42,7 @@ export function PlaceRow({
         />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-body leading-snug font-semibold text-on-surface">
-          {a.cardName ?? a.name}
-        </span>
+        <span className="text-body leading-snug font-semibold text-on-surface">{a.cardName ?? a.name}</span>
         <span className="text-emphasis leading-snug text-on-surface-variant">{children}</span>
       </span>
       <Icon

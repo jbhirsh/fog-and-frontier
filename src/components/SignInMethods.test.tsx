@@ -44,9 +44,7 @@ describe('SignInMethods', () => {
     render(<SignInMethods />);
     await screen.findByRole('list', { name: 'Your sign-in methods' });
     expect(row('Google')).toHaveTextContent('Connected');
-    expect(
-      within(row('Apple') as HTMLElement).getByRole('button', { name: 'Connect Apple' }),
-    ).toBeEnabled();
+    expect(within(row('Apple') as HTMLElement).getByRole('button', { name: 'Connect Apple' })).toBeEnabled();
     expect(row('Google')?.querySelector('svg')).not.toBeNull();
     expect(row('Apple')?.querySelector('svg')).not.toBeNull();
   });
@@ -140,8 +138,6 @@ describe('SignInMethods', () => {
   it('says so when they can’t be read', async () => {
     client.listAccounts.mockResolvedValue({ data: null, error: { message: 'nope' } });
     render(<SignInMethods />);
-    await waitFor(() =>
-      expect(screen.getByText('Your sign-in methods couldn’t be loaded.')).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByText('Your sign-in methods couldn’t be loaded.')).toBeInTheDocument());
   });
 });

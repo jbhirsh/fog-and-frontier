@@ -75,11 +75,7 @@ async function setDisplayOrder(
   return { tripActivity: mapTripActivity(updated) };
 }
 
-async function removeTripActivity(
-  _parent: unknown,
-  { input }: { input: { taId: string } },
-  ctx: GqlContext,
-) {
+async function removeTripActivity(_parent: unknown, { input }: { input: { taId: string } }, ctx: GqlContext) {
   const { ta, trip, member } = await loadTaForMember(input.taId, ctx);
   await removeCandidate(ta, trip, member);
   return { deletedId: input.taId };

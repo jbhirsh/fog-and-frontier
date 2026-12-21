@@ -11,9 +11,7 @@ type Row = { id: string; email: string };
 type Db = { auth_user: Row };
 
 function fakeClient(answer: { rows?: unknown[]; rowsAffected?: number; lastInsertRowid?: bigint }) {
-  const execute = vi.fn(() =>
-    Promise.resolve({ rows: [], rowsAffected: 0, lastInsertRowid: undefined, ...answer }),
-  );
+  const execute = vi.fn(() => Promise.resolve({ rows: [], rowsAffected: 0, lastInsertRowid: undefined, ...answer }));
   return { client: { execute } as unknown as Client, execute };
 }
 
@@ -22,11 +20,7 @@ describe('libsqlDialect', () => {
     const row = { id: 'u1', email: 'a@example.com' };
     const { client, execute } = fakeClient({ rows: [row] });
     const db = new Kysely<Db>({ dialect: libsqlDialect(() => client) });
-    const rows = await db
-      .selectFrom('auth_user')
-      .selectAll()
-      .where('email', '=', 'a@example.com')
-      .execute();
+    const rows = await db.selectFrom('auth_user').selectAll().where('email', '=', 'a@example.com').execute();
     expect(rows).toEqual([row]);
     expect(execute).toHaveBeenCalledWith({
       sql: 'select * from "auth_user" where "email" = ?',
@@ -37,15 +31,9 @@ describe('libsqlDialect', () => {
   it('reports how many rows a write changed, and the row it inserted', async () => {
     const { client } = fakeClient({ rowsAffected: 2, lastInsertRowid: 7n });
     const db = new Kysely<Db>({ dialect: libsqlDialect(() => client) });
-    const result = await db
-      .updateTable('auth_user')
-      .set({ email: 'b@example.com' })
-      .executeTakeFirst();
+    const result = await db.updateTable('auth_user').set({ email: 'b@example.com' }).executeTakeFirst();
     expect(result.numUpdatedRows).toBe(2n);
-    const inserted = await db
-      .insertInto('auth_user')
-      .values({ id: 'u2', email: 'c@example.com' })
-      .executeTakeFirst();
+    const inserted = await db.insertInto('auth_user').values({ id: 'u2', email: 'c@example.com' }).executeTakeFirst();
     expect(inserted.insertId).toBe(7n);
   });
 
@@ -63,9 +51,7 @@ describe('libsqlDialect', () => {
   it('offers no transactions (Better Auth is told not to use them)', async () => {
     const { client } = fakeClient({});
     const db = new Kysely<Db>({ dialect: libsqlDialect(() => client) });
-    await expect(db.transaction().execute(() => Promise.resolve())).rejects.toThrow(
-      'transactions are not supported',
-    );
+    await expect(db.transaction().execute(() => Promise.resolve())).rejects.toThrow('transactions are not supported');
   });
 
   it('offers no streaming', async () => {

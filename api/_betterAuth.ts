@@ -52,8 +52,7 @@ const withoutSlash = (url: string) => url.replace(/\/+$/, '');
 export function authOrigin(env: Env = process.env): string {
   if (env.BETTER_AUTH_URL) return withoutSlash(env.BETTER_AUTH_URL);
   if (env.VERCEL_ENV === 'production') return PRODUCTION_ORIGIN;
-  if (env.VERCEL_ENV === 'preview' && env.VERCEL_BRANCH_URL)
-    return `https://${env.VERCEL_BRANCH_URL}`;
+  if (env.VERCEL_ENV === 'preview' && env.VERCEL_BRANCH_URL) return `https://${env.VERCEL_BRANCH_URL}`;
   return 'http://localhost:3000';
 }
 
@@ -87,9 +86,7 @@ export function trustedOrigins(env: Env = process.env): string[] {
  */
 export function refusedRoute(path: string | undefined, env: Env = process.env): boolean {
   if (path === '/update-user') return true;
-  return (
-    isProduction(env) && (path === '/callback/:id/oauth-proxy' || path === '/oauth-proxy-callback')
-  );
+  return isProduction(env) && (path === '/callback/:id/oauth-proxy' || path === '/oauth-proxy-callback');
 }
 
 function required(env: Env, name: string): string {
@@ -112,9 +109,7 @@ const base64url = (value: string | Buffer) => Buffer.from(value).toString('base6
  */
 export function appleClientSecret(env: Env = process.env, now = Date.now()): string {
   const iat = Math.floor(now / 1000);
-  const header = base64url(
-    JSON.stringify({ alg: 'ES256', kid: required(env, 'APPLE_KEY_ID'), typ: 'JWT' }),
-  );
+  const header = base64url(JSON.stringify({ alg: 'ES256', kid: required(env, 'APPLE_KEY_ID'), typ: 'JWT' }));
   const claims = base64url(
     JSON.stringify({
       iss: required(env, 'APPLE_TEAM_ID'),

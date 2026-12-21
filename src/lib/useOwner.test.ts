@@ -18,8 +18,7 @@ async function renderOwner(email: string | null, ownerEmails = 'owner@example.co
     email,
     name: null,
   };
-  const wrapper = ({ children }: { children: ReactNode }) =>
-    createElement(AuthCtx.Provider, { value: auth }, children);
+  const wrapper = ({ children }: { children: ReactNode }) => createElement(AuthCtx.Provider, { value: auth }, children);
   return renderHook(() => useOwner(), { wrapper }).result.current;
 }
 

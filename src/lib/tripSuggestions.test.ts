@@ -23,8 +23,7 @@ function make(id: string, category: Category, lat: number, lng = -122): Activity
 }
 
 // 0.01° of latitude is ~0.69 mi, so `at(n)` sits n × 0.69 mi north of 37°N.
-const at = (id: string, category: Category, hundredths: number) =>
-  make(id, category, 37 + hundredths / 100);
+const at = (id: string, category: Category, hundredths: number) => make(id, category, 37 + hundredths / 100);
 
 // A trip candidate pointing at a catalog activity, with its add-time snapshot.
 const onTrip = (a: Activity) => ({ activity_id: a.id, snapshot: a });
@@ -35,9 +34,7 @@ describe('candidateActivities', () => {
   it("prefers the catalog's current row over the add-time snapshot", () => {
     const current = at('a', 'food', 0);
     const stale = { ...current, name: 'Old name' };
-    expect(candidateActivities([{ activity_id: 'a', snapshot: stale }], [current])).toEqual([
-      current,
-    ]);
+    expect(candidateActivities([{ activity_id: 'a', snapshot: stale }], [current])).toEqual([current]);
   });
 
   it('falls back to the snapshot for an activity no longer in the catalog', () => {
@@ -124,12 +121,7 @@ describe('suggestForTrip', () => {
     // Nearer hike, farther food: the missing category still leads.
     const moreHiking = at('h3', 'hiking', 3);
     const food = at('food', 'food', 20);
-    const result = suggestForTrip([...hikes, scenic].map(onTrip), [
-      ...hikes,
-      scenic,
-      moreHiking,
-      food,
-    ]);
+    const result = suggestForTrip([...hikes, scenic].map(onTrip), [...hikes, scenic, moreHiking, food]);
     expect(ids(result)).toEqual(['food', 'h3']);
   });
 
@@ -137,10 +129,7 @@ describe('suggestForTrip', () => {
     const hike = at('hike', 'hiking', 0);
     const farFood = at('food', 'food', 20);
     const nearCulture = at('museum', 'culture', 5);
-    expect(ids(suggestForTrip([onTrip(hike)], [hike, farFood, nearCulture]))).toEqual([
-      'museum',
-      'food',
-    ]);
+    expect(ids(suggestForTrip([onTrip(hike)], [hike, farFood, nearCulture]))).toEqual(['museum', 'food']);
   });
 
   it('takes one from each category in turn, nearest first within a category', () => {
@@ -152,12 +141,7 @@ describe('suggestForTrip', () => {
       at('food-mid', 'food', 5),
       at('view', 'scenic', 4),
     ];
-    expect(ids(suggestForTrip([onTrip(hike)], catalog))).toEqual([
-      'food-near',
-      'view',
-      'food-mid',
-      'food-far',
-    ]);
+    expect(ids(suggestForTrip([onTrip(hike)], catalog))).toEqual(['food-near', 'view', 'food-mid', 'food-far']);
   });
 
   it('counts snapshot-only candidates toward the mix and as places to measure from', () => {

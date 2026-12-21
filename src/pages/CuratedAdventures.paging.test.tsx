@@ -28,15 +28,9 @@ vi.mock('../components/ActivityMap', () => ({
     onBoundsChange?: (b: MapBounds) => void;
   }) => (
     <div>
-      <button onClick={() => onActivate?.(activities.find((a) => a.id === 'spot-14')!)}>
-        pin spot-14
-      </button>
-      <button onClick={() => onActivate?.(activities.find((a) => a.id === 'spot-7')!)}>
-        pin spot-7
-      </button>
-      <button onClick={() => onBoundsChange?.({ north: 90, south: -90, east: 180, west: -180 })}>
-        pan world
-      </button>
+      <button onClick={() => onActivate?.(activities.find((a) => a.id === 'spot-14')!)}>pin spot-14</button>
+      <button onClick={() => onActivate?.(activities.find((a) => a.id === 'spot-7')!)}>pin spot-7</button>
+      <button onClick={() => onBoundsChange?.({ north: 90, south: -90, east: 180, west: -180 })}>pan world</button>
     </div>
   ),
 }));
@@ -85,9 +79,7 @@ async function recordScrolls(run: (scrolled: string[]) => Promise<void>) {
 }
 
 const cardIds = (container: HTMLElement) =>
-  [...container.querySelectorAll('[data-activity-id]')].map((el) =>
-    el.getAttribute('data-activity-id'),
-  );
+  [...container.querySelectorAll('[data-activity-id]')].map((el) => el.getAttribute('data-activity-id'));
 
 describe('Curated Adventures — a page of cards at a time (#102)', () => {
   beforeEach(() => stubViewport(true));
@@ -133,16 +125,10 @@ describe('Curated Adventures — a page of cards at a time (#102)', () => {
   it('moves focus to the first card each Show more adds', async () => {
     renderAt('/?view=split');
     await userEvent.click(await screen.findByRole('button', { name: 'Show more (8 left)' }));
-    expect(document.activeElement?.closest('[data-activity-id]')).toHaveAttribute(
-      'data-activity-id',
-      'spot-7',
-    );
+    expect(document.activeElement?.closest('[data-activity-id]')).toHaveAttribute('data-activity-id', 'spot-7');
     // The last page removes the button; focus still lands on a new card.
     await userEvent.click(screen.getByRole('button', { name: 'Show more (2 left)' }));
-    expect(document.activeElement?.closest('[data-activity-id]')).toHaveAttribute(
-      'data-activity-id',
-      'spot-13',
-    );
+    expect(document.activeElement?.closest('[data-activity-id]')).toHaveAttribute('data-activity-id', 'spot-13');
   });
 
   it("renders down to a clicked pin's card and scrolls it into view", async () => {

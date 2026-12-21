@@ -19,9 +19,11 @@ describe('linkResult', () => {
       linked: true,
       error: null,
     });
-    expect(linkResult('?account=link-failed&provider=google&error=unable_to_link_account')).toEqual(
-      { provider: 'google', linked: false, error: 'unable_to_link_account' },
-    );
+    expect(linkResult('?account=link-failed&provider=google&error=unable_to_link_account')).toEqual({
+      provider: 'google',
+      linked: false,
+      error: 'unable_to_link_account',
+    });
     expect(linkResult('?account=link-failed&provider=google')).toEqual({
       provider: 'google',
       linked: false,
@@ -29,22 +31,19 @@ describe('linkResult', () => {
     });
   });
 
-  it.each([
-    '',
-    '?view=map',
-    '?account=linked',
-    '?account=linked&provider=github',
-    '?account=other&provider=apple',
-  ])('is nothing for %j', (search) => {
-    expect(linkResult(search)).toBeNull();
-  });
+  it.each(['', '?view=map', '?account=linked', '?account=linked&provider=github', '?account=other&provider=apple'])(
+    'is nothing for %j',
+    (search) => {
+      expect(linkResult(search)).toBeNull();
+    },
+  );
 });
 
 describe('withoutLinkResult', () => {
   it('drops only the linking’s marks and its error', () => {
-    expect(
-      withoutLinkResult('?view=map&account=link-failed&provider=apple&error=x&error_description=y'),
-    ).toBe('?view=map');
+    expect(withoutLinkResult('?view=map&account=link-failed&provider=apple&error=x&error_description=y')).toBe(
+      '?view=map',
+    );
     expect(withoutLinkResult('?account=linked&provider=apple')).toBe('');
   });
 });
@@ -60,9 +59,7 @@ describe('linkMessage', () => {
         linked: false,
         error: 'account_already_linked_to_different_user',
       }),
-    ).toBe(
-      'That Google account already has its own account here, so it can’t be connected to this one.',
-    );
+    ).toBe('That Google account already has its own account here, so it can’t be connected to this one.');
     expect(linkMessage({ provider: 'apple', linked: false, error: 'unable_to_link_account' })).toBe(
       'Apple couldn’t be connected. Try again.',
     );

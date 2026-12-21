@@ -149,8 +149,7 @@ export function BottomSheet({ snap, onSnapChange, header, children, label }: Pro
       className="fixed inset-x-0 bottom-(--tab-bar) z-60 flex flex-col overflow-clip rounded-t-2xl border-t border-outline-variant/30 bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(16,21,27,0.18)] backdrop-blur-xl max-md:pb-0"
       style={{
         height: dragging ? `${liveHeight}px` : SNAP_CSS[snap],
-        transition:
-          dragging || reduceMotion ? 'none' : 'height 0.3s cubic-bezier(0.32, 0.72, 0, 1)',
+        transition: dragging || reduceMotion ? 'none' : 'height 0.3s cubic-bezier(0.32, 0.72, 0, 1)',
       }}
     >
       {/* A full-width grab bar, 44px tall, as every phone control is: the
@@ -178,9 +177,7 @@ export function BottomSheet({ snap, onSnapChange, header, children, label }: Pro
       </div>
       {/* pt-2 keeps the first card's outline clear of this scroll container's
           top edge. */}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-gutter pt-2 pb-md">
-        {children}
-      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-gutter pt-2 pb-md">{children}</div>
     </section>
   );
 }

@@ -80,9 +80,7 @@ vi.mock('../lib/authShim', async (importOriginal) => ({
   },
 }));
 vi.mock('../components/SignIn', () => ({
-  SignInButton: ({ children }: { children: ReactNode }) => (
-    <button type="button">{children}</button>
-  ),
+  SignInButton: ({ children }: { children: ReactNode }) => <button type="button">{children}</button>,
 }));
 vi.mock('../components/TripPhone', () => ({
   TripPhone: (p: { notice: ReactNode; menu: ReactNode; members: ReactNode; ideas: ReactNode }) => {
@@ -150,10 +148,8 @@ type PhoneProps = ComponentProps<typeof TripPhone>;
 type CardProps = ComponentProps<typeof VotingCandidateCard>;
 const phone = () => h.props.TripPhone as PhoneProps;
 const members = () => h.props.MembersStrip as ComponentProps<typeof MembersStrip>;
-const card = (id: string, open = true) =>
-  h.props[`card:${open ? 'open' : 'closed'}:${id}`] as CardProps;
-const unscheduled = (id: string) =>
-  h.props[`unscheduled:${id}`] as ComponentProps<typeof TripActivityCard>;
+const card = (id: string, open = true) => h.props[`card:${open ? 'open' : 'closed'}:${id}`] as CardProps;
+const unscheduled = (id: string) => h.props[`unscheduled:${id}`] as ComponentProps<typeof TripActivityCard>;
 const suggestionsProps = () => h.props.TripSuggestions as ComponentProps<typeof TripSuggestions>;
 const promote = () => h.props.Promote as ComponentProps<typeof PromoteToPlanningModal>;
 const invite = () => h.props.Invite as ComponentProps<typeof InviteModal>;
@@ -268,9 +264,7 @@ describe('TripDetail: before the trip', () => {
   it('tells a signed-out invitee when sign-in is unavailable', () => {
     h.owner.email = null;
     render(ui('/trips/trip-1?invite=tok'));
-    expect(
-      screen.getByText("Sign-in isn't available right now — try again later."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Sign-in isn't available right now — try again later.")).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Sign in to accept' })).not.toBeInTheDocument();
   });
 
@@ -432,9 +426,7 @@ describe('TripDetail: the planning page', () => {
     const link = screen.getByRole('button', { name: 'Add activity' });
     expect(link).toBeEnabled();
     await user.click(link);
-    expect(location()).toBe(
-      'PUSH / {"target_trip_id":"trip-1","target_trip_title":"Coast Weekend"}',
-    );
+    expect(location()).toBe('PUSH / {"target_trip_id":"trip-1","target_trip_title":"Coast Weekend"}');
   });
 
   it('disables the empty-list link on a past trip', async () => {
@@ -445,9 +437,7 @@ describe('TripDetail: the planning page', () => {
   it('browses from the phone only while the trip is not past', async () => {
     const view = await show(makeTrip());
     act(() => phone().onBrowse());
-    expect(location()).toBe(
-      'PUSH / {"target_trip_id":"trip-1","target_trip_title":"Coast Weekend"}',
-    );
+    expect(location()).toBe('PUSH / {"target_trip_id":"trip-1","target_trip_title":"Coast Weekend"}');
     view.unmount();
     await show(makeTrip({ status: 'past' }));
     act(() => phone().onBrowse());
@@ -560,11 +550,7 @@ describe('TripDetail: the planning page', () => {
 
   it('shows the closed vote ranked by net score', async () => {
     const trip = makeTrip({
-      activities: [
-        tripActivity('a'),
-        tripActivity('b'),
-        tripActivity('c', { day_index: 0, start_time: '09:00' }),
-      ],
+      activities: [tripActivity('a'), tripActivity('b'), tripActivity('c', { day_index: 0, start_time: '09:00' })],
       votes: [vote('b', JESS, 1), vote('b', TARUN, 1), vote('c', JESS, 1), vote('a', TARUN, -1)],
     });
     await show(trip);
@@ -643,12 +629,7 @@ describe('TripDetail: voting', () => {
     makeTrip({
       status: 'voting',
       activities: [tripActivity('a'), tripActivity('b'), tripActivity('c')],
-      votes: [
-        vote('a', JESS, 1),
-        vote('a', TARUN, 1),
-        vote('a', 'gone@example.com', 1),
-        vote('b', JESS, -1),
-      ],
+      votes: [vote('a', JESS, 1), vote('a', TARUN, 1), vote('a', 'gone@example.com', 1), vote('b', JESS, -1)],
       ...over,
     });
 
@@ -769,9 +750,7 @@ describe('TripDetail: voting', () => {
     const add = screen.getByRole('button', { name: /Add candidate/ });
     expect(getIcon('add', add).style.marginLeft).toBe(glyphBleed('add'));
     await user.click(add);
-    expect(location()).toBe(
-      'PUSH / {"target_trip_id":"trip-1","target_trip_title":"Coast Weekend"}',
-    );
+    expect(location()).toBe('PUSH / {"target_trip_id":"trip-1","target_trip_title":"Coast Weekend"}');
   });
 
   it('prompts for candidates on an empty vote, with nothing to finalize', async () => {
@@ -783,9 +762,7 @@ describe('TripDetail: voting', () => {
     expect(finalize).toHaveAttribute('title', 'Add candidates before finalizing');
     expect(screen.getByText(/No candidates yet\./)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Add some from the curated catalog' }));
-    expect(location()).toBe(
-      'PUSH / {"target_trip_id":"trip-1","target_trip_title":"Coast Weekend"}',
-    );
+    expect(location()).toBe('PUSH / {"target_trip_id":"trip-1","target_trip_title":"Coast Weekend"}');
   });
 
   it('lets only the creator finalize, and not while busy', async () => {
@@ -1008,9 +985,7 @@ describe('TripDetail: the menu’s actions', () => {
     expect(screen.queryByTestId('phone')).not.toBeInTheDocument();
 
     expect(screen.getByPlaceholderText('Description (optional)')).toHaveValue('Old');
-    expect(screen.getByPlaceholderText('Cover image URL (optional)')).toHaveValue(
-      'https://x/c.jpg',
-    );
+    expect(screen.getByPlaceholderText('Cover image URL (optional)')).toHaveValue('https://x/c.jpg');
     const title = screen.getByDisplayValue('Coast Weekend');
     expect(title).toBeEnabled();
     expect(title).not.toHaveAttribute('title');
@@ -1177,12 +1152,7 @@ describe('TripDetail: the menu’s actions', () => {
     await user.click(within(dialog).getByLabelText(/Place s3/));
     expect(boxes[3]).toBeChecked();
     await user.click(within(dialog).getByRole('button', { name: 'Mark trip past' }));
-    expect(h.api.markTripPast).toHaveBeenCalledWith('trip-1', [
-      'act-s2',
-      'act-s5',
-      'act-s3',
-      'act-s4',
-    ]);
+    expect(h.api.markTripPast).toHaveBeenCalledWith('trip-1', ['act-s2', 'act-s5', 'act-s3', 'act-s4']);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
@@ -1203,9 +1173,7 @@ describe('TripDetail: the menu’s actions', () => {
     let user = await openMenu();
     await user.click(screen.getByRole('menuitem', { name: 'Mark as past…' }));
     expect(
-      screen.getByText(
-        "Nothing was scheduled, so there's nothing to mark completed. Marking past anyway is fine.",
-      ),
+      screen.getByText("Nothing was scheduled, so there's nothing to mark completed. Marking past anyway is fine."),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -1310,8 +1278,7 @@ describe('TripMenu', () => {
 
   it('listens to the page only while open', async () => {
     const add = vi.spyOn(document, 'addEventListener');
-    const listening = () =>
-      add.mock.calls.filter(([type]) => type === 'click' || type === 'keydown').length;
+    const listening = () => add.mock.calls.filter(([type]) => type === 'click' || type === 'keydown').length;
     const { user } = menu();
     await user.keyboard('{Escape}');
     await user.click(screen.getByText('outside'));

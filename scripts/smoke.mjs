@@ -182,18 +182,10 @@ export async function main(argv, { env = process.env, fetch = globalThis.fetch }
         );
         return;
       }
-      record(
-        'GraphQL activities read',
-        true,
-        `${activities.length} activities (≥${MIN_ACTIVITIES}), sentinel present`,
-      );
+      record('GraphQL activities read', true, `${activities.length} activities (≥${MIN_ACTIVITIES}), sentinel present`);
       return;
     }
-    record(
-      'GraphQL activities read',
-      true,
-      `${activities.length} activities (shape-only check on non-Production)`,
-    );
+    record('GraphQL activities read', true, `${activities.length} activities (shape-only check on non-Production)`);
   }
 
   // Anonymous trips canary (#58): no token, so the API must refuse, and refusing
@@ -270,11 +262,7 @@ export async function main(argv, { env = process.env, fetch = globalThis.fetch }
         return;
       }
       if (!body.includes('tailwindcss')) {
-        record(
-          'GET CSS asset',
-          false,
-          'CSS missing Tailwind banner — build may have dropped styles',
-        );
+        record('GET CSS asset', false, 'CSS missing Tailwind banner — build may have dropped styles');
         return;
       }
       record('GET CSS asset', true, `${body.length} bytes, Tailwind banner present`);
@@ -283,9 +271,7 @@ export async function main(argv, { env = process.env, fetch = globalThis.fetch }
     }
   }
 
-  console.log(
-    `Smoke gate against ${baseUrl} (SMOKE_ENV=${env.SMOKE_ENV ?? 'Production (default)'}, strict=${STRICT})`,
-  );
+  console.log(`Smoke gate against ${baseUrl} (SMOKE_ENV=${env.SMOKE_ENV ?? 'Production (default)'}, strict=${STRICT})`);
   await checkGraphql();
   await checkTrips();
   await checkHtmlAndCss();

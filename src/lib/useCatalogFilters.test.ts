@@ -70,8 +70,7 @@ describe('applyCatalogFilters', () => {
   });
 
   it('filters by duration, a group at a time (#292)', () => {
-    const ids = (duration: DurationFilter) =>
-      applyCatalogFilters(ALL, filters({ duration })).map((a) => a.id);
+    const ids = (duration: DurationFilter) => applyCatalogFilters(ALL, filters({ duration })).map((a) => a.id);
     expect(ids('half')).toEqual([muirWoods.id]);
     // 2-3 Hours and 1-2 Hours both read as a few hours.
     expect(ids('hours').sort()).toEqual([completedHike.id, dogFriendlyTidepools.id].sort());
@@ -82,21 +81,22 @@ describe('applyCatalogFilters', () => {
 
   it('filters by category', () => {
     const result = applyCatalogFilters(ALL, filters({ category: 'scenic' }));
-    expect(result.map((a) => a.id).sort()).toEqual(
-      [completedHike.id, dogFriendlyTidepools.id].sort(),
-    );
+    expect(result.map((a) => a.id).sort()).toEqual([completedHike.id, dogFriendlyTidepools.id].sort());
   });
 
   it('measures distance from the given origin when there is one (#66)', () => {
     // Standing at Muir Woods: it, then the nearby completed hike, come first.
     const atMuirWoods = muirWoods.location.coords;
-    expect(
-      applyCatalogFilters(ALL, INITIAL_CATALOG_FILTERS, {}, atMuirWoods).map((a) => a.id),
-    ).toEqual([muirWoods.id, completedHike.id, dogFriendlyTidepools.id]);
+    expect(applyCatalogFilters(ALL, INITIAL_CATALOG_FILTERS, {}, atMuirWoods).map((a) => a.id)).toEqual([
+      muirWoods.id,
+      completedHike.id,
+      dogFriendlyTidepools.id,
+    ]);
     // The radius is measured from there too.
-    expect(
-      applyCatalogFilters(ALL, filters({ maxDistance: 5 }), {}, atMuirWoods).map((a) => a.id),
-    ).toEqual([muirWoods.id, completedHike.id]);
+    expect(applyCatalogFilters(ALL, filters({ maxDistance: 5 }), {}, atMuirWoods).map((a) => a.id)).toEqual([
+      muirWoods.id,
+      completedHike.id,
+    ]);
   });
 
   it('measures from home without an origin', () => {
@@ -111,23 +111,11 @@ describe('applyCatalogFilters', () => {
       [muirWoods.id, 20],
       [dogFriendlyTidepools.id, 40],
     ]);
-    const sorted = applyCatalogFilters(
-      ALL,
-      INITIAL_CATALOG_FILTERS,
-      {},
-      HOME_LOCATION.coords,
-      driving,
-    );
+    const sorted = applyCatalogFilters(ALL, INITIAL_CATALOG_FILTERS, {}, HOME_LOCATION.coords, driving);
     expect(sorted[0].id).toBe(muirWoods.id);
     // The radius uses road miles too; completedHike has none, so it is
     // measured straight-line (> 25 mi from San Jose) and drops out.
-    const within = applyCatalogFilters(
-      ALL,
-      filters({ maxDistance: 25 }),
-      {},
-      HOME_LOCATION.coords,
-      driving,
-    );
+    const within = applyCatalogFilters(ALL, filters({ maxDistance: 25 }), {}, HOME_LOCATION.coords, driving);
     expect(within.map((a) => a.id)).toEqual([muirWoods.id]);
   });
 
@@ -145,9 +133,7 @@ describe('applyCatalogFilters', () => {
 
   it('filters by dog-friendly', () => {
     const result = applyCatalogFilters(ALL, filters({ dogOnly: true }));
-    expect(result.map((a) => a.id).sort()).toEqual(
-      [completedHike.id, dogFriendlyTidepools.id].sort(),
-    );
+    expect(result.map((a) => a.id).sort()).toEqual([completedHike.id, dogFriendlyTidepools.id].sort());
     // Muir Woods is not dog friendly, so it is excluded.
     expect(result.map((a) => a.id)).not.toContain(muirWoods.id);
   });
@@ -260,9 +246,7 @@ describe('applyCatalogFilters — contributors (#9)', () => {
     expect(ids(applyCatalogFilters(credited, filters({ contributors: [TARUN] })))).toEqual(
       ids([muirWoods, completedHike]),
     );
-    expect(ids(applyCatalogFilters(credited, filters({ contributors: [JESS, TARUN] })))).toEqual(
-      ids(credited),
-    );
+    expect(ids(applyCatalogFilters(credited, filters({ contributors: [JESS, TARUN] })))).toEqual(ids(credited));
   });
 
   it('drops uncredited activities while someone is chosen', () => {
@@ -292,9 +276,7 @@ describe('contributors URL param (#9)', () => {
   });
 
   it('removes the param for no one', () => {
-    expect(withContributors(new URLSearchParams('contributors=a%40x.com&q=x'), []).toString()).toBe(
-      'q=x',
-    );
+    expect(withContributors(new URLSearchParams('contributors=a%40x.com&q=x'), []).toString()).toBe('q=x');
   });
 });
 
@@ -322,8 +304,7 @@ describe('applyCatalogFilters — how much (#85)', () => {
   });
 
   it('keeps the places known to cost up to the tier picked', () => {
-    const ids = (maxCost: CostFilter) =>
-      applyCatalogFilters(priced, filters({ maxCost })).map((a) => a.id);
+    const ids = (maxCost: CostFilter) => applyCatalogFilters(priced, filters({ maxCost })).map((a) => a.id);
     expect(ids('free')).toEqual([muirWoods.id]);
     expect(ids('$')).toEqual([muirWoods.id, completedHike.id]);
     expect(ids('$$$')).toEqual([muirWoods.id, completedHike.id]);

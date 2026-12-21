@@ -66,11 +66,7 @@ export function MembersStrip({
                   {/* Pulled out by the glyph's empty side, so the chip's insets
                     match; the hit area reaches past it up, down and right for
                     a finger, but never left over the name. */}
-                  <Icon
-                    name="close"
-                    className="text-icon-sm"
-                    style={{ marginRight: glyphBleed('close') }}
-                  />
+                  <Icon name="close" className="text-icon-sm" style={{ marginRight: glyphBleed('close') }} />
                 </button>
               )}
             </div>
@@ -90,11 +86,7 @@ export function MembersStrip({
               aria-label={`Revoke invite for ${invite.invited_email ?? 'pending invite'}`}
               className="inline-flex shrink-0 items-center justify-center text-on-surface-variant/60 hover:text-on-surface-variant"
             >
-              <Icon
-                name="close"
-                className="text-icon-sm"
-                style={{ marginRight: glyphBleed('close') }}
-              />
+              <Icon name="close" className="text-icon-sm" style={{ marginRight: glyphBleed('close') }} />
             </button>
           </div>
         ))}

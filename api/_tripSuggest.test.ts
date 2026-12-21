@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  MAX_TRIP_SUGGESTIONS,
-  keepTripPicks,
-  toCandidate,
-  type TripCandidate,
-} from './_tripSuggest.js';
+import { MAX_TRIP_SUGGESTIONS, keepTripPicks, toCandidate, type TripCandidate } from './_tripSuggest.js';
 
 const candidate = (id: string): TripCandidate => ({
   id,
@@ -78,10 +73,7 @@ describe('keepTripPicks (#78)', () => {
 
   it('stops at the most a list can hold', () => {
     const many = Array.from({ length: MAX_TRIP_SUGGESTIONS + 2 }, (_, i) => candidate(`p${i}`));
-    const picks = keepTripPicks(
-      { suggestions: many.map((c) => ({ activityId: c.id, reason: 'r' })) },
-      many,
-    );
+    const picks = keepTripPicks({ suggestions: many.map((c) => ({ activityId: c.id, reason: 'r' })) }, many);
     expect(MAX_TRIP_SUGGESTIONS).toBe(12);
     expect(picks.map((p) => p.activityId)).toEqual(many.slice(0, 12).map((c) => c.id));
   });

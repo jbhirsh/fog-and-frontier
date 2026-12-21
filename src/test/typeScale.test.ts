@@ -22,8 +22,7 @@ function sources(dir: string): string[] {
 }
 
 /** The source without its comments, the same length so offsets still match. */
-const code = (text: string) =>
-  text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (c) => c.replace(/[^\n]/g, ' '));
+const code = (text: string) => text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (c) => c.replace(/[^\n]/g, ' '));
 
 /**
  * The JSX tag a match sits inside, while that tag is still open: the last
@@ -68,19 +67,14 @@ const files = sources(join(process.cwd(), 'src')).map((file) => ({
 describe('the type scale', () => {
   it('has the same five sizes in the theme and in TYPE_SCALE', () => {
     const tokens = Object.fromEntries(
-      [...css.matchAll(/--text-(h1|h2|body|emphasis|subtext):\s*(\d+)px;/g)].map((m) => [
-        m[1],
-        Number(m[2]),
-      ]),
+      [...css.matchAll(/--text-(h1|h2|body|emphasis|subtext):\s*(\d+)px;/g)].map((m) => [m[1], Number(m[2])]),
     );
     expect(tokens).toEqual(TYPE_SCALE);
   });
 
   it('clears Tailwind’s own sizes and adds none but the scale and icons', () => {
     expect(css).toContain('--text-*: initial;');
-    const names = [...css.matchAll(/--text-([\w-]+?):/g)]
-      .map((m) => m[1])
-      .filter((name) => !name.includes('--'));
+    const names = [...css.matchAll(/--text-([\w-]+?):/g)].map((m) => m[1]).filter((name) => !name.includes('--'));
     expect(names.filter((name) => !(name in TYPE_SCALE) && !name.startsWith('icon-'))).toEqual([]);
   });
 
@@ -121,8 +115,7 @@ describe('the icon exemptions', () => {
   it('exempts a size only inside an open <Icon> tag', () => {
     const icon = '<Icon name="x" className="text-[20px]" />';
     expect(tagAt(icon, at(icon, 'text-['))).toBe('Icon');
-    const after =
-      '<Icon name="x" />; const ROW = \'flex text-[15px]\'; const s = { fontSize: 15 };';
+    const after = '<Icon name="x" />; const ROW = \'flex text-[15px]\'; const s = { fontSize: 15 };';
     expect(tagAt(after, at(after, 'text-['))).toBeUndefined();
     expect(tagAt(after, at(after, 'fontSize'))).toBeUndefined();
   });
@@ -133,8 +126,7 @@ describe('the icon exemptions', () => {
   });
 
   it('takes a box for an icon box only when it holds one icon and nothing else', () => {
-    const box =
-      '<span className="size-5 overflow-hidden text-[20px]">\n  <Icon name="x" />\n</span>';
+    const box = '<span className="size-5 overflow-hidden text-[20px]">\n  <Icon name="x" />\n</span>';
     expect(isIconBox(box, at(box, 'text-['))).toBe(true);
     const avatar = '<span className="size-8 overflow-hidden text-[13px]">JB</span>';
     expect(isIconBox(avatar, at(avatar, 'text-['))).toBe(false);

@@ -26,9 +26,7 @@ describe('ParkSection (#269)', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /View park/ }));
     expect(onViewPark).toHaveBeenCalledTimes(1);
-    await userEvent.click(
-      screen.getByRole('button', { name: "Close Test Seashore's hikes and stops" }),
-    );
+    await userEvent.click(screen.getByRole('button', { name: "Close Test Seashore's hikes and stops" }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

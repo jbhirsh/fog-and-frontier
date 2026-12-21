@@ -22,15 +22,8 @@ vi.mock('./_db.js', () => ({ db: () => ({ execute }) }));
 vi.mock('./_auth.js', () => ({ syncUserRow }));
 vi.mock('./_log.js', () => ({ logServerError }));
 
-const {
-  PRODUCTION_ORIGIN,
-  appleClientSecret,
-  authOptions,
-  authOrigin,
-  isProduction,
-  refusedRoute,
-  trustedOrigins,
-} = await import('./_betterAuth.js');
+const { PRODUCTION_ORIGIN, appleClientSecret, authOptions, authOrigin, isProduction, refusedRoute, trustedOrigins } =
+  await import('./_betterAuth.js');
 
 const SECRETS = {
   BETTER_AUTH_SECRET: 's'.repeat(32),
@@ -80,17 +73,13 @@ describe('authOrigin', () => {
   });
 
   it('takes BETTER_AUTH_URL first, without a trailing slash', () => {
-    expect(authOrigin({ ...PRODUCTION, BETTER_AUTH_URL: 'http://localhost:5173//' })).toBe(
-      'http://localhost:5173',
-    );
+    expect(authOrigin({ ...PRODUCTION, BETTER_AUTH_URL: 'http://localhost:5173//' })).toBe('http://localhost:5173');
   });
 });
 
 describe('authOrigin, off Vercel', () => {
   it('is localhost wherever it isn’t a preview, whatever branch Vercel names', () => {
-    expect(authOrigin({ VERCEL_ENV: 'development', VERCEL_BRANCH_URL: 'x.vercel.app' })).toBe(
-      'http://localhost:3000',
-    );
+    expect(authOrigin({ VERCEL_ENV: 'development', VERCEL_BRANCH_URL: 'x.vercel.app' })).toBe('http://localhost:3000');
   });
 });
 
@@ -108,13 +97,8 @@ describe('trustedOrigins', () => {
   });
 
   it('adds Apple, whose answer is a form post from its own origin, once Apple is on', () => {
-    expect(trustedOrigins({ ...PRODUCTION, ...APPLE })).toEqual([
-      PRODUCTION_ORIGIN,
-      'https://appleid.apple.com',
-    ]);
-    expect(trustedOrigins({ ...PREVIEW, ...APPLE })).toEqual([
-      `https://${PREVIEW.VERCEL_BRANCH_URL}`,
-    ]);
+    expect(trustedOrigins({ ...PRODUCTION, ...APPLE })).toEqual([PRODUCTION_ORIGIN, 'https://appleid.apple.com']);
+    expect(trustedOrigins({ ...PREVIEW, ...APPLE })).toEqual([`https://${PREVIEW.VERCEL_BRANCH_URL}`]);
   });
 
   it('is a preview’s branch and deployment addresses on a preview, and no wildcard', () => {
@@ -123,10 +107,7 @@ describe('trustedOrigins', () => {
         ...PREVIEW,
         VERCEL_URL: 'fog-and-frontier-abc123-jbhirshs-projects.vercel.app',
       }),
-    ).toEqual([
-      `https://${PREVIEW.VERCEL_BRANCH_URL}`,
-      'https://fog-and-frontier-abc123-jbhirshs-projects.vercel.app',
-    ]);
+    ).toEqual([`https://${PREVIEW.VERCEL_BRANCH_URL}`, 'https://fog-and-frontier-abc123-jbhirshs-projects.vercel.app']);
     expect(trustedOrigins(PREVIEW)).toEqual([`https://${PREVIEW.VERCEL_BRANCH_URL}`]);
   });
 
@@ -136,25 +117,19 @@ describe('trustedOrigins', () => {
 });
 
 describe('refusedRoute', () => {
-  it.each(['/callback/:id/oauth-proxy', '/oauth-proxy-callback'])(
-    'refuses %s on production only',
-    (path) => {
-      expect(refusedRoute(path, PRODUCTION)).toBe(true);
-      expect(refusedRoute(path, PREVIEW)).toBe(false);
-    },
-  );
+  it.each(['/callback/:id/oauth-proxy', '/oauth-proxy-callback'])('refuses %s on production only', (path) => {
+    expect(refusedRoute(path, PRODUCTION)).toBe(true);
+    expect(refusedRoute(path, PREVIEW)).toBe(false);
+  });
 
   it('refuses renaming an account everywhere: its name is Google’s', () => {
     expect(refusedRoute('/update-user', PRODUCTION)).toBe(true);
     expect(refusedRoute('/update-user', PREVIEW)).toBe(true);
   });
 
-  it.each(['/callback/:id', '/sign-in/social', '/get-session', undefined])(
-    'leaves %s alone',
-    (path) => {
-      expect(refusedRoute(path, PRODUCTION)).toBe(false);
-    },
-  );
+  it.each(['/callback/:id', '/sign-in/social', '/get-session', undefined])('leaves %s alone', (path) => {
+    expect(refusedRoute(path, PRODUCTION)).toBe(false);
+  });
 });
 
 describe('appleClientSecret', () => {
@@ -231,9 +206,7 @@ describe('Apple', () => {
 
   it('needs no key on a preview, where production exchanges', () => {
     const preview = { ...PREVIEW, VITE_APPLE_CLIENT_ID: APPLE.VITE_APPLE_CLIENT_ID };
-    expect(authOptions(preview).socialProviders.apple?.clientSecret).toBe(
-      'exchanged-by-production',
-    );
+    expect(authOptions(preview).socialProviders.apple?.clientSecret).toBe('exchanged-by-production');
   });
 
   it('takes no Apple ID token, and keeps the name Apple gave at the first sign-in', () => {
@@ -296,17 +269,14 @@ describe('production, answering', () => {
     expect(res.status).toBe(404);
   });
 
-  it.each(['google', 'apple'])(
-    'takes no %s ID token, which a preview is handed',
-    async (provider) => {
-      const res = await call('/sign-in/social', {
-        method: 'POST',
-        body: JSON.stringify({ provider, idToken: { token: 'a.b.c' } }),
-      });
-      expect(res.status).toBe(404);
-      expect(((await res.json()) as { code?: string }).code).toBe('ID_TOKEN_NOT_SUPPORTED');
-    },
-  );
+  it.each(['google', 'apple'])('takes no %s ID token, which a preview is handed', async (provider) => {
+    const res = await call('/sign-in/social', {
+      method: 'POST',
+      body: JSON.stringify({ provider, idToken: { token: 'a.b.c' } }),
+    });
+    expect(res.status).toBe(404);
+    expect(((await res.json()) as { code?: string }).code).toBe('ID_TOKEN_NOT_SUPPORTED');
+  });
 
   it('refuses a One Tap token that isn’t a token at all', async () => {
     const res = await call('/one-tap/callback', {
@@ -402,9 +372,7 @@ describe('authOptions', () => {
 
   it('lets a preview do without the Google secret, which only production uses', () => {
     const preview = { ...PREVIEW, GOOGLE_CLIENT_SECRET: undefined };
-    expect(authOptions(preview).socialProviders.google.clientSecret).toBe(
-      'exchanged-by-production',
-    );
+    expect(authOptions(preview).socialProviders.google.clientSecret).toBe('exchanged-by-production');
     expect(authOptions(PREVIEW).socialProviders.google.clientSecret).toBe('google-secret');
   });
 
@@ -465,18 +433,13 @@ describe('authOptions', () => {
   });
 
   it('adds no plugin but passkeys and the OAuth proxy without One Tap', () => {
-    expect((authOptions(PREVIEW).plugins as Plugin[]).map((p) => p.id)).toEqual([
-      'passkey',
-      'oauth-proxy',
-    ]);
+    expect((authOptions(PREVIEW).plugins as Plugin[]).map((p) => p.id)).toEqual(['passkey', 'oauth-proxy']);
   });
 
   it('logs a users row that won’t write, rather than failing the sign-in', async () => {
     execute.mockResolvedValue({ rows: [{ email: 'a@example.com', name: 'Sam' }] });
     syncUserRow.mockRejectedValue(new Error('turso down'));
-    await expect(
-      authOptions(PRODUCTION).databaseHooks.session.create.after({ userId: 'u1' }),
-    ).resolves.toBeUndefined();
+    await expect(authOptions(PRODUCTION).databaseHooks.session.create.after({ userId: 'u1' })).resolves.toBeUndefined();
     expect(logServerError).toHaveBeenCalledWith(expect.any(Error), {
       route: '/api/auth',
       detail: 'users row sync failed',
@@ -517,16 +480,10 @@ describe('the auth tables in SCHEMA', () => {
     ]);
   });
 
-  it.each(tables.map((t) => [t.modelName, t] as const))(
-    '%s has every column it writes',
-    (name, table) => {
-      const columns = created.get(name);
-      expect(columns, `no CREATE TABLE for ${name} in SCHEMA`).toBeDefined();
-      const expected = [
-        'id',
-        ...Object.entries(table.fields).map(([key, f]) => f.fieldName ?? key),
-      ];
-      expect(expected.filter((c) => !columns?.has(c))).toEqual([]);
-    },
-  );
+  it.each(tables.map((t) => [t.modelName, t] as const))('%s has every column it writes', (name, table) => {
+    const columns = created.get(name);
+    expect(columns, `no CREATE TABLE for ${name} in SCHEMA`).toBeDefined();
+    const expected = ['id', ...Object.entries(table.fields).map(([key, f]) => f.fieldName ?? key)];
+    expect(expected.filter((c) => !columns?.has(c))).toEqual([]);
+  });
 });

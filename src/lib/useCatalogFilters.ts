@@ -90,10 +90,7 @@ export function readCompletedOnly(params: URLSearchParams): boolean {
  * A copy of `params` with "Completed only" set (`?completed=1`) or cleared
  * (param removed, so the default view has a clean URL). Other params are kept.
  */
-export function withCompletedOnly(
-  params: URLSearchParams,
-  completedOnly: boolean,
-): URLSearchParams {
+export function withCompletedOnly(params: URLSearchParams, completedOnly: boolean): URLSearchParams {
   const next = new URLSearchParams(params);
   if (completedOnly) next.set(COMPLETED_PARAM, '1');
   else next.delete(COMPLETED_PARAM);
@@ -114,10 +111,7 @@ export function parseContributors(raw: string | null): string[] {
  * A copy of `params` filtered to `contributors`, or with the filter cleared
  * (param removed) when there are none. Other params are kept.
  */
-export function withContributors(
-  params: URLSearchParams,
-  contributors: readonly string[],
-): URLSearchParams {
+export function withContributors(params: URLSearchParams, contributors: readonly string[]): URLSearchParams {
   const next = new URLSearchParams(params);
   if (contributors.length > 0) next.set(CONTRIBUTORS_PARAM, contributors.join(','));
   else next.delete(CONTRIBUTORS_PARAM);
@@ -151,17 +145,7 @@ export function applyCatalogFilters(
   from: { lat: number; lng: number } = HOME_LOCATION.coords,
   driving: DrivingMiles = new Map(),
 ): Activity[] {
-  const {
-    search,
-    maxDistance,
-    duration,
-    category,
-    parkType,
-    dogOnly,
-    completedOnly,
-    maxCost,
-    contributors,
-  } = filters;
+  const { search, maxDistance, duration, category, parkType, dogOnly, completedOnly, maxCost, contributors } = filters;
   const q = search.trim().toLowerCase();
   return activities
     .map((a) => ({
@@ -176,11 +160,9 @@ export function applyCatalogFilters(
       if (dogOnly && !a.dogFriendly) return false;
       if (completedOnly && !isEffectivelyCompleted(a, overrides)) return false;
       if (!withinCost(a.costTier, maxCost)) return false;
-      if (contributors.length > 0 && !a.contributors?.some((c) => contributors.includes(c)))
-        return false;
+      if (contributors.length > 0 && !a.contributors?.some((c) => contributors.includes(c))) return false;
       if (q) {
-        const hay =
-          `${a.name} ${a.shortDescription} ${a.location.city} ${a.category}`.toLowerCase();
+        const hay = `${a.name} ${a.shortDescription} ${a.location.city} ${a.category}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -225,9 +207,7 @@ export function useCatalogFilters(): CatalogFilters {
   const [dogOnly, setDogOnly] = useState(INITIAL_CATALOG_FILTERS.dogOnly);
   const [completedOnly, setCompletedOnly] = useState(INITIAL_CATALOG_FILTERS.completedOnly);
   const [maxCost, setMaxCost] = useState<CostFilter>(INITIAL_CATALOG_FILTERS.maxCost);
-  const [contributors, setContributors] = useState<readonly string[]>(
-    INITIAL_CATALOG_FILTERS.contributors,
-  );
+  const [contributors, setContributors] = useState<readonly string[]>(INITIAL_CATALOG_FILTERS.contributors);
 
   const applyFilters = useMemo(() => {
     const filters: CatalogFilterState = {
@@ -247,17 +227,7 @@ export function useCatalogFilters(): CatalogFilters {
       from?: { lat: number; lng: number },
       driving?: DrivingMiles,
     ) => applyCatalogFilters(activities, filters, overrides, from, driving);
-  }, [
-    search,
-    maxDistance,
-    duration,
-    category,
-    parkType,
-    dogOnly,
-    completedOnly,
-    maxCost,
-    contributors,
-  ]);
+  }, [search, maxDistance, duration, category, parkType, dogOnly, completedOnly, maxCost, contributors]);
 
   return {
     search,

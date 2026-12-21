@@ -150,11 +150,7 @@ export function ActivityCard({
             className={`relative overflow-hidden rounded-[14px] bg-surface-variant outline outline-offset-2 outline-primary transition-[outline-width,box-shadow] duration-200 group-hover:shadow-[0_10px_30px_rgba(0,30,55,0.18)] group-hover:outline-2 group-focus-visible:shadow-[0_10px_30px_rgba(0,30,55,0.18)] group-focus-visible:outline-2 motion-reduce:transition-none ${
               // A stack's photo fills its box, the same height as a card's.
               stack ? 'h-full ring-2 ring-surface' : 'aspect-4/3'
-            } ${
-              selected || highlighted
-                ? 'shadow-[0_10px_30px_rgba(0,30,55,0.18)] outline-2'
-                : 'outline-0'
-            }`}
+            } ${selected || highlighted ? 'shadow-[0_10px_30px_rgba(0,30,55,0.18)] outline-2' : 'outline-0'}`}
           >
             <CoverImage
               alt=""
@@ -213,9 +209,7 @@ export function ActivityCard({
           </h2>
           {/* Its card line (#295), shown whole; the facts are on the photo. */}
           {activity.cardLine && (
-            <p className="mt-0.5 text-emphasis leading-snug text-on-surface-variant">
-              {activity.cardLine}
-            </p>
+            <p className="mt-0.5 text-emphasis leading-snug text-on-surface-variant">{activity.cardLine}</p>
           )}
         </div>
       </button>

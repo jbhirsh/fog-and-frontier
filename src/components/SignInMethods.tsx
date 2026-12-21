@@ -67,9 +67,7 @@ export function SignInMethods() {
               <Logo />
               <span className="flex-1 font-body-md text-emphasis text-on-surface">{name}</span>
               {linked.has(provider) ? (
-                <span className="font-body-md text-emphasis text-on-surface-variant">
-                  Connected
-                </span>
+                <span className="font-body-md text-emphasis text-on-surface-variant">Connected</span>
               ) : (
                 <button
                   type="button"

@@ -35,8 +35,7 @@ export default defineConfig({
   // Where the screenshots go, for jbhirsh/ci's visual-shots to upload (visual.yml,
   // jbhirsh/ci#64). The names are `{state}-{project}-{platform}`, which visual
   // review's columns pair alike (`visual-review` in .github/ci.json).
-  snapshotPathTemplate:
-    '{testDir}/shots/{testFilePath}-snapshots/{arg}{-projectName}{-platform}{ext}',
+  snapshotPathTemplate: '{testDir}/shots/{testFilePath}-snapshots/{arg}{-projectName}{-platform}{ext}',
   expect: {
     // 1% pixel diff absorbs font-aliasing flake; real regressions blow past this.
     toHaveScreenshot: {

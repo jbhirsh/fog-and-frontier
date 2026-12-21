@@ -39,8 +39,7 @@ export function run(argv, env, root) {
   const given = env.CI_TOOLING_DIR;
   const tooling = given ? path.resolve(given) : path.resolve(root, '..', 'ci');
   /** Runs git, its output shown; says whether it worked. */
-  const git = (/** @type {string[]} */ args) =>
-    spawnSync('git', args, { stdio: 'inherit', env }).status === 0;
+  const git = (/** @type {string[]} */ args) => spawnSync('git', args, { stdio: 'inherit', env }).status === 0;
 
   if (!given) {
     if (existsSync(path.join(tooling, '.git'))) {

@@ -44,9 +44,7 @@ describe('ensureAllSchemas', () => {
     expect(batch).toHaveBeenCalledTimes(1);
     const [stmts, mode] = batch.mock.calls[0] ?? [[], ''];
     expect(mode).toBe('write');
-    const tables = stmts
-      .map(sqlOf)
-      .flatMap((sql) => /CREATE TABLE IF NOT EXISTS "?(\w+)/.exec(sql)?.[1] ?? []);
+    const tables = stmts.map(sqlOf).flatMap((sql) => /CREATE TABLE IF NOT EXISTS "?(\w+)/.exec(sql)?.[1] ?? []);
     expect(tables).toEqual([
       'trips',
       'trip_activities',
@@ -66,9 +64,7 @@ describe('ensureAllSchemas', () => {
       'auth_verification',
       'auth_passkey',
     ]);
-    expect(
-      stmts.map(sqlOf).filter((sql) => sql.includes('CREATE') && sql.includes('INDEX')),
-    ).toHaveLength(11);
+    expect(stmts.map(sqlOf).filter((sql) => sql.includes('CREATE') && sql.includes('INDEX'))).toHaveLength(11);
     expect(stmts.at(-1)).toEqual({
       sql: 'SELECT value FROM meta WHERE key = ?',
       args: ['members_backfill_v1'],
@@ -105,9 +101,10 @@ describe('ensureAllSchemas', () => {
     await ensure();
 
     const writes = execute.mock.calls.map(([q]) => q).filter((q) => typeof q !== 'string');
-    expect(writes.filter((q) => q.sql.includes('INSERT INTO users')).map((q) => q.args[0])).toEqual(
-      ['owner@example.com', 'creator@example.com'],
-    );
+    expect(writes.filter((q) => q.sql.includes('INSERT INTO users')).map((q) => q.args[0])).toEqual([
+      'owner@example.com',
+      'creator@example.com',
+    ]);
     // The creator is an owner too: one membership each, never two.
     expect(writes.filter((q) => q.sql.includes('trip_members')).map((q) => q.args)).toEqual([
       ['7', 'creator@example.com', ' Creator@Example.com ', 50],
@@ -120,9 +117,7 @@ describe('ensureAllSchemas', () => {
     await (
       await freshEnsure()
     )();
-    expect(execute).toHaveBeenLastCalledWith(
-      expect.objectContaining({ args: ['members_backfill_v1', '1'] }),
-    );
+    expect(execute).toHaveBeenLastCalledWith(expect.objectContaining({ args: ['members_backfill_v1', '1'] }));
   });
 
   it('runs once per instance', async () => {

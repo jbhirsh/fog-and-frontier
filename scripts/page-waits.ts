@@ -15,10 +15,7 @@ import type { Page } from '@playwright/test';
  */
 export function mapTilesShown(): boolean {
   const tiles = [...document.querySelectorAll<HTMLImageElement>('img.leaflet-tile')];
-  return (
-    tiles.length > 0 &&
-    tiles.every((tile) => tile.complete && getComputedStyle(tile).opacity === '1')
-  );
+  return tiles.length > 0 && tiles.every((tile) => tile.complete && getComputedStyle(tile).opacity === '1');
 }
 
 /**
@@ -31,8 +28,7 @@ export function nothingMoving(): boolean {
     .getAnimations()
     .every(
       (animation) =>
-        animation.playState !== 'running' ||
-        animation.effect?.getComputedTiming().endTime === Number.POSITIVE_INFINITY,
+        animation.playState !== 'running' || animation.effect?.getComputedTiming().endTime === Number.POSITIVE_INFINITY,
     );
 }
 

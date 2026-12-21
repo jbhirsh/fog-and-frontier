@@ -136,9 +136,7 @@ export function registerMarker(el: Element, props: MarkerProps) {
 
 /** What a drawn marker (its `marker-icon` element, or the box holding it) was given. */
 export function markerProps(el: Element): MarkerProps {
-  const icon = el.matches('[data-testid="marker-icon"]')
-    ? el
-    : el.querySelector('[data-testid="marker-icon"]');
+  const icon = el.matches('[data-testid="marker-icon"]') ? el : el.querySelector('[data-testid="marker-icon"]');
   const props = icon && markerPropsByEl.get(icon);
   if (!props) throw new Error('not a marker');
   return props;

@@ -19,9 +19,7 @@ export function useCatalogRefresh(): void {
     const onVisible = () => {
       if (document.hidden || Date.now() - readAt < CATALOG_STALE_MS) return;
       readAt = Date.now();
-      void apolloClient
-        .refetchQueries({ include: [ACTIVITIES_QUERY, COMPLETED_QUERY] })
-        .catch(() => {});
+      void apolloClient.refetchQueries({ include: [ACTIVITIES_QUERY, COMPLETED_QUERY] }).catch(() => {});
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);

@@ -150,11 +150,7 @@ async function saveActivityReview(
   };
 }
 
-async function deleteActivityReview(
-  _parent: unknown,
-  { input }: { input: { activityId: string } },
-  ctx: GqlContext,
-) {
+async function deleteActivityReview(_parent: unknown, { input }: { input: { activityId: string } }, ctx: GqlContext) {
   const caller = requireOwnerCtx(ctx);
   const activityId = requireActivityId(input.activityId);
   await db().execute({

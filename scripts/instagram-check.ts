@@ -82,8 +82,7 @@ export function postFailures(r: CanaryRead): string[] {
 }
 
 const NO_POST_PAGE = 'The post page could not be read for any post, so no video or geotag is read';
-const noPostPage = (reads: CanaryRead[]) =>
-  reads.length > 0 && reads.every((r) => r.steps.page !== 'ok');
+const noPostPage = (reads: CanaryRead[]) => reads.length > 0 && reads.every((r) => r.steps.page !== 'ok');
 
 /** A post that failed its first read and passed its second. */
 export interface Blip {
@@ -92,10 +91,7 @@ export interface Blip {
 }
 
 /** What the reads say: the failures, and a Markdown report. */
-export function judge(
-  reads: CanaryRead[],
-  blips: Blip[] = [],
-): { failures: string[]; report: string } {
+export function judge(reads: CanaryRead[], blips: Blip[] = []): { failures: string[]; report: string } {
   const failures = reads.flatMap(postFailures);
   if (noPostPage(reads)) failures.push(NO_POST_PAGE);
   const rows = reads.map(
@@ -137,8 +133,7 @@ async function readOne(url: string, media: boolean, fetchImpl: typeof fetch): Pr
   const { post, steps } = await readInstagramPost(linkOf(url), fetchImpl);
   const read: CanaryRead = { url, post, steps };
   if (media) {
-    if (post.imageUrl)
-      read.image = (await fetchMedia(post.imageUrl, MAX_IMAGE_BYTES, fetchImpl)) !== null;
+    if (post.imageUrl) read.image = (await fetchMedia(post.imageUrl, MAX_IMAGE_BYTES, fetchImpl)) !== null;
     const smallest = post.videoUrls?.[0];
     if (smallest) read.video = (await fetchMedia(smallest, MAX_VIDEO_BYTES, fetchImpl)) !== null;
   }
@@ -146,10 +141,7 @@ async function readOne(url: string, media: boolean, fetchImpl: typeof fetch): Pr
 }
 
 /** Reads each post, and fetches the first one's picture and smallest video. */
-export async function readAll(
-  urls: string[],
-  fetchImpl: typeof fetch = fetch,
-): Promise<CanaryRead[]> {
+export async function readAll(urls: string[], fetchImpl: typeof fetch = fetch): Promise<CanaryRead[]> {
   const reads: CanaryRead[] = [];
   // Media once a run is enough to know Instagram's servers still answer.
   for (const url of urls) reads.push(await readOne(url, reads.length === 0, fetchImpl));
@@ -183,21 +175,10 @@ export async function recheck(
 }
 
 const EMBED_MARKERS = ['"contextJSON":"', 'gql_data', 'shortcode_media', 'edge_media_to_caption'];
-const PAGE_MARKERS = [
-  '<script type="application/json"',
-  'video_versions',
-  '"caption"',
-  'image_versions2',
-];
+const PAGE_MARKERS = ['<script type="application/json"', 'video_versions', '"caption"', 'image_versions2'];
 
 /** One page's answer, as facts: never its text. */
-function described(
-  name: string,
-  r: Response,
-  html: string,
-  markers: string[],
-  parsed: InstagramPost | null,
-): string {
+function described(name: string, r: Response, html: string, markers: string[], parsed: InstagramPost | null): string {
   const found = markers.map((m) => `${m}: ${html.includes(m) ? 'yes' : 'no'}`).join(', ');
   const fields = parsed
     ? Object.entries(parsed)
@@ -257,9 +238,7 @@ export async function debug(urls: string[], fetchImpl: typeof fetch = fetch): Pr
 async function main() {
   const { reads, blips } = await recheck(await readAll(CANARY_POSTS));
   const judged = judge(reads, blips);
-  const report = process.argv.includes('--debug')
-    ? `${judged.report}\n${await debug(CANARY_POSTS)}`
-    : judged.report;
+  const report = process.argv.includes('--debug') ? `${judged.report}\n${await debug(CANARY_POSTS)}` : judged.report;
   console.log(report);
   if (process.env.INSTAGRAM_REPORT) writeFileSync(process.env.INSTAGRAM_REPORT, report);
   if (judged.failures.length > 0) process.exitCode = 1;

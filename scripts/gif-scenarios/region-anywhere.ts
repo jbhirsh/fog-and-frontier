@@ -15,8 +15,7 @@ import { draftActivity, readyToAdd, stubDraft } from './stub-draft.ts';
 
 const DRAFT = {
   name: 'Fushimi Inari Taisha',
-  shortDescription:
-    'Thousands of vermilion torii gates climbing the forested slopes of Mount Inari above Kyoto.',
+  shortDescription: 'Thousands of vermilion torii gates climbing the forested slopes of Mount Inari above Kyoto.',
   longDescription:
     'The head shrine of Inari, founded in 711, with a trail of some ten thousand torii winding up Mount Inari past fox statues and small shrines to views over Kyoto.',
   category: 'hiking',

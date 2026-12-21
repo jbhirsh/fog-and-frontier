@@ -111,9 +111,7 @@ const MAX_CONTRIBUTORS = 10;
 function storedContributors(j: unknown): string[] {
   try {
     const list = (JSON.parse(String(j)) as { contributors?: unknown }).contributors;
-    return Array.isArray(list)
-      ? list.filter((e: unknown): e is string => typeof e === 'string')
-      : [];
+    return Array.isArray(list) ? list.filter((e: unknown): e is string => typeof e === 'string') : [];
   } catch {
     return [];
   }
@@ -202,10 +200,9 @@ export function checkActivityInput(activity: ActivityInput): void {
 /** Refuses a new activity with a high-confidence look-alike in the catalog (#17). */
 export async function refuseDuplicate(activity: ActivityInput): Promise<void> {
   const location = activity.location as { coords: { lat: number; lng: number } };
-  const same = findDuplicates(
-    { name: activity.name as string, ...location.coords },
-    await catalogPlaces(),
-  ).find((m) => m.confidence === 'high');
+  const same = findDuplicates({ name: activity.name as string, ...location.coords }, await catalogPlaces()).find(
+    (m) => m.confidence === 'high',
+  );
   if (same) throw conflict(`looks like a duplicate of ${same.name}`, 'duplicate');
 }
 
@@ -239,11 +236,7 @@ async function saveActivity(
     // backstop. Then it takes a free id: a slug can be taken by a place
     // whose name no longer matches, and saving there would replace it.
     if (!input.allowDuplicate) await refuseDuplicate(input.activity);
-    const contributors = await resolveContributors(
-      undefined,
-      input.activity.contributors,
-      caller.email,
-    );
+    const contributors = await resolveContributors(undefined, input.activity.contributors, caller.email);
     // The free-id check and the write aren't one step, so two creates of the
     // same name at once could both find the same id free. The insert never
     // replaces a row: if another create got there first, take the next id.
@@ -291,11 +284,7 @@ function storedJson(id: string, activity: ActivityInput, contributors: string[] 
   return { stored, json };
 }
 
-async function deleteActivity(
-  _parent: unknown,
-  { input }: { input: { id: string } },
-  ctx: GqlContext,
-) {
+async function deleteActivity(_parent: unknown, { input }: { input: { id: string } }, ctx: GqlContext) {
   requireOwnerCtx(ctx);
   const id = input.id;
   if (!id) throw badInput('missing id');
@@ -349,11 +338,7 @@ async function setCompleted(
 
 // Contributors are for signed-in eyes only (#9): the server drops them for a
 // signed-out caller rather than trusting the client to hide them.
-function contributorsField(
-  parent: { contributors?: string[] | null },
-  _args: unknown,
-  ctx: GqlContext,
-) {
+function contributorsField(parent: { contributors?: string[] | null }, _args: unknown, ctx: GqlContext) {
   return ctx.caller ? (parent.contributors ?? null) : null;
 }
 

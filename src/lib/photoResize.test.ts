@@ -43,19 +43,15 @@ describe('toJpeg', () => {
       'createImageBitmap',
       vi.fn(() => Promise.resolve(bitmap)),
     );
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
-      this: HTMLCanvasElement,
-    ) {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
       canvases.push(this);
       return ctx as unknown as CanvasRenderingContext2D;
     });
-    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(
-      function (cb, type, quality) {
-        expect(type).toBe('image/jpeg');
-        expect(quality).toBe(JPEG_QUALITY);
-        cb(encoded);
-      },
-    );
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (cb, type, quality) {
+      expect(type).toBe('image/jpeg');
+      expect(quality).toBe(JPEG_QUALITY);
+      cb(encoded);
+    });
   });
 
   afterEach(() => {
@@ -74,9 +70,7 @@ describe('toJpeg', () => {
     expect(ctx!.imageSmoothingQuality).toBe('high');
     expect(ctx!.fillRect).toHaveBeenCalledWith(0, 0, 1600, 1200);
     expect(ctx!.drawImage).toHaveBeenCalledWith(bitmap, 0, 0, 1600, 1200);
-    expect(ctx!.fillRect.mock.invocationCallOrder[0]).toBeLessThan(
-      ctx!.drawImage.mock.invocationCallOrder[0],
-    );
+    expect(ctx!.fillRect.mock.invocationCallOrder[0]).toBeLessThan(ctx!.drawImage.mock.invocationCallOrder[0]);
     expect(close).toHaveBeenCalled();
   });
 

@@ -12,14 +12,7 @@ type Props = {
   onOpen?: () => void;
 };
 
-export function TripActivityCard({
-  activity,
-  disabled,
-  pastTooltip,
-  onAssignToDay,
-  onRemove,
-  onOpen,
-}: Props) {
+export function TripActivityCard({ activity, disabled, pastTooltip, onAssignToDay, onRemove, onOpen }: Props) {
   const snapshot = activity.snapshot;
   const orphaned = !snapshot;
   const name = snapshot?.name ?? '(deleted activity)';
@@ -46,11 +39,7 @@ export function TripActivityCard({
         )}
         <div className="flex flex-wrap gap-xs">
           {onAssignToDay && (
-            <ActionButton
-              onClick={onAssignToDay}
-              disabled={disabled}
-              tooltip={disabled ? pastTooltip : undefined}
-            >
+            <ActionButton onClick={onAssignToDay} disabled={disabled} tooltip={disabled ? pastTooltip : undefined}>
               Assign to day
             </ActionButton>
           )}

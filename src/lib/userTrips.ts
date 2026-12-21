@@ -194,11 +194,7 @@ export function useTrip(id: string | undefined) {
   const trip = useMemo(() => (data?.trip ? rowToTrip(data.trip) : null), [data]);
   // `trip(id)` returns null (not an error) for missing/non-member trips; an
   // anon caller gets UNAUTHENTICATED. Map both into the load-error channel.
-  const loadError: TripLoadError | null = error
-    ? tripLoadErrorFrom(error)
-    : data?.trip === null
-      ? 'not-found'
-      : null;
+  const loadError: TripLoadError | null = error ? tripLoadErrorFrom(error) : data?.trip === null ? 'not-found' : null;
   const reload = useCallback(async () => {
     await refetch();
   }, [refetch]);
@@ -412,10 +408,7 @@ export async function castVote(
   });
 }
 
-export async function transitionToPlanning(
-  tripId: string,
-  keptActivityIds: string[],
-): Promise<void> {
+export async function transitionToPlanning(tripId: string, keptActivityIds: string[]): Promise<void> {
   await apolloClient.mutate({
     mutation: TRANSITION_TRIP,
     variables: { input: { id: tripId, to: 'planning', keptActivityIds } },
@@ -551,9 +544,7 @@ export function derivedEndTime(activity: TripActivity): string | null {
 // which is for display). A 23:00 + Full-Day combo should NOT roll over to
 // 07:30 the next morning — clamp to the same-day cap.
 export function defaultStartTimeForDay(existingOnDay: TripActivity[]): string {
-  const scheduled = existingOnDay.filter(
-    (a): a is TripActivity & { start_time: string } => !!a.start_time,
-  );
+  const scheduled = existingOnDay.filter((a): a is TripActivity & { start_time: string } => !!a.start_time);
   if (scheduled.length === 0) return '09:00';
   let latestEndMinutes = 0;
   for (const a of scheduled) {
@@ -602,16 +593,10 @@ export function tallyFor(votes: TripVote[], tripActivityId: string): VoteTally {
   return { up, down, net: up - down };
 }
 
-export function myVote(
-  votes: TripVote[],
-  tripActivityId: string,
-  email: string | null,
-): -1 | 0 | 1 {
+export function myVote(votes: TripVote[], tripActivityId: string, email: string | null): -1 | 0 | 1 {
   if (!email) return 0;
   const lower = email.toLowerCase();
-  const v = votes.find(
-    (r) => r.trip_activity_id === tripActivityId && r.member_email.toLowerCase() === lower,
-  );
+  const v = votes.find((r) => r.trip_activity_id === tripActivityId && r.member_email.toLowerCase() === lower);
   return v ? v.value : 0;
 }
 
@@ -630,11 +615,7 @@ export type MemberVote = {
 // Per-candidate by-member breakdown (#51 c5). For the given trip_activity_id, return one entry per
 // vote row, joining display_name from members when present. leftTrip = the voter's email is NOT in
 // `members` (they voted then left). Sort: upvotes (1) before downvotes (-1), then email asc.
-export function memberVoteBreakdown(
-  votes: TripVote[],
-  members: TripMember[],
-  tripActivityId: string,
-): MemberVote[] {
+export function memberVoteBreakdown(votes: TripVote[], members: TripMember[], tripActivityId: string): MemberVote[] {
   const memberMap = new Map<string, TripMember>();
   for (const m of members) {
     memberMap.set(m.email.toLowerCase(), m);

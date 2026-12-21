@@ -1,10 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import {
-  DistanceOriginCtx,
-  HOME_ORIGIN,
-  localAnswerStore,
-  locateVisitor,
-} from '../lib/distanceOrigin';
+import { DistanceOriginCtx, HOME_ORIGIN, localAnswerStore, locateVisitor } from '../lib/distanceOrigin';
 
 /**
  * Asks for the visitor's location once, on load (#66), and hands every

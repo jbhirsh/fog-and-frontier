@@ -38,11 +38,8 @@ describe('regionRows', () => {
           for (const s of subdivisions) {
             expect(codes.includes(s.code)).toBe(s.code !== 'US-CA');
           }
-          const divided = new Set(
-            subdivisions.filter((s) => s.code !== 'US-CA').map((s) => s.code.split('-')[0]),
-          );
-          for (const c of countries)
-            expect(codes.includes(c.alpha_2)).toBe(!divided.has(c.alpha_2));
+          const divided = new Set(subdivisions.filter((s) => s.code !== 'US-CA').map((s) => s.code.split('-')[0]));
+          for (const c of countries) expect(codes.includes(c.alpha_2)).toBe(!divided.has(c.alpha_2));
         },
       ),
     );

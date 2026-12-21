@@ -54,9 +54,7 @@ describe('main', () => {
     expect(await run(fetch)).toBe(0);
     expect(failed()).toEqual([]);
     expect(log).toHaveBeenCalledWith('\n6/6 checks passed');
-    expect(log).toHaveBeenCalledWith(
-      `Smoke gate against ${BASE} (SMOKE_ENV=Production (default), strict=true)`,
-    );
+    expect(log).toHaveBeenCalledWith(`Smoke gate against ${BASE} (SMOKE_ENV=Production (default), strict=true)`);
     // Both GraphQL reads are sent as JSON.
     const posts = fetch.mock.calls.filter(([, init]) => init?.method === 'POST');
     expect(posts).toHaveLength(2);
@@ -94,10 +92,7 @@ describe('main', () => {
   it('fails a real build whose catalog reads wrong: 1', async () => {
     const cases = [
       [() => json({ data: { activities: [], completed: [] } }), 'zero activities'],
-      [
-        () => json({ data: { activities: activities(3), completed: [] } }),
-        'MIN_ACTIVITIES floor (64)',
-      ],
+      [() => json({ data: { activities: activities(3), completed: [] } }), 'MIN_ACTIVITIES floor (64)'],
       [
         () =>
           json({
@@ -125,9 +120,7 @@ describe('main', () => {
     }
     expect(log).toHaveBeenCalledWith(expect.stringContaining('[SMOKE_REGRESSION]'));
     // Only the checks that passed count as passed.
-    expect(log.mock.calls.map(([line]) => line)).toContainEqual(
-      expect.stringMatching(/^\n[0-5]\/\d+ checks passed$/),
-    );
+    expect(log.mock.calls.map(([line]) => line)).toContainEqual(expect.stringMatching(/^\n[0-5]\/\d+ checks passed$/));
   });
 
   it('checks only the catalog shape off Production, and lets MIN_ACTIVITIES raise the floor', async () => {
@@ -179,9 +172,7 @@ describe('main', () => {
     try {
       const hang = vi.fn(
         (_url, init) =>
-          new Promise((_, reject) =>
-            init.signal.addEventListener('abort', () => reject(new Error('aborted'))),
-          ),
+          new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(new Error('aborted')))),
       );
       const done = run(hang);
       await vi.advanceTimersByTimeAsync(15_000 * 4);
@@ -217,9 +208,7 @@ describe('main', () => {
   it('calls a real build whose API 404s a regression, not a stub: its CSS link is there', async () => {
     const fetch = deployment({ catalog: () => text('not found', 404) });
     expect(await run(fetch)).toBe(1);
-    expect(log).toHaveBeenCalledWith(
-      expect.stringContaining('Signals: cssLinkPresent=true, graphqlStatus=404.'),
-    );
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('Signals: cssLinkPresent=true, graphqlStatus=404.'));
   });
 
   it("reports a body that won't parse by its error's message", async () => {

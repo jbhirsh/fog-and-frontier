@@ -76,9 +76,7 @@ const CARSON = {
 function geminiAnswers(body: unknown, init: ResponseInit = {}) {
   vi.stubGlobal(
     'fetch',
-    vi.fn(() =>
-      Promise.resolve(new Response(typeof body === 'string' ? body : JSON.stringify(body), init)),
-    ),
+    vi.fn(() => Promise.resolve(new Response(typeof body === 'string' ? body : JSON.stringify(body), init))),
   );
 }
 const answer = (text: string) => ({ candidates: [{ content: { parts: [{ text }] } }] });
@@ -137,14 +135,10 @@ describe('placesPrompt', () => {
   });
 
   it('cuts a very long caption', () => {
-    const prompt = placesPrompt(
-      { shortcode: 'x', url: REEL, caption: 'a'.repeat(MAX_CAPTION + 50) },
-      '',
-      {
-        image: false,
-        video: false,
-      },
-    );
+    const prompt = placesPrompt({ shortcode: 'x', url: REEL, caption: 'a'.repeat(MAX_CAPTION + 50) }, '', {
+      image: false,
+      video: false,
+    });
     expect(prompt).toContain(`Caption:\n${'a'.repeat(MAX_CAPTION)}`);
     expect(prompt).not.toContain('a'.repeat(MAX_CAPTION + 1));
   });
@@ -200,18 +194,12 @@ describe('cleanPlaces', () => {
     expect(cleanPlaces({ places: [{ ...CATARACT, lat: 90, lng: -180 }] })).toHaveLength(1);
     expect(cleanPlaces({ places: [{ ...CATARACT, lat: 0 }] })).toHaveLength(1);
     expect(cleanPlaces({ places: [{ ...CATARACT, lng: 0 }] })).toHaveLength(1);
-    expect(
-      cleanPlaces({ places: [{ ...CATARACT, name: 'x'.repeat(120), city: 'y'.repeat(80) }] }),
-    ).toHaveLength(1);
+    expect(cleanPlaces({ places: [{ ...CATARACT, name: 'x'.repeat(120), city: 'y'.repeat(80) }] })).toHaveLength(1);
   });
 
   it('drops a detail that’s too long, and keeps the place', () => {
-    expect(
-      cleanPlaces({ places: [{ ...CATARACT, detail: 'x'.repeat(301) }] })[0].detail,
-    ).toBeNull();
-    expect(
-      cleanPlaces({ places: [{ ...CATARACT, detail: 'x'.repeat(300) }] })[0].detail,
-    ).toHaveLength(300);
+    expect(cleanPlaces({ places: [{ ...CATARACT, detail: 'x'.repeat(301) }] })[0].detail).toBeNull();
+    expect(cleanPlaces({ places: [{ ...CATARACT, detail: 'x'.repeat(300) }] })[0].detail).toHaveLength(300);
   });
 
   it('keeps the first of a name given twice, however it’s written', () => {
@@ -339,9 +327,7 @@ describe('findSharedPlaces', () => {
       { text: placesPrompt(FULL_POST, 'the second one', { image: false, video: true }) },
       { inlineData: { mimeType: 'video/mp4', data: Buffer.from('mp4').toString('base64') } },
     ]);
-    expect((body.systemInstruction as { parts: { text: string }[] }).parts[0].text).toContain(
-      'at most 10',
-    );
+    expect((body.systemInstruction as { parts: { text: string }[] }).parts[0].text).toContain('at most 10');
     // One log line for the share: what answered.
     expect(mocks.logEvent).toHaveBeenCalledWith('share.places', {
       shortcode: 'Ddl9QKSv0D7',
@@ -385,9 +371,7 @@ describe('findSharedPlaces', () => {
     beforeEach(() => {
       mocks.fetchMedia.mockImplementation((url: string) =>
         Promise.resolve(
-          url === IMAGE
-            ? { data: Buffer.from('jpeg'), mimeType: 'image/jpeg' }
-            : { data: big, mimeType: 'video/mp4' },
+          url === IMAGE ? { data: Buffer.from('jpeg'), mimeType: 'image/jpeg' } : { data: big, mimeType: 'video/mp4' },
         ),
       );
       mocks.deleteFile.mockResolvedValue(true);
@@ -457,10 +441,7 @@ describe('findSharedPlaces', () => {
         now.mockRestore();
       }
       expect(mocks.fetchMedia).toHaveBeenLastCalledWith(IMAGE, MAX_IMAGE_BYTES);
-      expect(mocks.logEvent).toHaveBeenCalledWith(
-        'share.places',
-        expect.objectContaining({ image: 'ok' }),
-      );
+      expect(mocks.logEvent).toHaveBeenCalledWith('share.places', expect.objectContaining({ image: 'ok' }));
     });
 
     it('sends one exactly at the inline limit inline', async () => {
@@ -469,9 +450,7 @@ describe('findSharedPlaces', () => {
       geminiAnswers(answer(JSON.stringify({ places: [] })));
       await find({ url: REEL });
       expect(mocks.uploadFile.mock.calls.length).toBe(0);
-      const parts = (
-        geminiRequest().body.contents as { parts: { inlineData?: { data: string } }[] }[]
-      )[0].parts;
+      const parts = (geminiRequest().body.contents as { parts: { inlineData?: { data: string } }[] }[])[0].parts;
       expect(parts[1].inlineData?.data.length).toBe(Math.ceil(INLINE_VIDEO_BYTES / 3) * 4);
     });
   });
@@ -534,10 +513,7 @@ describe('findSharedPlaces', () => {
       steps: { embed: 'ok', page: 'ok' },
     });
     await find({ url: REEL });
-    expect(mocks.logEvent).toHaveBeenLastCalledWith(
-      'share.places',
-      expect.objectContaining({ video: 'none' }),
-    );
+    expect(mocks.logEvent).toHaveBeenLastCalledWith('share.places', expect.objectContaining({ video: 'none' }));
   });
 
   it('asks Gemini nothing when there’s nothing to go on', async () => {
@@ -608,18 +584,12 @@ describe('findSharedPlaces', () => {
       message: "Couldn't reach Gemini to read the post",
       extensions: { code: 'BAD_GATEWAY' },
     });
-    expect(mocks.logEvent).toHaveBeenLastCalledWith(
-      'share.places',
-      expect.objectContaining({ gemini: 'unreachable' }),
-    );
-    expect(mocks.logServerError).toHaveBeenLastCalledWith(
-      expect.objectContaining({ message: 'socket hang up' }),
-      {
-        route: '/api/graphql',
-        method: 'POST',
-        status: 502,
-      },
-    );
+    expect(mocks.logEvent).toHaveBeenLastCalledWith('share.places', expect.objectContaining({ gemini: 'unreachable' }));
+    expect(mocks.logServerError).toHaveBeenLastCalledWith(expect.objectContaining({ message: 'socket hang up' }), {
+      route: '/api/graphql',
+      method: 'POST',
+      status: 502,
+    });
     // Only the request's own time limit reads as timed out, in the log.
     for (const [err, gemini] of [
       [new DOMException('timed out', 'TimeoutError'), 'timed out'],
@@ -633,10 +603,7 @@ describe('findSharedPlaces', () => {
       await expect(find({ url: REEL })).rejects.toMatchObject({
         extensions: { code: 'BAD_GATEWAY' },
       });
-      expect(mocks.logEvent).toHaveBeenLastCalledWith(
-        'share.places',
-        expect.objectContaining({ gemini }),
-      );
+      expect(mocks.logEvent).toHaveBeenLastCalledWith('share.places', expect.objectContaining({ gemini }));
     }
   });
 
@@ -652,10 +619,7 @@ describe('findSharedPlaces', () => {
       status: 502,
       detail: `quota ${'x'.repeat(494)}`,
     });
-    expect(mocks.logEvent).toHaveBeenLastCalledWith(
-      'share.places',
-      expect.objectContaining({ gemini: 'HTTP 429' }),
-    );
+    expect(mocks.logEvent).toHaveBeenLastCalledWith('share.places', expect.objectContaining({ gemini: 'HTTP 429' }));
   });
 
   it('finds no places in an answer it can’t use', async () => {

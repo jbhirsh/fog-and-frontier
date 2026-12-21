@@ -98,11 +98,7 @@ describe('Curated Adventures page', () => {
         <CuratedAdventures />
       </MemoryRouter>,
       {
-        activities: [
-          { ...muirWoods, costTier: 'free' },
-          { ...completedHike, costTier: '$$' },
-          dogFriendlyTidepools,
-        ],
+        activities: [{ ...muirWoods, costTier: 'free' }, { ...completedHike, costTier: '$$' }, dogFriendlyTidepools],
       },
     );
     await openFilters();

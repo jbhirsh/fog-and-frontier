@@ -1,13 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import {
-  MapContainer,
-  Marker,
-  Popup,
-  TileLayer,
-  Tooltip,
-  useMap,
-  useMapEvents,
-} from 'react-leaflet';
+import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import type * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { MapZoomControls } from './MapZoomControls';
@@ -46,15 +38,9 @@ const COLORS = {
 // and the activity's category icon for pending (so you see what's still to do).
 // Pick the icon for an activity pin, named by its place for a screen reader. One icon is made for
 // each activity and state, and kept (the `icon` cache below): a new icon rewrites its marker.
-function activityIcon(
-  a: Activity,
-  completed: boolean,
-  highlighted: boolean,
-  minor: boolean,
-): L.DivIcon {
+function activityIcon(a: Activity, completed: boolean, highlighted: boolean, minor: boolean): L.DivIcon {
   const key = `pin:${a.id}:${completed}:${highlighted}:${minor}`;
-  if (minor)
-    return icon(key, () => minorPin(completed ? COLORS.completed : COLORS.pending, a.name));
+  if (minor) return icon(key, () => minorPin(completed ? COLORS.completed : COLORS.pending, a.name));
   const color = completed ? COLORS.completed : COLORS.pending;
   const glyph = completed ? { icon: 'check' as const } : { icon: CATEGORY_ICON[a.category] };
   return icon(key, () => glyphPin(color, glyph, { highlighted, name: a.name }));
@@ -400,9 +386,7 @@ export function ActivityMap({
           homePin(COLORS.home, places.length, name, { highlighted }),
         )}
         zIndexOffset={500}
-        eventHandlers={
-          d.splits ? { click: () => openGroup([[d.lat, d.lng], ...places.map(pointOf)]) } : {}
-        }
+        eventHandlers={d.splits ? { click: () => openGroup([[d.lat, d.lng], ...places.map(pointOf)]) } : {}}
       >
         {!d.splits && (
           <Popup>
@@ -528,12 +512,7 @@ export function ActivityMap({
         {/* A list popup's pan to fit itself in is the map's, not the user's. */}
         <MapEvents onZoom={setZoom} onTap={onMapTap} onAutoPan={() => moveGate.arm()} />
         {onBoundsChange && <BoundsWatcher onBoundsChange={onBoundsChange} gate={moveGate} />}
-        <FitToActivities
-          signal={fitSignal}
-          activities={activities}
-          padding={padding}
-          gate={moveGate}
-        />
+        <FitToActivities signal={fitSignal} activities={activities} padding={padding} gate={moveGate} />
         {drawn.map((d) => {
           if (d.home) return renderHome(d);
           if (d.ids.length > 1) return renderGroup(d);
@@ -570,15 +549,7 @@ function MapLegend({ bottomInset }: { bottomInset: number }) {
   );
 }
 
-function LegendDot({
-  color,
-  label,
-  small = false,
-}: {
-  color: string;
-  label: string;
-  small?: boolean;
-}) {
+function LegendDot({ color, label, small = false }: { color: string; label: string; small?: boolean }) {
   return (
     <span className="flex items-center gap-xs">
       <span

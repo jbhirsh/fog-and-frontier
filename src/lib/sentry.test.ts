@@ -4,9 +4,9 @@ import type { TransactionEvent } from './sentry';
 
 const { init, reactRouterV7BrowserTracingIntegration } = vi.hoisted(() => ({
   init: vi.fn(),
-  reactRouterV7BrowserTracingIntegration: vi.fn<
-    (options: Record<string, unknown>) => { name: string }
-  >(() => ({ name: 'ReactRouterV7BrowserTracing' })),
+  reactRouterV7BrowserTracingIntegration: vi.fn<(options: Record<string, unknown>) => { name: string }>(() => ({
+    name: 'ReactRouterV7BrowserTracing',
+  })),
 }));
 
 vi.mock('@sentry/react', async () => {
@@ -14,14 +14,8 @@ vi.mock('@sentry/react', async () => {
   return { ...actual, init, reactRouterV7BrowserTracingIntegration };
 });
 
-const {
-  initSentry,
-  scrubBreadcrumb,
-  scrubEmbeddedQueries,
-  scrubEvent,
-  scrubTransaction,
-  stripQueryString,
-} = await import('./sentry');
+const { initSentry, scrubBreadcrumb, scrubEmbeddedQueries, scrubEvent, scrubTransaction, stripQueryString } =
+  await import('./sentry');
 
 describe('stripQueryString', () => {
   it('removes everything after the first ?', () => {
@@ -163,8 +157,7 @@ describe('initSentry', () => {
 
 describe('scrubEmbeddedQueries', () => {
   it('strips ?... from an embedded URL inside a longer string', () => {
-    const msg =
-      'fetch failed at https://generativelanguage.googleapis.com/v1beta/x?key=AIzaSy-fake (status 401)';
+    const msg = 'fetch failed at https://generativelanguage.googleapis.com/v1beta/x?key=AIzaSy-fake (status 401)';
     expect(scrubEmbeddedQueries(msg)).toBe(
       'fetch failed at https://generativelanguage.googleapis.com/v1beta/x (status 401)',
     );

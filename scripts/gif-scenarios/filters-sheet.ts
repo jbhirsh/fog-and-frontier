@@ -33,26 +33,18 @@ const scenario: Scenario = {
     };
     if (onBranch) {
       await pick(sheet.getByRole('group', { name: 'What' }).getByRole('button', { name: 'Hikes' }));
-      await pick(
-        sheet.getByRole('group', { name: 'How long' }).getByRole('button', { name: 'A few hours' }),
-      );
+      await pick(sheet.getByRole('group', { name: 'How long' }).getByRole('button', { name: 'A few hours' }));
       await pick(sheet.getByRole('switch', { name: 'Dogs welcome' }));
       await pick(sheet.getByRole('button', { name: /^Park type/ }));
       await pick(page.getByRole('button', { name: 'State park', exact: true }));
     } else {
-      await pick(
-        sheet.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Hiking' }),
-      );
-      await pick(
-        sheet.getByRole('group', { name: 'How long' }).getByRole('button', { name: '1-2 Hours' }),
-      );
+      await pick(sheet.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Hiking' }));
+      await pick(sheet.getByRole('group', { name: 'How long' }).getByRole('button', { name: '1-2 Hours' }));
       await pick(sheet.getByRole('checkbox', { name: 'Dog friendly' }));
       // The rest is below the fold.
       await gif.scroll(page, 360, 900);
       await page.waitForTimeout(400);
-      await pick(
-        sheet.getByRole('group', { name: 'Park type' }).getByRole('button', { name: 'State park' }),
-      );
+      await pick(sheet.getByRole('group', { name: 'Park type' }).getByRole('button', { name: 'State park' }));
     }
     await page.waitForTimeout(600);
     await gif.click(page, sheet.getByRole('button', { name: /^Show \d+ place/ }), { ms: 700 });
