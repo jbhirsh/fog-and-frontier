@@ -53,7 +53,7 @@ export type MemberContext = {
   isCreator: boolean;
 };
 
-export type TripActivityRow = {
+type TripActivityRow = {
   id: string;
   trip_id: string;
   activity_id: string | null;
@@ -285,7 +285,7 @@ export function isHHMM(value: unknown): value is string {
 }
 
 // crypto.randomUUID is globally available in Node 19+.
-export function newId(): string {
+function newId(): string {
   return crypto.randomUUID();
 }
 
@@ -371,7 +371,7 @@ export async function getTripRow(tripId: string): Promise<TripRow | null> {
   return row ? rowToTrip(row) : null;
 }
 
-export async function getTripActivities(tripId: string): Promise<TripActivity[]> {
+async function getTripActivities(tripId: string): Promise<TripActivity[]> {
   const rs = await db().execute({
     sql: `SELECT * FROM trip_activities
           WHERE trip_id = ?
@@ -386,7 +386,7 @@ export async function getTripActivities(tripId: string): Promise<TripActivity[]>
   return rs.rows.map((r) => rowToTripActivity(r));
 }
 
-export async function getTripMembers(tripId: string, creatorEmail: string): Promise<TripMember[]> {
+async function getTripMembers(tripId: string, creatorEmail: string): Promise<TripMember[]> {
   const rs = await db().execute({
     sql: `SELECT m.member_email, m.added_by_email, m.added_at, u.display_name
           FROM trip_members m
@@ -407,7 +407,7 @@ export async function getTripMembers(tripId: string, creatorEmail: string): Prom
   });
 }
 
-export async function getTripInvites(tripId: string): Promise<TripInvite[]> {
+async function getTripInvites(tripId: string): Promise<TripInvite[]> {
   const rs = await db().execute({
     sql: `SELECT invite_token, invited_email, invited_by_email, invited_at
           FROM trip_invites
@@ -423,7 +423,7 @@ export async function getTripInvites(tripId: string): Promise<TripInvite[]> {
   }));
 }
 
-export async function getTripVotes(tripId: string): Promise<TripVote[]> {
+async function getTripVotes(tripId: string): Promise<TripVote[]> {
   const rs = await db().execute({
     sql: `SELECT trip_activity_id, member_email, value
           FROM trip_votes
@@ -455,7 +455,7 @@ function addTripMemberStatement(tripId: string, email: string, addedByEmail: str
   };
 }
 
-export async function removeTripMember(tripId: string, email: string): Promise<void> {
+async function removeTripMember(tripId: string, email: string): Promise<void> {
   await db().execute({
     sql: 'DELETE FROM trip_members WHERE trip_id = ? AND member_email = ?',
     args: [tripId, email],
@@ -495,7 +495,7 @@ export async function getAllUsers(): Promise<UserSummary[]> {
 // Create a pending invite with a fresh token (the credential, #51 c2). The
 // invited_email is informational only — used to label the picker. Returns the
 // new invite row.
-export async function createInvite(
+async function createInvite(
   tripId: string,
   invitedEmail: string,
   invitedByEmail: string,
@@ -542,7 +542,7 @@ function deleteInviteStatement(tripId: string, token: string): InStatement {
   };
 }
 
-export async function deleteInviteByToken(tripId: string, token: string): Promise<void> {
+async function deleteInviteByToken(tripId: string, token: string): Promise<void> {
   await db().execute(deleteInviteStatement(tripId, token));
 }
 
