@@ -37,33 +37,18 @@
 // ready on the load state.
 
 import { keyOf } from './keys.ts';
-import type { Open } from './keys.ts';
+import type { Locator, Offered, Open, Page, Scope, Step } from './keys.ts';
+export type { Offered, Page, Step } from './keys.ts';
 import { MAX_PAGES_PER_ROUTE, panelPass, panelStep } from './panels.ts';
 import type { Core } from './panels.ts';
 import { inferPatterns, patternOf } from './patterns.ts';
-
-/**
- * The part of Playwright's `Page` the crawl uses, so this file type-checks in
- * ci (which has `playwright`) and in an app (which has `@playwright/test`)
- * alike, and a test can hand it a real page from either.
- */
-export interface Page {
-  goto(url: string, options?: { waitUntil?: 'load' }): Promise<{ headers(): Record<string, string> } | null>;
-  evaluate(expression: string): Promise<unknown>;
-  locator(selector: string): Locator;
-  waitForFunction(expression: string, arg: undefined, options: { timeout: number }): Promise<unknown>;
-}
-interface Locator {
-  locator(selector: string): Locator;
-  nth(n: number): Locator;
-  last(): Locator;
-  click(options?: { timeout: number }): Promise<void>;
-}
 
 const MAX_PAGES = 120;
 const MAX_TRIGGERS = 60;
 /** How many controls that look alike are probed. */
 const PER_LOOK = 2;
+/** Rounds of pages found inside panels, each looked at in turn, before the crawl stops following them. */
+const PANEL_ROUNDS = 3;
 const DEPTH = 2;
 /** How long a click waits for a pop-up before the control counts as opening none: a limit, never the success path. */
 const OPEN_LIMIT_MS = 1500;
@@ -77,36 +62,6 @@ const TRIGGERS = '[aria-haspopup]:not([aria-haspopup="false"]), [aria-expanded],
 const POPUPS = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]';
 /** A box whose list is open: what its `aria-controls` names is a pop-up too. */
 const EXPANDED_BOX = '[role="combobox"][aria-expanded="true"][aria-controls]';
-
-/** Where a trigger is looked for: the whole page, or the innermost open pop-up. */
-type Scope = 'body' | 'popup';
-
-/** One step of a click path: the nth trigger of the page, or of the pop-up opened by the step before. */
-export interface Step {
-  /** where the trigger lives: the page, or the pop-up opened by the step before */
-  scope: Scope;
-  /** the trigger's index among `TRIGGERS` inside the scope */
-  nth: number;
-  /** the trigger's name, for the report */
-  name: string;
-  /** absent for a click on a trigger; a tab of a panel or a button of a flow (panels.ts) */
-  kind?: 'tab' | 'flow';
-  /** for a tab, the panel it is in: its name (for the report) and its place among the visible panels */
-  panel?: string;
-  panelAt?: number;
-}
-
-export interface Offered {
-  key: string;
-  route: string;
-  /** the concrete path the route's representative lives at */
-  path: string;
-  open: Open[];
-  /** how it was reached: the clicks, from a fresh load of `path` */
-  steps: Step[];
-  /** reached only with the app's `saved` data in storage, so shot with it too */
-  saved?: true;
-}
 
 export interface Crawl {
   offered: Offered[];
@@ -375,34 +330,46 @@ export async function crawl(page: Page, origin: string, seams: Seams = {}): Prom
       for (const l of res.links) found.add(l);
     };
     for (const { route, path } of routes) await pass4(route, path, [], inertAt(path));
-    // Pages linked only from inside a panel or a tab (a game's calculator, say) join the crawl.
-    for (const path of found) {
-      if (seen.has(path)) continue;
-      try {
-        await load(page, origin, path, seams);
-        seen.add(path);
-      } catch {
-        // A link that is not a page: left out, as in pass 1.
+    /** the pages of a route with a panel that pass 4 has looked at after its first */
+    const looked = new Set<string>();
+    // Pages linked only from inside a panel or a tab (a game's calculator, say) join the crawl, on whichever page
+    // of a route they were found; the pages of their routes are looked at in their turn.
+    for (let round = 0; round < PANEL_ROUNDS; round++) {
+      const linked = [...found];
+      found.clear();
+      for (const path of linked) {
+        try {
+          await load(page, origin, path, seams);
+          seen.add(path);
+        } catch {
+          // A link that is not a page: left out, as in pass 1.
+        }
+      }
+      patterns = inferPatterns([...seen]);
+      for (const route of patterns) {
+        // Folding the new pages changed a route's name: the page already visited is not visited again.
+        const first = [...seen].find((p) => patternOf(p, patterns) === route)!;
+        if (routes.some((r) => r.path === first)) continue;
+        await visit(route);
+        const { path } = routes[routes.length - 1];
+        await pass4(route, path, [], inertAt(path));
+      }
+      // A route with a panel is visited on its other pages too, each keyed by what fills the route's parameters.
+      for (const route of withPanels) {
+        const first = routes.find((r) => r.route === route)!.path;
+        const now = patternOf(first, patterns);
+        const others = [...seen].filter((p) => patternOf(p, patterns) === now && p !== first);
+        for (const path of others.slice(0, MAX_PAGES_PER_ROUTE - 1).filter((p) => !looked.has(p))) {
+          looked.add(path);
+          await pass4(route, path, [{ role: 'page', name: pageName(now, path) }], openers.get(route)!);
+        }
       }
     }
-    patterns = inferPatterns([...seen]);
-    for (const route of patterns) {
-      // Folding the new pages changed a route's name: the page already visited is not visited again.
-      const first = [...seen].find((p) => patternOf(p, patterns) === route)!;
-      if (routes.some((r) => r.path === first)) continue;
-      await visit(route);
-      const { path } = routes[routes.length - 1];
-      await pass4(route, path, [], inertAt(path));
-    }
-    // A route with a panel is visited on its other pages too, each keyed by what fills the route's parameters.
     for (const route of withPanels) {
       const first = routes.find((r) => r.route === route)!.path;
       const now = patternOf(first, patterns);
-      const pages = [...seen].filter((p) => patternOf(p, patterns) === now && p !== first);
-      if (pages.length >= MAX_PAGES_PER_ROUTE)
-        capped.push(`${route}: only ${MAX_PAGES_PER_ROUTE} of ${pages.length + 1} pages visited`);
-      for (const path of pages.slice(0, MAX_PAGES_PER_ROUTE - 1))
-        await pass4(route, path, [{ role: 'page', name: pageName(now, path) }], openers.get(route)!);
+      const pages = [...seen].filter((p) => patternOf(p, patterns) === now).length;
+      if (pages > MAX_PAGES_PER_ROUTE) capped.push(`${route}: only ${MAX_PAGES_PER_ROUTE} of ${pages} pages visited`);
     }
   }
   // Pass 3, after the blank one, so a pop-up both reach is kept as a first visit's.
