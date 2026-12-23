@@ -70,6 +70,31 @@ describe('BoundsWatcher', () => {
     expect(onBoundsChange).toHaveBeenCalledOnce();
   });
 
+  it('does not report a resize as a pan, then reports the next one', () => {
+    const { onBoundsChange } = renderWatcher();
+    fake.emit('resize');
+    fake.emit('moveend');
+    vi.advanceTimersByTime(400);
+    expect(onBoundsChange).not.toHaveBeenCalled();
+    fake.emit('moveend');
+    vi.advanceTimersByTime(400);
+    expect(onBoundsChange).toHaveBeenCalledOnce();
+  });
+
+  it('keeps a pan still waiting when a resize lands, and counts a drag after one', () => {
+    const { onBoundsChange } = renderWatcher();
+    fake.emit('moveend');
+    fake.emit('resize');
+    fake.emit('moveend');
+    vi.advanceTimersByTime(400);
+    expect(onBoundsChange).toHaveBeenCalledOnce();
+    fake.emit('resize');
+    fake.emit('dragstart');
+    fake.emit('moveend');
+    vi.advanceTimersByTime(400);
+    expect(onBoundsChange).toHaveBeenCalledTimes(2);
+  });
+
   it('drops a pending report when it unmounts', () => {
     const { onBoundsChange, unmount } = renderWatcher();
     fake.emit('moveend');
