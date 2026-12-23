@@ -136,6 +136,13 @@ jobs:
             Playwright: ${{ steps.playwright.outputs.version }}
             Browsers: ${{ steps.playwright.outputs.browsers }}
 
+      # The layout lint (jbhirsh/ci's visual-review/layout-lint) checks each
+      # phone screen the run shoots (tests/visual/layout-check.ts). A mockup
+      # goes without it.
+      - name: Set up the layout lint
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mockup_patch != '') }}
+        uses: jbhirsh/ci/visual-review/layout-lint/setup@main
+
       # Every screenshot is written afresh (npm run test:visual), so none
       # fails on a difference; any other failure still fails the test.
       - name: Take the screenshots

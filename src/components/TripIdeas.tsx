@@ -63,7 +63,7 @@ export function TripIdeas({ seeded, picked, onChange, max }: Props) {
         id={promptId}
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
-        rows={2}
+        rows={3}
         maxLength={2000}
         placeholder="e.g. a chill dog-friendly weekend near the coast, with a couple of good food stops"
         className="block w-full rounded-lg border border-outline bg-surface-container-lowest px-md py-sm font-body-md focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 focus:outline-none"

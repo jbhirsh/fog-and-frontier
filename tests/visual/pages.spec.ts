@@ -1,6 +1,7 @@
 import { type Page } from '@playwright/test';
 import { test, expect } from './test';
 import { axeAfterEach } from './axe-check';
+import { layoutAfterEach } from './layout-check';
 import { motionAfterEach } from './motion-check';
 import {
   TRIP_VIEWS,
@@ -27,6 +28,7 @@ import { waitForMapTiles, waitForStill } from '../../scripts/page-waits.ts';
 
 axeAfterEach(test);
 motionAfterEach(test);
+layoutAfterEach(test);
 
 const COMPLETED_FIXTURE_ID = 'fixture-completed-scenic';
 

@@ -76,8 +76,8 @@ export function CompactFilters({
         className={`inline-flex shrink-0 items-center gap-xs rounded-full border border-primary bg-surface-container-lowest text-emphasis font-semibold text-primary transition-colors hover:bg-surface-container-low ${
           inHeader
             ? 'relative size-11 justify-center lg:w-auto lg:px-sm'
-            : // 36px drawn, 44px to tap: the tap area reaches 4px past it above and below
-              "relative h-9 px-sm after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']"
+            : // 36px drawn, 44px to tap: the tap area reaches past it above and below
+              "relative h-9 px-sm after:absolute after:inset-x-0 after:inset-y-[-5px] after:content-['']"
         }`}
       >
         <Icon
