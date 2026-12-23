@@ -1,16 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { axe } from 'vitest-axe';
-import { ViewModeToggle } from './components/ViewModeToggle';
 import { MembersStrip } from './components/MembersStrip';
 import type { TripMember, TripInvite } from './lib/userTrips';
 
-// Accessibility smoke test: run axe-core against a couple of key rendered
-// components so a regression that introduces an obvious a11y violation (missing
-// accessible name, bad ARIA, list/label misuse) fails CI. This complements the
-// static jsx-a11y ESLint rules — axe checks the *rendered* DOM, which catches
-// issues static analysis can't see. Layout-dependent rules (e.g. color-contrast)
-// are inert under jsdom and axe skips them automatically.
+// What jsdom still scans (ci#317): the visual run runs axe in real WebKit on the state each
+// pages.spec.ts test ends on (not on the generated shots), so what those states show is not scanned
+// here again. The members list stays: it is in a sheet that only a tap on the trip's avatars opens,
+// and no visual state does that. Layout-dependent rules (e.g. color-contrast) are inert under jsdom
+// and axe skips them.
 //
 // We assert on `results.violations` directly rather than via vitest-axe's
 // `toHaveNoViolations` matcher: that matcher ships a type-only `.d.ts` and an
@@ -42,12 +40,6 @@ const INVITE: TripInvite = {
 };
 
 describe('accessibility smoke test', () => {
-  it('ViewModeToggle has no axe violations', async () => {
-    const { container } = render(<ViewModeToggle value="split" onChange={() => {}} />);
-    const results = await axe(container);
-    expect(results.violations).toEqual([]);
-  });
-
   it('MembersStrip has no axe violations', async () => {
     const { container } = render(
       <MembersStrip
