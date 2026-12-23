@@ -172,7 +172,7 @@ export function NewTrip() {
           />
         </Field>
 
-        <div className="flex items-start gap-sm rounded-lg bg-surface-container-low px-md py-sm">
+        <label className="flex cursor-pointer items-start gap-sm rounded-lg bg-surface-container-low px-md py-sm">
           <input
             id="trip-open-voting"
             type="checkbox"
@@ -180,14 +180,14 @@ export function NewTrip() {
             onChange={(e) => setOpenVotingFirst(e.target.checked)}
             className="mt-1 accent-primary"
           />
-          <label htmlFor="trip-open-voting" className="cursor-pointer space-y-xs">
-            <span className="block font-body-md text-on-surface">Open voting first</span>
-            <span className="block font-body-md text-emphasis leading-5 text-on-surface-variant">
+          <span className="block font-body-md text-on-surface">
+            Open voting first
+            <span className="mt-xs block font-body-md text-emphasis leading-5 text-on-surface-variant">
               Collect up/down votes on candidates before scheduling. You can finalize voting later to move into the
               itinerary. Leave off to skip straight to planning.
             </span>
-          </label>
-        </div>
+          </span>
+        </label>
 
         {error && (
           <div className="rounded-lg bg-error-container px-md py-sm font-body-md text-on-error-container">{error}</div>
@@ -201,7 +201,10 @@ export function NewTrip() {
           >
             {submitting ? 'Creating…' : 'Create trip'}
           </button>
-          <Link to="/trips" className="font-body-md text-on-surface-variant hover:text-on-surface">
+          <Link
+            to="/trips"
+            className="inline-flex min-h-12 items-center font-body-md text-on-surface-variant hover:text-on-surface"
+          >
             Cancel
           </Link>
         </div>
