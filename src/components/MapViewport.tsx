@@ -55,17 +55,30 @@ export function BoundsWatcher({
       }, 400),
     [map, onBoundsChange, gate],
   );
+  // Leaflet tells of the window resizing (a turned phone, a browser bar) with a
+  // `resize` and then a `moveend` of its own: nobody panned.
+  const resized = useRef(false);
   function handleMove(event: LeafletEvent) {
+    if (event.type === 'moveend' && resized.current) {
+      resized.current = false;
+      return;
+    }
     // Also drop a user pan still waiting on the debounce: the flight
     // supersedes it.
     if (gate.swallow(event.type)) debounced.cancel();
     else debounced();
   }
   useMapEvents({
+    resize: () => {
+      resized.current = true;
+    },
     moveend: handleMove,
     zoomend: handleMove,
     // A drag stops a flight short of its own moveend; the drag's is the user's.
-    dragstart: () => gate.disarm(),
+    dragstart: () => {
+      resized.current = false;
+      gate.disarm();
+    },
   });
   useEffect(() => () => debounced.cancel(), [debounced]);
   return null;

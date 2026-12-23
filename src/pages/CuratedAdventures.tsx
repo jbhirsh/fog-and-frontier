@@ -733,7 +733,8 @@ export function CuratedAdventures() {
     const countText = (
       <>
         <b className="text-on-surface">{count}</b> place{count === 1 ? '' : 's'}
-        {bounds ? ' in this area' : ''}
+        {/* too wide for one row at 320px, and a second is under the tab bar */}
+        {bounds && <span className="max-[359px]:hidden"> in this area</span>}
       </>
     );
     return (
