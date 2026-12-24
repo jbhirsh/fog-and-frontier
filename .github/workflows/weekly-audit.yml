@@ -1,28 +1,13 @@
-# Weekly audit: the checks that read the whole repository at once, too slow
-# or too noisy to gate a PR, on the shared Monday 06:00 UTC sweep slot
-# (Sunday night Pacific), plus manual dispatch. jbhirsh/ci's reusable
-# workflow runs them, each with this repo's own config:
+# Weekly whole-repo audit, too slow or noisy to gate PRs: Monday 06:00 UTC sweep
+# slot, plus manual dispatch. jbhirsh/ci's reusable workflow runs:
 #
-#   - Dead code (knip, knip.json): unused files, exports, types and
-#     dependencies.
-#   - Duplicated code (jscpd, .jscpd.json).
-#   - Broken links (lychee) in the repo's Markdown: dead pages, missing
-#     files and images, anchors no heading matches. The live catalog's links
-#     are links.yml's.
-#   - Architecture graph (dependency-cruiser): src/ and api/ (`audit.graph`
-#     in .github/ci.json) drawn as an artifact. The layering rules themselves
-#     gate every PR in ci.yml.
+#   - dead code (knip.json)
+#   - duplication (.jscpd.json)
+#   - Markdown links (lychee); catalog links are links.yml's
+#   - src/ and api/ dependency graph (`audit.graph`); ci.yml gates layering
 #
-# Each finding keeps one issue, labelled weekly-audit: opened when the sweep
-# finds something, its body replaced on the next, closed once a sweep comes
-# back clean. The run stays green whatever it finds; it fails only when a
-# tool itself breaks.
-#
-# What knip, jscpd or lychee finds goes to Claude (jbhirsh/ci#291): one job
-# per check calls jbhirsh/ci's scheduled-autofix.yml, whose draft PR is
-# proved in a job Claude never ran in (the check again, with no new finding,
-# then the tests), or whose findings become a comment on that check's
-# issue. A fix never touches the workflows, the packages or the knip config.
+# Findings keep one weekly-audit issue per check, closed when clean. The run
+# fails only when a tool breaks.
 name: Weekly audit
 
 on:
@@ -44,6 +29,8 @@ jobs:
       contents: read
       issues: write
 
+  # Findings go to Claude (jbhirsh/ci#291), one job per check: a draft PR (rechecked, tested
+  # without Claude) or an issue comment. Fixes never touch workflows, packages or knip config.
   autofix-knip:
     needs: audit
     if: ${{ !cancelled() && needs.audit.outputs.knip-findings != '' && needs.audit.outputs.knip-findings != '0' }}

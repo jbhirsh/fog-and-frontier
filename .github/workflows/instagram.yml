@@ -1,19 +1,11 @@
-# Instagram canary (#6). Sharing a post to the app reads Instagram's public
-# pages, which Instagram can change without notice; this reads a few known
-# posts the same way (scripts/instagram-check.ts), so a change shows up here
-# rather than as someone's empty share.
+# Instagram canary (#6). Sharing a post reads Instagram's public pages, which
+# change without notice. This reads known posts the same way
+# (scripts/instagram-check.ts), so breakage shows here, not as an empty share.
 #
-# Weekly on the shared Monday 06:00 UTC sweep slot, plus manual dispatch. Not
-# a PR gate: Instagram changing isn't a PR's fault. The run fails when the
-# reader stops working, so GitHub's failed-run email is the alert; the report
-# is the job summary.
-#
-# A post that fails is read once more at once (the script's header), so a
-# blip passes. A failure that lasts goes to Claude (#419): `fix` runs
-# jbhirsh/ci's scheduled autofix, read-only, with the task in
-# .github/autofix/instagram.md, and `publish`, with no Claude, turns what it
-# left into a draft PR or an issue labelled instagram-canary, or comments on
-# the one already open.
+# Monday 06:00 UTC sweep slot, plus manual dispatch; not a PR gate.
+# Failure emails are the alert; the report is the job summary. Failed posts are
+# retried once. Lasting failures go to Claude (#419): `fix` runs read-only
+# (.github/autofix/instagram.md). `publish`, with no Claude, opens a draft PR or issue.
 name: Instagram canary
 
 on:
@@ -107,6 +99,7 @@ jobs:
     name: Open a PR or an issue
     needs: [instagram, fix]
     # After fix, even when it failed: a pass that died still gets an issue.
+    # It comments on an issue or PR already open instead of opening another.
     if: failure() && needs.instagram.outputs.lasting == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10

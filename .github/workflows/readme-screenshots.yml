@@ -1,23 +1,7 @@
-# README screenshots: after a change to the UI merges, retake the README's
-# screenshots (docs/screenshots/) from a local production build reading
-# production's catalog (scripts/readme-screenshots.ts) and, if any changed,
-# open (or refresh) one PR from bot/readme-screenshots with them, set to
-# merge itself once its checks pass. Not a PR gate, and main only: a run on
-# any other branch would build the bot's PR from that branch.
-#
-# Every push to main runs it. It retakes the screenshots when the UI (the
-# `readme-screenshots.shows` globs in .github/ci.json: src/ outside tests,
-# index.html, public/, the capture scripts) changed since the last run that
-# finished. Otherwise an open bot PR is brought up to date with main; when
-# the UI changed but no screenshot did, an open bot PR is closed as stale.
-# Deciding, comparing (over 0.5% of pixels changed) and the PR are
-# jbhirsh/ci's readme-screenshots actions; taking them is this repo's.
-#
-# Two jobs, so the token that can push never meets npm: `capture` installs
-# and builds with a read-only token and no stored credentials, and hands the
-# changed PNGs on as an artifact; `publish` runs only git and gh, with
-# BOT_PR_TOKEN (the publish action's `token` input says why it's needed and
-# what it falls back to).
+# README screenshots: after a UI change merges, retake docs/screenshots/ from a
+# local production build (scripts/readme-screenshots.ts). Changed shots go to
+# one self-merging PR from bot/readme-screenshots. Not a PR gate. Main only,
+# else the bot's PR would build from another branch.
 name: README screenshots
 
 on:
@@ -25,8 +9,8 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# The latest merge wins: an older run's screenshots are already out of date,
-# and the next run covers its changes (it diffs from the last finished run).
+# The latest merge wins. Older screenshots are stale, and the next run covers
+# their changes, diffing from the last finished run.
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: true
@@ -35,6 +19,8 @@ permissions:
   contents: read
 
 jobs:
+  # Two jobs, so the pushing token never meets npm. This one builds read-only, without credentials,
+  # when the UI (`readme-screenshots.shows` in .github/ci.json) changed since the last finished run.
   capture:
     name: Retake the screenshots
     if: github.ref == 'refs/heads/main'
@@ -79,6 +65,8 @@ jobs:
         with:
           fresh: ${{ runner.temp }}/shots
 
+  # Only git and gh. Changes over 0.5% of pixels count. No changes: an open bot PR
+  # updates from main, or closes as stale if the UI changed.
   publish:
     name: Open, refresh or close the PR
     needs: capture
@@ -91,6 +79,7 @@ jobs:
     steps:
       - uses: jbhirsh/ci/readme-screenshots@main
         with:
+          # See the publish action's `token` input for why, and the fallback.
           token: ${{ secrets.BOT_PR_TOKEN || github.token }}
           capture: ${{ needs.capture.outputs.capture }}
           changed: ${{ needs.capture.outputs.changed }}

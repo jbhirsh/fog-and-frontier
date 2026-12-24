@@ -1,16 +1,12 @@
-# Dependency update automation. Prior to this the repo had no Dependabot /
-# Renovate and no `npm audit` gate, so advisories (e.g. the undici HIGH
-# advisories pulled in transitively via @vercel/node) sat unsurfaced. Weekly
-# npm + github-actions checks.
+# Dependency update automation: weekly npm + github-actions checks. Without it, advisories
+# (e.g. undici HIGH ones via @vercel/node) sat unsurfaced.
 #
-# Each ecosystem gets one PR per run for everything, majors included, and one
-# for every security fix found at once, instead of a PR per package. That also
-# keeps packages that must move in lockstep together. The cost: a major that
-# needs code changes holds the whole bundle until it's fixed.
+# One PR per ecosystem per run, majors included, and one for all security fixes.
+# That keeps lockstep packages together. The cost: a major needing code changes
+# holds the whole bundle.
 #
-# Both ecosystems run on the shared Monday 06:00 UTC weekly sweep slot so all
-# robot output lands together on Monday morning. Security updates don't wait
-# for it: they open as soon as an alert does.
+# Both run Monday 06:00 UTC, the shared sweep slot, so robot output lands together.
+# Security updates open as soon as an alert does.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -23,18 +19,12 @@ updates:
       time: "06:00"
       timezone: Etc/UTC
     open-pull-requests-limit: 10
+    # Blocked majors: one group each, so auto-merge takes each once ready.
+    # The first matching group wins; minors and patches fall to all-updates.
+    # jbhirsh/ci's autofix skips dependabot/*/blocked-* branches: keep the prefix.
     groups:
-      # Majors that wait on another package, one group per package: each gets
-      # a PR of its own, red until that package catches up, then green, and
-      # auto-merge takes it, without waiting on another blocked major or
-      # holding the bumps in all-updates. (Dependabot puts an update in the
-      # first group that matches; these packages' minors and patches go on
-      # to all-updates.) Autofix leaves their red checks alone: jbhirsh/ci's
-      # autofix/action.yml passes over a branch matching
-      # dependabot/*/blocked-*, so keep the blocked- prefix.
-      # TypeScript 7 (the native compiler) exports no compiler API, which the
-      # lint and type-coverage gates load: ESLint stops on "typescript-eslint
-      # does not support TS 7.0" (8.72's peer range is <6.1.0) and
+      # TypeScript 7 exports no compiler API: ESLint stops on
+      # "typescript-eslint does not support TS 7.0" (8.72 peer <6.1.0),
       # type-coverage 2.30 on "needs the TypeScript compiler API
       # (ts.createProgram)".
       blocked-typescript:
