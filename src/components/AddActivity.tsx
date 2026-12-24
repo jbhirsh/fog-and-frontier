@@ -621,7 +621,7 @@ function FormStep({
     >
       <p className="font-body-md text-on-surface-variant">
         {suggest
-          ? "Give it a title and any notes or up to five links. Gemini will research the rest (up to five a day), or you can fill it in yourself, and you'll review it before it goes to the owners."
+          ? "Give it a title and any notes or up to five links. Gemini will research the rest (up to five a day), or you can fill it in yourself. You'll review it before it goes to the owners."
           : "Give it a title and any notes or links you have. Gemini will research the rest — you'll get to review before saving."}
       </p>
 
