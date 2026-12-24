@@ -1,17 +1,14 @@
-# Mutation testing (StrykerJS), from the shared tooling in jbhirsh/ci: what
-# runs and why is in its mutation/action.yml; this app's settings are the
-# `mutation` key of .github/ci.json.
+# Mutation testing (StrykerJS) from jbhirsh/ci: mutation/action.yml says what
+# runs; settings are .github/ci.json's `mutation` key.
 #
-#   - Pull requests: the lines the PR changed (a new file, or one whose test
-#     changed, whole), gated on stryker.config.json's `break`. Its `mutate`
-#     globs are the files the 80% per-file coverage gate measures
-#     (src/test/mutationScope.test.ts keeps them in step).
-#     Each PR starts from its own last results only, and a change to what
-#     every result depends on (`cache.restartOn`) starts it over.
+#   - PRs: changed lines (whole file if new or its test changed),
+#     gated on stryker.config.json's `break`. `mutate` globs match the 80%
+#     coverage gate (src/test/mutationScope.test.ts).
+#     Each PR starts from its own last results only;
+#     `cache.restartOn` changes start it over.
 #     Mutation Tests (Stryker) is a required check: keep the job's name.
 #
-# The monthly full sweep, a drift sensor for what PR runs can't see
-# (helpers, data, dependencies), is mutation-sweep.yml.
+# The monthly sweep (mutation-sweep.yml) catches drift from helpers, data and dependencies.
 name: Mutation
 
 on:

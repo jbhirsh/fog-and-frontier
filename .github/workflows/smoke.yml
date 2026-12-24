@@ -1,26 +1,17 @@
 name: Smoke gate
 
-# Runs when Vercel reports a deployment (deployment_status), for each PR's
-# preview and for production after each merge, and runs canary checks
-# against it. Vercel says when the deployment is ready, so nothing here
-# polls for it (jbhirsh/ci#58). `smoke` is a required check.
+# Canary checks each time Vercel reports a deployment (PR previews, production).
+# Nothing polls for it (jbhirsh/ci#58). `smoke` is a required check.
 #
-# Only a successful deployment is tested. Any other state (pending,
-# failure, error) skips the job, and a skipped check passes, so that run
-# is named "smoke (not deployed)" and never stands in for the required
-# `smoke`. A deploy that fails is reported by the required Vercel check.
-# A commit Vercel skips (vercel.json's `ignoreCommand`) gets its `smoke` from
-# smoke-skipped.yml; one Vercel doesn't deploy for any other reason gets none,
-# and its PR waits: deploy it.
-#
-# The run checks out the deployment's commit, so a PR's own scripts/smoke.mjs
-# tests its own preview, with this repository's secrets (the bypass secret,
-# VERCEL_TOKEN). Vercel deploys a fork's PR only once the owner authorizes it,
-# and authorizing one hands that fork's code these secrets.
+# Failed deploys are reported by the required Vercel check. Skipped commits get
+# `smoke` from smoke-skipped.yml. Commits undeployed otherwise get none:
+# deploy them.
 on:
   deployment_status:
 
 jobs:
+  # Only successful deployments are tested. Other states skip, which passes, so they're
+  # named "smoke (not deployed)" and never stand in for `smoke`.
   smoke:
     name: ${{ github.event.deployment_status.state == 'success' && 'smoke' || 'smoke (not deployed)' }}
     if: github.event.deployment_status.state == 'success'
@@ -52,6 +43,8 @@ jobs:
           echo "url=$URL" >> "$GITHUB_OUTPUT"
           echo "env=$env" >> "$GITHUB_OUTPUT"
 
+      # The deployment's commit: a PR's smoke.mjs tests its preview with repo secrets.
+      # Authorizing a fork's deploy hands its code those secrets.
       - name: Checkout
         uses: actions/checkout@v7
 
@@ -60,10 +53,9 @@ jobs:
         with:
           node-version: "24"
 
-      # Vercel sometimes reports a deployment as success while serving a
-      # "Builds: [0ms]" no-build cached preview: no API routes, no built CSS.
-      # The smoke script exits 2 on that signature, and the gate fails at
-      # once, saying what to do: a stub doesn't turn into a build by waiting.
+      # Vercel can report success yet serve a "Builds: [0ms]" cached preview: no
+      # API routes or CSS. The script then exits 2 and the gate fails at once:
+      # waiting never builds a stub.
       - name: Smoke gate (with no-build-stub detection)
         env:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}

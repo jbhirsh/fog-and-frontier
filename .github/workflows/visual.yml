@@ -1,27 +1,15 @@
 name: Visual regression
 
-# The pages' screenshots (see the projects in playwright.config.ts), taken
-# for visual review (jbhirsh/ci#64): they're written, never compared, into
-# the git-ignored tests/visual/shots/, and jbhirsh/ci's visual-shots uploads
-# them. visual-review.yml compares a PR's with main's of the commit it's
-# built on, so every push to main runs here too and is never cancelled. A
-# visual difference never fails this job; a page that breaks (a missing
-# element, a timeout, an error) still does.
+# Page screenshots (projects in playwright.config.ts) for visual review
+# (jbhirsh/ci#64): written, never compared, into git-ignored tests/visual/shots/.
+# Visual differences never fail this job; broken pages do.
 #
-# Run by hand on main with mockup_patch and mockup_issue, it's a mockup: a
-# plan's throwaway patch (git diff --binary | base64 -w0) applied by
-# jbhirsh/ci's visual-shots/mockup, only to the paths
-# `visual-review.mockupPaths` in .github/ci.json allows, and its screenshots
-# go to visual review's table on that issue. The patch is code on no branch,
-# so a mockup run holds no secret, writes no cache, runs in a concurrency
-# group of its own, and skips everything but the screenshots. Its inputs
-# reach the actions as inputs, never spliced into a script, and which steps
-# run is decided from the inputs, never an env value the patch could set.
-# Those limits hold for this file's steps only: the patch's own code (the
-# app's src/ and the specs in tests/visual/) runs as Node on the runner,
-# with the runner's powers, so dispatch only a patch you'd commit.
+# Run by hand on main with mockup_patch and mockup_issue, it screenshots a
+# mockup. The patch's code runs as Node with the runner's powers: dispatch
+# only a patch you'd commit.
 on:
   pull_request:
+  # Every main push runs, as visual-review.yml compares PRs with main's shots.
   push:
     branches: [main]
   workflow_dispatch:
@@ -35,20 +23,16 @@ on:
         type: string
         default: ""
 
-# A PR's newer push cancels its older run. Every other run, a push to main
-# above all (a cancelled one leaves its commit without shots for PRs to be
-# compared with) and a mockup, is a group of its own, never cancelled or
-# replaced while queued.
+# A PR's newer push cancels its older run. Other runs get their own group, never
+# cancelled: a cancelled main push leaves no shots to compare with.
 concurrency:
   group: visual-${{ github.event_name == 'pull_request' && github.ref || format('run-{0}', github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Whether the PR can change a screen (jbhirsh/ci's ui-scope: false only when
-  # every file it changes is one no browser loads, such as the API, a script,
-  # a unit test or a document). The job below skips on false; a skipped job
-  # passes its required check, which a trigger-level `paths:` filter would
-  # leave waiting forever. A push to main and a run by hand always run.
+  # jbhirsh/ci's ui-scope: false only if no changed file is browser-loaded. The job
+  # then skips, passing its required check, where a `paths:` filter would wait
+  # forever. Main pushes and manual runs always run.
   scope:
     name: Does the PR touch the UI
     runs-on: ubuntu-latest
@@ -61,9 +45,9 @@ jobs:
       - id: scope
         uses: jbhirsh/ci/ui-scope@main
 
-  # A push to main takes a finished run's shots when its own can't differ
-  # from them (jbhirsh/ci's visual-shots/reuse says when), and uploads them as
-  # this commit's. The job below then skips. A failure here takes them afresh.
+  # A push to main reuses a run's shots if its screens can't differ
+  # (jbhirsh/ci's visual-shots/reuse). The job below then skips. A failure
+  # here takes them afresh.
   reuse:
     name: Reuse the screenshots
     if: github.event_name == 'push'
@@ -122,6 +106,8 @@ jobs:
           echo "::error::mockup_issue needs mockup_patch, the change to screenshot."
           exit 1
 
+      # Only paths in `visual-review.mockupPaths` apply. Such runs hold no secret, write no cache,
+      # and only screenshot. Inputs stay inputs, never script text; steps follow inputs, not patchable env.
       - name: Apply the mockup
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mockup_patch != '' }}
         uses: jbhirsh/ci/visual-shots/mockup@main
@@ -146,10 +132,8 @@ jobs:
         # projects in playwright.config.ts.
         uses: jbhirsh/ci/playwright-install@main
 
-      # What a slow or flaky run's report is worth seeing beside its tests:
-      # the Playwright release and the browsers it drove, with their
-      # versions (a dry run prints them, without installing anything). Never
-      # fails the job: a missing note only leaves the report without it.
+      # Note the Playwright release and browser versions (dry run, nothing installed)
+      # for slow or flaky reports. Never fails the job: the report just lacks it.
       - name: Read the Playwright and browser versions
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mockup_patch != '') }}
         id: playwright
@@ -175,8 +159,8 @@ jobs:
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mockup_patch != '') }}
         uses: jbhirsh/ci/visual-review/layout-lint/setup@main
 
-      # Every screenshot is written afresh (npm run test:visual), so none
-      # fails on a difference; any other failure still fails the test.
+      # Screenshots are written afresh, so differences never fail;
+      # other failures still do.
       - name: Take the screenshots
         run: npm run test:visual
 
@@ -187,18 +171,14 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
-      # Does the run shoot everything the app offers (jbhirsh/ci's
-      # visual-coverage, ci#317)? It reads what the crawl found and which
-      # page each shot is of, and prints the gaps in the job summary. It only
-      # reports for now; ci switches it to failing, for every app at once.
+      # Does the run shoot everything (jbhirsh/ci's visual-coverage, ci#317)? Gaps go
+      # in the job summary. A screen or pop-up with no shot fails the job.
       - name: Visual coverage
         if: ${{ !cancelled() && !(github.event_name == 'workflow_dispatch' && inputs.mockup_patch != '') }}
         uses: jbhirsh/ci/visual-coverage@main
 
-      # The job's summary and report (jbhirsh/ci's job-summary): its steps
-      # and screenshot tests (each named with its Playwright project, desktop
-      # or mobile) beside its recent runs, published
-      # on the repository's Pages by the Job reports workflow (job-reports.yml).
+      # Job summary and report (jbhirsh/ci's job-summary): steps and screenshot tests,
+      # named by Playwright project, beside recent runs. job-reports.yml publishes it.
       - name: Job summary
         if: ${{ !cancelled() && !(github.event_name == 'workflow_dispatch' && inputs.mockup_patch != '') }}
         uses: jbhirsh/ci/job-summary@main
@@ -206,8 +186,8 @@ jobs:
           job: visual
           junit: test-results/junit.xml
 
-      # Last, and only once every page rendered: a failed run uploads no
-      # shots, and visual review reports the job's failure instead.
+      # Last, only after every page rendered: failed runs upload no shots,
+      # and visual review reports the failure.
       - uses: jbhirsh/ci/visual-shots@main
         with:
           mockup-issue: ${{ github.event_name == 'workflow_dispatch' && inputs.mockup_patch != '' && inputs.mockup_issue || '' }}

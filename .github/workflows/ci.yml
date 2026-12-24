@@ -1,12 +1,11 @@
 name: CI
 
 # Lint, type-check and unit tests on every PR to main. smoke.yml/visual.yml
-# only exercise the deployed preview, so without this job the Vitest suite,
+# only exercise the deployed preview. Without this job, Vitest,
 # ESLint and tsc never gate a PR (they ran only transitively in Vercel's build).
-# It also runs on every push to main, so the job's report (jbhirsh/ci's
-# job-summary) has main's runs to compare a PR's with; the steps that read a
-# pull request (commit messages, autofix triggers) run only for one. No
-# concurrency group, so a push to main never cancels a PR's run.
+# Pushes to main run too, giving jbhirsh/ci's job-summary runs to compare with.
+# Steps reading a pull request (commit messages, autofix triggers) run only for one.
+# No concurrency group, so a push to main never cancels a PR's run.
 on:
   pull_request:
   push:
@@ -24,8 +23,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    # code-quality: write lets the coverage upload below reach GitHub;
-    # actions: read lets the job summary read the run's steps and earlier runs.
+    # code-quality: write lets the coverage upload below reach GitHub.
+    # actions: read lets the job summary read this and earlier runs.
     permissions:
       contents: read
       code-quality: write
@@ -53,15 +52,14 @@ jobs:
         run: npm ci
 
       - name: Autofix triggers
-        # Every pull-request workflow must wake Claude autofix or be exempt
-        # in .github/ci.json (jbhirsh/ci's autofix/check-triggers.mjs says
-        # why), so a new one can't be left out of claude-autofix.yml.
+        # Every pull-request workflow must wake Claude autofix or be exempt in .github/ci.json.
+        # See jbhirsh/ci's autofix/check-triggers.ts; none may miss claude-autofix.yml.
         if: github.event_name == 'pull_request'
         uses: jbhirsh/ci/autofix/check-triggers@main
 
       - name: Pins
-        # A version held below its major needs a reason beside it (jbhirsh/ci's
-        # pins/check.mjs says what counts and where the reason goes).
+        # A version held below its major needs a reason beside it.
+        # jbhirsh/ci's pins/check.ts says what counts and where.
         uses: jbhirsh/ci/pins@main
 
       - name: Lint
@@ -108,9 +106,8 @@ jobs:
       - name: GraphQL codegen drift
         run: npm run codegen && git diff --exit-code src/gql/
 
-      # JUnit for the job summary below; `default` and `github-actions` keep
-      # the log and Vitest's own annotations and summary, which naming any
-      # reporter would otherwise drop.
+      # JUnit for the job summary below. Naming any reporter drops Vitest's defaults,
+      # so `default` and `github-actions` keep the log, annotations and summary.
       - name: Unit tests + coverage
         run: npm run test:coverage -- --reporter=default --reporter=github-actions --reporter=junit --outputFile.junit=reports/junit.xml
 
@@ -128,22 +125,19 @@ jobs:
           file: coverage/cobertura-coverage.xml
           language: TypeScript
           label: code-coverage/vitest
-          # Until GitHub code coverage is available on the repo the upload
-          # answers 404; keep that a warning so it can't turn CI red. The
-          # coverage rule on main is the gate, and CI's own 80% per-file
+          # Until GitHub code coverage is available here, the upload answers 404: keep it
+          # a warning. The coverage rule on main is the gate. CI's 80% per-file
           # threshold still fails the job above.
           fail-on-error: false
 
-      # Catch build-only breakage (e.g. Vercel's cache-free tsc surfacing errors
-      # a warm local build hides) before merge, not after deploy.
+      # Catch build-only breakage before merge, not after deploy.
+      # Vercel's cache-free tsc surfaces errors a warm local build hides.
       - name: Build
         run: npx vite build
 
-      # Hard cap on the app bundle. The build is not code-split, so the whole
-      # client ships in a single dist/assets/index-*.js — currently ~816 KiB
-      # (835,854 bytes). 1,050,000 leaves ~25% headroom for incremental growth
-      # (new routes/components, a dep bump) without letting a size regression
-      # slip in unnoticed. BSD stat first (local macOS), GNU stat fallback (CI).
+      # Hard cap on the app bundle: no code splitting, one dist/assets/index-*.js,
+      # ~816 KiB (835,854 bytes). 1,050,000 leaves ~25% headroom without hiding
+      # size regressions. BSD stat first (macOS), GNU fallback (CI).
       - name: Bundle size budget
         run: |
           main_size=$(stat -f%z dist/assets/index-*.js 2>/dev/null || stat -c%s dist/assets/index-*.js)
@@ -154,17 +148,14 @@ jobs:
           fi
           echo "Bundle size OK: $main_size / $max bytes"
 
-      # Fail the PR on known critical vulnerabilities in the code that
-      # actually ships. Scoped to production deps and critical severity: the
-      # picomatch ReDoS (GHSA-fc5q-39xc-vjpf) is high with no patched release,
-      # so Dependabot can't fix it and `high` would fail every PR. Raise it
-      # back to high once a patched picomatch ships.
+      # Fail on critical vulnerabilities in shipped (production) code. Not `high`:
+      # picomatch ReDoS (GHSA-fc5q-39xc-vjpf) has no patched release, so would fail
+      # every PR. Raise to high once it ships.
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=critical
 
-      # The job's summary and report (jbhirsh/ci's job-summary): its steps
-      # and unit tests beside its recent runs, published on the repository's
-      # Pages by the Job reports workflow (job-reports.yml).
+      # The job's summary and report (jbhirsh/ci's job-summary): steps and unit tests
+      # beside recent runs. The Job reports workflow (job-reports.yml) publishes it on Pages.
       - name: Job summary
         if: ${{ !cancelled() }}
         uses: jbhirsh/ci/job-summary@main

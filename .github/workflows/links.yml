@@ -1,23 +1,11 @@
-# Link audit (#68). Checks every outbound link the live catalog surfaces
-# (AllTrails, menu and reservation links, cover images) so rotted links show
-# up without a manual sweep.
+# Link audit (#68): checks every outbound link the live catalog surfaces.
 #
-# Weekly on the shared Monday 06:00 UTC sweep slot, plus manual dispatch. Not
-# a PR gate: a link dying on someone else's site isn't a PR's fault, and the
-# catalog lives in Turso, not the repo. The run fails when a link is dead, so
-# GitHub's failed-run email is the alert; the report is the job summary.
-# Links a script can't judge (AllTrails answers every script with 403) are
-# listed for checking by hand and don't fail the run.
+# Monday 06:00 UTC sweep slot, plus manual dispatch. Not a PR gate:
+# the catalog lives in Turso. Dead links fail the run; its email alerts.
+# Unjudgeable links (AllTrails answers scripts with 403) are listed for hand checks.
 #
-# A dead link is fetched once more at once, so a blip doesn't count. Links
-# dead both times go to Claude (#421), whose read-only pass (jbhirsh/ci's
-# autofix/scheduled, with the web and the task in .github/autofix/link-audit.md)
-# leaves data/link-fixes.json as a patch, never committed: the owner chose to
-# have a link Claude proves written straight to production, with no PR. The
-# apply job, in a job Claude never ran in, applies that patch (held to that one
-# file) to a fresh checkout, proves each entry with `npm run links:fixes --
-# check`, and only then writes it to Turso, with the old links in the summary
-# to put back by hand. A link with no successor is in the summary's findings.
+# Twice-dead links go to Claude (#421), read-only, leaving data/link-fixes.json as a patch.
+# By the owner's choice, proven links go straight to production without a PR.
 name: Link audit
 
 on:
@@ -25,8 +13,7 @@ on:
     - cron: "0 6 * * 1"
   workflow_dispatch:
 
-# One audit at a time: a manual run during the scheduled one would double the
-# load on the hosts it checks.
+# One audit at a time: an overlapping run would double the hosts' load.
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false
@@ -45,8 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
-      # true when a link was dead both times (not when the audit crashed:
-      # that's the log's, not Claude's).
+      # true when a link was dead both times; an immediate refetch ignores blips.
+      # Not on audit crashes: that's the log's, not Claude's.
       dead: ${{ steps.check.outputs.dead }}
     steps:
       - uses: actions/checkout@v7
@@ -114,6 +101,8 @@ jobs:
           anthropic_service_account_id: svac_012datm3gmcLfqiZFCNtjUX3
           anthropic_workspace_id: wrkspc_01BGBfmbM5MmdUCtdd3FDzWY
 
+  # A job Claude never ran in: the patch is held to one file and proved with
+  # `links:fixes -- check`. Then Turso is written; old links go in the summary.
   apply:
     name: Apply proven link fixes
     needs: fix
@@ -129,9 +118,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      # No secret here: the patch may change only data/link-fixes.json, so
-      # what runs is main's own code, and the check reads production's
-      # public `activities` query.
+      # No secret here: the patch may change only data/link-fixes.json, so main's code
+      # runs. The check reads production's public `activities` query.
       - id: recheck
         uses: jbhirsh/ci/autofix/scheduled/recheck@main
         with:

@@ -1,24 +1,14 @@
 name: Claude Auto-Fix PR Comments
 
-# Fixes Dependabot's PRs: a failed check's mechanical breakage, then the
-# review threads Claude Review or the owner left. jbhirsh/ci's autofix
-# action does it (autofix/action.yml there says how); this repo's part is
-# the trigger below and "autofix" in .github/ci.json (the commands a fix
-# must pass), read from main.
+# Fixes Dependabot's PRs: failed checks' mechanical breakage, then Claude Review or owner threads.
+# jbhirsh/ci's autofix/action.yml says how. Here: the trigger below and "autofix" in
+# .github/ci.json (commands a fix must pass), read from main.
 on:
   workflow_run:
-    # Must match each workflow's `name:`. Claude Review (claude-review.yml)
-    # leaves the review threads; any listed workflow's completion can start
-    # the review fixer once CI and Claude Review are both green on the head.
-    # When one of these fails on a Dependabot PR, the CI fixer takes it.
-    # Every pull-request workflow belongs here unless "autofix.exempt" in
-    # .github/ci.json says why not: the CI fixer acts once no pull-request
-    # run on the head is still going, so the last to finish must wake it.
-    # CI's "Autofix triggers" step (jbhirsh/ci's autofix/check-triggers)
-    # fails a PR that leaves one out or names a workflow that doesn't exist.
-    # Not "Smoke gate": it runs on deployment_status, not pull_request, and
-    # autofix acts only on pull_request runs, so a Dependabot PR's red smoke
-    # waits for a person until autofix reads deployment runs (jbhirsh/ci#63).
+    # Must match each workflow's `name:`. Claude Review leaves review threads.
+    # Every pull-request workflow belongs here unless "autofix.exempt" says why
+    # (CI checks). "Smoke gate" is excluded: autofix reads only pull_request runs,
+    # so red smoke waits for a person (jbhirsh/ci#63).
     workflows: ["CI", "Claude Review", "Visual regression", "Mutation"]
     types: [completed]
 
@@ -56,9 +46,8 @@ jobs:
     steps:
       - uses: jbhirsh/ci/autofix@main
         with:
-          # Signs in by workload identity federation (the Anthropic Console's
-          # Workload identity): the job's OIDC token for a short-lived Claude
-          # API token, so no secret is stored. These IDs aren't secret.
+          # Workload identity federation (Anthropic Console): the job's OIDC token buys a
+          # short-lived Claude API token. No secret is stored; these IDs aren't secret.
           anthropic_federation_rule_id: fdrl_011yy4LgkpgNokhLaLnYCdhF
           anthropic_organization_id: 22970ab4-b9f2-4f4b-a7d7-d2e0bab4fcac
           anthropic_service_account_id: svac_012datm3gmcLfqiZFCNtjUX3
