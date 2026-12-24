@@ -1,19 +1,11 @@
-// Reading a shared Instagram post or reel (#6): what it says, who posted it,
-// its picture, and, when Instagram gives them, its video and geotag, for
-// Gemini to find the places in it.
-//
-// Two sources, each on its own time limit, and either may fail without
-// failing the share:
-//   1. The embed page (/p/<code>/embed/captioned/), which Instagram serves
-//      for embedding posts on other sites: the caption, author, picture,
-//      whether it's a video and how long. The steady source.
-//   2. The post page itself, read as a browser that has just opened
-//      instagram.com (with the cookies that visit sets): the video files and
-//      the geotag. It's Instagram's own page data, which it can change at
-//      any time; the weekly check (scripts/instagram-check.ts) says if it
-//      does, and until it's fixed a share still reads the embed page.
-// Nothing here throws for Instagram's sake: a source that fails is noted in
-// `steps`, for the log, and the post is what the other one found.
+// Reads a shared Instagram post or reel (#6). Gets caption, author, picture, and if
+// given, video and geotag, for Gemini to find places. Two sources, each timed,
+// either may fail:
+//   1. The embed page (/p/<code>/embed/captioned/): steady.
+//   2. The post page, as a browser fresh from instagram.com (with its cookies):
+//      video and geotag. Instagram may change it; the weekly check
+//      (scripts/instagram-check.ts) reports that.
+// Never throws for Instagram's sake: failures are logged in `steps`.
 
 /** A post's address, cut to the post: no account path, no tracking query. */
 export interface InstagramLink {
@@ -26,10 +18,9 @@ const KINDS = new Set(['p', 'reel', 'reels', 'tv']);
 const SHORTCODE = /^[A-Za-z0-9_-]{5,64}$/;
 
 /**
- * The post `raw` links to, or null for anything that isn't an Instagram post
- * or reel: instagram.com/p/<code>, /reel/<code>, /reels/<code>, /tv/<code>,
- * with or without an account name before it, and any query (?igsh=…) or
- * fragment dropped.
+ * The post `raw` links to, or null if not an Instagram post or reel. Takes /p/<code>,
+ * /reel/, /reels/ or /tv/, optionally after an account name. Queries (?igsh=…)
+ * and fragments are dropped.
  */
 export function parseInstagramUrl(raw: string): InstagramLink | null {
   let url: URL;
@@ -51,8 +42,8 @@ export function parseInstagramUrl(raw: string): InstagramLink | null {
 }
 
 /**
- * The first Instagram post linked in `text`: a share sheet may pass the link
- * alone, or inside a sentence ("Check out this reel https://…").
+ * The first Instagram link in `text`. Share sheets may pass it
+ * alone or in a sentence ("Check out this reel https://…").
  */
 export function findInstagramUrl(text: string): InstagramLink | null {
   for (const match of text.matchAll(/https?:\/\/[^\s<>"']+/gi)) {
@@ -87,8 +78,8 @@ export interface InstagramPost {
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() !== '' ? v : undefined);
 const num = (v: unknown): number | undefined => (Number.isFinite(v) ? (v as number) : undefined);
 
-// A JS string literal's body, up to its closing quote: anything but a quote
-// or backslash, or a backslash and the character it escapes.
+// A JS string literal's body, up to the closing quote: non-quote, non-backslash
+// characters, or a backslash plus the escaped one.
 const STRING_BODY = /((?:[^"\\]|\\[\s\S])*)"/y;
 
 /** The JSON text of the JS string literal that starts at `html[from]` (after its quote). */
@@ -136,9 +127,8 @@ export function parseEmbedPage(html: string, link: InstagramLink): InstagramPost
 }
 
 /**
- * The post on its own page: the page's JSON data blocks, walked for the
- * media object whose `code` is the post's shortcode. Null when there's none
- * (a login page, or a layout this no longer knows).
+ * The post on its own page: JSON data blocks walked for the media object whose
+ * `code` is the shortcode. Null if none (login page, unknown layout).
  */
 export function parsePostPage(html: string, link: InstagramLink): InstagramPost | null {
   let media: Record<string, unknown> | undefined;
@@ -216,10 +206,9 @@ type Fetch = typeof fetch;
 /** How long each source may take. */
 export const SOURCE_TIMEOUT_MS = 8000;
 /**
- * The largest picture and video read. A reel's smallest video is often about
- * 5 MB for a minute, but some are served only at a high bitrate (17.7 MB for
- * 26 seconds): findSharedPlaces sends Gemini one that fits inline, and
- * uploads a bigger one (api/_geminiFiles.ts).
+ * Largest picture and video read. Smallest reel videos run ~5 MB a minute, but some
+ * only come high-bitrate (17.7 MB for 26 s). findSharedPlaces sends inline what fits
+ * and uploads bigger (api/_geminiFiles.ts).
  */
 export const MAX_IMAGE_BYTES = 4_000_000;
 export const MAX_VIDEO_BYTES = 60_000_000;
@@ -230,9 +219,8 @@ export const INLINE_VIDEO_BYTES = 14_000_000;
 export const EMBED_HEADERS = {
   'user-agent': 'FogAndFrontier/1.0 (+https://fog-and-frontier.vercel.app)',
 };
-// The post page has its data in it only for a client that doesn't run
-// JavaScript and has the cookies a first visit sets: a browser's agent, or
-// none of those headers, gets the page that loads it later (tested Oct 2026).
+// The post page holds its data only for no-JavaScript clients with first-visit cookies.
+// Browser agents, or without those headers, get a lazy-loading page (tested Oct 2026).
 export const PAGE_HEADERS = {
   'user-agent': 'curl/8.5.0',
   accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
@@ -337,9 +325,8 @@ export function isInstagramMedia(url: string): boolean {
 }
 
 /**
- * The bytes at `url` if it's Instagram media of at most `maxBytes`, read as
- * they come so a bigger file is dropped part-way rather than held whole.
- * Null for anything else, or any failure.
+ * Bytes at `url` if Instagram media of at most `maxBytes`, streamed so bigger
+ * files drop part-way. Null for anything else or failure.
  */
 export async function fetchMedia(
   url: string,

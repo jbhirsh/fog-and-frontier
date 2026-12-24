@@ -1,8 +1,6 @@
-// The Gemini resolvers called directly, with Gemini's endpoint stubbed: what
-// each sends, how it reads an answer, and what it logs when one fails.
-// graphql.test.ts covers them through the schema; this holds the details
-// GraphQL's serialization hides (a null where a value was dropped, the
-// request's exact shape, each failure's log line).
+// The Gemini resolvers called directly, Gemini stubbed: requests, answer
+// reading, failure logs. graphql.test.ts covers the schema. This holds what
+// serialization hides: dropped-value nulls, request shape, log lines.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GqlContext } from '../_gqlContext.js';
 

@@ -1,12 +1,9 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApolloServer } from '@apollo/server';
 
-// Integration tests for the consolidated GraphQL API (issue #91). We test
-// behavior THROUGH the schema (server.executeOperation) and mock ONLY at the
-// `db` boundary — a SQL-routing mock so we don't have to sequence the many
-// reads. Auth is supplied directly via contextValue ({ caller }), which is the
-// exact shape buildContext produces; the token→caller resolution itself is
-// covered in _auth.test.ts. Deterministic: no real network/DB/clock.
+// Integration tests for the GraphQL API (#91), through server.executeOperation,
+// mocking ONLY `db` with a SQL-routing mock. Auth goes via contextValue ({ caller }),
+// buildContext's shape; token resolution is in _auth.test.ts. No real network/DB/clock.
 
 const { execute, batch } = vi.hoisted(() => ({
   execute: vi.fn(),
@@ -139,8 +136,8 @@ function routeExecute(q: unknown) {
   if (/SELECT email, display_name FROM users/.test(sql)) {
     return { rows: state.usersRows };
   }
-  // A catalog write reports its one row, as Turso does (a create's
-  // DO NOTHING reports 0 when the id was taken; tests that race say so).
+  // A catalog write reports one row, as Turso does. A create's DO NOTHING
+  // reports 0 when taken; race tests say so.
   if (/^INSERT INTO a \(id, j, t\)/.test(sql)) {
     return { rows: [], rowsAffected: 1 };
   }
@@ -340,8 +337,8 @@ describe('Query.activities (public)', () => {
 });
 
 describe('Query.activities: malformed rows (data boundary)', () => {
-  // Every field the client's ACTIVITIES_QUERY selects, so a value graphql can't
-  // serialize anywhere in the row would surface as an error here.
+  // Every field the client's ACTIVITIES_QUERY selects, so unserializable
+  // values anywhere in the row error here.
   const FULL_SELECTION = `{ activities { id name shortDescription longDescription
     category region parkType location { city coords { lat lng } } duration
     durationDetail difficulty dogFriendly coverImage galleryImages allTrailsUrl
@@ -818,8 +815,8 @@ describe('catalog mutations: input validation and persistence', () => {
   });
 
   it('saveActivity: stored JSON of exactly 8000 chars is accepted, 8001 is not', async () => {
-    // Measure the stored JSON with empty notes, then pad notes so the stored
-    // JSON lands exactly on the limit ("> 8000" is the rejection rule).
+    // Measure stored JSON with empty notes, then pad notes to exactly the
+    // limit ("> 8000" rejects).
     setup();
     await run(SAVE, { i: { id: 'a1', activity: { ...minimalActivity(), notes: '' } } }, OWNER);
     const base = (executeWrites()[0]?.args[1] as string).length;
@@ -2158,8 +2155,8 @@ describe('Gemini ops', () => {
     });
 
     /**
-     * Answers each Gemini request in turn, and each AllTrails search with the
-     * pages found for its query (or `searchFails`); Commons finds nothing.
+     * Answers Gemini requests in turn, and AllTrails searches with their query's
+     * pages (or `searchFails`); Commons finds nothing.
      */
     function stubGemini(answers: Answer[], searchFails?: Answer) {
       const asked: Sent[] = [];
@@ -2452,9 +2449,8 @@ describe('Gemini ops', () => {
 
   it('generateActivity: gemini omits required fields → BAD_GATEWAY (parity guard m3)', async () => {
     setup();
-    // Valid JSON, but `name` + `lat` (both non-null in GeneratedActivity) are
-    // omitted. Without the guard these surface as opaque non-null GraphQL errors;
-    // the guard rejects with a clear BAD_GATEWAY naming the missing fields.
+    // Valid JSON missing `name` + `lat`, both non-null. Without the guard, opaque GraphQL
+    // errors; with it, BAD_GATEWAY naming the fields.
     stubFetch(
       geminiText(
         JSON.stringify({
@@ -2622,8 +2618,8 @@ describe('Gemini ops', () => {
     errSpy.mockRestore();
   });
 
-  // Each Gemini call is grounded (Google Search + URL context), asks for JSON
-  // against a schema, and leaves Gemini 3's temperature at its default.
+  // Each Gemini call is grounded (Google Search + URL context), asks schema
+  // JSON, and leaves temperature default.
   it.each([
     ['generateActivity', GENERATE, { i: { title: 'Castle Rock' } }, 'low', 'name'],
     [
@@ -2664,8 +2660,8 @@ describe('Gemini ops', () => {
     errSpy.mockRestore();
   });
 
-  // Routes Gemini to `geminiBody` and the Wikimedia Commons cover lookup (#36)
-  // to one geotagged file with the given imageinfo; Wikipedia finds nothing.
+  // Gemini gets `geminiBody`; the Commons cover lookup (#36) gets one
+  // geotagged file with the imageinfo; Wikipedia finds nothing.
   function stubFetchWithCommons(geminiBody: unknown, imageinfo: unknown) {
     vi.stubGlobal(
       'fetch',
@@ -2937,10 +2933,8 @@ describe('Mutation.createTrip / patchTrip / deleteTrip', () => {
   });
 
   it('patchTrip: trip removed before the payload reload → NOT_FOUND', async () => {
-    // Reads of the trip row: membership guard, patchTrip's own load, its
-    // post-write reload, then the resolver's getTripDetail. The trip vanishes
-    // only on that last one (a concurrent delete), which must surface as
-    // NOT_FOUND rather than a crash mapping a missing trip.
+    // Trip row reads: membership guard, patchTrip load and reload, then getTripDetail. It
+    // vanishes only on the last (concurrent delete): NOT_FOUND, not a crash.
     let tripSelects = 0;
     execute.mockImplementation((q: unknown) => {
       const sql = typeof q === 'string' ? q : (q as { sql: string }).sql;
@@ -3076,9 +3070,8 @@ describe('Mutation.addTripActivity', () => {
   });
 
   it('trip removed between the membership check and the reload → NOT_FOUND', async () => {
-    // The 1st `SELECT * FROM trips` (membership guard in requireMemberCtx) sees
-    // the trip; the 2nd (the resolver's own reload) finds it gone — exercises
-    // addTripActivity's defensive post-guard NOT_FOUND (a delete/TOCTOU race).
+    // First `SELECT * FROM trips` (requireMemberCtx guard) finds it, the reload doesn't:
+    // addTripActivity's post-guard NOT_FOUND (delete/TOCTOU race).
     let tripSelects = 0;
     execute.mockImplementation((q: unknown) => {
       const sql = typeof q === 'string' ? q : (q as { sql: string }).sql;
@@ -3225,9 +3218,8 @@ describe('Mutation.assignSlot / setDisplayOrder', () => {
   });
 
   it('trip removed after loading the candidate → NOT_FOUND', async () => {
-    // loadTaForMember: the candidate loads and membership passes on the 1st
-    // trips read, but the reload (2nd read) finds the trip gone — exercises the
-    // shared taId-keyed path's defensive post-guard NOT_FOUND.
+    // loadTaForMember: candidate and membership pass on the 1st trips read. The
+    // reload finds it gone, exercising the taId path's post-guard NOT_FOUND.
     let tripSelects = 0;
     execute.mockImplementation((q: unknown) => {
       const sql = typeof q === 'string' ? q : (q as { sql: string }).sql;
@@ -3281,9 +3273,8 @@ describe('Mutation.removeTripActivity', () => {
 // ===========================================================================
 // Voting + lifecycle
 // ===========================================================================
-// The trip row is visible to the first `reads` loads (the membership guard),
-// then gone: a concurrent delete landing between the guard and the resolver's
-// own reload.
+// The trip row shows to the first `reads` loads (membership guard). Then a
+// concurrent delete removes it before the resolver's reload.
 function mockTripVanishesAfter(reads: number) {
   let tripSelects = 0;
   execute.mockImplementation((q: unknown) => {

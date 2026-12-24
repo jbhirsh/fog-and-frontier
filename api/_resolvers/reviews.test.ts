@@ -1,12 +1,9 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApolloServer } from '@apollo/server';
 
-// Owner reviews (#184). Same posture as graphql.test.ts: exercise behavior
-// THROUGH the schema and mock only at the `db` boundary, with auth supplied
-// directly via contextValue (the exact shape buildContext produces). The
-// db mock keeps a real in-memory table keyed by (activity_id, author_email) so
-// the upsert semantics — created_at preserved, per-author isolation — are
-// actually asserted rather than stubbed.
+// Owner reviews (#184), through the schema, mocking only `db`, with auth via
+// contextValue as buildContext shapes it. A real table keyed by (activity_id,
+// author_email) asserts upsert semantics: created_at kept, per-author isolation.
 
 const { execute } = vi.hoisted(() => ({ execute: vi.fn() }));
 vi.mock('../_db.js', () => ({ db: () => ({ execute }) }));

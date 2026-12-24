@@ -9,14 +9,11 @@ import type { RequestTiming } from './_serverTiming.js';
 
 // Files in api/ that start with `_` are not exposed as routes by Vercel.
 //
-// GraphQL request context + auth guards (issue #91). The context reads the
-// caller once, from the session cookie Better Auth set at sign-in
-// (_betterAuth.ts). Guards THROW a GraphQLError instead of writing a `res`.
-// They are the server-side auth gate for every resolver: `requireOwnerCtx`
-// for site-wide writes and paid calls, `requireMemberCtx` /
-// `requireCreatorCtx` for trip-scoped actions, and `requireUserCtx` for any
-// signed-in account (claiming an invite, and suggesting an activity with its
-// capped Gemini draft, #73).
+// GraphQL context + auth guards (issue #91), reading the caller from Better
+// Auth's session cookie. Guards THROW GraphQLError. They gate every resolver
+// server-side. `requireOwnerCtx` (site-wide writes, paid calls), `requireMemberCtx` /
+// `requireCreatorCtx` (trips), `requireUserCtx` (any account: invite claims,
+// suggestions with capped Gemini draft, #73).
 
 export type GqlContext = {
   caller: CurrentUser | null;
@@ -33,12 +30,9 @@ export function hasSessionCookie(cookie: string | undefined): boolean {
   return typeof cookie === 'string' && SESSION_COOKIE.test(cookie);
 }
 
-// Builds the per-request context: the caller the session cookie names, after
-// Better Auth checks it against its session table. A session it can't read
-// (a deployment missing its auth settings, the database down) leaves the
-// caller signed out, logged, rather than failing the public catalog with it.
-// The lookup is one Turso read (about 5 ms), so nothing waits on a sign-in
-// service before a request's first read.
+// Builds context: the session's caller, checked against Better Auth's session table.
+// Unreadable sessions (missing auth settings, database down) mean signed out, logged,
+// not a failed public catalog. One Turso read (~5 ms), no sign-in service.
 export async function buildContext(req: Request): Promise<GqlContext> {
   if (!hasSessionCookie(req.headers.cookie)) return { caller: null };
   try {
@@ -87,9 +81,8 @@ export async function requireCreatorCtx(ctx: GqlContext, tripId: string): Promis
   return member;
 }
 
-// Resolver for `trip(id)`: null for a missing trip OR a non-member (hides
-// existence), UNAUTHENTICATED for anon, so a non-member can't tell a private
-// trip from a non-existent one.
+// `trip(id)`: null for missing trips or non-members, hiding existence.
+// Anon gets UNAUTHENTICATED, so non-members can't tell private from nonexistent.
 export async function loadTripForMemberOrNull(ctx: GqlContext, tripId: string): Promise<Trip | null> {
   if (!ctx.caller) throw unauthenticated();
   const member = await isTripMember(tripId, ctx.caller.email);

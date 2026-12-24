@@ -13,16 +13,13 @@ import { serverTimingHeader } from './_serverTiming.js';
 import { toNodeHandler } from 'better-auth/node';
 import { auth } from './_betterAuth.js';
 
-// The ONLY deployed Vercel function (issue #91): every former REST endpoint now
-// lives behind this single GraphQL handler, permanently clearing the Hobby
-// 12-function cap. We export the bare express app — `@vercel/node` detects
-// `app.listen` and SKIPS its own body parser, so `express.json()` reads the raw
-// request stream without collision (source-confirmed in @vercel/node 5.7.x).
+// The ONLY deployed Vercel function (#91), clearing Hobby's 12-function cap. It exports
+// the bare express app. `@vercel/node` then sees `app.listen` and skips its body parser,
+// so `express.json()` reads the raw stream (source-confirmed, @vercel/node 5.7.x).
 
-// Codes that represent expected/client errors and must NOT be logged as server
-// errors. Anything else (INTERNAL_SERVER_ERROR, an unknown code) is a genuine
-// 5xx and gets logged via #20's logServerError. BAD_GATEWAY is user-facing here
-// because the Gemini resolvers already log their own 502s explicitly.
+// Expected client errors, not logged. Others (INTERNAL_SERVER_ERROR, unknown) are
+// 5xx, logged via logServerError (#20). BAD_GATEWAY is here: Gemini resolvers log
+// their own 502s.
 const NON_LOGGED_CODES = new Set<string>([
   ...USER_FACING_CODES,
   'GRAPHQL_PARSE_FAILED',
@@ -36,9 +33,8 @@ const NON_LOGGED_CODES = new Set<string>([
 const server = new ApolloServer<GqlContext>({
   typeDefs,
   resolvers,
-  // Error observability (#20): resolver GraphQLErrors return HTTP 200 + errors[]
-  // and never reach the express error-middleware, so we log non-user errors
-  // here. Logging the original error (not the located wrapper) keeps the stack.
+  // Observability (#20): resolver errors return 200 + errors[], bypassing express
+  // middleware, so log here. The original error keeps the stack.
   formatError(formatted, error) {
     const code = formatted.extensions?.code;
     const isLogged = typeof code !== 'string' || !NON_LOGGED_CODES.has(code);
@@ -77,12 +73,9 @@ const server = new ApolloServer<GqlContext>({
 // start awaits it once, warm invocations reuse it.
 const started = server.start();
 
-// Schema init for ALL THREE table groups (trips/members/invites/votes + the `a`
-// activities table + the `c` completed table). Cached so it runs once per
-// instance. Without this, a fresh Preview DB would 500 on activities/completed/
-// saveActivity/setCompleted/transitionTrip(to=past). A setup that fails is
-// dropped from the cache, so the next request tries again: kept, one database
-// blip at a cold start would fail every request the instance serves.
+// Schema init for all table groups (trips…, `a`, `c`), once per instance, or fresh
+// Preview DBs would 500. Failures are dropped from cache to retry, so one blip
+// can't fail every request.
 let schemaReady: Promise<void> | null = null;
 function ready(): Promise<void> {
   schemaReady ??= ensureAllSchemas().catch((err: unknown) => {
@@ -144,13 +137,9 @@ app.use('/api/graphql', (req: Request, res: Response, next: NextFunction) => {
     .catch(next);
 });
 
-// Express error-middleware. Lives here (rather than wrapping the handler in the
-// REST-era withErrorLogging) so the export stays the bare app with `.listen`,
-// which is what makes Vercel skip its body parser. Catches anything thrown
-// outside Apollo's GraphQL pipeline. A client's mistake that express.json()
-// refuses (a body that isn't JSON, or is too large) carries its own 4xx and a
-// message meant for the client: it's answered with those, and not logged as
-// the server's fault.
+// Express error middleware, here so the export stays the bare app Vercel needs.
+// Catches non-Apollo throws. express.json() client errors (bad JSON, too large)
+// answer with their own 4xx and message, unlogged.
 app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
   const client = clientError(err);
   if (client && !res.headersSent) {
@@ -158,8 +147,8 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
     return;
   }
   logServerError(err, { route: '/api/graphql', method: req.method, status: 500 });
-  // If the response already started, we can't write a clean body — hand off to
-  // Express's default error handler (which closes the connection).
+  // Response already started: no clean body, so Express's default
+  // handler closes the connection.
   if (res.headersSent) {
     next(err);
     return;

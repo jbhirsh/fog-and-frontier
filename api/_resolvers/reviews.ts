@@ -2,11 +2,9 @@ import { db } from '../_db.js';
 import { badInput } from '../_gqlError.js';
 import { requireOwnerCtx, type GqlContext } from '../_gqlContext.js';
 
-// Owner reviews (#184): one review per owner per activity, each an optional
-// 1-5 rating plus an optional free-text note. Reads are public; writes are
-// owner-gated AND self-scoped — the author is always the authenticated caller,
-// never a value from the input, so one owner can never write or delete the
-// other's review.
+// Owner reviews (#184): one per owner per activity, optional 1-5 rating and note.
+// Reads are public. Writes are owner-gated and self-scoped: the author is the
+// caller, never input, so owners can't touch each other's.
 
 export const MAX_NOTE_LENGTH = 2000;
 
@@ -20,10 +18,9 @@ type ReviewShape = {
   updatedAt: number;
 };
 
-// A review must say *something*. Clearing both fields is a delete, which the
-// client calls explicitly — an empty upsert would otherwise leave a blank card.
-// The schema's Int / String / ID! input coercion has already rejected a value
-// of the wrong type, so these check only what GraphQL can't express.
+// A review must say *something*; clearing both is a delete the client calls, else
+// an upsert leaves a blank card. Schema coercion rejected wrong types, so only
+// GraphQL-inexpressible checks here.
 function normalizeRating(raw: number | null | undefined): number | null {
   if (raw == null) return null;
   if (raw < 1 || raw > 5) {
@@ -73,14 +70,13 @@ function mapReviewRow(row: Record<string, unknown>): ReviewShape | null {
   };
 }
 
-// The author's first name, unless another account has it too: then none, so
-// the two are named from their emails and told apart, as everywhere else.
+// The author's first name, unless shared with another account: then none,
+// so emails tell them apart.
 const UNIQUE_NAME = `CASE WHEN (SELECT COUNT(*) FROM users o WHERE o.display_name = u.display_name) = 1
               THEN u.display_name END AS display_name`;
 
-// Public read of every review. Two owners over a personal catalog is a small
-// result set, and one query keeps the client cache trivially consistent (same
-// shape as `completed`). Revisit if the catalog grows a lot.
+// Public read of all reviews. Two owners make it small; one query keeps the
+// client cache consistent (like `completed`). Revisit if catalog grows.
 async function activityReviews() {
   // With each author's first name (their users row), so a review reads
   // "Jessica" to everyone, signed in or not.
@@ -116,8 +112,8 @@ async function saveActivityReview(
     throw badInput('a review needs a rating or a note');
   }
   const now = Date.now();
-  // created_at is preserved across edits (only updated_at moves), so the card
-  // can show when the review was first written as well as last touched.
+  // Edits preserve created_at (only updated_at moves), so the card shows
+  // both times.
   await db().execute({
     sql: `INSERT INTO activity_reviews
             (activity_id, author_email, rating, note, created_at, updated_at)

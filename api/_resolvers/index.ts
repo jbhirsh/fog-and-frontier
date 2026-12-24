@@ -11,11 +11,9 @@ import { photosMutation, photosQuery } from './photos.js';
 import { suggestionsMutation, suggestionsQuery } from './suggestions.js';
 import { shareMutation } from './share.js';
 
-// Single resolver map implementing api/_schema.ts. Scalars + Query + Mutation
-// are assembled from the per-domain resolver modules. Other types use
-// graphql's default field resolvers — the camelCase mapping happens in
-// api/_gqlMap.ts at the resolver boundary — except the activity fields that
-// depend on who is asking (contributors, #9).
+// Single resolver map for api/_schema.ts, assembled from domain modules. Other
+// types use default resolvers (camelCase mapping in api/_gqlMap.ts), except
+// caller-dependent activity fields (contributors, #9).
 export const resolvers = {
   ...scalarResolvers,
   Activity: activityFields,

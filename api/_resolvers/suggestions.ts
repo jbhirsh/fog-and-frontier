@@ -18,11 +18,9 @@ import {
 } from './catalog.js';
 import { forgetCatalog } from './driving.js';
 
-// Suggestions (#73): any signed-in account can suggest an activity; the
-// owners accept it (it joins the catalog, crediting whoever suggested it) or
-// reject it. Pending ones live in their own table, so the public catalog
-// read can never show one. A rejected one is kept, marked, rather than
-// deleted.
+// Suggestions (#73): any signed-in account suggests; owners accept (catalog, crediting
+// the suggester) or reject. Pending ones have their own table, so the public catalog
+// never shows them. Rejected ones are kept, marked.
 
 /** How many of an account's suggestions can wait for review at once. */
 const MAX_PENDING_PER_ACCOUNT = 10;
@@ -43,11 +41,9 @@ async function suggestActivity(
   checkActivityInput(input.activity);
   if (!input.allowDuplicate) await refuseDuplicate(input.activity);
   const id = randomUUID();
-  // Credit is set on accept, and the catalog id chosen then too. Whether the
-  // owners have done it is theirs to say, so completion is dropped, and so
-  // is which park it's part of (#269). Only real web pages are kept as links,
-  // and a dog rules page (#296) only as a draft's is: for a place dogs are
-  // welcome at, on its own site rather than a listing of it.
+  // Credit and catalog id are set on accept. Completion and park (#269) are the owners'
+  // call, so dropped. Links must be real pages; dog rules (#296) as for drafts:
+  // dog-welcoming places, own site, not listings.
   const { dogFriendly, dogRulesUrl } = input.activity;
   const draft = keepSavableLinks({
     ...input.activity,
@@ -59,8 +55,8 @@ async function suggestActivity(
   });
   const json = JSON.stringify(buildStoredActivity(id, draft, undefined));
   if (json.length > MAX_ACTIVITY_JSON) throw badInput('activity too large');
-  // Only while the account has room in the queue, checked in the insert
-  // itself so two at once can't both slip under the cap.
+  // Only while under the queue cap, checked in the insert, so concurrent
+  // ones can't both pass.
   const rs = await db().execute({
     sql: `INSERT INTO suggestions (id, j, t, suggested_by, status)
           SELECT ?, ?, ?, ?, 'pending'
@@ -149,10 +145,8 @@ async function acceptSuggestion(
     const stored = { ...draft, id: activityId, contributors: [suggester] };
     const json = JSON.stringify(stored);
     if (json.length > MAX_ACTIVITY_JSON) throw badInput('activity too large');
-    // The activity, its credit, and the suggestion's new state land together,
-    // and only while it's still pending, so accepting twice at once adds it
-    // once; it's marked accepted only if this activity is the one that
-    // landed. A users row makes the suggester someone the owners can credit.
+    // Activity, credit and state change land together while pending. Double accepts add
+    // once; marked accepted only if this one landed. A users row makes the suggester creditable.
     const results = await db().batch(
       [
         {

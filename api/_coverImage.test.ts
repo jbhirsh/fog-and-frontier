@@ -492,8 +492,8 @@ describe('findCoverImage', () => {
     });
   });
 
-  // Castle Rock State Park's best-ranked photos were a car shot at the park,
-  // titled "Castle Rock" and filed under the car's model.
+  // Castle Rock State Park's best-ranked photos were a car shot at the park.
+  // Titled "Castle Rock", it was filed under the car's model.
   it('takes a photo filed under the place over a nearer one only titled like it', async () => {
     const place: CoverPlace = {
       name: 'Castle Rock State Park',

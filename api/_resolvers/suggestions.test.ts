@@ -1,11 +1,9 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApolloServer } from '@apollo/server';
 
-// Suggestions (#73). Same posture as reviews.test.ts: exercise behavior
-// THROUGH the schema and mock only at the `db` boundary, with auth supplied
-// directly via contextValue. The mock keeps real in-memory `suggestions`, `a`
-// and `users` tables, so the queue's states, the credit and the catalog id are
-// asserted rather than stubbed.
+// Suggestions (#73), through the schema as in reviews.test.ts, mocking only `db`.
+// Real `suggestions`, `a` and `users` tables assert queue states, credit and
+// catalog id.
 
 const { execute, batch } = vi.hoisted(() => ({ execute: vi.fn(), batch: vi.fn() }));
 vi.mock('../_db.js', () => ({ db: () => ({ execute, batch }) }));

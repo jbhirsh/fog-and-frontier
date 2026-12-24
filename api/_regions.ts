@@ -8,9 +8,8 @@ const CALIFORNIA = new Set<string>(CALIFORNIA_REGIONS.map(([id]) => id));
 const ISO = new Set<string>(ISO_REGIONS.map(([id]) => id));
 
 /**
- * The region `value` names, or null when it names none. An id saved before
- * #274 ("oregon") reads as the state it was; an ISO code reads in any case
- * ("us-or", as a model may write it).
+ * The region `value` names, or null. Pre-#274 ids ("oregon") read as the state;
+ * ISO codes read in any case ("us-or", as models write).
  */
 export function toRegion(value: unknown): Region | null {
   if (typeof value !== 'string') return null;

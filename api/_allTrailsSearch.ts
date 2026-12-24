@@ -1,16 +1,9 @@
-// A hike's AllTrails listing (#6), found by Gemini searching AllTrails
-// itself. A draft's own Google Search often misses a hike AllTrails knows by
-// another name: the first real share, Dragon Mountain Peak (Thiên Long Sơn)
-// in Milpitas, is listed as "Dragon Mountain Stairs". So a hike's draft gets
-// one more short exchange: Gemini, given the draft's facts, searches
-// AllTrails' trail pages with `search_alltrails` (an Agent Search app that
-// indexes www.alltrails.com/trail/* and nothing else) by as many names as it
-// needs, then picks a trail with `choose_trail`. The page it picks is kept
-// only if one of its searches returned it, so the link is a real trail page,
-// never one Gemini made up.
-//
-// The caller sends the requests (`TrailTools`), so this file holds what to
-// ask, what to keep and what to log. Never throws.
+// A hike's AllTrails listing (#6), found by Gemini searching AllTrails itself.
+// A draft's Google Search often misses hikes under other names. "Dragon
+// Mountain Peak" (Thiên Long Sơn) is listed as "Dragon Mountain Stairs". Gemini
+// runs `search_alltrails` (an index of www.alltrails.com/trail/* only), then
+// `choose_trail`. The pick is kept only if a search returned it, never invented.
+// The caller sends requests (`TrailTools`); never throws.
 
 import { isSavableUrl, LINK_HOSTS } from './_links.js';
 import { logEvent } from './_log.js';
@@ -132,14 +125,12 @@ export function trailRequest(contents: readonly unknown[], last: boolean) {
 const TRAIL_PATH = /^(?:\/[a-z]{2}(?:-[a-z]{2})?)?(\/trail\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9-]+)\/?$/i;
 
 /**
- * `value` as a link to an AllTrails trail page, or null: rebuilt from its
- * path alone, so it carries no credentials, port, query, language or stray
- * spaces.
+ * `value` as an AllTrails trail page link, or null. Rebuilt from its path
+ * alone: no credentials, port, query, language or stray spaces.
  */
 export function trailPage(value: unknown): string | null {
-  // (URL parsing drops the spaces around a link.) A web link on AllTrails'
-  // host; its path is checked here, since a page in another language's
-  // doesn't start /trail/ as a saved link's must.
+  // (URL parsing drops surrounding spaces.) A web link on AllTrails' host. The path is checked
+  // here: other-language pages don't start /trail/ as saved links must.
   if (!isSavableUrl(value, null)) return null;
   const url = new URL(value as string);
   const path = TRAIL_PATH.exec(url.pathname)?.[1];
@@ -223,10 +214,8 @@ const ENTITIES: Record<string, string> = {
   '&lt;': '<',
   '&gt;': '>',
 };
-// A snippet as plain text. The search marks the words it matched
-// (<b>…</b>): those tags go, again and again until none is left (so no tag
-// can be rebuilt from the pieces of others), and then any < or > still
-// there, so the text holds no markup at all.
+// A snippet as plain text. Search marks matches with <b> tags: strip tags until
+// none remain, so pieces can't rebuild one. Then drop any < or >.
 function decoded(snippet: string): string {
   let text = snippet.replace(/&(amp|quot|#39|nbsp|lt|gt);/g, (e) => ENTITIES[e] ?? e);
   for (let before = ''; before !== text;) {
@@ -247,8 +236,8 @@ const numberIn = (value: unknown): number | null => {
 const first = (words: string, patterns: readonly RegExp[]): unknown =>
   patterns.map((p) => p.exec(words)?.[1]).find((n) => n !== undefined);
 
-// Numbers past these are no trail's: a misread, kept out of the form (and
-// of GraphQL's Int, which would fail the whole draft on one).
+// Bigger numbers are misreads: keep them from the form, and from GraphQL's
+// Int, where one fails the whole draft.
 const MOST_FEET = 30_000;
 const MOST_REVIEWS = 10_000_000;
 
@@ -256,12 +245,10 @@ const MOST_REVIEWS = 10_000_000;
 const N = String.raw`(\d[\d,]*(?:\.\d+)?)`;
 
 /**
- * A trail's numbers, from the rating its page marks up (schema.org's
- * AggregateRating, which the search lists in its page map) and from its
- * description's words: "Head out on this 8.4-mile out-and-back trail…",
- * "Length 8.4 mi · Elevation gain 1,640 ft". A trail's own length ("8.4-mile
- * trail") is preferred to any other distance its words give ("2 miles from
- * town"). What isn't there, or isn't a sensible number, is null.
+ * A trail's numbers, from its page's schema.org AggregateRating (in the page map)
+ * and its description ("Length 8.4 mi · Elevation gain 1,640 ft"). Its own length
+ * ("8.4-mile trail") beats other distances ("2 miles from town"). Missing or
+ * implausible numbers are null.
  */
 export function trailStats(pagemap: Record<string, unknown> | undefined, words: string): TrailStats {
   const rated = firstOf(pagemap?.aggregaterating);
@@ -330,8 +317,8 @@ interface FunctionCall {
   id?: unknown;
 }
 
-// The reply's content, kept whole to send back (a Gemini 3 reply carries
-// thought signatures it must get back), and the calls it makes.
+// The reply's content and its calls. Content is kept whole to send back,
+// as Gemini 3 needs its thought signatures returned.
 function replyOf(data: unknown): { content: unknown; calls: FunctionCall[] } {
   const content: unknown = (data as { candidates?: { content?: unknown }[] } | null)?.candidates?.[0]?.content;
   const parts: unknown = (content as { parts?: unknown } | null)?.parts;
@@ -361,8 +348,8 @@ const withEach = (trails: readonly TrailResult[]) => {
   };
 };
 
-// The trails to choose from: the pick, then up to MAX_OTHERS more, each a
-// page a search returned, once, with its name.
+// The trails to choose from: the pick, then up to MAX_OTHERS more. Each
+// is a page a search returned, once, with its name.
 function offered(links: readonly unknown[], found: ReadonlyMap<string, TrailResult>) {
   const [pick, ...rest] = links;
   const options: TrailOption[] = [];
@@ -380,9 +367,8 @@ function offered(links: readonly unknown[], found: ReadonlyMap<string, TrailResu
 }
 
 /**
- * The AllTrails page of `hike`'s trail (null when the search found none),
- * with the trails to choose from should it be wrong; undefined when the
- * search failed, so it can't say.
+ * `hike`'s AllTrails page (null if the search found none), with alternative
+ * trails if wrong. Undefined when the search failed, so can't say.
  */
 export async function findAllTrailsUrl(hike: DraftedHike, tools: TrailTools): Promise<TrailFind | undefined> {
   const started = Date.now();

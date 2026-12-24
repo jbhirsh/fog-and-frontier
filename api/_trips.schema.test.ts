@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Schema setup runs before a cold instance answers its first request, so it
-// goes to Turso as one batch rather than a round trip per table.
+// Schema setup precedes a cold instance's first answer. So it goes to Turso
+// as one batch, not a round trip per table.
 
 type Stmt = string | { sql: string; args: unknown[] };
 

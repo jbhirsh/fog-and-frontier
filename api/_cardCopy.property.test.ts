@@ -3,9 +3,9 @@ import fc from 'fast-check';
 import { CARD_LINE_MAX, CARD_NAME_MAX } from '../shared/cardCopy.js';
 import { checkCardCopy, copyLength, draftCardCopy } from './_cardCopy.js';
 
-// Card copy arrives from people (a save, a suggestion) and from a model (a
-// draft), and a card shows it whole (#295), so nothing past a cap may get
-// through, whatever is sent. Example tests are in _cardCopy.test.ts.
+// Card copy comes from people (saves, suggestions) and a model (drafts), and
+// cards show it whole (#295). So nothing past a cap may get through.
+// Example tests are in _cardCopy.test.ts.
 
 const text = fc.oneof(fc.string({ maxLength: 80 }), fc.string({ unit: 'grapheme', maxLength: 80 }));
 const value = fc.oneof(text, fc.constant(null), fc.constant(undefined), fc.anything());

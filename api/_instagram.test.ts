@@ -22,8 +22,8 @@ const REEL: InstagramLink = {
 const IMAGE = 'https://scontent-ord5-1.cdninstagram.com/v/t51/poster.jpg?oe=6AE1';
 const VIDEO = (n: number) => `https://scontent-ord5-1.cdninstagram.com/o1/v/t16/${n}.mp4`;
 
-// An embed page as Instagram serves it: the post is a JSON document held in a
-// JS string (contextJSON), inside a larger script.
+// An embed page as served: the post is JSON in a JS string
+// (contextJSON), inside a larger script.
 function embedPage(media: Record<string, unknown> | null): string {
   const context = JSON.stringify({
     context: { type: 'GraphVideo' },
@@ -42,8 +42,8 @@ const EMBED_MEDIA = {
   owner: { id: '1', username: 'truly_athi' },
 };
 
-// A post page as Instagram serves it to a client that doesn't run JavaScript:
-// the post deep inside one of many JSON data blocks.
+// A post page as served without JavaScript: the post is deep
+// inside one of many JSON data blocks.
 function postPage(media: Record<string, unknown>, extraBlocks: string[] = []): string {
   const block = JSON.stringify({
     require: [['ScheduledServerJS', 'handle', null, [{ __bbox: { result: { data: { items: [media] } } } }]]],

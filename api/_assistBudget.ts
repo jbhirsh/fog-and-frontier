@@ -1,8 +1,8 @@
 import { db } from './_db.js';
 
-// The Gemini assist for signed-in non-owners (#73): a paid call, so it's
-// capped per account and overall per UTC day, counted in Turso so the caps
-// hold across serverless instances. Owners aren't counted.
+// The Gemini assist for signed-in non-owners (#73) is a paid call. It's capped
+// per account and overall per UTC day, counted in Turso so caps hold across
+// serverless instances. Owners aren't counted.
 export const ACCOUNT_DAILY_ASSISTS = 5;
 export const TOTAL_DAILY_ASSISTS = 30;
 
@@ -15,12 +15,9 @@ let table: Promise<unknown> | null = null;
 const SHARED_HAS_ROOM = `COALESCE((SELECT n FROM gemini_assists WHERE day = ? AND who = '${EVERYONE}'), 0) < ?`;
 
 /**
- * Takes one of today's assists for `email`, or says there are none left
- * (false). Both counts move in one write, or neither does: the account's is
- * counted only while it's under its own cap and the shared budget has room,
- * and the shared one only if the account's was (`changes()` reads the
- * statement before it). So a refused call costs nothing, and an account past
- * its five never touches the shared budget.
+ * Takes one of today's assists for `email`, or returns false. Both counts move in one
+ * write or neither: the shared one only if the account's did (`changes()`). Refused
+ * calls cost nothing; a capped account never touches the shared budget.
  */
 export async function claimAssist(email: string, now = new Date()): Promise<boolean> {
   table ??= db()
@@ -54,10 +51,9 @@ export async function claimAssist(email: string, now = new Date()): Promise<bool
 }
 
 /**
- * Gives back an assist that `claimAssist` took on `now`, the account's and the
- * shared one together, for a call that never got an answer from Gemini (the
- * request failed or was refused), so an outage doesn't spend the day's drafts.
- * A call Gemini answered, however unusable, was billed and stays counted.
+ * Gives back an assist `claimAssist` took on `now`, account's and shared, when Gemini
+ * never answered, so outages don't spend drafts. Answered calls, however unusable,
+ * were billed and stay counted.
  */
 export async function releaseAssist(email: string, now = new Date()): Promise<void> {
   const day = now.toISOString().slice(0, 10);

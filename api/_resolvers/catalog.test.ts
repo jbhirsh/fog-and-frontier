@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// The public catalog read, called directly: a stored row the schema can't
-// serve is skipped and logged with why, so the owner can find and fix it.
-// Only the boundaries are mocked: the database and the server log.
+// The public catalog read, called directly. Unservable stored rows are skipped
+// and logged with why, so the owner can fix them.
+// Only database and server log are mocked.
 
 const { execute, logServerError } = vi.hoisted(() => ({
   execute: vi.fn(),

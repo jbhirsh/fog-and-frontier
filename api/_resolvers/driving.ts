@@ -3,17 +3,11 @@ import { badInput } from '../_gqlError.js';
 import type { GqlContext } from '../_gqlContext.js';
 import { logServerError } from '../_log.js';
 
-// Road miles from a point to every catalog activity (#66). The catalog's
-// straight-line distances understate the drive, often by a third on Bay Area
-// roads, so the client asks for real driving distances and shows those. They
-// come from OpenRouteService's matrix API (one request covers the whole
-// catalog) using ORS_API_KEY. Without a key, when the service fails, or once
-// this hour's lookup budget is spent, the query returns nothing and the
-// client keeps its straight-line estimate.
-//
-// The origin is rounded to two decimals (about 1 km) before it leaves for
-// OpenRouteService or becomes a cache key: plenty for a mileage label, and
-// the visitor's exact position is never sent on.
+// Road miles from a point to every catalog activity (#66). Straight lines
+// understate Bay Area drives by often a third. One OpenRouteService matrix request
+// (ORS_API_KEY). Without key, on failure or over budget, returns nothing and the
+// client keeps estimates. Origins round to two decimals (~1 km) for labels and
+// cache keys; exact positions are never sent.
 
 // api.heigit.org replaced the deprecated api.openrouteservice.org host.
 export const ORS_MATRIX_URL = 'https://api.heigit.org/openrouteservice/v2/matrix/driving-car';
@@ -93,9 +87,8 @@ async function fetchDrivingMiles(
   return out;
 }
 
-// The catalog's ids and coordinates, read straight from the stored JSON. A row
-// without usable coordinates is skipped (`activities` reports bad rows), as is
-// (0, 0), the app's "never set" location, which no road reaches.
+// Catalog ids and coordinates from stored JSON. Skips unusable coordinates
+// (`activities` reports bad rows) and (0, 0), "never set", which no road reaches.
 async function catalogDestinations(): Promise<Destination[]> {
   const rs = await db().execute('SELECT id, j FROM a');
   const out: Destination[] = [];
@@ -165,9 +158,8 @@ const cache = new Map<string, CacheEntry>();
 const inflight = new Map<string, Promise<CacheEntry | null>>();
 
 /**
- * Uncached lookups allowed per clock hour across every instance, counted in
- * Turso. 20 an hour stays under the free plan's 500 a day, so no caller,
- * however many origins it tries, can exhaust the daily quota.
+ * Uncached lookups per clock hour across instances, counted in Turso. 20 an
+ * hour stays under the free plan's 500 a day, so no caller can exhaust it.
  */
 export const ORS_HOURLY_BUDGET = 20;
 
@@ -187,9 +179,8 @@ export function clearDrivingCache(): void {
 }
 
 /**
- * Claims one lookup from this hour's budget; false once the caller's share is
- * spent. The conditional upsert counts and checks in one atomic statement, so
- * instances racing for the last slot can't both win it.
+ * Claims one lookup from this hour's budget; false once the share is spent.
+ * The conditional upsert is atomic, so racing instances can't both win.
  */
 async function claimLookup(signedIn: boolean): Promise<boolean> {
   usageTable ??= db()

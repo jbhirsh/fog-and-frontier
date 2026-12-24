@@ -171,8 +171,8 @@ describe('trailPage', () => {
         'https://www.alltrails.com/trail/canada/british-columbia/Grouse-Grind',
         'https://www.alltrails.com/trail/canada/british-columbia/Grouse-Grind',
       ],
-      // The same trail's page in another language, kept as the page a saved
-      // link may be (isSavableUrl holds those to /trail/ at the start).
+      // The same trail's page in another language, kept as a saved link may be.
+      // isSavableUrl holds those to /trail/ at the start.
       ['https://www.alltrails.com/es/trail/us/california/dragon-mountain-stairs', STAIRS],
       ['https://www.alltrails.com/de/trail/us/california/dragon-mountain-stairs', STAIRS],
       ['https://www.alltrails.com/pt-br/trail/us/california/dragon-mountain-stairs', STAIRS],
@@ -509,8 +509,8 @@ describe('findAllTrailsUrl', () => {
     expect(t.search.mock.calls).toEqual([['dragon mountain stairs']]);
     const asked = [{ role: 'user', parts: [{ text: trailQuestion(DRAGON) }] }];
     expect(t.gemini.mock.calls[0]?.[0]).toEqual(trailRequest(asked, false));
-    // Its reply goes back whole, signature and all, with what the search found
-    // (and no id, since its call had none).
+    // Its reply goes back whole, signature and all, with the search's results.
+    // (No id, since its call had none.)
     expect(t.gemini.mock.calls[1]?.[0]).toStrictEqual(
       trailRequest(
         [

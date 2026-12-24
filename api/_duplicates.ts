@@ -1,11 +1,10 @@
-// Duplicate detection for new catalog activities (#17): does a name and
-// pin look like one already saved? Pure, so the resolver and its tests share
-// it. Two tiers, from the issue:
-//   high:     the same name (normalized) within 500 m;
-//   possible: names sharing at least 60% of their words within 2 km, or the
-//             same name at any distance.
-// A high match blocks a save until the owner says it's different (two
-// "Castle Rock" trailheads); a possible one is only a warning.
+// Duplicate detection for new catalog activities (#17). Pure, shared by
+// resolver and tests. Two tiers.
+//   - high: same normalized name within 500 m.
+//   - possible: names sharing 60%+ of words within 2 km, or same name
+//     at any distance.
+// High blocks saving until the owner says it's different (two "Castle Rock"
+// trailheads). Possible only warns.
 
 type DuplicateConfidence = 'high' | 'possible';
 
@@ -44,10 +43,9 @@ const FOLDED: Record<string, string> = {
 };
 
 /**
- * The words that name a place: lower-cased, accents folded, apostrophes
- * dropped ("Sam's" is "sams"), "&" read as "and", other punctuation a break,
- * and stopwords ("the", "of", …) left out. A name with no Latin letters has
- * no words, and so matches nothing.
+ * A name's words: lower-cased, accents folded, apostrophes dropped ("Sam's" is "sams").
+ * "&" is "and", other punctuation breaks, stopwords ("the", "of") drop.
+ * Non-Latin names have no words, matching nothing.
  */
 export function nameWords(name: string): string[] {
   return name
@@ -118,8 +116,8 @@ export function findDuplicates(
 }
 
 /**
- * An id for a new activity that won't save over another: `id`, or the first
- * of `id-2`, `id-3`, … that `isTaken` says is free.
+ * A new activity id that won't overwrite: `id`, or the first of `id-2`,
+ * `id-3`, … that `isTaken` says is free.
  */
 export async function freeId(id: string, isTaken: (candidate: string) => Promise<boolean>): Promise<string> {
   let candidate = id;

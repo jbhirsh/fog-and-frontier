@@ -6,8 +6,6 @@ import { badInput, conflict, forbidden, notFound } from './_gqlError.js';
 // Files in api/ that start with `_` are not exposed as routes by Vercel.
 // Shared helpers, types, and schema for the Trips feature (v0 #50, v1 #51).
 
-// 'voting' is added by the v1 voting PR; declared here so the type and the
-// rowToTrip mapper are stable from the auth-foundation PR onward.
 export type TripStatus = 'voting' | 'planning' | 'past';
 
 export type TripRow = {
@@ -83,9 +81,8 @@ export type TripListItem = TripRow & {
 
 const BACKFILL_KEY = 'members_backfill_v1';
 
-// Every table and index the API touches, created if missing. They go to Turso
-// as one batch: run one at a time they were 18 round trips, one after
-// another, before a cold instance answered its first request.
+// Every table and index, created if missing, sent as one batch. Individually,
+// 18 sequential round trips preceded a cold instance's first answer.
 export const SCHEMA: string[] = [
   // --- trips (v0) ---
   `CREATE TABLE IF NOT EXISTS trips (
@@ -165,11 +162,9 @@ export const SCHEMA: string[] = [
   'CREATE TABLE IF NOT EXISTS a (id TEXT PRIMARY KEY, j TEXT NOT NULL, t INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS c (id TEXT PRIMARY KEY, v INTEGER NOT NULL)',
 
-  // Owner reviews (#184): one row per (activity, owner). Deliberately a side
-  // table rather than more fields in the `a` JSON blob — reviews must survive
-  // a saveActivity rewrite of that blob, and free text would eat into its
-  // 8000-char cap. The PK enforces "one review per owner per activity" in the
-  // DB and covers the by-activity read.
+  // Owner reviews (#184): a side table, so reviews survive saveActivity rewriting
+  // `a` and free text doesn't eat its 8000-char cap. PK enforces one review per
+  // owner per activity and covers by-activity reads.
   `CREATE TABLE IF NOT EXISTS activity_reviews (
     activity_id TEXT NOT NULL,
     author_email TEXT NOT NULL,
@@ -193,9 +188,8 @@ export const SCHEMA: string[] = [
   `CREATE INDEX IF NOT EXISTS activity_photos_by_activity
      ON activity_photos (activity_id, created_at)`,
 
-  // Suggested activities (#73): a pending one waits here, apart from the
-  // catalog, until an owner accepts it (copied into `a`) or rejects it
-  // (kept, marked). `j` has the same shape as `a.j`.
+  // Suggested activities (#73) wait apart from the catalog until accepted (copied into
+  // `a`) or rejected (kept, marked). `j` matches `a.j`.
   `CREATE TABLE IF NOT EXISTS suggestions (
     id TEXT PRIMARY KEY,
     j TEXT NOT NULL,
@@ -205,10 +199,9 @@ export const SCHEMA: string[] = [
   )`,
   'CREATE INDEX IF NOT EXISTS suggestions_by_status ON suggestions (status, t)',
 
-  // Sign-in (_betterAuth.ts): Better Auth's own tables, as its migration
-  // generator writes them for SQLite (`getMigrations` from
-  // better-auth/db/migration, with these model names), apart from the app's
-  // `users`. Regenerate them when an upgrade or a new plugin adds a column.
+  // Sign-in: Better Auth's tables as `getMigrations` (better-auth/db/migration) writes
+  // them for SQLite with these model names, apart from app `users`. Regenerate
+  // when upgrades or plugins add columns.
   `CREATE TABLE IF NOT EXISTS "auth_user" ("id" text not null primary key, "name" text not null, "email" text not null unique, "emailVerified" integer not null, "image" text, "createdAt" date not null, "updatedAt" date not null)`,
   `CREATE TABLE IF NOT EXISTS "auth_session" ("id" text not null primary key, "expiresAt" date not null, "token" text not null unique, "createdAt" date not null, "updatedAt" date not null, "ipAddress" text, "userAgent" text, "userId" text not null references "auth_user" ("id") on delete cascade)`,
   `CREATE TABLE IF NOT EXISTS "auth_account" ("id" text not null primary key, "accountId" text not null, "providerId" text not null, "userId" text not null references "auth_user" ("id") on delete cascade, "accessToken" text, "refreshToken" text, "idToken" text, "accessTokenExpiresAt" date, "refreshTokenExpiresAt" date, "scope" text, "password" text, "createdAt" date not null, "updatedAt" date not null)`,
@@ -221,9 +214,8 @@ export const SCHEMA: string[] = [
   'CREATE INDEX IF NOT EXISTS "auth_passkey_credentialID_idx" ON "auth_passkey" ("credentialID")',
 ];
 
-// Single entry point for graphql.ts startup, once per instance: the schema,
-// with the backfill's sentinel read riding in the same batch, then the
-// backfill itself on the one start that finds no sentinel.
+// graphql.ts's once-per-instance startup. It sets schema, with the backfill sentinel read
+// in the same batch. Then backfill runs if no sentinel was found.
 let initialized = false;
 export async function ensureAllSchemas(): Promise<void> {
   if (initialized) return;
@@ -236,12 +228,9 @@ export async function ensureAllSchemas(): Promise<void> {
   initialized = true;
 }
 
-// One-time migration from v0's "auto-shared with all owners" to the explicit
-// member model: seed a `users` row per owner and make every owner (plus each
-// trip's creator) a member of every existing trip, so Jess + Tarun keep access
-// to trips that predate the member model. Guarded by a `meta` sentinel, which
-// ensureAllSchemas reads, so it runs once per database, not once per cold
-// start.
+// One-time migration from v0's all-owners sharing. Seed owner `users` rows and add
+// owners and creators to every trip, so Jess + Tarun keep access. A `meta` sentinel
+// read by ensureAllSchemas makes it once per database.
 async function backfillOwnersAndMembers(): Promise<void> {
   const owners = [...getOwnerEmails()];
   const now = Date.now();
@@ -462,12 +451,9 @@ async function removeTripMember(tripId: string, email: string): Promise<void> {
   });
 }
 
-// Upsert any account's users row (used at invite-claim time, where a non-owner
-// editor account is created for the first time, and when a suggestion is
-// accepted, #73). Role is owner if the email is in the allow-list, else
-// editor — and never downgrades an existing owner. The first name, when the
-// account's own request gives it, is its display name; none keeps the stored
-// one (an accepted suggester's comes with their next sign-in).
+// Upsert any account's users row (invite claim creating an editor, or accepted
+// suggestion, #73). Owner if allow-listed, else editor; never downgrades. A given
+// first name is display name; none keeps the stored one.
 export function upsertUserStatement(email: string, firstName: string | null = null): InStatement {
   const role: UserRole = getOwnerEmails().has(email) ? 'owner' : 'editor';
   return {
@@ -543,12 +529,9 @@ async function deleteInviteByToken(tripId: string, token: string): Promise<void>
 }
 
 // ===========================================================================
-// Res-free business logic (issue #91). Lifted out of the deleted REST handlers
-// so the GraphQL resolvers can reuse it. These NEVER touch a `res`: they return
-// domain objects (snake_case; the resolver layer maps to camelCase) or THROW a
-// `GraphQLError` from `_gqlError`. The REST status codes map to error
-// categories (400→BAD_USER_INPUT, 401→UNAUTHENTICATED, 403→FORBIDDEN,
-// 404→NOT_FOUND, 409→CONFLICT) and the REST `code` field becomes `appCode`.
+// Res-free business logic (#91), from the old REST handlers: never touches `res`.
+// Returns snake_case domain objects or THROWS `GraphQLError` (400→BAD_USER_INPUT,
+// 401→UNAUTHENTICATED, 403→FORBIDDEN, 404→NOT_FOUND, 409→CONFLICT; `code` → `appCode`).
 // ===========================================================================
 
 // Loose on purpose (#51 c17) — sign-in (Google) is the real validator.
@@ -632,9 +615,8 @@ export async function listTrips(callerEmail: string): Promise<TripListItem[]> {
 
 export type CreateTripArgs = {
   title: unknown;
-  // startDate/endDate arrive as already-validated 'YYYY-MM-DD' strings (the
-  // resolver converts the graphql Date scalar's Date object back to a string);
-  // createTrip still rejects anything else with isIsoDate.
+  // startDate/endDate arrive as 'YYYY-MM-DD' strings from the resolver;
+  // createTrip still rejects others via isIsoDate.
   startDate: string | null | undefined;
   endDate: string | null | undefined;
   description?: string | null;
@@ -679,12 +661,9 @@ export async function createTrip(args: CreateTripArgs, creatorEmail: string): Pr
   const id = newId();
   const created_at = Date.now();
 
-  // Fold the trip row, the creator's membership row, and every initial
-  // candidate into ONE atomic write batch (matching transitionToPast /
-  // deleteTripById). Sequential executes let a mid-create failure leave a trip
-  // with no creator-member or only some initial activities. Snapshots are
-  // fetched up front — reads can't run inside a batch — so a fetch miss simply
-  // omits that candidate, exactly as the prior loop did.
+  // Trip, creator membership and candidates go in ONE batch, as sequential executes
+  // could half-create. Reads can't run in a batch, so snapshots are fetched first;
+  // a miss omits that candidate, as before.
   const stmts: InStatement[] = [
     {
       sql: `INSERT INTO trips (
@@ -797,10 +776,8 @@ export async function patchTrip(tripId: string, patch: PatchTripArgs): Promise<T
     throw badInput('endDate must be on or after startDate');
   }
 
-  // The trip UPDATE and the out-of-range slot reset must commit together: a
-  // date edit that slides slots back to Unscheduled should never half-apply
-  // (trip dates changed but stale slots left pointing at now-removed days).
-  // Collect both into ONE atomic write batch, matching the other transitions.
+  // Trip UPDATE and out-of-range slot reset commit in ONE batch. A date edit
+  // must never leave slots pointing at removed days.
   const stmts: InStatement[] = [
     {
       sql: `UPDATE trips SET ${sets.join(', ')} WHERE id = ?`,
@@ -880,11 +857,9 @@ export async function addCandidate(trip: TripRow, activityId: string, adderEmail
   return created;
 }
 
-// Slot/display-order patch (assignSlot + setDisplayOrder both route here). A
-// field left `undefined` is absent; `null` is an explicit clear. The
-// voting-phase lock fires ONLY when dayIndex/startTime are present, so a
-// displayOrder-only patch (drag-reorder of candidate cards) stays allowed
-// during voting (#51 c8).
+// Slot/order patch (assignSlot + setDisplayOrder). `undefined` is absent; `null` clears.
+// Voting lock only when dayIndex/startTime present, so drag-reordering candidates
+// stays allowed (#51 c8).
 export type SlotPatch = {
   dayIndex?: number | null;
   startTime?: string | null;
@@ -948,10 +923,8 @@ export async function patchTripActivity(ta: TripActivity, trip: TripRow, patch: 
 export const MAX_START_TIMES = 50;
 
 /**
- * New start times for places already on a trip's days (#294), written in one
- * batch: a move swaps two places' times, and half a swap would leave them
- * sharing one. Every place must be on this trip and on a day; the trip must
- * be planning (not voting, not past).
+ * Start times for places on trip days (#294), one batch, since half a swap would
+ * leave shared times. Places must be on this trip and a day; trip must be planning.
  */
 export async function setStartTimes(
   trip: TripRow,
@@ -1131,11 +1104,8 @@ export async function transitionToPast(trip: TripRow, rawCompletedIds: readonly 
   const toMark = Array.from(checkedSet);
   const toUnmark = Array.from(eligibleIds).filter((aid) => !checkedSet.has(aid));
 
-  // Freeze the trip AND write through every completion flag in one atomic
-  // write batch. Doing these as separate sequential executes let a mid-loop
-  // failure leave the trip terminally 'past' with partial completion state and
-  // no way to remediate (a retry hits the 409 guard above). Mirrors the other
-  // transitions (transitionToPlanning/transitionToVoting) — one db().batch.
+  // Freeze the trip and write completion flags in ONE batch. Sequential executes could
+  // leave it 'past' half-done, unfixable (409 guard above). As other transitions.
   const marked_past_at = Date.now();
   const stmts: InStatement[] = [
     {
@@ -1197,11 +1167,9 @@ export async function revokeInvite(tripId: string, token: string): Promise<strin
   return token;
 }
 
-// Claim an invite (token IS the credential, c2 — any authed account). Creates
-// the claimer's account row (an editor account is born here), adds them, and
-// consumes the invite, in one write batch, so a failure partway never leaves a
-// member added with the invite still open. Returns the trip id, or null when
-// the token/trip is gone (both map to null on the client).
+// Claim an invite (token IS the credential, c2). One batch: create the claimer's
+// account (editors are born here), add, consume, so no half-claim. Returns trip id,
+// or null if token/trip is gone.
 export async function claimInvite(token: string, user: CurrentUser): Promise<string | null> {
   const invite = await getInviteByToken(token);
   if (!invite) return null;

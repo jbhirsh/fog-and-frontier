@@ -1,28 +1,10 @@
-// Cover-image lookup for a generated activity (issue #36): a location-aware
-// Wikimedia Commons search, replacing the old first-hit Wikipedia thumbnail
-// that put a mountain lake on a San Jose restaurant.
-//
-// Why Commons (owner decision on #36): free, keyless, and freely licensed, so
-// the URL can be stored on the activity permanently, as long as we keep an
-// attribution line (author + license). Google Places photos can't be stored.
-//
-// Flow, all best-effort (any failure → null, never a throw):
-//   1. Commons `list=geosearch` in the File namespace around the activity's
-//      lat/lng, with a radius that depends on the category (see
-//      searchRadiusMeters). Candidates are filtered by title (no maps, logos,
-//      SVGs, …) and ranked by name match + distance (rankCommonsCandidates).
-//   2. `prop=imageinfo` for the best candidates: the first raster image big
-//      enough for the hero wins, served as its 1280px thumbnail. A photo
-//      filed under a Commons category that names the place goes first: a
-//      title can match a place the photo was only taken at (a car shot at
-//      Castle Rock State Park, titled "Castle Rock").
-//   3. Fallback: the Wikipedia page image of an article that both matches the
-//      name and sits within WIKIPEDIA_MAX_M of the activity. The file is then
-//      resolved on Commons like step 2, which also drops non-free local files.
-//   4. Nothing → null, and the UI renders the category placeholder. A wrong
-//      image is worse than none.
-//
-// Issue #120's backfill of the existing catalog can reuse findCoverImage.
+// Cover-image lookup for a generated activity (issue #36), by location on
+// Wikimedia Commons. Why Commons (owner decision): free, keyless, freely
+// licensed, so URLs can be stored permanently with attribution (author +
+// license). Google Places photos can't be stored. Best-effort: any failure
+// returns null. Commons geosearch, then a Wikipedia page image, else the
+// category placeholder: a wrong image is worse than none.
+// Issue #120's backfill can reuse findCoverImage.
 
 export type CoverPlace = {
   name: string;
@@ -52,10 +34,9 @@ export const WIKIMEDIA_HEADERS = {
 // Wikimedia never holds up generateActivity for long.
 export const DEFAULT_TIMEOUT_MS = 5000;
 
-// Search radius by category. Trailheads, parks, beaches and viewpoints sprawl,
-// and the model's coordinates may be the trailhead rather than the feature, so
-// outdoor categories search wider. A restaurant or museum is one building:
-// anything a few hundred metres away is a different place.
+// Search radius by category. Trailheads, parks, beaches and viewpoints sprawl, and
+// coordinates may mark the trailhead, so outdoor categories search wider. A restaurant
+// or museum is one building: a few hundred metres off is elsewhere.
 const OUTDOOR_RADIUS_M = 1500;
 const RADIUS_BY_CATEGORY: Record<string, number> = {
   hiking: OUTDOOR_RADIUS_M,
@@ -73,13 +54,12 @@ export function searchRadiusMeters(category: string): number {
   return RADIUS_BY_CATEGORY[category] ?? DEFAULT_RADIUS_M;
 }
 
-// A photo whose title doesn't mention the activity is accepted only for
-// outdoor categories and only this close: near a trailhead or viewpoint, any
-// landscape photo is plausibly of the place; near a restaurant it's the
-// building next door.
+// An unmatched title is accepted only outdoors and this close: near trailheads
+// any landscape photo is plausibly the place. Near restaurants it's next door.
 const UNMATCHED_MAX_M = 400;
 
-// Wikipedia fallback: the article must sit this close to the activity.
+// Wikipedia fallback: the article must sit this close to the activity. Its image
+// is resolved on Commons, which drops non-free local files.
 const WIKIPEDIA_MAX_M = 2000;
 // …and its title must contain at least this share of the name's tokens.
 const WIKIPEDIA_MIN_MATCH = 0.5;
@@ -221,9 +201,8 @@ export function isUnwantedTitle(title: string): boolean {
 
 const OUTDOOR = new Set(Object.keys(RADIUS_BY_CATEGORY).filter((c) => RADIUS_BY_CATEGORY[c] === OUTDOOR_RADIUS_M));
 
-// Filter and order Commons geosearch hits, best first. Score = name match
-// (0–1, weighted ×2 so any real match beats a merely close photo) plus
-// closeness (1 at the point, 0 at the radius edge).
+// Filter and order geosearch hits, best first. Score = name match (0–1) weighted ×2,
+// so real matches beat close photos. Plus closeness (1 at the point, 0 at radius).
 export function rankCommonsCandidates(
   place: Pick<CoverPlace, 'name' | 'category'>,
   candidates: GeoCandidate[],
@@ -270,9 +249,8 @@ export function stripHtml(html: string): string {
 
 const MAX_ARTIST_CHARS = 80;
 
-// "Photo: Jane Doe, CC BY-SA 4.0, via Wikimedia Commons" — author, license
-// and source, as Commons' reuse guidance asks; author or license may be
-// missing from the file's metadata, and is then left out.
+// "Photo: Jane Doe, CC BY-SA 4.0, via Wikimedia Commons": Commons' reuse
+// guidance. Missing author or license is left out.
 export function formatCredit(artist: unknown, license: unknown): string {
   const who = typeof artist === 'string' ? stripHtml(artist) : '';
   const lic = typeof license === 'string' ? stripHtml(license) : '';
@@ -356,10 +334,9 @@ export function placeFilesFirst(place: Pick<CoverPlace, 'name'>, titles: string[
   return [...titles.filter((t) => named.has(t)), ...titles.filter((t) => !named.has(t))];
 }
 
-// Resolve file titles on Commons and return the first usable one, in the
-// order given, or for a Commons search, with photos filed under the place
-// first. Only visible categories count: the hidden ones are licences and
-// upkeep.
+// First usable file title resolved on Commons, in order. Commons searches put photos
+// filed under the place first, as titles can mislead. Only visible categories
+// count: hidden ones are licences and upkeep.
 async function firstUsableImage(titles: string[], signal: AbortSignal, place?: CoverPlace): Promise<CoverImage | null> {
   if (titles.length === 0) return null;
   const data = (await getJson(

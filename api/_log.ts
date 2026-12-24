@@ -1,10 +1,10 @@
-// Structured error logging for Vercel Observability. See issue #20.
+// Structured error logging for Vercel Observability (#20).
 //
-// Goal: every 5xx from /api/* lands in Vercel logs as a single-line JSON object
-// that's filterable by route/method/status, with enough context to debug.
+// Every 5xx from /api/* lands in logs as one-line JSON, filterable by
+// route/method/status, with debugging context.
 //
-// Never includes: req.body, Authorization header, env values. The Gemini API
-// key only ever appears in outgoing Gemini URLs, which we don't log.
+// Never includes req.body, Authorization header or env values. The Gemini key
+// appears only in outgoing Gemini URLs, which we don't log.
 //
 // Files in api/ that start with `_` are not exposed as routes by Vercel.
 
@@ -29,11 +29,9 @@ function summarize(err: unknown): ErrSummary {
       message: err.message,
       stack: err.stack?.split('\n').slice(0, 8).join('\n'),
     };
-    // Node fetch puts the real diagnostic on err.cause — e.g. for ENOTFOUND
-    // the top-level message is just "fetch failed", and the host appears as
-    // `cause.message`. Walk one level so the JSON log carries useful signal.
-    // No leak risk: cause.message for fetch failures is the hostname, never
-    // the full URL with query string.
+    // Node fetch puts the diagnostic on err.cause (ENOTFOUND says only "fetch failed"),
+    // so walk one level. No leak: cause.message for fetch failures is the hostname,
+    // never a full URL.
     if ('cause' in err && err.cause instanceof Error) {
       out.cause = { name: err.cause.name, message: err.cause.message };
     }
@@ -54,10 +52,9 @@ export function logServerError(err: unknown, ctx: LogContext = {}): void {
 }
 
 /**
- * A single-line JSON note of something that worked, or half-worked, for
- * Vercel's logs: which of a shared post's sources answered (#6), say, so a
- * source that quietly stops answering shows up before anyone misses it.
- * Fields are the caller's; never request bodies, tokens or env values.
+ * A one-line JSON note of full or partial success, e.g. which post source answered
+ * (#6), so quiet failures show. Fields are the caller's; never request bodies,
+ * tokens or env values.
  */
 export function logEvent(event: string, fields: Record<string, unknown> = {}): void {
   console.info(

@@ -1,6 +1,6 @@
-// Trip suggestions (#78), the parts that don't call Gemini: the compact view
-// of an activity it ranks from, and the check on what it hands back. Kept
-// out of gemini.ts so they're unit-tested and mutation-tested directly.
+// Trip suggestions (#78) without Gemini calls: the compact activity view it ranks
+// from and the check of its answer. Kept out of gemini.ts for direct unit and
+// mutation tests.
 
 export const MAX_TRIP_SUGGESTIONS = 12;
 
@@ -39,10 +39,9 @@ export function toCandidate(a: Record<string, unknown>): TripCandidate {
 }
 
 /**
- * Gemini's picks, kept only where they're real: ids from `candidates`
- * (which already leave out what the trip has), once each, at most
- * MAX_TRIP_SUGGESTIONS, each with its reason. So neither the request nor the
- * catalog text can put a made-up activity on a trip.
+ * Gemini's real picks only: ids from `candidates` (excluding the trip's), once each,
+ * at most MAX_TRIP_SUGGESTIONS, with reasons. Neither request nor catalog text can
+ * add invented activities.
  */
 export function keepTripPicks(raw: unknown, candidates: readonly TripCandidate[]): TripPick[] {
   const list = (raw as { suggestions?: unknown } | null)?.suggestions;

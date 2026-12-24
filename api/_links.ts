@@ -1,9 +1,8 @@
 import { isListingSite } from '../shared/dogRules.js';
 
-// Which links an activity may keep. A saved link has to be the real page:
-// an http(s) URL, never a Google grounding redirect, and for AllTrails a
-// trail page on alltrails.com. Gemini's drafts are held to it, and so are
-// suggestions (#73), the first links written by people who aren't owners.
+// Which links an activity may keep. Real http(s) pages, never Google grounding
+// redirects, and for AllTrails only trail pages on alltrails.com. Held for
+// Gemini drafts and for suggestions (#73), the first non-owner links.
 
 /** Where each link field must point; null means any web page. */
 export const LINK_HOSTS: Record<string, RegExp | null> = {
@@ -29,9 +28,8 @@ export function isSavableUrl(value: unknown, host: RegExp | null): boolean {
 }
 
 /**
- * A suggested activity with only savable links (#73): a bad link field
- * becomes null, a bad cover image none (the category glyph shows instead),
- * and bad gallery images are left out.
+ * A suggestion with only savable links (#73). Bad link fields are null, bad cover
+ * images dropped (category glyph shows), bad gallery images left out.
  */
 export function keepSavableLinks<T extends Record<string, unknown>>(activity: T): T {
   const out: Record<string, unknown> = { ...activity };
@@ -49,9 +47,8 @@ export function keepSavableLinks<T extends Record<string, unknown>>(activity: T)
 }
 
 /**
- * Whether a drafted dog rules link (#296) can be kept: a page that could be
- * saved, on a site that isn't a listing of places (the place's own, or its
- * park's, rather than a review of it).
+ * Whether a drafted dog rules link (#296) can be kept. It must be savable, and on the
+ * place's or park's own site, not a listing or review site.
  */
 export function isDogRulesPage(value: unknown): boolean {
   return typeof value === 'string' && isSavableUrl(value, null) && !isListingSite(new URL(value).hostname);
