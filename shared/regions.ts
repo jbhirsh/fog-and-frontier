@@ -1,9 +1,7 @@
-// Where an activity is (#274): one of the California areas the app began
-// with, or anywhere else in the world by its ISO 3166 code, a country's
-// first-level subdivision (US-OR, JP-26, CA-BC) or a country that has none
-// (HK). Shared by the app and the API, which can't import each other; each
-// keeps its own logic. The ISO list is a type-only import here, so the app
-// loads its 3,600 entries only where it needs them.
+// Where an activity is (#274): an original California area, or an ISO 3166
+// subdivision (US-OR, JP-26) or subdivision-less country (HK). Shared by app and
+// API, which can't import each other. The ISO list is type-only here, so the
+// app loads its 3,600 entries lazily.
 
 import type { ISO_REGIONS } from './isoRegions';
 
