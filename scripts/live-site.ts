@@ -1,15 +1,8 @@
-// Production's data and photos for a local build of the app, so pictures
-// of it (PR GIFs, through jbhirsh/ci's GIF tool and scripts/gif-setup.ts;
-// the README's screenshots, scripts/readme-screenshots.ts) show it exactly
-// as production does: the real catalog, road miles and completions, every
-// photo as production's image CDN serves it, and the map's tiles from
-// OpenStreetMap (CARTO's need a key only Vercel has). Never the visual
-// tests' stub alone, whose fixtures have their own few photos and map tiles
-// (tests/visual/helpers.ts's mockApis): over it, liveSite sends every read
-// to production's API, a read production refuses (a signed-in one) gets the
-// stub's answer, cachePhotos brings every picture in through production's
-// image CDN, and waitForPhotos holds a capture until the photos in view
-// load.
+// Production's data and photos for local builds, so pictures (PR GIFs via
+// scripts/gif-setup.ts, README screenshots) look as production. Real catalog,
+// photos via its image CDN, OpenStreetMap tiles. liveSite layers over the visual
+// tests' stub (tests/visual/helpers.ts's mockApis); refused reads get the stub.
+// waitForPhotos holds captures until photos load.
 
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -23,9 +16,8 @@ export const PRODUCTION = 'https://fog-and-frontier.vercel.app';
 /** Its API. */
 export const LIVE_GRAPHQL = `${PRODUCTION}/api/graphql`;
 /**
- * The width and quality production's image CDN is asked for a photo the
- * build doesn't send through it: the largest of vercel.json's images.sizes,
- * and its one quality.
+ * Width and quality asked of production's image CDN for photos the build doesn't
+ * send through it. Uses vercel.json's largest images.sizes and its one quality.
  */
 export const CDN_WIDTH = 1280;
 export const CDN_QUALITY = 75;
@@ -38,15 +30,10 @@ export function osmTile(url: string): string | null {
 }
 
 /**
- * The live site's data for a local build, over the scenario's stubbed API
- * (call it after the stub, e.g. tests/visual/helpers.ts's mockApis, so this
- * comes first): every GraphQL read goes to production's API (`api`), so the
- * build shows production's catalog, road miles and completions. A read
- * production can't answer goes to the stub: one it refuses without a real
- * sign-in (trips, owner-only reads, for the test flags' signed-in account),
- * or one asking for a field this branch adds. Writes go to the stub too.
- * Anything else outside (Google Fonts, for a build from before #338 such as
- * a PR's "before") goes through the stub to the network.
+ * Live data over the scenario's stubbed API (call after mockApis): GraphQL reads go
+ * to production `api`. Refused (signed-in) or new-field
+ * reads, and writes, go to the stub. Other requests (pre-#338 Google Fonts) reach
+ * the network.
  */
 export async function liveSite(page: Pick<Page, 'route'>, api = LIVE_GRAPHQL): Promise<void> {
   const stubbed = new Set<string>();
@@ -74,20 +61,10 @@ export async function liveSite(page: Pick<Page, 'route'>, api = LIVE_GRAPHQL): P
 }
 
 /**
- * Where a recording fetches a picture from, or null to leave it to the
- * routes under it: the build's own assets, and any host under .test, a name
- * that never resolves (the visual fixtures' photos, which a stubbed read,
- * such as a trip's, names):
- *   - a map tile (CARTO's or OpenStreetMap's), from OpenStreetMap, since CARTO's need the site's
- *     key, which only Vercel has;
- *   - a request to the image CDN (/_vercel/image, which a local server
- *     doesn't have), from production's;
- *   - any other photo, through production's CDN, at CDN_WIDTH.
- * So photos look as production shows them, and no image host is asked
- * directly (Wikimedia, which has most of the catalog's, throttles a machine
- * that asks too often). `direct` is the photo's own URL, to try if
- * production's CDN can't serve it (a host it doesn't allow, or a production
- * without the CDN yet).
+ * Where to fetch a picture, or null to leave it (build assets, never-resolving .test
+ * hosts). Tiles: OpenStreetMap (CARTO needs Vercel's key).
+ * Others go via production's CDN, sparing throttling Wikimedia. `direct` is
+ * the fallback.
  */
 export function pictureSource(url: string, production = PRODUCTION): { url: string; direct?: string } | null {
   const tile = osmTile(url);
@@ -125,12 +102,9 @@ export function photoFile(cache: string, url: string): string {
 }
 
 /**
- * Serves the page's pictures (photos and map tiles) from where pictureSource
- * says, through a cache on disk, fetching each one once, so "before",
- * "after" and later recordings don't ask again. A picture that fails both
- * ways isn't cached, and goes in `failed` (its own URL, and the status or
- * error), for the caller to refuse a recording with gaps in it. Register it
- * last, so it comes before any other route for images.
+ * Serves photos and tiles per pictureSource via a disk cache, fetching once.
+ * Double failures aren't cached; they go in `failed` so callers refuse gappy
+ * recordings. Register last, to precede other image routes.
  */
 export async function cachePhotos(
   page: Pick<Page, 'route'>,
@@ -199,11 +173,9 @@ export function describeFailed(failed: ReadonlyMap<string, string>): string {
 }
 
 /**
- * Waits (up to `timeoutMs`) for the photos in view to load, so a recording
- * doesn't open on blank cards: a lazy one counts from its src, before it has
- * started. One that failed counts as done here, so this doesn't wait it out;
- * cachePhotos says which failed. Ones further down load as they're scrolled
- * to.
+ * Waits (up to `timeoutMs`) for visible photos, lazy ones included, so
+ * recordings don't open blank. Failed ones count done (cachePhotos reports);
+ * lower ones load on scroll.
  */
 export async function waitForPhotos(page: Pick<Page, 'waitForFunction'>, timeoutMs = 20_000): Promise<boolean> {
   try {

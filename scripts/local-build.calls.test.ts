@@ -1,8 +1,8 @@
 import { EventEmitter } from 'node:events';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// local-build.test.ts runs a stand-in vite for real; these stand in for the
-// OS and node's child processes, to see what local-build asks of them.
+// local-build.test.ts runs a stand-in vite for real; here the OS and child
+// processes are stubbed to see local-build's asks.
 const mocks = vi.hoisted(() => ({
   execFileSync: vi.fn(),
   spawn: vi.fn(),
@@ -10,8 +10,8 @@ const mocks = vi.hoisted(() => ({
   port: 4321,
 }));
 vi.mock('node:child_process', () => ({ execFileSync: mocks.execFileSync, spawn: mocks.spawn }));
-// A stand-in TCP server, so no test opens a real port: it listens on the
-// port the test names, or the OS refuses it with listenError.
+// Stand-in TCP server, so no real port opens: listens on the named
+// port, or refuses with listenError.
 vi.mock('node:net', () => ({
   createServer: () => {
     const server = Object.assign(new EventEmitter(), {

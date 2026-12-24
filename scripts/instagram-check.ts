@@ -1,28 +1,15 @@
 /**
- * Instagram canary (#6). Reads a few known public reels the way
- * findSharedPlaces does (api/_instagram.ts), so a change to Instagram's pages
- * shows up here, weekly, before someone's share comes back empty.
+ * Instagram canary (#6): reads known reels as findSharedPlaces does, to catch
+ * page changes weekly.
  *
  * Usage:
  *   npm run instagram:check
  *   INSTAGRAM_REPORT=report.md npm run instagram:check
  *   npm run instagram:check -- --debug
  *
- * Fails (exit 1) when the embed page, the steady source, can't be read for a
- * post; when the post page, for the video and geotag, can't be read for any; or
- * when a picture or video can't be fetched from Instagram's servers. A reel
- * that's been taken down fails it too: replace it in CANARY_POSTS.
- *
- * A post that fails is read once more, at once (the one immediate retry the
- * shared rules allow a third party): Instagram sometimes serves a runner a
- * page without the post (Dec 7's run), and a blip that clears passes, noted
- * in the report. A failure that lasts fails the run, and the workflow hands
- * it to Claude (#419; `.github/autofix/instagram.md`).
- *
- * `--debug` adds, for each post, what each page answered: its status, where
- * it ended up, its size and which of the markers the parsers look for it
- * holds. Never the page's text: a caption is a stranger's words, and Claude
- * reads this output.
+ * Exits 1 if any embed page, every post page, or media can't be read. Replace removed
+ * reels in CANARY_POSTS. Failed posts reread once (Dec 7 blip); lasting failures go
+ * to Claude (#419). `--debug` never prints page text: Claude reads it.
  */
 
 import { writeFileSync } from 'node:fs';
@@ -45,11 +32,9 @@ import {
 import { runAsScript } from './run-as-script.ts';
 
 /**
- * Public posts to read, each with a caption: three reels (the first's video
- * is fetched) and a photo post. The first two are geotagged. The last, the
- * first post shared for real, lists nine hikes; its video is served only
- * above the inline limit (17.7 MB), the case findSharedPlaces uploads to
- * Gemini (which needs Gemini's key, so isn't run here).
+ * Public captioned posts: three reels (first's video fetched) and a photo. First two
+ * geotagged. The last lists nine hikes, video over inline limit (17.7 MB): the
+ * upload case, needing Gemini's key, so not run.
  */
 export const CANARY_POSTS = [
   'https://www.instagram.com/reel/Ddl9QKSv0D7/',
@@ -149,9 +134,8 @@ export async function readAll(urls: string[], fetchImpl: typeof fetch = fetch): 
 }
 
 /**
- * Reads again, once and at once, each post that failed (every post, when
- * no post page read), keeping the second read. Returns the reads and the
- * posts that passed the second time.
+ * Rereads failed posts once, at once (all, if no post page read), keeping
+ * the second. Returns reads and second-time passes.
  */
 export async function recheck(
   reads: CanaryRead[],

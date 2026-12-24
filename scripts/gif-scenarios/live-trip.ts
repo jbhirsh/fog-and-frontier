@@ -1,8 +1,6 @@
-// The visual tests' trip on production's places: its days, times and votes
-// as the stub has them, each place swapped for one of production's own, so
-// a recording shows their names and photos rather than the stub's blank
-// covers. Trips need a real sign-in, so the trip itself stays the stub's.
-// Call from a scenario's setup, after mockApis and signIn.
+// The visual tests' trip on production's places, keeping stub days, times and
+// votes, so recordings show real names and photos. Trips need sign-in, so the trip
+// stays the stub's. Call from setup after mockApis and signIn.
 
 import type { Page } from '@playwright/test';
 import { mockApis, signIn, toTripRow } from '../../tests/visual/helpers';

@@ -43,9 +43,8 @@ export async function main(
   _argv,
   { env = process.env, cwd = process.cwd(), connect = createClient, ask = askTerminal } = {},
 ) {
-  // .env.local, if present (Vercel env pull writes to this path), read with
-  // Node's own parser so values containing '=' or quotes round-trip; a
-  // variable already set wins, as with process.loadEnvFile.
+  // .env.local (from Vercel env pull), parsed by Node so '=' and quotes
+  // round-trip; already-set variables win, as with process.loadEnvFile.
   const envPath = resolve(cwd, '.env.local');
   const vars = existsSync(envPath) ? { ...parseEnv(readFileSync(envPath, 'utf8')), ...env } : env;
 

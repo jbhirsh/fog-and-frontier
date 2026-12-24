@@ -1,17 +1,11 @@
-// The account menu, on a phone (#317): signed in, the header's initial opens
-// a card with the account's name and email, its sign-in methods (Connect
-// Apple), its passkeys (Remove asks first), Add a passkey and Sign out, and
-// closes from its close button.
+// The account menu on a phone (#317). Shows the signed-in card with sign-in methods
+// and passkeys (Remove asks first). Also Add a passkey (needs withPasskeys), Sign out.
 //
 //   npm run gif -- scripts/gif-scenarios/account-menu.ts
 //
-// (--after-only where main has no account menu to show.)
+// (--after-only where main has no account menu.)
 //
-// Add a passkey shows only where the browser has PublicKeyCredential, so
-// setup gives the page one (withPasskeys).
-//
-// Production's catalog, signed in as a stand-in account (its session
-// answered here; the catalog read is production's public one).
+// Production's catalog; the stand-in account's session is answered here.
 
 import { mockApis } from '../../tests/visual/helpers';
 import type { Scenario } from '../gif-types.ts';

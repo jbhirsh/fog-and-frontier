@@ -1,17 +1,12 @@
-// Condition waits for a page in Playwright, shared by the visual tests
-// (tests/visual/), the README screenshots and the PR GIF scenarios: each
-// returns once the page is in the state it names, never after a guessed
-// duration (jbhirsh/ci#58), and fails at Playwright's own limit if the page
-// never gets there. Each check runs in the page, so it is a function of its
-// own, exported for the tests to run against a DOM.
+// Playwright condition waits shared by visual tests, README screenshots and GIF
+// scenarios. They return at the named state, never a guessed duration (jbhirsh/ci#58),
+// failing at Playwright's limit. In-page checks are exported functions, for DOM tests.
 import type { Page } from '@playwright/test';
 
 /**
- * In the page: whether every Leaflet tile has finished, loaded or failed, and
- * faded in. Leaflet fades a tile in with script over 200 ms, which a
- * screenshot's `animations: 'disabled'` doesn't stop. A failed tile counts as
- * finished, so the caller's own check (a tile not committed, a refused one)
- * names it rather than this wait running out.
+ * In page: whether every Leaflet tile loaded or failed, and faded in (scripted,
+ * 200 ms, ignoring `animations: 'disabled'`). Failed counts done, so the caller's
+ * check names it.
  */
 export function mapTilesShown(): boolean {
   const tiles = [...document.querySelectorAll<HTMLImageElement>('img.leaflet-tile')];

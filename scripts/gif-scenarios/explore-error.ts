@@ -1,6 +1,5 @@
-// Explore's error, signed in as an owner, when Discover fails: on main its
-// message squeezed into an 80px column (`max-w-xl` read the theme's 80px
-// spacing, not 36rem); on the branch it wraps at 36rem.
+// Explore's error for owners when Discover fails. Main squeezes it into 80px
+// (`max-w-xl` read theme spacing, not 36rem); the branch wraps at 36rem.
 //
 //   npm run gif -- scripts/gif-scenarios/explore-error.ts
 

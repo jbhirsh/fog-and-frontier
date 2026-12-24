@@ -1,42 +1,16 @@
-// Card copy for the places saved before it existed (#295): a card line of at
-// most 50 characters for every place, and a card name of at most 40 for a
-// name too long for a card. An owner runs it from their own machine, in two
-// steps, so nothing reaches the catalog unread:
+// Card copy for older places (#295): line (≤50), name (≤40) if long.
+// Owner-run in two steps:
 //
 //   npm run cards -- draft [review.json] [--all]
-//     reads the catalog from production's public API, asks Gemini for each
-//     place's copy in a few batched calls (GEMINI_API_KEY, from .env.local
-//     as `vercel env pull .env.local` writes it), and writes the review file
-//     (card-copy.review.json by default). Only places without a card line are
-//     drafted, unless --all. Copy that still doesn't fit after a second ask
-//     is written as null, for the owner to fill in.
-//
+//     Gemini drafts missing copy (--all: every place) into card-copy.review.json.
+//     Needs GEMINI_API_KEY (`vercel env pull`); unfit copy is null.
 //   npm run cards -- save [review.json]
-//     reads the file the owner checked and edited, and if every place has a
-//     line that fits, writes them all in one batch to production's Turso, as
-//     `vercel env pull .env.prod --environment=production` gives it, once
-//     the owner confirms the host (`npm run db:snapshot` first keeps a copy).
-//     If any doesn't fit, it says which and writes nothing. A place whose
-//     copy changed in the catalog since the draft is left as it is.
+//     writes reviewed lines to production in one batch, after confirmation.
+//     Needs .env.prod (`vercel env pull --environment=production`).
+//     Back up first: `npm run db:snapshot`.
 //
-// The drafts are a paid Gemini call: one per 40 places, plus one for any
-// that didn't fit, with no search, so well under a cent for the catalog.
-//
-// The same two steps find each dog-friendly place's dog rules page (#296):
-//
-//   npm run cards -- dogs draft [review.json] [--all]
-//     asks Gemini, with Google Search, for the page where each dog-friendly
-//     place without one (every one with --all), or its park, states its dog
-//     rules, a few places a call, and writes dog-rules.review.json by
-//     default. A page that isn't the place's or its park's own (a listing
-//     site's, or a search redirect) is written as null.
-//
-//   npm run cards -- dogs save [review.json]
-//     saves the pages the owner kept, as the card copy is saved. A null
-//     saves nothing for that place.
-//
-// The searches are paid only past Gemini's free daily allowance, which the
-// catalog's 128 dog-friendly places fit within.
+//   npm run cards -- dogs draft|save [review.json] [--all]
+//     the same for dog rules pages (#296).
 
 import { createClient } from '@libsql/client';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -52,7 +26,7 @@ const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODE
 const CATALOG = 'https://fog-and-frontier.vercel.app/api/graphql';
 const DEFAULT_FILE = 'card-copy.review.json';
 
-/** Places asked about in one call. */
+/** Places per call. Calls are paid, but with no search the catalog costs under a cent. */
 export const BATCH_SIZE = 40;
 
 /** A place as the catalog gives it to the drafts. */
@@ -177,8 +151,8 @@ function fitting(value: unknown, max: number): string | null {
 }
 
 /**
- * A place's drafted copy, held to the caps: a line that doesn't fit is null,
- * and a card name is kept only for a name too long for a card.
+ * A place's drafted copy, capped: unfitting lines are null; card names kept only
+ * for too-long names.
  */
 export function fit(place: Place, drafted: { cardLine: unknown; cardName: unknown } | undefined): Entry {
   return {
@@ -192,8 +166,8 @@ export function fit(place: Place, drafted: { cardLine: unknown; cardName: unknow
 }
 
 /**
- * What's wrong with a reviewed file: not a list, or a place with no id or
- * listed twice, then whatever `check` finds in each place, by its name.
+ * A reviewed file's problems: not a list, missing or duplicate ids, then
+ * `check`'s findings per named place.
  */
 function reviewEach(entries: unknown, check: (label: string, entry: Record<string, unknown>) => string[]): string[] {
   if (!Array.isArray(entries)) return ['the file must hold a list of places'];
@@ -234,10 +208,8 @@ export function checkReview(entries: unknown): string[] {
 }
 
 /**
- * The statements that save a checked file: each place's copy set in its
- * stored JSON, only while it still holds the copy the draft started from (an
- * owner may have written some in the form since), and with its last-edited
- * time left alone, since nothing a person edited changed.
+ * Statements saving a checked file, only where stored copy still matches the draft's
+ * start (owner may have edited since). Last-edited time stays: nothing edited changed.
  */
 export function saveStatements(entries: readonly Entry[]) {
   return entries.map((e) => ({
@@ -287,9 +259,8 @@ export function dogPlacesToDraft(places: readonly DogPlace[], all: boolean): Dog
 }
 
 /**
- * A page that can be kept as a place's dog rules: an http(s) page that
- * isn't a search redirect or a listing site's (shared/dogRules.ts), as the
- * API holds a draft's. Null for anything else.
+ * A page keepable as dog rules: http(s), not a search redirect or listing
+ * site (shared/dogRules.ts), as for API drafts. Else null.
  */
 export function dogRulesPage(value: unknown): string | null {
   if (typeof value !== 'string') return null;
@@ -351,10 +322,8 @@ export function checkDogReview(entries: unknown): string[] {
 }
 
 /**
- * The statements that save a checked dog rules file: each page found set in
- * its place's stored JSON, while the place still holds the page the draft
- * started from, its last-edited time left alone. A place left null saves
- * nothing.
+ * Statements saving a checked dog rules file where the place still holds the
+ * draft-start page, last-edited time unchanged. Null saves nothing.
  */
 export function dogSaveStatements(entries: readonly DogEntry[]) {
   return entries.flatMap((e) => {
@@ -509,6 +478,8 @@ async function draft(file: string, all: boolean): Promise<void> {
   console.log(`cards: read and edit ${file}, then: npm run cards -- save ${file}`);
 }
 
+// Asks Gemini, with Google Search, for each dog-friendly place's or its park's rules page (--all: redo).
+// Searches are free within Gemini's daily allowance; the 128 places fit.
 async function dogsDraft(file: string, all: boolean): Promise<void> {
   const apiKey = geminiKey();
   const todo = dogPlacesToDraft(await readDogPlaces(), all);
@@ -533,8 +504,8 @@ async function dogsDraft(file: string, all: boolean): Promise<void> {
 }
 
 /**
- * Writes checked statements to production's Turso in one batch, once the
- * owner confirms the host, and says which places were left alone.
+ * Writes checked statements to production Turso in one batch after the owner
+ * confirms the host; reports places left alone.
  */
 async function writeToProduction(
   what: string,

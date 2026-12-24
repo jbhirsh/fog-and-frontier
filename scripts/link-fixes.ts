@@ -1,49 +1,13 @@
 /**
- * Replacements for dead catalog links, written straight to production once
- * proved (#421; the owner chose no PR). The weekly link audit
- * (.github/workflows/links.yml) hands the links still dead after a re-check
- * to Claude, whose read-only pass leaves one data file, never committed,
- * `data/link-fixes.json`:
+ * Replaces dead catalog links in production once proved (#421; owner chose no PR):
+ * links.yml's Claude pass leaves uncommitted `data/link-fixes.json`:
  *
  *   { "entries": [{ "id": "<activity>", "field": "menuUrl",
  *                   "old": "<the dead link>", "new": "<its replacement>",
  *                   "why": "<where the new one came from>" }] }
  *
- * Usage (`npm run links:fixes -- <command> <files…>`, which loads
- * scripts/ts-resolve.ts so the API's modules run under plain node):
- *   check <files>  In the apply job, before any token: each entry
- *                  follows the rules below, production's activity still holds
- *                  `old` (the public `activities` query, no secret), and `new`
- *                  answers as the audit's own probe judges a link. Exits 1 on
- *                  any problem. Writes nothing.
- *   apply <files>  After check passed, in the `Production` environment
- *                  (links.yml's apply job): reads each activity's
- *                  row, checks every entry against it first (the field still
- *                  holds `old`, the row after the change still parses as the
- *                  catalog reads it, `parseCatalogActivity`, and fits
- *                  MAX_ACTIVITY_JSON), and stops before writing anything if one
- *                  fails. Then one transaction changes each link only where
- *                  it still holds `old`, sets `t` as saveActivity does, and
- *                  the activities are read back through the public API. An
- *                  entry whose link changed since, or whose activity is gone,
- *                  is reported as skipped, so applying a file twice changes
- *                  nothing. Needs
- *                  TURSO_HOST and TURSO_LINK_FIXES_TOKEN (a token that can
- *                  only read and update table `a`).
- *
- * The rules for an entry, which `check` and `apply` both hold:
- *   - the field is one of FIX_FIELDS: never `allTrailsUrl` (AllTrails answers
- *     every script with 403, so a replacement can't be checked) or
- *     `sourceUrl` (where the activity came from, a record and not a link to
- *     keep alive);
- *   - `new` is an https link a save would keep (api/_links.ts), a dog rules
- *     link a page of the place's own (isDogRulesPage), and a cover image on a
- *     host in CDN_HOSTS (a new image host needs a code change, #421);
- *   - never the smoke check's activity (SENTINEL_ID), which every PR's
- *     smoke check reads;
- *   - at most MAX_ENTRIES a file, one per activity and field.
- * Each run's summary lists every change with its old value, so any one can be
- * put back by hand.
+ *   npm run links:fixes -- check <files>   (before any token; writes nothing)
+ *   npm run links:fixes -- apply <files>   (links.yml's Production job)
  */
 
 import { appendFileSync, readFileSync } from 'node:fs';
@@ -54,21 +18,24 @@ import { fetchCatalog, probe } from './check-links.mjs';
 import { judge } from './link-check.mjs';
 import { ScriptError, runAsScript } from './run-as-script.ts';
 
-/** The link fields a fix may change. */
+/**
+ * The link fields a fix may change. Never `allTrailsUrl`, as AllTrails answers scripts 403,
+ * unchecked. Never `sourceUrl`: a record of origin, not a link to keep alive.
+ */
 export const FIX_FIELDS = ['menuUrl', 'reservationUrl', 'dogRulesUrl', 'coverImage'] as const;
 
 export type FixField = (typeof FIX_FIELDS)[number];
 
-/** The most entries one file may hold. */
+/** Most entries per file, one per activity and field. */
 export const MAX_ENTRIES = 50;
 
 /**
- * The longest activity JSON a save writes: api/_resolvers/catalog.ts's, which
- * a test holds this equal to (importing it would need the database client).
+ * Longest activity JSON a save writes, held equal to api/_resolvers/catalog.ts's
+ * by test (importing needs the database client).
  */
 export const MAX_ACTIVITY_JSON = 8000;
 
-/** The smoke check's activity (scripts/smoke.mjs; a test holds them equal). */
+/** Never fixed: every PR's smoke check reads it (scripts/smoke.mjs; a test holds them equal). */
 export const SENTINEL_ID = 'the-horse-park-at-woodside';
 
 const PRODUCTION = 'https://fog-and-frontier.vercel.app';
@@ -158,15 +125,14 @@ export function readFiles(files: string[], read: (file: string) => string = (f) 
 }
 
 /**
- * Whether a stored link is `old`. Trimmed on both sides: the audit lists a
- * link trimmed (link-check.mjs), so a value stored with spaces around it
- * still matches, here and in apply's UPDATE.
+ * Whether a stored link is `old`, both trimmed. The audit lists links trimmed
+ * (link-check.mjs), so spaced stored values match, here and in apply's UPDATE.
  */
 export const holds = (value: unknown, old: string) => typeof value === 'string' && value.trim() === old.trim();
 
 /**
- * One activity's row after the change, or why not: the field must still
- * hold `old`, and the row must still parse as the catalog reads it and fit.
+ * One activity's row after the change, or why not. The field still holds `old`,
+ * row parses as the catalog reads it and fits.
  */
 export function changeRow(
   j: string,
@@ -225,7 +191,11 @@ const shown = (value: unknown) =>
 
 const byId = (activities: Activity[]) => new Map(activities.map((a) => [String(a.id), a]));
 
-/** `check`: resolves to the exit code. */
+/**
+ * `check`: entries follow the rules, production holds `old`, `new` passes the audit's
+ * probe. Exit 1 on problems. `new`: https, savable; dog rules own page; covers
+ * on CDN_HOSTS (new hosts need code, #421).
+ */
 export async function check(files: string[], deps: Deps) {
   const entries = readFiles(files, deps.read);
   const base = deps.env.LINKS_BASE_URL ?? PRODUCTION;
@@ -299,10 +269,9 @@ async function pipeline(
 const text = (value: string): Value => ({ type: 'text', value });
 
 /**
- * Statements as one transaction, in one batch: each runs only when the one
- * before it succeeded, COMMIT only when all did, ROLLBACK otherwise. Resolves
- * to each statement's count of rows changed; throws, with nothing changed,
- * when one failed.
+ * One-batch transaction: each runs after the previous succeeds; COMMIT only if
+ * all did, else ROLLBACK. Resolves to per-statement changed counts; throws,
+ * unchanged, on failure.
  */
 async function transaction(stmts: Stmt[], deps: Deps): Promise<number[]> {
   const ok = (step: number) => ({ type: 'ok', step });
@@ -322,7 +291,10 @@ async function transaction(stmts: Stmt[], deps: Deps): Promise<number[]> {
   return results.slice(1, commit).map((r) => r?.affected_row_count ?? 0);
 }
 
-/** `apply`: resolves to the exit code. */
+/**
+ * `apply`: needs TURSO_HOST and TURSO_LINK_FIXES_TOKEN (read/update `a` only). Checks every row first, then
+ * one transaction sets links and `t`, read back publicly. Changed or gone entries skip.
+ */
 export async function apply(files: string[], deps: Deps) {
   const entries = readFiles(files, deps.read);
   const ids = [...new Set(entries.map((e) => e.id))];

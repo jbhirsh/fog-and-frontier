@@ -1,7 +1,6 @@
-// The catalog on a phone: on main a three-row header, one big card to a
-// row, and the map behind Show map; on the branch a one-line header, two
-// cards to a row with their facts on the photo (#290), and a tab bar at the
-// foot whose Map tab opens the map, its list sheet sitting on the bar (#289).
+// The phone catalog: main has three header rows, one card per row, Show map.
+// The branch has one header line, two cards per row (#290), and a tab
+// bar with Map (#289).
 //
 //   npm run gif -- scripts/gif-scenarios/phone-tabs.ts
 //

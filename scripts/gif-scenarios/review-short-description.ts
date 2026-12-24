@@ -1,11 +1,10 @@
-// The review step of Add activity, on a phone, with a drafted short
-// description longer than one line: cut off before, wrapped to show all of
-// it after.
+// Add activity's review step on a phone: a long drafted short description,
+// cut off before, wrapped after.
 //
 //   npm run gif -- scripts/gif-scenarios/review-short-description.ts
 //
-// Gemini's draft is stubbed (its key is only on the deployment), with the
-// cover the real lookup finds (findCoverImage, as generateActivity does).
+// Gemini is stubbed (key only deployed), with the real cover (findCoverImage,
+// as generateActivity).
 
 import { mockApis, signIn } from '../../tests/visual/helpers';
 import type { Scenario } from '../gif-types.ts';

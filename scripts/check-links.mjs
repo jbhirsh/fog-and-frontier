@@ -1,19 +1,14 @@
 #!/usr/bin/env node
 /**
- * Link audit (#68). Checks every outbound link the catalog surfaces (AllTrails,
- * menu and reservation links, cover images) and prints a Markdown report.
+ * Link audit (#68): checks every outbound catalog link, printing Markdown.
  *
  * Usage:
  *   node scripts/check-links.mjs [baseUrl]   (default: production)
  *   LINKS_REPORT=report.md LINKS_DEAD=dead.json node scripts/check-links.mjs
  *
- * Reads the catalog through the public `activities` query, so it audits what
- * visitors actually see (rows added in the app included) and needs no
- * credentials. A link found dead is fetched once more at once (recheckDead),
- * so a blip doesn't count, as the Instagram canary re-reads a post. Exits 1
- * when any link is dead both times, 0 otherwise: links to review by hand (bot
- * blocks, server errors) don't fail it. LINKS_DEAD gets the dead links as
- * JSON, for Claude's pass (#421, .github/autofix/link-audit.md).
+ * Reads the public `activities` query: what visitors see, no credentials. Dead links
+ * are refetched once (recheckDead). Exits 1 only when dead twice; hand-review ones
+ * (bot blocks, server errors) pass. LINKS_DEAD feeds Claude (#421).
  */
 
 import { writeFileSync } from 'node:fs';
@@ -30,9 +25,8 @@ import { runAsScript } from './run-as-script.ts';
 
 const PRODUCTION = 'https://fog-and-frontier.vercel.app';
 const TIMEOUT_MS = 15_000;
-// Says who's asking, as Wikimedia's policy for automated clients requires
-// (it rate-limits anonymous scripts hard), in the browser-compatible form
-// other hosts accept.
+// Identifies itself, as Wikimedia's bot policy requires (anonymous scripts
+// are rate-limited hard), in a form other hosts accept.
 const USER_AGENT =
   'Mozilla/5.0 (compatible; FogAndFrontierLinkCheck/1.0; +https://github.com/jbhirsh/fog-and-frontier)';
 
@@ -71,15 +65,13 @@ export async function fetchCatalog(baseUrl, { fetch } = NET) {
   return body.data.activities;
 }
 
-// The embed page answers this, as it does the share reader (api/_instagram.ts);
-// a browser's user agent gets a page with no post data in it.
+// The embed page answers this, as for api/_instagram.ts; browser agents
+// get no post data.
 const INSTAGRAM_USER_AGENT = 'FogAndFrontier/1.0 (+https://fog-and-frontier.vercel.app)';
 
 /**
- * A failed request's reason: a timeout, or the most specific reason undici
- * gives (on `cause`: ENOTFOUND, a redirect loop). The first that is a
- * non-empty string, as an empty or non-string one would print as a blank or
- * an object in the report.
+ * A failed request's reason: timeout, or undici's most specific `cause` (ENOTFOUND,
+ * redirect loop). First non-empty string, so reports show no blanks or objects.
  * @param {unknown} err
  */
 export function failure(err) {
@@ -135,11 +127,9 @@ export async function probe(url, { fetch } = NET) {
   }
 }
 
-// One request at a time per host, so a big host isn't hammered, with no
-// pause between them (jbhirsh/ci#58); hosts run side by side. A host that
-// keeps refusing (429s or timeouts in a row) isn't probed further: its
-// remaining links go to review, so one host can't stall the run past its time
-// limit.
+// One request at a time per host, hosts in parallel, no pauses (jbhirsh/ci#58).
+// After repeated 429s or timeouts, a host's rest go to review, so it can't
+// stall the run past its limit.
 /**
  * Every link judged, by activity and field.
  * @param {ReturnType<typeof collectLinks>} links
@@ -172,15 +162,13 @@ export async function checkAll(links, net = NET) {
 }
 
 /**
- * The results with each dead link fetched once more: one that answers now
- * takes its new verdict, so only a link dead both times stays dead. At once,
- * with no pause (jbhirsh/ci#58), as the first fetch was.
+ * Refetches each dead link once, immediately (jbhirsh/ci#58); only twice-dead stays dead.
  * @param {Awaited<ReturnType<typeof checkAll>>} results
  * @param {Net} net
  */
 export async function recheckDead(results, net = NET) {
-  // One at a time: the dead links are few, and several on one host at once
-  // could be the rate-limiting that made them look dead.
+  // One at a time: dead links are few, and concurrent hits could be the
+  // rate-limiting that killed them.
   const out = [];
   for (const r of results) {
     out.push(r.verdict !== 'dead' || !URL.canParse(r.url) ? r : { ...r, ...judge(r, await probe(r.url, net)) });

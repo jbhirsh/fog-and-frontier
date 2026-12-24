@@ -1,7 +1,5 @@
-// A park's hikes and stops on a phone: on main a boxed bar under its card,
-// its words wrapping, opening a section whose title runs down a narrow
-// column; on the branch the park drawn as a stack of cards, their count on
-// its photo, opening a section titled by the park's name alone.
+// A park's hikes and stops on a phone. Main has a boxed bar and cramped title.
+// The branch a card stack with count, section titled by name.
 //
 //   npm run gif -- scripts/gif-scenarios/park-section.ts
 //
@@ -19,8 +17,8 @@ const scenario: Scenario = {
   },
   async ready(page, gif) {
     await catalogReady(page, gif);
-    // The list pages in as it scrolls (#102): down until the park's bar is
-    // in, then it a third of the way down the screen.
+    // The list pages in on scroll (#102): scroll until the park's bar loads,
+    // then place it a third down.
     const bar = page.getByRole('button', { name: /hikes & stops in Baker Beach/ });
     for (let i = 0; i < 60 && (await bar.count()) === 0; i++) {
       await page.mouse.wheel(0, 900);

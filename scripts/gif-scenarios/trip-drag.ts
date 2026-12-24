@@ -1,14 +1,10 @@
-// Dragging a trip's places on a phone (#294), signed in, on the visual
-// tests' trip: a place's handle drags it later in the day, the row it
-// passes stepping aside, and then onto the next day's button, which takes
-// it there and shows that day. On main the handle only opens its menu, and
-// the rows stay where they are.
+// Dragging trip places on a phone (#294), signed in: a handle moves a place later,
+// then onto the next day. On main it only opens a menu.
 //
 //   npm run gif -- scripts/gif-scenarios/trip-drag.ts
 //
-// Trips need a real sign-in, so the trip is the stub's, on production's
-// places and photos (live-trip.ts). Its saves are answered here, on a copy
-// of the stub's places that the trip's reload then reads.
+// Stub trip on production places (live-trip.ts). Saves are answered on a copy
+// the reload reads.
 
 import type { Page } from '@playwright/test';
 import type { Scenario } from '../gif-types.ts';

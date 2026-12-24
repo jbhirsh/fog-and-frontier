@@ -1,5 +1,5 @@
-// What the phone-sized catalog scenarios share: an iPhone's screen, and the
-// catalog's first cards drawn in their fonts before recording starts.
+// Shared by phone catalog scenarios: an iPhone screen, first cards drawn
+// in their fonts before recording.
 
 import type { Page } from '@playwright/test';
 import { mockApis } from '../../tests/visual/helpers';

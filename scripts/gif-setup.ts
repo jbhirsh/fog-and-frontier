@@ -1,17 +1,11 @@
-// What every PR GIF of this app needs around its scenario (the `gif.setup`
-// setting in .github/ci.json; jbhirsh/ci's GIF tool calls it): pictures
-// show the app exactly as production does (scripts/live-site.ts). The
-// scenario's own setup stubs the API (tests/visual/helpers.ts's mockApis)
-// and signs in through the test flags for screens only a signed-in account
-// or an owner sees; over its stub, every read goes to production's API and
-// every photo comes through production's image CDN, the map's tiles from
-// OpenStreetMap. A photo that fails to load stops the run before anything
-// is published (photos that did load are cached for the next try).
+// What every PR GIF needs (.github/ci.json `gif.setup`). Pictures as production
+// shows them (scripts/live-site.ts), real reads and photos over the scenario's
+// stubs, OpenStreetMap tiles. A failed photo stops the run before publishing.
 //
-// Options it adds to the command line:
-//   --production <url>      the live site whose API and image CDN the builds
-//                           use (https://fog-and-frontier.vercel.app)
-//   --allow-missing-photos  publish even if some photos failed to load
+// Added options:
+//   --production <url>      live API and image CDN
+//                           (https://fog-and-frontier.vercel.app)
+//   --allow-missing-photos  publish despite failed photos
 import type { Page } from '@playwright/test';
 import type { Setup, SetupContext } from './gif-types.ts';
 import { PHOTO_CACHE, PRODUCTION, cachePhotos, describeFailed, liveSite } from './live-site.ts';
@@ -34,14 +28,14 @@ export default {
     'allow-missing-photos': { type: 'boolean' },
   },
   // After the scenario's stub, so these routes come first; cachePhotos last,
-  // so photos come from the cache before any other route.
+  // so cached photos win.
   async afterSetup(page, { options }) {
     const live = production(options);
     await liveSite(page, `${live}/api/graphql`);
     failures.set(page, (await cachePhotos(page, { production: live })).failed);
   },
-  // Before recording, if the photos in view already failed; and after, for
-  // any that failed on the way, as the flow scrolled or opened them.
+  // Check before recording for failed visible photos, and after for ones
+  // failing mid-flow.
   check(page, { side, options }) {
     const failed = failures.get(page);
     if (!failed?.size || options['allow-missing-photos'] === true) return Promise.resolve();

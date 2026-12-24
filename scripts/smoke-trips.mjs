@@ -1,9 +1,6 @@
-// The trips canary for the smoke gate (#58). It can't read trips without a
-// signed-in token, so it checks the next best thing, anonymously: the trips
-// query still parses and validates against the deployed schema, its resolver
-// runs and refuses with UNAUTHENTICATED, and nothing leaks to a caller with no
-// token. A schema change that drops `trips`, a resolver that crashes or an
-// auth gate that lets an anonymous caller read trips all fail the gate.
+// Smoke gate's trips canary (#58). Without a token, checks the trips query
+// validates against the deployed schema, refuses UNAUTHENTICATED and leaks
+// nothing. Dropped `trips`, crashing resolvers or open auth gates fail.
 
 export const TRIPS_QUERY = '{ trips { id title } }';
 

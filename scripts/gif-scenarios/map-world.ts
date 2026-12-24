@@ -1,6 +1,5 @@
-// The mobile map panned round the world: on main the next copy of the
-// world shows with no pins on it; on the branch the view jumps back onto
-// the copy the pins are drawn on, so they stay in sight.
+// The mobile map panned round the world. Main shows the next copy pinless;
+// the branch jumps back to the pinned copy.
 //
 //   npm run gif -- scripts/gif-scenarios/map-world.ts
 //

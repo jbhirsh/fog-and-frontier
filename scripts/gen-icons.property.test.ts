@@ -12,8 +12,8 @@ const dValue = fc.oneof(
   fc.string({ unit: 'binary', maxLength: 20 }).map((s) => s.replaceAll('"', '')),
   fc.constantFrom('', "M1 1Z' onload='x", 'M1<b>2', 'M1&amp;2', 'M0 0Z\n'),
 );
-// The SVGs Google could plausibly hand over, and a few it couldn't: one of
-// several boxes (or none), any number of paths, attributes either side of d.
+// SVGs Google might hand over, and some it couldn't: several boxes or none,
+// any number of paths, attributes around d.
 const svg = fc.record({
   box: fc.constantFrom('0 -960 960 960', '0 0 24 24', '0 -960 960 961', null),
   paths: fc.array(fc.record({ d: dValue, before: fc.boolean(), after: fc.boolean() }), {

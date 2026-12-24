@@ -1,34 +1,9 @@
-// Vercel's Ignored Build Step (vercel.json's `ignoreCommand`): skips a preview
-// build when nothing that changed since the branch's last deployment can
-// change the deployed site, so a push of only tests, CI, docs or evals spends
-// none of Vercel's daily deployment cap (the free plan's 100 a day, shared
-// with production, which then fails every build with "Resource is limited").
-//
-// Exit code, as Vercel reads it: 0 skips the build, 1 runs it. It builds
-// whenever it can't tell: production, a commit the clone doesn't have, any
-// git or GitHub error. Only a clean answer "every changed file is one the
-// site never reads" skips.
-//
-// What a push is compared with: VERCEL_GIT_PREVIOUS_SHA, the last successful
-// deployment of this branch, so commits skipped earlier count in the next
-// push's diff and a skipped push never hides a change from the one after it.
-// A branch's first push has none, so it is compared with its pull request's
-// base (a stacked PR's is the branch below it), or with main when it has no
-// pull request yet. That base is read from GitHub, and fetched by commit,
-// the repository being public. A commit identical to the one compared with
-// (a message-only amend, a rebase onto an unchanged base) changes no files
-// and is skipped too.
-//
-//   VERCEL_ENV                 production always builds
-//   VERCEL_GIT_PREVIOUS_SHA    the branch's last deployed commit
-//   VERCEL_GIT_COMMIT_SHA      the pushed commit
-//   VERCEL_GIT_PULL_REQUEST_ID, VERCEL_GIT_REPO_OWNER, VERCEL_GIT_REPO_SLUG
-//                              where a first push's base comes from
-//
-// What the site never reads is IGNORABLE below. The smoke workflows are left
-// out of it (a change to them must be smoke-tested). Nothing under scripts/ is
-// listed (a script may one day be part of the build), nor a config file
-// (vite.config.ts, vercel.json, package.json, tsconfig*.json).
+// Vercel's Ignored Build Step (vercel.json's `ignoreCommand`): exit 0 skips builds.
+// That's when changes since the last deployment can't affect the site. It spares the free
+// plan's 100 daily deployments (shared with production). Production always builds, as when unsure.
+// Compares against VERCEL_GIT_PREVIOUS_SHA, else the PR base or main. Smoke
+// workflows aren't ignorable (must be smoke-tested), nor scripts/ (may join the
+// build) or configs.
 
 import { execFileSync } from 'node:child_process';
 import { runAsScript } from './run-as-script.ts';
@@ -37,9 +12,8 @@ export type Env = Record<string, string | undefined>;
 
 /** Whether the deployed site can't depend on this path. */
 export function isIgnorable(path: string): boolean {
-  // Built on each call, not once at load: Stryker treats a module-level
-  // pattern as a "static" mutant, which CI's incremental runs left unkilled
-  // here, and the same goes for the sha and name checks below.
+  // Built per call: Stryker's "static" mutants on module-level patterns survive
+  // incremental CI runs; same for sha and name checks below.
   const ignorable: RegExp[] = [
     /\.md$/, // docs, CLAUDE.md, the PR template
     /^docs\//, // the README's screenshots

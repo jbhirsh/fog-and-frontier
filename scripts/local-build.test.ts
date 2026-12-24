@@ -7,12 +7,9 @@ import { join } from 'node:path';
 import { build, freePort, pngSize, serve, stopServers } from './local-build';
 
 /**
- * A checkout whose node_modules/vite/bin/vite.js is a stand-in: `build`
- * logs its arguments and VERCEL_ENV, and `preview` serves the port it's
- * given and says so as vite does, its "Local" coloured unless NO_COLOR is
- * set (or, with VITE_FAKE=exit, exits; with VITE_FAKE=talk, says its
- * banner, then exits; with VITE_FAKE=hang, listens on nothing and says
- * nothing).
+ * A checkout with a stand-in vite: `build` logs args and VERCEL_ENV; `preview`
+ * serves the port, printing "Local" coloured unless NO_COLOR. VITE_FAKE=exit
+ * exits, talk prints then exits, hang does nothing.
  */
 function fakeVite() {
   const root = mkdtempSync(join(tmpdir(), 'local-build-'));

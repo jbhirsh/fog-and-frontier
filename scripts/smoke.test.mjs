@@ -25,8 +25,8 @@ const activities = (n) => [
 const CSS = `/*! tailwindcss v4 */${'x'.repeat(1200)}`;
 
 /**
- * A deployment answering each route: `catalog` for the catalog read, `trips`
- * for the anonymous trips read, `home` for GET /, `css` for the stylesheet.
+ * A deployment's routes: `catalog`, `trips` (anonymous read), `home` (GET /),
+ * `css` (stylesheet).
  */
 function deployment({
   catalog = () => json({ data: { activities: activities(64), completed: [{ id: 'x' }] } }),

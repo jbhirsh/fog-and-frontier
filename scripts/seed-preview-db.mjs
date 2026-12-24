@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 /**
- * Seed the Preview Turso DB from Production Turso so PR previews have the
- * same activities as prod. The smoke gate's sentinel-activity check then
- * passes against PR preview deploys.
+ * Seed Preview Turso from Production so previews match prod's activities (the
+ * smoke sentinel check).
  *
- * One-shot, idempotent. Run again after adding new activities in prod that
- * smoke depends on, or after rotating preview Turso credentials.
+ * One-shot, idempotent. Rerun after prod activities smoke needs, or after
+ * rotating preview credentials.
  *
  * Usage:
  *   1. Pull both env scopes into local files:
@@ -14,8 +13,7 @@
  *   2. Run:
  *        npm run db:seed-preview
  *
- * Refuses to run if both URLs match (would seed prod from prod — pointless
- * and confusing). Prints a diff summary and prompts y/N before any writes.
+ * Refuses matching URLs (prod seeding prod). Diffs, prompts y/N before writes.
  */
 
 import { createClient } from '@libsql/client';

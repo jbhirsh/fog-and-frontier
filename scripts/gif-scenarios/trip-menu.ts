@@ -1,11 +1,10 @@
-// A trip's "•••" menu on a phone (#287): on main the badge, Edit and •••
-// wrap to the left under the title and the menu opens off the screen's left
-// edge; on the branch they keep to the right and it opens within it.
+// A trip's "•••" menu on a phone (#287): main wraps badge, Edit, ••• and opens
+// off-screen; the branch keeps them right.
 //
 //   npm run gif -- scripts/gif-scenarios/trip-menu.ts
 //
-// The trip is the visual tests' voting fixture: production's trips need a
-// signed-in member, which a local build can't be.
+// The visual tests' voting trip: production's need signed-in members, impossible
+// locally.
 
 import { mockApis, signIn } from '../../tests/visual/helpers';
 import type { Scenario } from '../gif-types.ts';

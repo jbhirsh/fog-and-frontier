@@ -1,11 +1,9 @@
-// Add's Review & save on a phone, scrolled the length of a long draft: on
-// main, Back and Save sit at the very end; on the branch they stay pinned to
-// the bottom of the dialog the whole way (#287).
+// Add's Review & save on a phone, scrolling a long draft. Main has Back and Save
+// at the end. The branch pins them to the dialog bottom (#287).
 //
 //   npm run gif -- scripts/gif-scenarios/review-footer.ts
 //
-// Gemini's draft is stubbed (its key is only on the deployment), with no
-// cover, so Commons isn't asked.
+// Gemini's draft is stubbed (key only deployed), no cover, so Commons isn't asked.
 
 import { mockApis, signIn } from '../../tests/visual/helpers';
 import type { Scenario } from '../gif-types.ts';

@@ -1,12 +1,9 @@
-// A trip's page on a phone, signed in, on the visual tests' trip: on main
-// its header, members and map, then each day a column of large cards; on
-// the branch (#294) a short header, Plan / Ideas / Map, the days as
-// buttons, a day's places as rows, a handle's moves, and the ideas and map.
+// A trip's phone page. Main has large day columns; the branch (#294) a short
+// header, Plan / Ideas / Map, day buttons, rows, handle moves.
 //
 //   npm run gif -- scripts/gif-scenarios/trip-phone.ts
 //
-// Trips need a real sign-in, so the trip is the stub's, on production's
-// places and photos (live-trip.ts).
+// Trips need real sign-in: the stub trip on production's places (live-trip.ts).
 
 import type { Scenario } from '../gif-types.ts';
 import { PHONE } from './phone.ts';

@@ -1,7 +1,6 @@
-// Runs a script's main when node was started on that script, not when a
-// test imports it. A number main resolves to is the exit code; a failure is
-// reported as its message, with its `exitCode` (a ScriptError's) or 1, rather
-// than a stack trace. exitCode, not exit(): a piped stdout finishes flushing.
+// Runs main only when node started on that script. A number result is the exit code;
+// failures print their message with `exitCode` or 1. Sets exitCode, not exit(),
+// so piped stdout flushes.
 
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
