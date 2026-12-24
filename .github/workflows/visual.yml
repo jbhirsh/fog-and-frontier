@@ -61,9 +61,41 @@ jobs:
       - id: scope
         uses: jbhirsh/ci/ui-scope@main
 
+  # A push to main takes a finished run's shots when its own can't differ
+  # from them (jbhirsh/ci's visual-shots/reuse says when), and uploads them as
+  # this commit's. The job below then skips. A failure here takes them afresh.
+  reuse:
+    name: Reuse the screenshots
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      reused: ${{ steps.upload.outcome == 'success' && 'true' || 'false' }}
+    steps:
+      # The whole history, to compare the push with the tip before it.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - id: find
+        continue-on-error: true
+        uses: jbhirsh/ci/visual-shots/reuse@main
+
+      - id: upload
+        if: steps.find.outputs.reused == 'true'
+        continue-on-error: true
+        uses: jbhirsh/ci/visual-shots@main
+
   visual:
-    needs: scope
-    if: needs.scope.outputs.ui != 'false'
+    needs: [scope, reuse]
+    if: >-
+      !cancelled() && needs.scope.result == 'success' &&
+      needs.scope.outputs.ui != 'false' && needs.reuse.outputs.reused != 'true'
     runs-on: ubuntu-latest
     # actions: read lets the job summary read the run's steps and earlier runs.
     permissions:
