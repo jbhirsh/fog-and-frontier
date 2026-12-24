@@ -1,20 +1,17 @@
 #!/bin/sh
-# Full pre-flight before code leaves the machine — the half of CI too slow to
-# run on every commit: the Vitest suite under the coverage thresholds CI
-# enforces (plain `vitest run` skips them), plus the production build.
-# `vite build` can fail where `tsc -b` passes (a Vercel cache-free install once
-# surfaced a TS2550 `Error.cause` error a warm local typecheck hid — see
-# tsconfig.api.json's lib), so building here closes that gap before it reaches CI.
+# Pre-flight too slow for every commit: Vitest under CI's coverage thresholds
+# (plain `vitest run` skips them) and the production build.
+# `vite build` can fail where `tsc -b` passes. A cache-free Vercel install once
+# surfaced a TS2550 `Error.cause` error (tsconfig.api.json's lib).
 #
-# Type coverage (`npm run typecov`, 100%, a CI gate) runs beside them, not
-# after: it only reads the tsconfig projects, so it overlaps them rather than adding to them.
+# Type coverage (`npm run typecov`, 100%, a CI gate) runs beside them.
+# It only reads the tsconfig projects, so adds little time.
 #
 # No-op in CI (see pre-commit).
 [ -n "$CI" ] && exit 0
 
-# A push of only claude/local-run-* branches (the owner's live review on her Mac: no PR, no CI)
-# skips the slow checks below: pre-commit already ran lint and the type check, and any other
-# branch keeps the full run, so nothing reaches a PR without it. Same lines in all three apps.
+# Pushing only claude/local-run-* branches (owner's live review, no PR or CI) skips the slow checks.
+# pre-commit ran lint and type check; other branches run everything. Same lines in all three apps.
 refs=$(cat)
 slow=
 for ref in $(printf '%s\n' "$refs" | awk '{print $3}'); do
