@@ -23,8 +23,8 @@ describe('withEvents', () => {
 
   it('keeps each case’s events to itself while cases run side by side', async () => {
     const { withEvents } = await load();
-    // Each event waits on its own gate; the gates open interleaved across
-    // the two cases, and out of order within each.
+    // Events wait on gates, opened interleaved across the two cases and
+    // out of order within each.
     const gates = { a: [gate(), gate(), gate()], b: [gate(), gate()] };
     const run = (id: 'a' | 'b') =>
       withEvents(id, async () => {

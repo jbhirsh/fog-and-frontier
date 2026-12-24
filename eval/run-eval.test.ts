@@ -1,7 +1,6 @@
-// The eval's runner with the resolvers and the judges faked: which cases
-// run, how each is graded and scored, the exit code, and the configuration
-// it refuses. No Gemini call is made. The graders themselves are tested in
-// checks.test.ts and checks.graders.test.ts.
+// The eval runner with resolvers and judges faked: case selection, grading,
+// scoring, exit code, refused configs. No Gemini calls. Graders: checks.test.ts,
+// checks.graders.test.ts.
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

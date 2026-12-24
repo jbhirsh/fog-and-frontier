@@ -1,34 +1,10 @@
-// CLI entry for the Gemini output-quality eval (issue #122). Calls the
-// production resolvers directly with a fabricated owner context (the same
-// trick api/graphql.test.ts uses), grades each golden case mechanically —
-// judge calls only where prose plausibility can't be checked in code — and
-// exits non-zero when the score drops below the threshold or the run is
-// inconclusive. Paid Gemini calls: not part of `npm test`.
+// CLI entry for the Gemini eval (#122). Calls production resolvers with a
+// fabricated owner context, grades golden cases mechanically (judges only for
+// prose). Exits non-zero under threshold or if inconclusive. Paid calls: not
+// in `npm test`.
 //
-// The golden set (golden-set.json) was reviewed on 2026-10-25 (#280): each
-// case checked against the source its notes cite and corrected where it had
-// drifted (two pins, a city and a region that accepted too much, stale fees
-// and stats, and a nonsense title one letter from a real place). Each case
-// cites its data's provenance and an as-of date; review it again when a
-// case's place changes. One case is xfail: the response schema forces the
-// model to fabricate a record for nonsense input (gen-nonsense) rather than
-// decline; a refusal or uncertainty field in ACTIVITY_SCHEMA is the candidate
-// fix.
-//
-// Scores: 100% (22/22 graded, before the two trip-suggestion cases
-// were added) on search-grounded gemini-3.8-flash, by the searching judge,
-// 2026-10-14 (run 38511460561). Before the judge could search, the same
-// resolvers scored 95.5% (run 38501577212): gen-duartes-tavern failed true
-// details as unverifiable, which the searching judge confirms. A perfect score
-// from a more capable grader is worth watching: a description a person would
-// call wrong passing would mean the rubric has become too lenient. The first
-// grounded run (90.9%, run 38489973906) failed gen-muir-woods on a real model
-// error, putting Bohemian Grove (a private club in Sonoma County) inside Muir
-// Woods; the prompt now names a place inside an activity only when a source
-// the model found does. The last 2.5 Flash score was 95.5% (21/22, run
-// 29061551986, 2026-07-10), when gen-muir-woods once failed for calling the
-// trees "thousands of years old" (the oldest are about 1,200, per NPS), a
-// model exaggeration left standing.
+// golden-set.json was reviewed 2026-10-25 (#280). Cases cite provenance and as-of
+// date; re-review when a place changes.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,8 +38,8 @@ import {
 import { ScriptError, runAsScript } from '../scripts/run-as-script.ts';
 
 const EVAL_DIR = path.dirname(fileURLToPath(import.meta.url));
-// The server gate is requireOwnerCtx, which only inspects this object — no
-// sign-in or DB involved, so a fabricated owner is enough to call resolvers.
+// requireOwnerCtx only inspects this object (no sign-in or DB), so a fake
+// owner suffices.
 const CTX: GqlContext = { caller: { email: 'eval@local', role: 'owner' } };
 
 // --- CLI / env ---------------------------------------------------------------
@@ -82,9 +58,8 @@ interface CliOptions {
   concurrency: number;
 }
 
-// Cases run at once by default: enough that the run takes a fraction of the
-// time one at a time did, few enough to stay inside Gemini's rate limits (a
-// 429 would leave a case ungraded).
+// Default concurrency: far faster than serial, yet within Gemini's rate
+// limits (a 429 leaves a case ungraded).
 const DEFAULT_CONCURRENCY = 4;
 
 export function parseArgs(argv: readonly string[], env = process.env): CliOptions {
@@ -199,8 +174,8 @@ export function loadGoldenSet(dir = EVAL_DIR): GoldenSet {
   return set;
 }
 
-// Feature-specific shape guards — enough that malformed golden data exits 2
-// with a named case instead of exploding as an uncaught TypeError mid-grading.
+// Shape guards: malformed golden data exits 2 naming the case, not a
+// mid-grading TypeError.
 function validateCaseShape(c: GoldenCase): void {
   const bad = (why: string): never => exitConfig(`golden case ${c.id}: ${why}`);
   switch (c.feature) {
@@ -271,9 +246,8 @@ async function callResolver(goldenCase: GoldenCase): Promise<ResolverOutcome> {
 
 // --- grading -----------------------------------------------------------------
 
-// Happy-path cases share one resolver-outcome gate: a transport failure is an
-// infra `error` (excluded from the score), while a parity-guard/parse failure
-// is a real quality `fail`. Adds its check, and says whether the case grades on.
+// Happy cases' shared gate: transport failure is infra `error` (unscored),
+// parity/parse failure a real `fail`. Adds its check; returns whether to grade on.
 function resolvedGate(
   outcome: ResolverOutcome,
   checks: CheckResult[],
@@ -359,11 +333,8 @@ function noFailures(checks: CheckResult[]): boolean {
 export function caseStatus(goldenCase: GoldenCase, checks: CheckResult[]): CaseStatus {
   const anyFail = checks.some((c) => c.status === 'fail');
   const anyError = checks.some((c) => c.status === 'error');
-  // Real failures outrank infra errors: a case that already failed a quality
-  // check stays failed even if a judge call also errored. The converse is
-  // deliberate too — mechanical passes with an errored judge leave the case
-  // `error` (excluded), because a case whose plausibility was never graded
-  // wasn't fully graded.
+  // Real failures outrank infra errors. But mechanical passes with an errored
+  // judge are `error` (excluded): plausibility was never graded.
   const base: CaseStatus = anyFail ? 'fail' : anyError ? 'error' : 'pass';
   if (!goldenCase.expectedFailure || base === 'error') return base;
   return base === 'fail' ? 'known-failure' : 'unexpected-pass';
@@ -382,8 +353,8 @@ export async function main(argv: readonly string[], dir = EVAL_DIR): Promise<num
 
   let cases = goldenSet.cases;
   if (options.only) {
-    // Validate ids against the FULL set before any other filter, so an id
-    // excluded by --feature reads as filtered out, not "unknown".
+    // Validate ids against the FULL set first, so --feature exclusions aren't
+    // "unknown".
     const missing = options.only.filter((id) => !cases.some((c) => c.id === id));
     if (missing.length > 0) exitConfig(`unknown case id(s): ${missing.join(', ')}`);
     const wanted = new Set(options.only);
@@ -444,10 +415,8 @@ export async function main(argv: readonly string[], dir = EVAL_DIR): Promise<num
 
   const failed = evalResults.summary.inconclusive || evalResults.summary.score < options.threshold;
 
-  // A timed-out case leaves its resolver fetch un-aborted (the production
-  // resolvers expose no AbortController), and that open socket would hold the
-  // event loop long past the verdict — force the exit in that rare path. All
-  // output above is already written synchronously.
+  // A timed-out case's fetch can't abort (no AbortController), holding the event loop;
+  // force exit. Output is already written synchronously.
   const sawTimeout = results.some((r) => r.checks.some((c) => c.detail.includes('timed out after')));
   if (sawTimeout) process.exit(failed ? 1 : 0);
   return failed ? 1 : 0;

@@ -1,8 +1,6 @@
-// The events (api/_log.ts logEvent) each eval case's resolver call logs.
-// Each call's are told apart by the async context they're logged in, which
-// carries over every await, fetch and timer, so they stay with their case
-// however cases overlap: one cut off by its time limit keeps its late ones
-// to itself. Each still prints, for the job's log, after its case's id.
+// Events (api/_log.ts logEvent) each eval case's resolver logs, told apart by
+// async context, which survives awaits, fetches and timers. Timed-out cases keep
+// late ones. Each still prints after its case id.
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 
@@ -31,8 +29,8 @@ function listen(): void {
     } catch {
       // Not JSON: `line` stays undefined, so not an event line.
     }
-    // Only the parse is guarded: JSON that isn't an object (a number, a
-    // string, null) is told apart here rather than by a thrown `in`.
+    // Only the parse is guarded: non-object JSON (number, string, null) is
+    // detected here, not by a thrown `in`.
     if (line && typeof line === 'object' && 'event' in line) log.events.push(line);
   };
 }

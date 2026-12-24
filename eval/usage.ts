@@ -1,6 +1,5 @@
-// What an eval run spent, in time and paid calls, added up from the events
-// its drafts log (draft.generated, draft.timing, draft.trail_search) and the
-// judge calls it made: where a draft's time goes, and what costs credits.
+// What an eval run spent in time and paid calls, from draft events
+// (draft.generated, draft.timing, draft.trail_search) and judge calls.
 
 /** One case's events, and how many judge calls it made. */
 export interface CaseUsage {

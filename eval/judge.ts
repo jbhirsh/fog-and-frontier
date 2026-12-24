@@ -1,31 +1,10 @@
-// LLM-as-judge helpers for the Gemini output-quality eval harness (issue #122).
+// LLM judges for the Gemini eval (#122): gemini-3.8-flash with Google Search and a
+// JSON schema. Ungrounded judges failed true, documented specifics as "unverifiable".
+// Pre-2026-10-14 scores (gemini-2.5-flash, no search) aren't comparable.
 //
-// Each exported judge grades a resolver's output for factual plausibility using
-// gemini-3.8-flash with Google Search and a JSON response schema, so the
-// verdict parses mechanically. It searches because the resolvers do: a judge
-// grading from memory failed true, documented specifics the grounded resolver
-// had found (Duarte's half-and-half soup, its knotty-pine room) as
-// "unverifiable". Scores from before the switch (2026-10-14), graded by a
-// gemini-2.5-flash judge without search, aren't directly comparable.
-//
-// The judge is Gemini grading Gemini. Its rubric was calibrated in owner
-// review (2026-07-10) after three runs each failed a different true but
-// unlisted fact (Big Basin's reservations, Duarte's cioppino and 1930s era,
-// Castle Rock's climbing): it passes widely documented attributes a case's
-// notes omit and fails anything false or contradictory. Since 2026-10-14 it
-// searches before failing a specific, and fails only what search contradicts
-// or can't support. The events judge gets "Today is <date>" and each event's
-// ISO startDate: without them it once read events named "2026" as
-// contradicting their dates (disc-week, 7/11 plausible).
-//
-// The API
-// key is read from process.env.GEMINI_API_KEY at call time and passed via the
-// x-goog-api-key header (never the URL).
-//
-// SECURITY: the request carries the API key. It — and any object holding
-// it — must NEVER appear in a thrown error, a CheckResult.detail, or a log line.
-// All failure text here is built from HTTP status codes and fixed strings only;
-// we never interpolate a caught error, the URL, or the key.
+// SECURITY: requests carry GEMINI_API_KEY. It, and objects holding it, must NEVER
+// appear in errors, CheckResult.detail or logs. Build failure text only from
+// status codes and fixed strings.
 
 import { HOME_BASE } from '../api/_home.js';
 import type { CheckResult } from './types.js';
@@ -53,16 +32,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-// A user-defined predicate keeps element types `unknown`; a bare Array.isArray
-// widens the input to `any[]` and would defeat the no-unsafe-* lint rules.
+// A type predicate keeps elements `unknown`; bare Array.isArray widens to
+// `any[]`, defeating no-unsafe-* lint.
 function isUnknownArray(value: unknown): value is unknown[] {
   return Array.isArray(value);
 }
 
-// Validate parsed model output against the same schema we asked Gemini to honor.
-// The subset (object/array/string/number/integer/boolean) covers every verdict
-// shape below; `required` keys must be present and every present property must
-// match its declared type.
+// Validates model output against the requested schema (object/array/string/
+// number/integer/boolean): `required` keys present, present properties typed.
 export function matchesSchema(value: unknown, schema: JsonSchema): boolean {
   switch (schema.type) {
     case 'string':
@@ -173,8 +150,8 @@ export function extractText(envelope: unknown): string | null {
   if (!isRecord(content)) return null;
   const parts = content.parts;
   if (!isUnknownArray(parts)) return null;
-  // A grounded, thinking reply can come in several parts, thoughts among
-  // them: the answer is the text of the rest, joined.
+  // Grounded thinking replies have several parts, thoughts included:
+  // join the rest.
   const text = parts
     .filter((p): p is Record<string, unknown> => isRecord(p) && p.thought !== true)
     .map((p) => (typeof p.text === 'string' ? p.text : ''))
@@ -195,8 +172,7 @@ async function attemptJudge<T>(
   try {
     const response = await fetch(JUDGE_ENDPOINT, {
       method: 'POST',
-      // Key travels as a header, not `?key=` — keeps the secret out of the URL
-      // so accidental URL logging structurally cannot leak it.
+      // Key in a header, not `?key=`, so logged URLs can't leak it.
       headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -230,8 +206,8 @@ async function attemptJudge<T>(
       return { kind: 'retry', reason: 'malformed judge response' };
     }
 
-    // A successful HTTP whose body doesn't match the schema counts as one
-    // failure toward the retry, then surfaces as an error (never a pass).
+    // A successful HTTP with a mismatched body counts as one retry failure,
+    // then errors (never passes).
     if (!matchesSchema(parsed, responseSchema)) {
       return { kind: 'retry', reason: 'malformed judge response' };
     }
@@ -285,15 +261,9 @@ function readString(rec: Record<string, unknown>, key: string): string {
 
 // --- judges ------------------------------------------------------------------
 
-// Rubric calibration (owner-approved, 2026-07-10; search added 2026-10-14):
-// the original rubric failed
-// any specific claim absent from the known facts, which produced false alarms
-// on TRUE statements about famous places across consecutive runs (Big Basin's
-// reservation system, Duarte's cioppino/1930s restaurant era, Castle Rock's
-// world-class bouldering reputation). Plausibility — the thing issue #122 asks
-// this judge to grade — means judging truthfulness, with widely-documented
-// famous attributes allowed even when the notes omit them. Uncertainty still
-// fails, so genuinely fabricated specifics keep getting caught.
+// Rubric (owner-approved 2026-07-10, search added 2026-10-14). Failing anything unlisted
+// flagged TRUE famous facts, so documented ones pass; uncertainty fails. Watch
+// perfect scores: passing descriptions people call wrong means too lenient.
 const DESCRIPTIONS_SYSTEM_PROMPT = `You are a strict fact-checker for a personal Bay Area travel app. You are given the KNOWN FACTS about a real place (a title, notes, and verified coordinates) and a generated Activity record. Judge ONLY the record's shortDescription and longDescription for factual plausibility.
 
 FAIL (pass=false) if any of these hold:
@@ -428,10 +398,9 @@ export async function judgeDiscoverEvents(value: unknown, minPlausibleFraction: 
     return { name: EVENTS_CHECK, status: 'pass', detail: 'no events to judge' };
   }
 
-  // Same "Today is <date>" grounding rangeToPrompt gives the discover resolver
-  // (api/_resolvers/gemini.ts): without it the judge assumes its training-data
-  // year and grades events named "2026" as contradicting their own dates
-  // (proven false failures in the 2026-07-10 CI run — disc-week went 7/11).
+  // "Today is <date>" as in rangeToPrompt (api/_resolvers/gemini.ts). Without it
+  // the judge assumed its training year and failed "2026" events (disc-week 7/11,
+  // 2026-07-10).
   const today = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
     month: 'long',

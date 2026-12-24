@@ -1,14 +1,9 @@
-// Mechanical graders for the Gemini output-quality eval harness (issue #122).
+// Mechanical graders for the Gemini eval (#122). Pure: no network, fs, timers.
+// Resolver returns are `unknown`, narrowed defensively: malformed output FAILS
+// a check, never throws. LLM-judge checks are in eval/judge.ts.
 //
-// Pure functions only — no network, fs, timers, or side effects. Every resolver
-// return is treated as `unknown` and narrowed defensively: malformed model
-// output must produce a FAILED check, never a thrown exception. The
-// LLM-as-judge checks live in eval/judge.ts; the runner stitches the two.
-//
-// Date arithmetic is done in local time (process runs under
-// TZ=America/Los_Angeles) via getFullYear/getMonth/getDate — never UTC accessor
-// methods on `now`. Calendar days are mapped to a UTC-based integer index so
-// slack arithmetic is DST-proof.
+// Dates are local (TZ=America/Los_Angeles) via getFullYear/getMonth/getDate, never
+// UTC accessors on `now`. Days map to UTC-based indexes: DST-proof slack.
 
 import { GraphQLError } from 'graphql';
 import {
@@ -88,30 +83,24 @@ function round2(n: number): number {
 
 // --- error classification ---------------------------------------------------
 
-// Triage a thrown resolver error by the exact production message + Apollo code
-// (see api/_resolvers/gemini.ts + api/_gqlError.ts). `infra: true` marks a
-// transport failure (Gemini unreachable) — NOT a signal that the model behaved,
-// so it is never a graceful pass. Quality failures (non-JSON, missing fields,
-// empty response) share the BAD_GATEWAY code but are gradeable model behavior.
+// Triage thrown resolver errors by exact production message + Apollo code.
+// `infra: true` means Gemini unreachable, never a graceful pass. Quality failures
+// share BAD_GATEWAY but are gradeable model behavior.
 export function classifyGeminiError(err: unknown): {
   code: GracefulErrorCode | 'OTHER';
   infra: boolean;
   message: string;
 } {
-  // Every QUALITY failure the resolvers can signal is wrapped in a
-  // GraphQLError (badGateway/badInput). A non-GraphQLError can only be the
-  // runner's per-case timeout, a raw transport rejection ("fetch failed"), or
-  // an unreachable config error — all infrastructure, never model behavior.
-  // Classified here so graceful/alltrails paths triage identically to the
-  // happy-path gate (a timed-out adversarial case must not score as a quality
-  // fail, nor xfail-promote into a pass).
+  // Resolver quality failures are GraphQLErrors. Others (case timeout, "fetch failed",
+  // config) are infrastructure. So graceful/alltrails paths triage like the happy path:
+  // timeouts mustn't fail quality or xfail-promote into passes.
   if (!(err instanceof GraphQLError)) {
     const message = err instanceof Error ? err.message : String(err);
     return { code: 'OTHER', infra: true, message };
   }
   const message = err.message;
-  // The only two transport messages the resolvers throw; both are BAD_GATEWAY
-  // but mean the upstream call itself failed, not that the model misbehaved.
+  // The resolvers' only two transport messages: BAD_GATEWAY, but the upstream
+  // call failed, not the model.
   if (message === 'gemini request failed' || message === 'lookup failed') {
     return { code: 'BAD_GATEWAY', infra: true, message };
   }
@@ -127,10 +116,9 @@ export function classifyGeminiError(err: unknown): {
 
 // --- generateActivity: shared schema graders --------------------------------
 
-// The field list is ACTIVITY_SCHEMA.required, imported from the resolver like
-// the enum value sets below (shared source of truth, no hand-copied drift).
-// Only the runtime type each field must carry is decided here: lat/lng are
-// numbers, dogFriendly a boolean, everything else a string.
+// Fields come from ACTIVITY_SCHEMA.required and enum sets, imported from the
+// resolver to avoid drift. Only types are decided here: lat/lng numbers,
+// dogFriendly boolean, rest strings.
 type RequiredFieldType = 'string' | 'number' | 'boolean';
 
 function requiredFieldType(field: string): RequiredFieldType {
@@ -256,9 +244,8 @@ function checkRestaurantFields(activity: Record<string, unknown>): CheckResult {
     : fail('expect:restaurant-fields', `missing: ${missing.join(', ')}`);
 }
 
-// The drafted AllTrails link names one of the expected trails: an
-// alltrails.com trail page, its query (tracking), trailing slash and any
-// leading section (a locale, /explore) aside.
+// The drafted AllTrails link names an expected trail. It's an alltrails.com trail
+// page, ignoring query, trailing slash and leading section (locale, /explore).
 function checkAllTrailsUrl(activity: Record<string, unknown>, accept: string[]): CheckResult {
   const v = activity.allTrailsUrl;
   const want = `one of [${accept.join(', ')}]`;
@@ -331,8 +318,8 @@ export function checkGenerateHappy(value: unknown, expect: GenerateHappyExpect):
   if (expect.geo) results.push(checkGeo('expect:geo', activity, expect.geo));
   if (expect.restaurantFields) results.push(checkRestaurantFields(activity));
   if (expect.allTrailsTrails) {
-    // Only a hike is searched for its trail, so a place drafted as another
-    // category it may rightly be (a scenic Lands End) isn't held to one.
+    // Only hikes get a trail search, so a place rightly drafted otherwise
+    // (a scenic Lands End) isn't held to one.
     results.push(
       activity.category === 'hiking'
         ? checkAllTrailsUrl(activity, expect.allTrailsTrails)
@@ -348,10 +335,9 @@ export function checkGenerateHappy(value: unknown, expect: GenerateHappyExpect):
 
 const seconds = (ms: unknown) => (typeof ms === 'number' ? ` after ${(ms / 1000).toFixed(1)}s` : '');
 
-// A search Gemini or Agent Search couldn't serve (rate-limited or down) or
-// the network dropped (fetch's TypeError): infrastructure, like the same
-// failure on the draft itself. One that ran out of time, was refused, or
-// gave an answer that couldn't be read, is the draft's.
+// Search failed by rate limit, outage or network drop (fetch TypeError):
+// infrastructure, as for drafts. Timeouts, refusals and unreadable answers
+// are the draft's.
 function searchUnavailable(failed: Record<string, unknown>): boolean {
   const status = failed.status;
   if (typeof status === 'number') return status === 429 || status >= 500;
@@ -369,13 +355,9 @@ function searchSummary(answered: Record<string, unknown>): string {
 }
 
 /**
- * The hike's AllTrails search (api/_allTrailsSearch.ts), graded from the
- * events the draft logged, added to the case's `checks`: one that timed out
- * (or that was refused) fails the case, since the draft then goes without
- * its link however the rest of it reads. One Gemini or Agent Search
- * couldn't serve is an infrastructure error, and so is the missing link it
- * caused. No search (a draft that isn't a hike, or a run without the search
- * key) adds nothing.
+ * Grades a hike's AllTrails search from logged events, adding to `checks`. Timeouts
+ * or refusals fail, as the draft lacks its link. Unservable searches are infra
+ * errors, as is the missing link. No search adds nothing.
  */
 export function withTrailSearch(
   checks: readonly CheckResult[],
@@ -407,8 +389,8 @@ export function checkGenerateGraceful(outcome: ResolverOutcome, expect: Generate
 
   if (!outcome.ok) {
     const cls = classifyGeminiError(outcome.error);
-    // Transport failure: not the model's behavior — hand the runner an 'error'
-    // so the case is excluded from the denominator rather than scored a pass.
+    // Transport failure isn't model behavior: return 'error', excluded from
+    // the denominator, not passed.
     if (cls.infra) {
       return [errored('graceful:error', `infrastructure failure, not gradeable: ${cls.message}`)];
     }
@@ -520,9 +502,8 @@ function checkAlltrailsGraceful(outcome: ResolverOutcome, expect: AlltrailsGrace
     if (cls.code === 'OTHER') {
       return [fail('alltrails:graceful', `unexpected non-graceful error: ${cls.message}`)];
     }
-    // A graceful throw. If allowedErrors constrains the set, require membership
-    // regardless of allNull — allNull describes the acceptable *success* shape,
-    // not a license for arbitrary error codes on the throw path.
+    // A graceful throw must be in allowedErrors if set, whatever allNull says:
+    // allNull describes success, not arbitrary error codes.
     if (allowedErrors && allowedErrors.length > 0 && !allowedErrors.includes(cls.code)) {
       return [
         fail(
@@ -585,9 +566,8 @@ function parseIsoDate(s: string): { y: number; m: number; d: number } | null {
   const y = Number(match[1]);
   const m = Number(match[2]);
   const d = Number(match[3]);
-  // A day past the month's end rolls into the next, and Date.UTC reads a
-  // year under 100 as 19xx: either way, and with anything around the date,
-  // it reads back differently.
+  // Out-of-month days roll over, and Date.UTC reads years under 100 as 19xx.
+  // Either way, or with surrounding text, it reads back differently.
   if (new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10) !== s) return null;
   return { y, m: m - 1, d };
 }
@@ -600,8 +580,8 @@ function classifyUrl(u: string): 'ok' | 'redirect' | 'bad' {
     return 'bad';
   }
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return 'bad';
-  // Gemini grounding citations come back as redirect URLs on this host rather
-  // than the true source; accepted, but surfaced in the detail.
+  // Grounding citations are redirect URLs on this host, not the source:
+  // accepted, but shown in detail.
   if (parsed.hostname === 'vertexaisearch.cloud.google.com') return 'redirect';
   return 'ok';
 }
@@ -625,9 +605,8 @@ function windowFor(range: DiscoverRange, now: Date): { start: number; end: numbe
       return { start: today, end: today + 7 };
     case 'weekend':
     default: {
-      // On a Sunday the "current" weekend window would collapse to a single
-      // day, but the resolver prompt lets the model answer with the UPCOMING
-      // Sat/Sun — so extend a Sunday window through the next weekend.
+      // A Sunday's weekend window is one day, but the prompt allows the UPCOMING
+      // Sat/Sun, so extend through the next weekend.
       const untilSunday = (7 - now.getDay()) % 7; // 0 if today is Sunday
       const end = untilSunday === 0 ? today + 7 : today + untilSunday;
       return { start: today, end };
@@ -769,8 +748,8 @@ export function checkDiscoverStructural(
 // --- tripSuggestions (#78) ---------------------------------------------------
 
 /**
- * A trip-suggestion answer: the picks are within bounds, include at least
- * one activity that clearly fits, and none that breaks a hard constraint.
+ * A trip-suggestion answer: picks within bounds, at least one clear fit,
+ * none breaking a hard constraint.
  */
 export function checkTripSuggestions(value: unknown, expect: TripSuggestionsExpect): CheckResult[] {
   const picks = Array.isArray(value) ? (value as { activityId?: unknown }[]).map((p) => String(p.activityId)) : null;

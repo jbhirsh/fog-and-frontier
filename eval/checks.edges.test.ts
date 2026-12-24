@@ -1,6 +1,6 @@
-// The edges of eval/checks.ts's graders that the other two files leave open:
-// each boundary, each half of a compound condition, and the detail a grade
-// reports, so a grader that drifts fails here rather than in a scored run.
+// Edges of eval/checks.ts graders the other files leave open: boundaries,
+// compound halves, reported detail. So drifting graders fail here, not in
+// scored runs.
 import { describe, expect, it } from 'vitest';
 import { badGateway, badInput, notFound } from '../api/_gqlError.js';
 import {
