@@ -1,13 +1,10 @@
-// A dog-friendly place's dog rules (#296): a link to the page where the
-// place, or the park it's in, says where dogs may go and on what leash. The
-// app shows no rule as text; the link carries it. Shared by the API (which
-// keeps a drafted link only when it's such a page) and the backfill script,
-// which can't import each other.
+// Dog rules (#296): a link to the place's or its park's page on where dogs
+// may go, leashed how. No rule shows as text. Shared by API (checks drafted
+// links) and backfill, which can't import each other.
 
 /**
- * Sites that list or review places rather than run them: a page there is
- * someone's account of the rules, not the place's own. Matched as the
- * host or any subdomain of it.
+ * Listing and review sites, whose pages aren't the place's own rules.
+ * Matches host or subdomain.
  */
 const LISTING_SITES = [
   'alltrails.com',
