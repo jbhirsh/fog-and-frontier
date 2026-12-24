@@ -1,8 +1,6 @@
-// Unit tests for the pure helpers in eval/judge.ts, per the repo convention
-// that new pure utils ship with tests. matchesSchema gates every judge verdict
-// against schema drift; extractText unwraps the Gemini response envelope;
-// describeEvent renders the event lines the events judge grades from (its
-// ISO-date-first format is what prevents the judge mis-inferring the year).
+// Unit tests for eval/judge.ts pure helpers. matchesSchema guards verdicts
+// against drift; extractText unwraps responses; describeEvent's ISO-date-first
+// lines stop the judge misreading years.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { describeEvent, extractText, judgeDescriptions, matchesSchema } from './judge.js';

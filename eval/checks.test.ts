@@ -1,8 +1,6 @@
-// Unit tests for the pure graders in eval/checks.ts. Focused on the regression
-// surface flagged in the #123 review: the date-window logic (DST fall-back,
-// Sunday-weekend extension, ±1-day slack), classifyGeminiError's infra-vs-
-// quality triage, the required-field grading (now driven by the resolver's
-// exported ACTIVITY_REQUIRED_FIELDS), and coordinate-tolerance checks.
+// Unit tests for eval/checks.ts graders, focused on #123 review regressions.
+// These are date windows (DST fall-back, Sunday extension, ±1-day slack), classifyGeminiError
+// triage, required fields (resolver's ACTIVITY_REQUIRED_FIELDS), coordinate tolerance.
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { badGateway, badInput, notFound } from '../api/_gqlError.js';
@@ -121,8 +119,8 @@ describe('checkDateWindow (via checkDiscoverStructural)', () => {
       const friday = localNoon(2026, 10, 30); // window 10-30..11-06, DST ends 11-01
       const inWindow = dateWindow([{ startDate: '2026-11-06' }], 'week', friday);
       expect(inWindow.status).toBe('pass');
-      // Pin the computed bounds: ms-based day arithmetic would drift an hour
-      // across the fall-back and rot the window edge by a day.
+      // Pin computed bounds: ms day arithmetic drifts an hour across
+      // fall-back, rotting the edge by a day.
       expect(inWindow.detail).toContain('2026-10-30..2026-11-06');
       expect(dateWindow([{ startDate: '2026-11-07' }], 'week', friday).status).toBe('pass'); // end+1 slack
       expect(dateWindow([{ startDate: '2026-11-08' }], 'week', friday).status).toBe('fail');

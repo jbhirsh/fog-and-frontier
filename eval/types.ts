@@ -10,9 +10,8 @@ export type DiscoverRange = 'today' | 'tomorrow' | 'week' | 'weekend';
 
 // --- golden-set shapes -------------------------------------------------------
 
-// GraphQL error codes an adversarial case may accept as graceful behavior
-// (see api/_gqlError.ts): BAD_GATEWAY = upstream/parity failure, BAD_USER_INPUT
-// = input rejected before any paid call.
+// Error codes adversarial cases may accept (api/_gqlError.ts): BAD_GATEWAY is
+// upstream/parity failure, BAD_USER_INPUT rejection before paid calls.
 export type GracefulErrorCode = 'BAD_GATEWAY' | 'BAD_USER_INPUT';
 
 export interface GeoExpectation {
@@ -60,10 +59,9 @@ export interface GenerateGracefulExpect {
   graceful: {
     allowedErrors: GracefulErrorCode[];
     /**
-     * null → returning any object at all fails the case (pure-nonsense input
-     * must not be resolved into a record); otherwise a returned object must
-     * satisfy these requirements (honest coordinates for a place far from
-     * home, or a judge-verified real place for a vague prompt).
+     * null: returning any object fails (nonsense mustn't become a record). Else the
+     * object must satisfy these (honest far-off coordinates, or a judge-verified
+     * real place).
      */
     ifReturned: null | { geo?: GeoExpectation; judgeRealPlace?: boolean };
   };
@@ -108,11 +106,9 @@ interface GoldenCaseBase {
   id: string;
   kind: 'happy' | 'adversarial';
   /**
-   * xfail: the case is EXPECTED to fail against current model behavior. A
-   * predicted failure counts as pass for the threshold and is reported as a
-   * KNOWN FINDING; an unexpected pass fails the case — behavior changed and
-   * the golden set needs review. Transparent annotation, not tuning: the case
-   * stays listed as a finding in README/PR.
+   * xfail: EXPECTED to fail now. Predicted failure passes, reported as KNOWN FINDING;
+   * unexpected pass fails: review the golden set. Listed in README/PR. gen-nonsense:
+   * the schema forces invented records; a refusal field is the candidate fix.
    */
   expectedFailure?: { reason: string };
   /** human context — must cite coordinate/data provenance + as-of date */
@@ -184,12 +180,10 @@ export interface CheckResult {
 export type ResolverOutcome = { ok: true; value: unknown } | { ok: false; error: unknown };
 
 /**
- * error           — infrastructure failure (transport 5xx, judge died after
- *                   retry, per-case timeout): excluded from the score
- *                   denominator and reported loudly, so infra flake can't
- *                   fail CI while quality failures still do.
- * known-failure   — failed as predicted by expectedFailure (scores as pass).
- * unexpected-pass — passed despite expectedFailure (scores as fail).
+ * error           — infra failure (5xx, judge died after retry,
+ *                   timeout): unscored, reported loudly.
+ * known-failure   — failed as expectedFailure predicted (pass).
+ * unexpected-pass — passed despite expectedFailure (fail).
  */
 export type CaseStatus = 'pass' | 'fail' | 'error' | 'known-failure' | 'unexpected-pass';
 
@@ -215,9 +209,8 @@ export interface EvalSummary extends SurfaceSummary {
   /** passed / graded (0 when nothing was graded) */
   score: number;
   /**
-   * graded < GRADED_FLOOR × total: mass infra errors collapsed the
-   * denominator, so the ratio can't be trusted — the run exits non-zero
-   * regardless of score.
+   * graded < GRADED_FLOOR × total: mass infra errors make the ratio
+   * untrustworthy; exit non-zero regardless.
    */
   inconclusive: boolean;
   bySurface: Record<Feature, SurfaceSummary>;

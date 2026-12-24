@@ -38,9 +38,8 @@ function tally(cases: CaseResult[]): SurfaceSummary {
   let failed = 0;
   let errored = 0;
   for (const c of cases) {
-    // xfail scoring: a case that failed as predicted ('known-failure') counts
-    // as passed; one that passed despite the prediction ('unexpected-pass')
-    // counts as failed. 'error' is infrastructure flake — excluded from grading.
+    // xfail: 'known-failure' counts passed, 'unexpected-pass' failed.
+    // 'error' is infrastructure flake, ungraded.
     if (c.status === 'error') {
       errored += 1;
     } else if (c.status === 'pass' || c.status === 'known-failure') {
@@ -132,9 +131,8 @@ function surfaceRow(label: string, s: SurfaceSummary): string {
 }
 
 /**
- * The runner records the expected-failure reason in one of the case's checks;
- * pull it back out for the KNOWN FINDING line. Prefers a check whose name
- * flags it as the xfail marker, then any failing check, then any detail.
+ * The expected-failure reason from the case's checks, for KNOWN FINDING. Prefers
+ * an xfail-named check, then any failing one, then any detail.
  */
 function xfailReason(c: CaseResult): string {
   const named = c.checks.find((chk) => /xfail|expected[-\s]?failure|known/i.test(chk.name));

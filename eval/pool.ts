@@ -1,6 +1,5 @@
-// Runs the eval's cases side by side, a few at a time: each case waits
-// mostly on Gemini, so running them one after another took most of the
-// job's time.
+// Runs eval cases a few at a time: each mostly waits on Gemini. Serial
+// runs took most of the job.
 
 /**
  * `task` over every item, at most `limit` at once, each result at its item's

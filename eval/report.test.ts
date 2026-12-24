@@ -1,6 +1,5 @@
-// Unit tests for the pure scoring aggregation in eval/report.ts — specifically
-// the xfail tallying rules (known-failure scores as pass, unexpected-pass as
-// fail) and the inconclusive floor, per the #123 review.
+// Unit tests for eval/report.ts scoring: xfail tallying (known-failure passes,
+// unexpected-pass fails) and the inconclusive floor (#123 review).
 
 import { describe, expect, it } from 'vitest';
 import { buildResults } from './report.js';
