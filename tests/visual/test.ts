@@ -1,9 +1,8 @@
 import { test as base } from '@playwright/test';
 import { recordCoverage } from './coverage/record.ts';
 
-// The visual specs' `test`: plain Playwright's, plus the coverage check's
-// recorder, which notes after each test which page and pop-ups its shots are
-// of (jbhirsh/ci's visual-coverage). It writes nothing for a test without a shot.
+// Playwright's `test` plus the coverage recorder (jbhirsh/ci's visual-coverage):
+// notes pages and pop-ups shot, nothing without shots.
 export const test = base.extend<{ _coverage: undefined }>({
   _coverage: [
     async ({ page }, use, info) => {

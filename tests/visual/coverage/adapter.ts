@@ -2,10 +2,8 @@ import { expect, type Page } from '@playwright/test';
 import { test } from '../test.ts';
 import { assertNoHorizontalOverflow, mockApis, waitForVisualReady } from '../helpers.ts';
 
-// What the generated shots (coverage.spec.ts, synced from jbhirsh/ci) need
-// from this app: its stubs, an owner (so owner-only screens are offered), one
-// theme (the app has no dark theme), and the settled state its screens use.
-// It stands in for the handwritten curated-filter-sheet and explore-empty shots, which took the same pictures.
+// The app's inputs for generated shots (coverage.spec.ts, jbhirsh/ci): stubs, owner, one theme, settled state.
+// Replaces handwritten filter-sheet and explore-empty shots.
 export const adapter = {
   test,
   shots: 'tests/visual/shots',

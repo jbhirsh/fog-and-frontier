@@ -1,9 +1,7 @@
 import { test, expect } from './test';
 import { expectNoOffsiteRequests, mockApis, stubGenerateActivity, waitForVisualReady } from './helpers';
 
-// Desktop only (the `desktop` project, its window resized below): not a
-// screenshot, a hit test, so it sits beside the shared screen list
-// (pages.spec.ts) rather than in it.
+// Desktop only: a hit test, not a screenshot, so outside pages.spec.ts.
 
 // After each test in the file: nothing it asked for went outside unanswered.
 test.afterEach(({ page }) => expectNoOffsiteRequests(page));
@@ -13,13 +11,9 @@ test.describe('add activity dialog — desktop', () => {
     await mockApis(page, { refuseOffsite: true });
   });
 
-  // The Add dialog's title is sticky. Scrolled so the pin map passes under
-  // it, the title must stay on top: Leaflet's layers (tiles 200, controls
-  // 1000) once painted over it. Not a snapshot: a hit test at the title's
-  // bottom edge. Tiles ignore pointer events, which elementFromPoint honours,
-  // so the map's layers are made hit-testable; and a tile stays
-  // visibility: hidden until it loads, so the test waits for one and checks
-  // that a map layer really is under the title before trusting the hit.
+  // The sticky Add title must cover the scrolled map (Leaflet once painted over
+  // it). Hit-test its bottom edge. Tiles ignore hits and hide until loaded, so
+  // make them hittable and await one.
   test('add activity — the map scrolls under the dialog title', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 560 });
     await page.addInitScript(() => {

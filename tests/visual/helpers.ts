@@ -15,8 +15,7 @@ import type { Activity } from '../../src/data/types';
 import { distanceMiles } from '../../src/data/home';
 import { osmTileUrl, tileOf } from '../../scripts/osm-tiles.ts';
 
-// 1x1 transparent PNG, for every outside image but the fixture photos and
-// map tiles, so screenshots don't depend on the network.
+// Blank 1x1 PNG for outside images besides fixtures and tiles.
 const BLANK_PNG_BYTES = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkAAIAAAoAAv/lxKUAAAAASUVORK5CYII=',
   'base64',
@@ -27,10 +26,8 @@ const BLANK_PNG_BYTES = Buffer.from(
 // photos (tests/visual/fixtures.ts).
 const photoSeeds = new WeakMap<Page, Record<string, number>>();
 
-// Domain Activity -> the GraphQL `Activity` row the client now reads: camelCase
-// fields + the __typenames the Apollo cache needs on every (nested) object.
-// Mirrors src/test/render.tsx's toActivityRow; fixtures predate parkType /
-// restaurant fields, so those default to null.
+// Activity to GraphQL row with __typenames (mirrors src/test/render.tsx's
+// toActivityRow); newer fields null.
 function toActivityRow(a: Activity) {
   return {
     __typename: 'Activity',
@@ -146,10 +143,8 @@ export async function signIn(page: Page) {
   }, FIXTURE_EMAIL);
 }
 
-// Trips views (#59), shared by the desktop and mobile specs: the list, the
-// create form, and a trip's detail page in its planning and voting states.
-// `ready` is text that only appears once the view's mocked data has rendered,
-// so a slow runner can't snapshot a loading state.
+// Trip views (#59) for desktop and mobile specs. `ready` text appears only
+// after mocked data renders, avoiding loading snapshots.
 export const TRIP_VIEWS = [
   { name: 'trips-list', path: '/trips', ready: 'Spring Getaway' },
   { name: 'trips-new', path: '/trips/new', ready: 'Open voting first' },
@@ -164,11 +159,8 @@ export async function settleTripView(page: Page, view: { ready: string }) {
 }
 
 /**
- * The date and time fields on screen, for a shot's `mask`. WebKit draws an
- * empty one with the current date or time in grey, read from the system
- * clock, which page.clock doesn't reach (it fakes only the page's `Date`), so
- * unmasked the shot changes every day: New trip's showed the day of each run.
- * Masked, the fields' size and place are still checked.
+ * Date/time fields for a shot's `mask`: WebKit shows the real clock's date in
+ * empty ones, which page.clock can't fake. Size and place are still checked.
  */
 export function dateFieldsMask(page: Page) {
   return [page.locator('input[type="date"], input[type="time"], input[type="datetime-local"]')];
@@ -179,21 +171,15 @@ export function dateFieldsMask(page: Page) {
 const TILES = new URL('./tiles/', import.meta.url);
 
 /**
- * Stubs everything the app asks the network for. `refuseOffsite`, which the
- * visual specs pass, aborts any outside request the stub doesn't answer, for
- * expectNoOffsiteRequests to fail on; without it such a request goes through,
- * as the PR GIFs and README screenshots need (One Tap's script from
- * accounts.google.com, for one).
+ * Stubs all requests. `refuseOffsite` (visual specs) aborts unstubbed outside
+ * requests; otherwise they pass, as GIFs and screenshots need (One Tap script).
  */
 export async function mockApis(page: Page, { refuseOffsite = false } = {}) {
-  // Distances measure from the visitor once they share a location (#66). Pin
-  // the snapshots to the "declined" answer so they always read "from
-  // San Jose", whatever a headless browser does with the location prompt.
+  // Pin location to "declined" so distances read "from San Jose" (#66).
   await page.addInitScript(() => {
     localStorage.setItem('fogandfrontier.location.v1', 'denied');
   });
-  // The client now talks to the single GraphQL endpoint — route by operationName
-  // (the old per-route REST mocks are gone with the 11 handlers).
+  // One GraphQL endpoint: route by operationName.
   await page.route('**/api/graphql', async (route) => {
     const body = route.request().postDataJSON() as {
       operationName?: string;
@@ -252,8 +238,8 @@ export async function mockApis(page: Page, { refuseOffsite = false } = {}) {
         data = { pendingSuggestions: [] };
         break;
       case 'DrivingMiles': {
-        // Road miles (#66): a deterministic stand-in, 1.3x the straight line,
-        // so snapshots show the loaded state rather than the "≈" estimate.
+        // Road miles (#66) as 1.3x straight line, so snapshots show loaded
+        // state.
         const from = { lat: body?.variables?.lat ?? 0, lng: body?.variables?.lng ?? 0 };
         data = {
           drivingMiles: Object.values(fixtureActivities).map((a) => ({
@@ -281,15 +267,9 @@ export async function mockApis(page: Page, { refuseOffsite = false } = {}) {
       body: JSON.stringify({ data }),
     });
   });
-  // The fixture photos come from tests/visual/photos/ and the map tiles from
-  // tests/visual/tiles/; any other outside image is a 1x1 PNG, so the page
-  // reaches a stable state whatever the network does. With refuseOffsite
-  // nothing else leaves the machine: it's refused, and noted for
-  // expectNoOffsiteRequests, which the specs call after each test (the fonts
-  // and icons are the build's own, so nothing should ask), as is a tile not
-  // committed. The PR GIFs' scenarios use this stub too, under
-  // scripts/live-site.ts's routes, which take production's data, photos and
-  // tiles before a request gets here.
+  // Fixture photos and tiles are local; other images a 1x1 PNG. refuseOffsite
+  // refuses and notes the rest (and missing tiles) for expectNoOffsiteRequests.
+  // PR GIFs layer live-site.ts routes over this stub.
   const offsite: string[] = [];
   if (refuseOffsite) offsiteRequests.set(page, offsite);
   await page.route(/^https?:\/\/(?!localhost)/i, async (route) => {
@@ -338,9 +318,8 @@ export async function mockApis(page: Page, { refuseOffsite = false } = {}) {
 const offsiteRequests = new WeakMap<Page, readonly string[]>();
 
 /**
- * Fails the test if the page asked for anything outside that the stub doesn't
- * answer, a map tile not committed included, or if the page's stub wasn't set
- * to refuse such requests (mockApis(page, { refuseOffsite: true })).
+ * Fails on unstubbed outside requests or uncommitted tiles, or without
+ * mockApis' refuseOffsite: true.
  */
 export function expectNoOffsiteRequests(page: Page) {
   const refused = offsiteRequests.get(page);
@@ -349,18 +328,13 @@ export function expectNoOffsiteRequests(page: Page) {
 }
 
 /**
- * Waits until the page looks as a visitor would see it once it has loaded:
- * the text faces in, and every photo that would be on screen loaded and
- * decoded. It scrolls through the page and back first, so lazy covers below
- * the fold load as they would for a visitor (leaving `loading` as it is,
- * which a lazy-loading regression would show in). A photo that didn't load
- * fails the test, rather than passing as a blank.
+ * Waits for fonts and visible photos, scrolling through so lazy covers load
+ * (without changing `loading`). Failed photos fail the test, not blank.
  */
 export async function waitForVisualReady(page: Page) {
   const broken = await page.evaluate(async () => {
     const frame = () => new Promise((done) => requestAnimationFrame(() => done(null)));
-    // The lazy ones that come into view, past any scroll box's clipping,
-    // including any the scroll itself mounts (a list's next page, say).
+    // Lazy photos scrolled into view, including ones the scroll mounts.
     const seen = new Set<Element>();
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) if (entry.isIntersecting) seen.add(entry.target);
@@ -397,9 +371,7 @@ export function seedPhotos(page: Page, activityId: string, count = 2) {
   photoSeeds.set(page, { ...photoSeeds.get(page), [activityId]: count });
 }
 
-// Fails the test if anything in the page extends past the viewport on the x
-// axis — the cheapest reliable way to catch the "filter pill row makes the
-// whole page scroll sideways at 402px" class of mobile regression.
+// Fails on horizontal overflow, catching sideways page scroll at 402px.
 export async function assertNoHorizontalOverflow(page: Page) {
   const { scrollWidth, innerWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -408,11 +380,8 @@ export async function assertNoHorizontalOverflow(page: Page) {
   expect(scrollWidth, 'no element should extend past viewport width').toBe(innerWidth);
 }
 
-// Deterministic stub for the Gemini-backed `generateActivity` GraphQL mutation
-// so the AddActivity review step has stable copy + a fixed pin location. Shaped
-// as the `GeneratedActivity` row the client reads — every selected field is
-// present (nulls for the ones this fixture doesn't exercise) plus the
-// __typenames Apollo adds to the mutation selection.
+// Deterministic `generateActivity` stub: stable copy and pin. A full
+// `GeneratedActivity` row (unused fields null) with __typenames.
 const STUB_GENERATED = {
   __typename: 'GeneratedActivity' as const,
   name: 'Test Generated Adventure',
@@ -444,9 +413,8 @@ const STUB_GENERATED = {
   coverCredit: null,
 };
 
-// The client reaches Gemini through the single GraphQL endpoint, so answer
-// `GenerateActivity` with the stub and let mockApis' route handle every
-// other operation via fallback. Call after mockApis.
+// Answers `GenerateActivity` with the stub, others fall back to mockApis'
+// route. Call after mockApis.
 export async function stubGenerateActivity(page: Page) {
   await page.route('**/api/graphql', async (route) => {
     const op = (route.request().postDataJSON() as { operationName?: string } | null)?.operationName;
