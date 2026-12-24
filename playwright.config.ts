@@ -1,11 +1,7 @@
-// Visual screenshots (npm run test:visual, visual.yml): every screen
-// (tests/visual/pages.spec.ts) in Desktop Safari and on an iPhone 17 Pro, both WebKit. Every
-// run writes them afresh into tests/visual/shots/, which git ignores, and
-// compares nothing: jbhirsh/ci's visual review compares a PR's with main's
-// (a laptop's differ, for its fonts, so CI's are the ones that count). Data
-// is stubbed: a few fixture photos (tests/visual/photos/), the map tiles the
-// fixtures' maps show (tests/visual/tiles/), and nothing else outside
-// answered (tests/visual/helpers.ts).
+// Visual screenshots (npm run test:visual, visual.yml) in Desktop Safari and iPhone 17 Pro
+// (WebKit). They're written to git-ignored tests/visual/shots/, never compared here;
+// jbhirsh/ci compares with main's. CI's count (laptop fonts differ). Photos and map
+// tiles are stubbed (tests/visual/helpers.ts).
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
@@ -17,8 +13,8 @@ export default defineConfig({
   // than tried again (jbhirsh/ci#58).
   retries: 0,
   workers: process.env.CI ? 1 : undefined,
-  // In CI, JUnit too, for the job summary (jbhirsh/ci's job-summary, in
-  // visual.yml): each test named with its project (desktop or mobile).
+  // CI adds JUnit for jbhirsh/ci's job-summary (visual.yml), naming
+  // each test with its project.
   reporter: process.env.CI
     ? [
         ['github'],
@@ -48,20 +44,15 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    // Build in --mode test so import.meta.env.MODE === 'test' in the bundle.
-    // That gates the dev/test-only overrides — the owner flag in
-    // src/lib/useOwner.ts and the signed-in email in src/lib/authShim.ts — on
-    // (DEV || MODE === 'test'); production deployments use the default
-    // (`production`) mode and the override branches are dead-code-eliminated.
+    // --mode test sets MODE === 'test', enabling test-only overrides (owner flag, signed-in
+    // email). Production's default mode dead-code-eliminates them.
     command: 'npx vite build --mode test && npm run preview -- --port 4173 --strictPort',
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },
-  // Safari only, as the owner uses (#330): Playwright's own descriptors for
-  // Desktop Safari and the iPhone 17 Pro (the iPhone 18 Pro's screen), both
-  // WebKit. Linux WebKit is Safari's engine, not Apple's build: fonts and
-  // safe-area insets still differ from a real iPhone's.
+  // Safari only, as the owner uses (#330): Playwright's Desktop Safari and iPhone 17 Pro
+  // (18 Pro's screen). Linux WebKit isn't Apple's build: fonts and safe-area insets differ.
   projects: [
     {
       name: 'desktop',

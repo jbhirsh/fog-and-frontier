@@ -1,12 +1,11 @@
 import type { CodegenConfig } from '@graphql-codegen/cli';
 
-// Typed GraphQL operations for the Apollo Client 4 data layer (issue #91).
-// Schema is the frozen SDL contract in api/_schema.ts (read-only here — the
-// Server lane owns it); operations are colocated in src via the `graphql()`
-// function the client-preset generates into src/gql/.
+// Typed GraphQL operations for Apollo Client 4 (#91). Schema: frozen SDL in
+// api/_schema.ts (read-only; the Server lane owns it). Operations are colocated in
+// src via `graphql()`, generated into src/gql/.
 //
-// Custom scalars map to `string` on the client: DateTimeISO is an ISO-8601
-// string, Date is 'YYYY-MM-DD', LocalTime is 'HH:MM' — none are JS Dates.
+// Scalars map to `string`: DateTimeISO is ISO-8601, Date 'YYYY-MM-DD', LocalTime
+// 'HH:MM'; none are JS Dates.
 const config: CodegenConfig = {
   schema: './api/_schema.ts',
   documents: ['src/**/*.{ts,tsx}', '!src/gql/**'],

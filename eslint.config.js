@@ -12,16 +12,14 @@ import eslintConfigPrettier from 'eslint-config-prettier/flat';
 import jsdoc from 'eslint-plugin-jsdoc';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
-// Type-checked + a11y + import-cycle hardening, per Issue #1.
-// Three separate file groups, each with the right TS project for type-aware rules:
-//   - src/**/*.{ts,tsx}     → app code, parsed against tsconfig.app.json (DOM lib, jsx, vitest)
-//   - api/**/*.ts           → Vercel serverless handlers, parsed against tsconfig.api.json (Node, no DOM)
-//   - vite/playwright/scripts → tooling, parsed against tsconfig.node.json or untyped
+// Type-checked + a11y + import-cycle hardening (#1). Three file groups,
+// each with its TS project:
+//   - src/**/*.{ts,tsx}: tsconfig.app.json (DOM, jsx, vitest)
+//   - api/**/*.ts: tsconfig.api.json (Node, no DOM)
+//   - vite/playwright/scripts: tsconfig.node.json or untyped
 //
-// No rule suppressions anywhere in the codebase, by the owner's standing rule:
-// fix the code, never silence the check. The no-use rule below fails a
-// suppression comment, but nothing fails a rule turned off or downgraded in
-// this file: never do that to make a violation pass.
+// Owner's standing rule: no suppressions, fix the code. `no-use` fails comments;
+// nothing fails rules turned off here, so never do that.
 export default defineConfig([
   globalIgnores([
     'dist',
@@ -45,17 +43,9 @@ export default defineConfig([
     'src/gql/**',
   ]),
 
-  // Repo-wide: turn the "no rule suppressions" policy into a lint error.
-  // `no-use` bans every inline ESLint control comment (eslint-disable,
+  // Repo-wide no-suppressions lint error: `no-use` bans inline control comments (eslint-disable,
   // eslint-disable-next-line, eslint-enable, …) so a violation can't be
-  // silenced in-line. The sanctioned escape hatch stays the narrow,
-  // file-scoped overrides in this config — those are configuration, not
-  // comments, so they are unaffected. `@ts-ignore` / `@ts-expect-error` are
-  // already blocked by @typescript-eslint's ban-ts-comment via
-  // recommendedTypeChecked. No `files` key: this applies to every linted
-  // file; the generated src/gql/** output (which carries a codegen
-  // `/* eslint-disable */`) is already in globalIgnores above, so it is never
-  // processed and never trips this rule.
+  // silenced. Narrow config overrides are the escape hatch. No `files` key.
   {
     plugins: {
       '@eslint-community/eslint-comments': eslintComments,
@@ -65,10 +55,9 @@ export default defineConfig([
     },
   },
 
-  // type-coverage counts every `any` (npm run typecov, at 100%), and its
-  // ignore comments would hide one where no review sees it; type the value
-  // where it enters instead. Its ignored files are only generated code, each
-  // named with its reason in package.json's "//typeCoverage".
+  // type-coverage counts every `any` (npm run typecov, at 100%). Its ignore comments would hide one
+  // from review, so type the value where it enters. Ignored files are generated code, named in
+  // package.json's "//typeCoverage".
   {
     files: ['**/*.{ts,tsx}'],
     rules: {
@@ -76,16 +65,10 @@ export default defineConfig([
     },
   },
 
-  // App code (browser + tests). Type-aware via tsconfig.app.json.
-  // Tailwind v4 class linting via eslint-plugin-better-tailwindcss (the v4
-  // successor of eslint-plugin-tailwindcss; Phase C of Issue #1). Correctness:
-  // conflicting (`text-sm text-lg`), duplicate, unknown and deprecated
-  // classes. Consistency, all autofixed by `npm run lint:fix`: one class
-  // order, variant order, `!` position and variable syntax, and the canonical
-  // or shorthand spelling (`w-4 h-4` → `size-4`, `[16px]` → its scale step),
-  // which keeps arbitrary values to the ones the scale lacks. Line wrapping
-  // is left to Prettier. The v4 entry point is `src/index.css` (CSS-based
-  // config, no JS config file).
+  // App code (browser + tests), type-aware via tsconfig.app.json. Tailwind v4 linting
+  // (#1 Phase C) via eslint-plugin-better-tailwindcss: conflicts, unknowns, and autofixed
+  // canonical form (keeping arbitrary values rare). Prettier wraps lines. Entry:
+  // `src/index.css` (no JS config).
   {
     files: ['src/**/*.{ts,tsx}'],
     extends: [
@@ -128,9 +111,8 @@ export default defineConfig([
       'better-tailwindcss/enforce-consistent-variant-order': 'error',
       'better-tailwindcss/enforce-consistent-important-position': 'error',
       'better-tailwindcss/enforce-consistent-variable-syntax': 'error',
-      // collapse: false keeps two tokens that happen to share a value
-      // (`px-gutter py-md`, both 24px today) as written: they mean different
-      // things, and may not stay equal.
+      // collapse: false keeps same-valued tokens apart (`px-gutter py-md`, both 24px):
+      // they mean different things and may diverge.
       'better-tailwindcss/enforce-canonical-classes': ['error', { collapse: false }],
       'better-tailwindcss/enforce-shorthand-classes': 'error',
     },
@@ -163,9 +145,8 @@ export default defineConfig([
     },
   },
 
-  // Data the app and the API share (#274), since neither may import the
-  // other: type-aware via tsconfig.api.json, which includes it, as the app's
-  // does.
+  // App/API shared data (#274), as neither imports the other; type-aware via
+  // tsconfig.api.json, which includes it, as the app's does.
   {
     files: ['shared/**/*.ts'],
     extends: [js.configs.recommended, tseslint.configs.recommendedTypeChecked],
@@ -248,11 +229,8 @@ export default defineConfig([
     languageOptions: { globals: globals.node },
   },
 
-  // JSDoc that's there must be right; none is required. The TypeScript
-  // flavour of the recommended rules (types live in the code, not in
-  // braces) checks that @param names match the parameters, tags are real,
-  // blocks are well formed and @returns sits on something that returns; every
-  // require-* rule that would demand a comment or a description is off.
+  // JSDoc must be right, none required. TypeScript recommended rules check @param
+  // names, real tags, form and @returns; every require-* rule is off.
   {
     files: ['**/*.{ts,tsx,js,mjs,cjs}'],
     extends: [jsdoc.configs['flat/recommended-typescript-error']],
