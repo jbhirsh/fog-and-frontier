@@ -83,9 +83,8 @@ const writes = () =>
     .filter((q): q is Stmt => typeof q !== 'string' && /INSERT|UPDATE|DELETE/.test(q.sql));
 
 // ---------------------------------------------------------------------------
-// transitionToPast — the status flip and every completion upsert must land in
-// ONE atomic write batch, so a mid-write failure can never freeze the trip
-// 'past' with partial completion state (the 409 guard would block any retry).
+// transitionToPast: status flip and completion upserts must land in ONE write
+// batch. Else a failure freezes 'past' half-done (the 409 guard blocks retry).
 // ---------------------------------------------------------------------------
 
 describe('transitionToPast', () => {
@@ -147,10 +146,9 @@ describe('transitionToPast', () => {
 });
 
 // ---------------------------------------------------------------------------
-// createTrip — the trip row, the creator's membership row, and every initial
-// candidate must land in ONE atomic write batch. Sequential executes let a
-// mid-create failure leave a trip with no creator-member or only some of its
-// initial activities (data the app then can't reconcile).
+// createTrip: trip, creator membership and initial candidates in ONE write
+// batch. Sequential executes could leave no creator-member or partial
+// activities, unreconcilable.
 // ---------------------------------------------------------------------------
 
 describe('createTrip (atomic)', () => {
@@ -199,9 +197,8 @@ describe('createTrip (atomic)', () => {
 });
 
 // ---------------------------------------------------------------------------
-// patchTrip — the trip UPDATE and the out-of-range slot reset (when the date
-// range changes) must commit together in ONE atomic write batch, so a date
-// edit never half-applies.
+// patchTrip: trip UPDATE and out-of-range slot reset (date range change) commit
+// in ONE write batch, so date edits never half-apply.
 // ---------------------------------------------------------------------------
 
 describe('patchTrip (atomic)', () => {
@@ -245,8 +242,8 @@ describe('patchTrip (atomic)', () => {
 });
 
 // ---------------------------------------------------------------------------
-// setStartTimes (#294) — a move swaps two places' times; both land in ONE
-// write batch, so a failure never leaves them sharing one.
+// setStartTimes (#294): a swap of two places' times lands in ONE write batch,
+// so failures never leave them sharing one.
 // ---------------------------------------------------------------------------
 
 describe('setStartTimes (atomic)', () => {
@@ -380,8 +377,8 @@ describe('setStartTimes (atomic)', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Everything else, one function at a time, through the same db mock: reads
-// answered by SQL, writes checked statement by statement.
+// Everything else, function by function, same db mock: reads answered by SQL,
+// writes checked statement by statement.
 // ---------------------------------------------------------------------------
 
 type Rows = Record<string, unknown>[];
@@ -613,9 +610,8 @@ describe('getTripDetail', () => {
     }
   });
 
-  // A quirk, not a contract: castVote never stores a 0 (neutral deletes the
-  // row), and the reader maps anything not negative to +1, so a 0 that got in
-  // some other way would read as an up vote.
+  // A quirk, not a contract: castVote never stores 0 (neutral deletes the row),
+  // and the reader maps non-negative to +1. A stray 0 would read as up.
   it('reads a stray stored 0 as an up vote, as only a negative reads as down', async () => {
     answer([
       [/SELECT \* FROM trips/, [tripRow]],

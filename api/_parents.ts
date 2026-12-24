@@ -28,11 +28,9 @@ export async function hasSubItems(id: string): Promise<boolean> {
 }
 
 /**
- * Checks the parent an activity is saved under. `id` is the activity's own
- * id, or null for a new one (which has no sub-items yet). No parent is
- * always fine; a parent must be another saved activity that isn't part of
- * anything itself, and an activity with sub-items of its own can't be given
- * one.
+ * Checks an activity's parent. `id` is its own id, null if new. No parent is fine.
+ * A parent must be another saved activity that is nobody's part; activities with
+ * sub-items can't get one.
  */
 export async function checkParent(id: string | null, parentId: unknown): Promise<void> {
   if (parentId == null) return;
@@ -68,14 +66,14 @@ export interface ParentCandidate {
   parentId?: string | null;
 }
 
-// Where a run-on answer leaves the name: a quote, a line break, a run of
-// spaces, or one of the draft's other fields by name, then a colon.
+// Where a run-on answer leaves the name: a quote, line break, space run,
+// or a draft field name plus colon.
 const RUN_ON =
   /["\n\r\t]|\s{2,}|\s(?:name|shortDescription|longDescription|category|region|parkType|city|lat|lng|duration|durationDetail|difficulty|dogFriendly|hikeDistanceMiles|hikeElevationFeet|cuisine|priceRange|costTier|hours|reservationUrl|menuUrl|dietary|allTrailsUrl|notes|partOf)\s*:/;
 
-// The places in a list ("Golden Gate National Recreation Area, Presidio of
-// San Francisco"): split at a comma or semicolon outside brackets, so one
-// inside a name's own aside ("… (Marin Headlands, Fort Baker)") stays.
+// Places in a list ("Golden Gate National Recreation Area, Presidio of San
+// Francisco"): split at commas or semicolons outside brackets, so "… (Marin
+// Headlands, Fort Baker)" stays whole.
 function listedPlaces(text: string): string[] {
   const places: string[] = [];
   let depth = 0;
@@ -93,13 +91,9 @@ function listedPlaces(text: string): string[] {
 }
 
 /**
- * Every park name Gemini gave (`partOf`), in its order; none for no answer.
- * An answer can run on past the name into the fields that follow ("Point
- * Reyes National Seashore allTrailsUrl: …"), so it's cut at the first sign
- * of that: a quote, a line break, a run of spaces, or one of the draft's own
- * field names and a colon. A colon of the name's own ("Santa Cruz
- * Mountains: Big Basin") stays. One park is asked for, but a list of them is
- * split into its places, quotes trimmed from each.
+ * Every park name Gemini gave (`partOf`), in order. Run-on answers are cut at
+ * quotes, line breaks, space runs or a field name with colon. A name's own colon
+ * ("Santa Cruz Mountains: Big Basin") stays. Lists are split, quotes trimmed.
  */
 export function parkNames(value: unknown): string[] {
   if (typeof value !== 'string') return [];
@@ -134,13 +128,9 @@ function placeIn(name: string): string {
 }
 
 /**
- * The saved park a drafted activity is part of (#269), from the park's name
- * as Gemini gave it (`partOf`): a catalog activity with that name, most
- * of its words, or a name it holds whole, within reach of the draft's pin, that isn't part of anything
- * itself. The closest name wins, then the nearest. A draft that is the park
- * itself has no parent. With no park named, a saved park its own name
- * places it in, whole ("Bouldering at Castle Rock State Park"), is still
- * its park; one its name merely holds ("Muir Woods Trading Company") isn't.
+ * The saved park a draft is part of (#269), by `partOf` name, near the pin.
+ * Closest name wins, then nearest. A park draft has none. Unnamed, its own
+ * name can place it, whole only ("Bouldering at Castle Rock State Park").
  */
 export function matchParent(
   draft: { name: string; lat: number; lng: number; partOf?: unknown },
@@ -148,8 +138,8 @@ export function matchParent(
 ): string | null {
   const own = nameWords(draft.name).join(' ');
   const listed = parkNames(draft.partOf);
-  // A place named that is the draft itself isn't its park; a draft whose
-  // only named place is itself is the park, with no parent.
+  // A named place that is the draft isn't its park. If it's the only
+  // one, the draft is the park: no parent.
   const named = listed.map(nameWords).filter((words) => words.join(' ') !== own);
   if (listed.length > 0 && named.length === 0) return null;
   const lists = named.length > 0 ? named : [nameWords(placeIn(draft.name))];
@@ -160,10 +150,9 @@ export function matchParent(
     if (theirs.join(' ') === own) continue;
     let overlap = 0;
     for (const words of lists) {
-      // A saved name of two words or more that Gemini's holds whole ("Muir
-      // Woods" in "Muir Woods National Monument") is a match too, though
-      // ranked below a closer name. Held whole is the only match for a park
-      // the draft's own name places it in.
+      // A two-plus-word saved name held whole by Gemini's ("Muir Woods" in "Muir Woods
+      // National Monument") matches, ranked below closer names. It's the only match
+      // for name-placed parks.
       const held = theirs.length >= 2 && theirs.every((w) => words.includes(w));
       const shared = named.length === 0 ? 0 : wordOverlap(words, theirs);
       overlap = Math.max(overlap, held ? Math.max(shared, PARENT_NAME_OVERLAP) : shared);

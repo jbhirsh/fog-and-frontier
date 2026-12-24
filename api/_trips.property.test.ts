@@ -2,14 +2,13 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { isHHMM, isIsoDate } from './_trips.js';
 
-// A trip's dates and its places' start times come straight from the API's
-// callers, so the checks must hold for anything sent. Examples are in
-// _trips.test.ts.
+// Trip dates and place start times come straight from API callers, so checks
+// must hold for anything sent. Examples are in _trips.test.ts.
 
 const pad = (n: number, width: number) => String(n).padStart(width, '0');
 
-// Strings near the shapes, from the characters they're made of plus a few
-// that aren't, so the generator often hits a valid one and often just misses.
+// Strings near the shapes, from their characters plus a few others,
+// so the generator often hits and often just misses.
 const nearly = (length: number) =>
   fc.string({
     unit: fc.constantFrom('0', '1', '2', '3', '5', '6', '9', ':', '-', ' ', 'x', '٣'),

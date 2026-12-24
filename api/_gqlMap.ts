@@ -11,10 +11,9 @@ import { toRegion } from './_regions.js';
 // string passthrough.
 
 // --- snapshot null-coercion ------------------------------------------------
-// The trip's frozen ActivitySnapshot is all-nullable and must never 500 the
-// `trip` query (schema decision #2 / B2). We sanitize each field: a value that
-// doesn't fit the shape becomes null rather than letting graphql throw at
-// serialization (which an out-of-range enum or malformed nested object would).
+// The frozen ActivitySnapshot is all-nullable and must never 500 `trip`
+// (schema decision #2 / B2). Misfit fields become null instead of graphql
+// throwing at serialization (bad enum, malformed object).
 
 const CATEGORIES = new Set(['hiking', 'cycling', 'water', 'food', 'culture', 'scenic', 'climbing', 'camping', 'other']);
 const DIFFICULTIES = new Set(['easy', 'moderate', 'advanced']);
@@ -45,12 +44,11 @@ function strArray(v: unknown): string[] | null {
 
 type LocationShape = { city: string; coords: { lat: number; lng: number } };
 
-// Location/Coords are non-null *within* the object (city: String!, lat/lng:
-// Float!), so an invalid location collapses the whole nested object to null —
-// graphql then sees a valid Location or null, never a half-built one.
+// Location/Coords are non-null *within* the object (city: String!, lat/lng: Float!).
+// So an invalid location nulls the whole object: never half-built.
 function location(v: unknown): LocationShape | null {
-  // Only null and undefined need guarding: any other non-object (a string, a
-  // number) has no `city` or `coords`, so it falls through to null below.
+  // Only null/undefined need guarding: other non-objects have no `city` or
+  // `coords`, falling through to null below.
   if (v == null) return null;
   const obj = v as Record<string, unknown>;
   const city = str(obj.city);
@@ -144,11 +142,9 @@ function coerceSnapshot(raw: unknown): SnapshotShape | null {
 }
 
 // --- input-side date conversion --------------------------------------------
-// The graphql `Date` scalar's parseValue turns a 'YYYY-MM-DD' input into a JS
-// Date object (UTC midnight), so a resolver receiving a Date-typed input field
-// must convert it back to the 'YYYY-MM-DD' string we persist. `undefined`
-// (field absent) and `null` (explicit clear) are passed through unchanged so
-// the absent-vs-null semantics in patchTrip survive the round trip.
+// The `Date` scalar parses 'YYYY-MM-DD' into a Date (UTC midnight); resolvers
+// convert back to the persisted string. `undefined` (absent) and `null` (clear)
+// pass through, preserving patchTrip's semantics.
 export function dateToIso(v: unknown): string | null | undefined {
   if (v === undefined) return undefined;
   if (v instanceof Date) return v.toISOString().slice(0, 10);
@@ -157,17 +153,15 @@ export function dateToIso(v: unknown): string | null | undefined {
 }
 
 // --- catalog activity ------------------------------------------------------
-// Catalog rows are stored as camelCase JSON (the client Activity model).
-// saveActivity echoes its schema-validated input through here, so we pass the
-// object through and let graphql pick the schema fields, only ensuring `id`
-// (from the row column) and normalizing parkType/completedDate. Rows read back
-// from the table go through parseCatalogActivity below instead.
+// Rows are camelCase JSON (client Activity). saveActivity echoes validated input
+// here: graphql picks fields; we ensure `id` and normalize parkType/completedDate.
+// Table rows use parseCatalogActivity.
 export function mapCatalogActivity(parsed: Record<string, unknown>, id: string): Record<string, unknown> {
   return {
     ...parsed,
     id: typeof parsed.id === 'string' ? parsed.id : id,
-    // parkType is an enum; coerce an out-of-range value to null so the public
-    // `activities` query can't be 500'd by a stray park designation.
+    // parkType is an enum: null out-of-range values, so a stray one can't 500
+    // the public `activities` query.
     parkType: enumVal(parsed.parkType, PARK_TYPES),
     completedDate: isoDate(parsed.completedDate),
     parentId: parentIdFor(parsed.parentId, id),
@@ -193,13 +187,9 @@ const REQUIRED_CATALOG_FIELDS = [
 
 export type CatalogParseResult = { ok: true; activity: Record<string, unknown> } | { ok: false; invalid: string[] };
 
-// Read-side guard for a stored catalog row. Rows can be written outside
-// saveActivity's input checks (the scripts/ backfills write `a` directly), and
-// `activities` is `[Activity!]!`: one row graphql can't serialize fails the
-// whole public query. So every field is coerced to the shape the schema
-// declares (via the same helpers as coerceSnapshot): a bad optional field
-// becomes null, and a row missing or mangling a required one is rejected,
-// naming the offending fields so the caller can skip and log it.
+// Read-side guard for stored rows: scripts/ backfills bypass saveActivity's checks,
+// and one unserializable row fails all of `activities`. Fields are coerced as in
+// coerceSnapshot: bad optional ones null; bad required ones reject the row, naming them.
 export function parseCatalogActivity(raw: unknown, rowId: string): CatalogParseResult {
   if (Array.isArray(raw)) return { ok: false, invalid: ['(not an object)'] };
   const coerced = coerceSnapshot(raw);

@@ -13,13 +13,10 @@ import {
 
 // Files in api/ that start with `_` are not exposed as routes by Vercel.
 //
-// A Kysely dialect over the app's own libsql client (`db()` in _db.ts), for
-// Better Auth (_betterAuth.ts), which reads and writes its tables through
-// Kysely. @libsql/kysely-libsql does the same but bundles a second, older
-// libsql client into the function; this is the part of it we use. Better
-// Auth is told not to use transactions (`transaction: false`), so none are
-// offered: a write that needs two statements together is the API's own,
-// through db().batch.
+// A Kysely dialect over the app's libsql client (`db()` in _db.ts) for Better Auth.
+// @libsql/kysely-libsql would bundle a second, older libsql client; this is the
+// part we use. Better Auth has `transaction: false`, so none are offered;
+// two-statement writes use db().batch in the API.
 
 class LibsqlConnection implements DatabaseConnection {
   private readonly client: Client;

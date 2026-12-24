@@ -3,9 +3,9 @@ import { Kysely, sql } from 'kysely';
 import type { Client } from '@libsql/client';
 import { libsqlDialect } from './_kyselyLibsql';
 
-// Better Auth's queries go through this dialect to the app's libsql client:
-// what Kysely compiles must reach client.execute as SQL and arguments, and
-// what the client answers must come back as Kysely's result.
+// Better Auth's queries reach the app's libsql client through this dialect.
+// Compiled SQL and arguments reach client.execute, and answers come back as
+// Kysely results.
 
 type Row = { id: string; email: string };
 type Db = { auth_user: Row };

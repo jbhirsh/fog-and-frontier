@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The daily AI-draft budget for non-owners (#73). The db mock keeps a real
-// in-memory `gemini_assists` table and honors the upsert's `WHERE n < cap`, so
-// the caps are asserted rather than stubbed.
+// in-memory `gemini_assists` table and honors the upsert's `WHERE n < cap`.
+// So the caps are asserted rather than stubbed.
 
 const { execute, batch } = vi.hoisted(() => ({ execute: vi.fn(), batch: vi.fn() }));
 vi.mock('./_db.js', () => ({ db: () => ({ execute, batch }) }));

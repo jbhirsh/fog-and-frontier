@@ -2,25 +2,20 @@ import { GraphQLError } from 'graphql';
 
 // Files in api/ that start with `_` are not exposed as routes by Vercel.
 //
-// Error model for the consolidated GraphQL API (issue #91). Every intentional
-// (expected, client-facing) failure is a `GraphQLError` with two extensions:
+// Error model for the GraphQL API (issue #91). Expected client-facing failures
+// are `GraphQLError`s with two extensions:
 //
-//   extensions.code    — the Apollo error category (UNAUTHENTICATED, FORBIDDEN,
-//                        NOT_FOUND, CONFLICT, BAD_USER_INPUT, BAD_GATEWAY). This
-//                        is what `formatError` keys on to decide user-vs-server
-//                        (server errors get logged via #20's logServerError).
-//   extensions.appCode — the fine-grained REST discriminator the client used to
-//                        read off the JSON body (`trip_past`, `voting_locked`,
-//                        …). Preserved verbatim so the client error mapping is a
-//                        faithful port of the old `response.code` switch.
+//   extensions.code    — Apollo category; `formatError` uses it to tell server
+//                        errors, logged via logServerError (#20).
+//   extensions.appCode — fine-grained REST code (`trip_past`, …). The client
+//                        switches on it, so keep values stable.
 //
-// A GraphQLError thrown from a resolver returns HTTP 200 + `errors[]` (Apollo's
-// transport), so these never reach the express error-middleware; they are
-// "expected" and not logged.
+// Thrown ones return HTTP 200 + `errors[]`, never reaching express
+// error-middleware, and aren't logged.
 
-// The Apollo/GraphQL error category. UNAUTHENTICATED / FORBIDDEN / BAD_USER_INPUT
-// are Apollo built-ins; NOT_FOUND / CONFLICT / BAD_GATEWAY are custom codes we
-// add for a faithful mapping of the REST status codes (404 / 409 / 502).
+// The error category. UNAUTHENTICATED / FORBIDDEN / BAD_USER_INPUT are Apollo
+// built-ins. NOT_FOUND / CONFLICT / BAD_GATEWAY are custom, mirroring
+// REST 404 / 409 / 502.
 type ErrorCategory =
   'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'CONFLICT' | 'BAD_USER_INPUT' | 'BAD_GATEWAY' | 'INTERNAL';
 

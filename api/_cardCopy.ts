@@ -1,11 +1,11 @@
 import { CARD_LINE_MAX, CARD_NAME_MAX } from '../shared/cardCopy.js';
 import { badInput } from './_gqlError.js';
 
-// A place's card copy (#295): its card line and, for a long name, a shorter
-// card name, each held to its cap in shared/cardCopy.ts. Copy that doesn't
-// fit is refused or dropped, never cut short.
+// A place's card copy (#295): card line and, for long names, a shorter card
+// name, capped in shared/cardCopy.ts. Unfitting copy is refused or dropped,
+// never cut.
 
-/** How long a card's copy is, as a person counts it: in characters, so an é or an emoji is one. */
+/** A card copy's length in characters as a person counts, so an é or emoji is one. */
 export function copyLength(text: string): number {
   return [...text].length;
 }
@@ -24,8 +24,8 @@ function checked(value: unknown, max: number, field: string): string | null | un
 }
 
 /**
- * Holds an activity's input to the card caps before it's saved or suggested:
- * each field trimmed, an empty one cleared, and one past its cap refused.
+ * Holds activity input to card caps before saving or suggesting.
+ * Trims each field, clears empty ones, refuses over-cap ones.
  */
 export function checkCardCopy(activity: CardCopy): void {
   if ('cardLine' in activity) {
@@ -37,8 +37,8 @@ export function checkCardCopy(activity: CardCopy): void {
 }
 
 /**
- * An edit's card copy, keeping the stored row's (`j`) for a field the input
- * leaves out, as a client from before the fields does; null still clears it.
+ * An edit's card copy: omitted fields keep the stored row's (`j`), as
+ * older clients omit them; null still clears.
  */
 export function withStoredCardCopy<T extends CardCopy>(activity: T, j: unknown): T {
   let stored: CardCopy = {};
@@ -53,8 +53,8 @@ export function withStoredCardCopy<T extends CardCopy>(activity: T, j: unknown):
   return { ...activity, cardLine: kept('cardLine'), cardName: kept('cardName') };
 }
 
-// One drafted field: kept if it's text that fits, else dropped, since the
-// draft was billed and the form can ask for it.
+// One drafted field: kept if fitting text, else dropped. The draft was
+// billed, and the form can ask.
 function fitted(value: unknown, max: number): string | null {
   if (typeof value !== 'string') return null;
   const text = value.trim();
@@ -62,9 +62,8 @@ function fitted(value: unknown, max: number): string | null {
 }
 
 /**
- * Gemini's card copy for a draft, held to the caps: a line that doesn't fit
- * is dropped, and a card name is kept only for a name too long for a card,
- * and only when it's shorter than that name.
+ * Gemini's card copy, held to caps: unfitting lines are dropped. A card name is kept
+ * only for a too-long name, and only if shorter.
  */
 export function draftCardCopy(draft: CardCopy): {
   cardLine: string | null;

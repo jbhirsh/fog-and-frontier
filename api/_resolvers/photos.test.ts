@@ -1,10 +1,9 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApolloServer } from '@apollo/server';
 
-// Owner photos (#19). Same posture as reviews.test.ts: behavior is exercised
-// THROUGH the schema, mocking only the boundaries — the `db` (a real in-memory
-// `activity_photos` table, so the cap and the retry path are actually run) and
-// the Blob SDK (no network).
+// Owner photos (#19), through the schema as in reviews.test.ts. Mocks only `db`
+// and the Blob SDK. The in-memory `activity_photos` table runs the cap and
+// retry paths.
 
 const { execute, batch, issueSignedToken, presignUrl, del, clientToken, logServerError } = vi.hoisted(() => ({
   execute: vi.fn(),

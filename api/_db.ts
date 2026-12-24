@@ -7,10 +7,9 @@ import { createClient, type Client } from '@libsql/client';
 // Files in api/ that start with `_` are not exposed as routes by Vercel.
 let _client: Client | null = null;
 
-// Guard against the incident-#25 failure mode: a misconfigured env var causes
-// a Production deployment to read from the Preview DB, or vice versa. The
-// integration is gone, but env vars are still hand-managed and could drift.
-// Hard-fail at first DB use if VERCEL_ENV doesn't match the URL.
+// Incident #25: a misconfigured env var made a Production deployment read the
+// Preview DB, or vice versa. The integration is gone, but hand-managed env vars
+// could drift. Fail at first DB use on mismatch.
 const EXPECTED_DB_BY_ENV: Record<string, string> = {
   production: 'fog-and-frontier-prod',
   preview: 'fog-and-frontier-preview',

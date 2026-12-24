@@ -11,8 +11,8 @@ import {
 } from '../_gqlContext.js';
 
 // Trip CRUD. `trips` is member-scoped (any authed); `trip(id)` returns null for
-// missing/non-member (hides existence); create is owner-only; patch is any
-// member; delete is creator-only.
+// missing/non-member, hiding existence. Create: owner-only. Patch: any member.
+// Delete: creator-only.
 
 async function trips(_parent: unknown, _args: unknown, ctx: GqlContext) {
   const caller = requireUserCtx(ctx);
@@ -67,8 +67,8 @@ type PatchTripInput = {
 async function patchTripResolver(_parent: unknown, { input }: { input: PatchTripInput }, ctx: GqlContext) {
   await requireMemberCtx(ctx, input.id);
   const p = input.patch;
-  // Absent-vs-null survives the hand-off: a key the client didn't send reads
-  // as undefined (dateToIso keeps it undefined), and patchTrip skips undefined.
+  // Absent-vs-null survives: unsent keys read undefined (dateToIso keeps it),
+  // and patchTrip skips undefined.
   await patchTrip(input.id, {
     title: p.title,
     description: p.description,

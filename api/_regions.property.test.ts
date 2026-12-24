@@ -4,9 +4,8 @@ import { ISO_REGIONS } from '../shared/isoRegions.js';
 import { CALIFORNIA_REGIONS } from '../shared/regions.js';
 import { toRegion } from './_regions.js';
 
-// A region arrives from people (a save, a suggestion) and from a model (a
-// draft), so it must hold for anything sent (#274). Example tests are in
-// _regions.test.ts.
+// Regions come from people (saves, suggestions) and a model (drafts), so
+// anything sent must be handled (#274). Examples are in _regions.test.ts.
 
 const REGIONS = new Set<string>([...CALIFORNIA_REGIONS.map(([id]) => id), ...ISO_REGIONS.map(([id]) => id)]);
 

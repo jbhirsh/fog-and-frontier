@@ -6,11 +6,9 @@ import { badInput, conflict, notFound } from '../_gqlError.js';
 import { requireOwnerCtx, type GqlContext } from '../_gqlContext.js';
 import { requireActivityId } from './reviews.js';
 
-// Owner photos (#19). The bytes live in a private Vercel Blob store and never
-// pass through this function: an upload gets a client token that can write one
-// pathname, and a read gets signed links that expire within the hour. This
-// table lists each activity's photos and holds the per-activity cap. Owners
-// only, both ways: the photos are theirs, not part of the public catalog.
+// Owner photos (#19). Bytes live in private Vercel Blob, bypassing this function:
+// uploads get single-pathname tokens, reads signed links expiring within the hour.
+// The table lists photos and holds the cap. Owners only, not public catalog.
 
 /** A guard against the Hobby plan's monthly limits, which pause Blob when hit. */
 export const MAX_PHOTOS_PER_ACTIVITY = 20;
@@ -22,9 +20,8 @@ export const VIEW_TOKEN_TTL_MS = 60 * 60 * 1000;
 export const VIEW_TOKEN_MIN_LEFT_MS = 15 * 60 * 1000;
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
-// Catalog ids are slugs. A photo's link is its pathname pasted into a URL, so
-// an id that would need escaping (a space, a slash) is refused rather than
-// stored in a form its link wouldn't match.
+// Catalog ids are slugs; links paste pathnames into URLs. Ids needing escaping
+// (space, slash) are refused, as their links wouldn't match.
 const PATH_SAFE_ID = /^[A-Za-z0-9_-]+$/;
 
 /** The activity id, if photos can be filed under it. */
@@ -44,9 +41,8 @@ export function photoPathname(activityId: string, photoId: string): string {
 }
 
 /**
- * The photo id in a pathname this activity's upload could have written, or
- * null. Only pathnames of that exact shape are recorded, so a row can never
- * point at another activity's photo or anything else in the store.
+ * The photo id in a pathname this activity's upload could write, or null.
+ * Only that shape is recorded, so rows never point elsewhere in the store.
  */
 export function photoIdFrom(activityId: string, pathname: string): string | null {
   const prefix = folder(activityId);
@@ -65,9 +61,8 @@ export function mapPhotoRow(row: Record<string, unknown>): PhotoRow | null {
   return { id, activityId: activity_id, pathname, createdAt };
 }
 
-// One signing token serves every read for its lifetime, so a warm instance
-// asks the Blob API for one about once an hour, however many photos it shows.
-// Signing each link with it is local.
+// One signing token serves all reads for its lifetime: a warm instance asks
+// about hourly. Signing links is local.
 let viewToken: IssuedSignedToken | null = null;
 
 export function forgetViewToken(): void {
@@ -134,9 +129,8 @@ async function activityPhotos(_parent: unknown, { activityId }: { activityId: st
   return withUrls(await photosOf(photoActivityId(activityId)));
 }
 
-// Step one of an upload: a fresh pathname and a token that can write only
-// that, only a JPEG, only for a few minutes. The cap is checked here so a full
-// activity doesn't spend an upload, and again when the photo is recorded.
+// Upload step one: fresh pathname and a brief token for only that JPEG. The cap
+// is checked here, saving uploads, and again at recording.
 async function photoUpload(_parent: unknown, { input }: { input: { activityId: string } }, ctx: GqlContext) {
   requireOwnerCtx(ctx);
   const activityId = photoActivityId(input.activityId);
@@ -158,11 +152,9 @@ async function photoUpload(_parent: unknown, { input }: { input: { activityId: s
   return { pathname, clientToken };
 }
 
-// Step two, once the browser has uploaded: record the photo. One statement
-// inserts only while the activity exists and is under the cap, so two uploads
-// finishing together can't both squeeze past it, and an upload finishing
-// after its activity was deleted can't leave a row a recreated activity would
-// inherit.
+// Step two: record the uploaded photo. One insert requires existing, under-cap
+// activity. So concurrent uploads can't both pass, nor late ones leave rows a
+// recreated activity inherits.
 async function addActivityPhoto(
   _parent: unknown,
   { input }: { input: { activityId: string; pathname: string } },
@@ -221,8 +213,8 @@ async function removeActivityPhoto(_parent: unknown, { input }: { input: { id: s
   });
   const pathname = rs.rows[0]?.pathname;
   if (typeof pathname !== 'string') throw notFound('photo not found');
-  // Blob first: if that fails the row stays, so the photo still shows and the
-  // owner can try again, rather than an unlisted blob eating the quota.
+  // Blob first: on failure the row stays, so the owner can retry rather
+  // than an unlisted blob eating quota.
   await deleteBlobs([pathname]);
   await db().execute({
     sql: 'DELETE FROM activity_photos WHERE id = ?',
@@ -232,8 +224,8 @@ async function removeActivityPhoto(_parent: unknown, { input }: { input: { id: s
 }
 
 /**
- * Deletes an activity's photo rows, as a statement for the activity's delete
- * batch, returning the pathnames whose blobs then need deleting.
+ * A statement deleting an activity's photo rows for its delete batch,
+ * returning pathnames whose blobs need deleting.
  */
 export function deletePhotosOf(activityId: string) {
   return {

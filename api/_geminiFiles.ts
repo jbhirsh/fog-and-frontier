@@ -1,13 +1,10 @@
-// Media too big to send Gemini inline (#6): a reel's video over the 20 MB a
-// request may carry goes through the Files API instead. It's uploaded in one
-// resumable request, which Gemini then processes; once it's ACTIVE a request
-// refers to it by URI, and it's deleted once Gemini has answered (it would
-// expire after 48 hours anyway).
+// Media over Gemini's 20 MB inline limit (a reel's video, #6) goes through the
+// Files API. One resumable upload is referenced by URI once ACTIVE. It's deleted after
+// the answer (else expires in 48 hours).
 // https://ai.google.dev/gemini-api/docs/generate-content/video-understanding
 //
-// Never throws: an upload that fails says why, and the caller goes on
-// without the video. A file Gemini has but can't use (still processing when
-// time's up, say) is deleted then and there.
+// Never throws: a failed upload says why and the caller skips the video.
+// An unusable file (e.g. still processing at timeout) is deleted at once.
 
 const UPLOAD_URL = 'https://generativelanguage.googleapis.com/upload/v1beta/files';
 const FILES_URL = 'https://generativelanguage.googleapis.com/v1beta';

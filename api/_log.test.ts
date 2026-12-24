@@ -107,8 +107,8 @@ describe('logServerError', () => {
   });
 
   it('never leaks the Gemini API key value if it lives in env', () => {
-    // The current code never logs the outgoing Gemini URL, but if it ever
-    // started doing so by accident, this test would catch the obvious case.
+    // Current code never logs the Gemini URL; this catches the obvious
+    // accidental case if it ever does.
     vi.stubEnv('GEMINI_API_KEY', 'AIzaSy-fake-test-key-do-not-use');
     logServerError(new Error('gemini request failed: 500'), {
       route: '/api/discover',

@@ -11,31 +11,11 @@ import { logServerError } from './_log.js';
 
 // Files in api/ that start with `_` are not exposed as routes by Vercel.
 //
-// Sign-in (Better Auth): Google, Apple (once VITE_APPLE_CLIENT_ID is set),
-// and passkeys once signed in. The session is
-// an HttpOnly cookie on this deployment's own origin, so every request
-// carries it and nothing waits on a sign-in service before the app's first
-// read. Its tables (auth_user, auth_session, auth_account, auth_verification,
-// auth_passkey) live in Turso beside the app's own, created with them
-// (SCHEMA in _trips.ts); who is an owner, and the name attributions show,
-// stay in `users` (syncUserRow).
-//
-// Previews sign in through production (the OAuth proxy): Google calls back
-// only to production's address, which hands the preview an encrypted
-// profile, and the preview makes the session in its own database. A
-// preview builds any PR's code, Dependabot's included, so it holds nothing
-// that makes a session on the real site: production keeps its own secret
-// and the real Google and Apple client secrets (previews get a stand-in;
-// only production exchanges codes), refuses the proxy's completion routes
-// (refusedRoute), and takes no Google or Apple ID token at sign-in
-// (`disableIdTokenSignIn`), which a preview is handed with each profile and
-// production would otherwise accept for an hour. Google One Tap, which does
-// sign in with an ID token, is production's alone and uses its own Google
-// client (VITE_GOOGLE_ONE_TAP_CLIENT_ID): it takes only tokens made for that
-// client, which no preview ever sees. What the proxy secret still gives
-// whoever holds it: production sends the Google or Apple profile (name,
-// email, picture, and that provider's tokens) of whoever finishes a sign-in
-// it started to any address it names.
+// Sign-in (Better Auth): Google, Apple (with VITE_APPLE_CLIENT_ID), then passkeys.
+// The HttpOnly session cookie is on this deployment's origin, so first reads wait on
+// no sign-in service. auth_* tables are in Turso (SCHEMA, _trips.ts); owners and
+// attribution names stay in `users`. Previews sign in through production's OAuth proxy.
+// They build any PR's code (Dependabot's too), so hold nothing that makes real-site sessions.
 
 /** The production site, where Google and Apple send every sign-in back to. */
 export const PRODUCTION_ORIGIN = 'https://fog-and-frontier.vercel.app';
@@ -45,9 +25,8 @@ type Env = Record<string, string | undefined>;
 const withoutSlash = (url: string) => url.replace(/\/+$/, '');
 
 /**
- * This deployment's origin: what cookies and passkeys are bound to. A preview
- * is its branch's address (Vercel's "Preview" link), which stays the same
- * across the branch's pushes, so a passkey made there keeps working.
+ * This deployment's origin, binding cookies and passkeys. A preview uses its
+ * branch address (Vercel's "Preview" link), stable across pushes, so passkeys keep working.
  */
 export function authOrigin(env: Env = process.env): string {
   if (env.BETTER_AUTH_URL) return withoutSlash(env.BETTER_AUTH_URL);
@@ -62,10 +41,9 @@ export function isProduction(env: Env = process.env): boolean {
 }
 
 /**
- * The origins sign-in requests and redirects may come from or go to: this
- * deployment's own, a preview's per-deployment address too, and on a laptop
- * the Vite dev server's. No wildcard: a pattern on vercel.app could match a
- * stranger's project.
+ * Origins sign-in requests and redirects may use: this deployment's, a preview's
+ * per-deployment address, and locally Vite's. No wildcard: a vercel.app pattern
+ * could match a stranger's project.
  */
 export function trustedOrigins(env: Env = process.env): string[] {
   const own = authOrigin(env);
@@ -78,11 +56,9 @@ export function trustedOrigins(env: Env = process.env): string[] {
 }
 
 /**
- * Better Auth's routes this deployment refuses, by route pattern (a hook's
- * `ctx.path`, after Better Auth has parsed the URL, however it was spelled):
- * changing an account's name, which is Google's given name and what
- * attributions show; and on production the proxy's completion routes, which
- * turn an encrypted profile into a session and which only a preview needs.
+ * Routes this deployment refuses, by hook `ctx.path` pattern (parsed, however spelled).
+ * Name changes: attributions show Google's given name. On production, proxy completion:
+ * it turns encrypted profiles into sessions, and only previews need it.
  */
 export function refusedRoute(path: string | undefined, env: Env = process.env): boolean {
   if (path === '/update-user') return true;
@@ -103,9 +79,9 @@ const APPLE_SECRET_SECONDS = 180 * 24 * 60 * 60;
 const base64url = (value: string | Buffer) => Buffer.from(value).toString('base64url');
 
 /**
- * Apple's client secret: a JWT this server signs with the team's key
- * (APPLE_PRIVATE_KEY, the .p8 file's text, its line breaks kept or written
- * as \n), made as an instance starts, so it never needs renewing by hand.
+ * Apple's client secret: a JWT signed with the team's key, APPLE_PRIVATE_KEY.
+ * That is the .p8 text, line breaks kept or written as \n. Made at instance start,
+ * so never renewed by hand.
  */
 export function appleClientSecret(env: Env = process.env, now = Date.now()): string {
   const iat = Math.floor(now / 1000);
@@ -128,8 +104,8 @@ export function appleClientSecret(env: Env = process.env, now = Date.now()): str
 }
 
 /**
- * A name as attributions show it: trimmed, and at most 50 characters (by
- * code point, so an emoji isn't cut in half).
+ * A name as attributions show it: trimmed, at most 50 characters.
+ * Counted by code point, so emoji aren't cut in half.
  */
 export function clipName(name: string | undefined): string {
   return Array.from((name ?? '').trim())
@@ -145,9 +121,8 @@ export function firstWord(name: string | undefined): string {
 }
 
 /**
- * Apple's provider, once its Services ID is set. A production whose Apple
- * key is missing or won't read leaves Apple off, logged, rather than every
- * sign-in failing with it.
+ * Apple's provider, once its Services ID is set. A production with a missing or
+ * unreadable key leaves Apple off, logged, rather than failing every sign-in.
  */
 function appleProvider(env: Env) {
   const clientId = env.VITE_APPLE_CLIENT_ID;
@@ -167,12 +142,9 @@ function appleProvider(env: Env) {
       clientSecret,
       // As Google's: sign-in is the redirect only.
       disableIdTokenSignIn: true,
-      // Apple gives a name at an account's first sign-in alone, so the one
-      // it gave stays (no overrideUserInfoOnSignIn); it gives the whole
-      // name, of which attributions show the first word. A first Apple
-      // sign-in made on a preview leaves the production account unnamed
-      // (shown by its email) until that person signs in with Google, or
-      // revokes the app in their Apple ID settings and signs in again.
+      // Apple gives a name only at first sign-in, so it stays (no overrideUserInfoOnSignIn);
+      // attributions show its first word. A first sign-in on a preview leaves production
+      // unnamed until Google sign-in, or revoking the app in Apple ID settings.
       mapProfileToUser: (profile: { name?: string }) => ({ name: firstWord(profile.name) }),
     },
   };
@@ -195,22 +167,16 @@ export function authOptions(env: Env = process.env) {
       }),
     },
     database: { dialect: libsqlDialect(db), type: 'sqlite' as const, transaction: false },
-    // The tables are the app's to create (SCHEMA in _trips.ts, checked
-    // against what Better Auth writes by _betterAuth.test.ts), so a cold
-    // instance's first sign-in doesn't spend a dozen queries inspecting
-    // them.
+    // The app creates the tables (SCHEMA in _trips.ts), checked by _betterAuth.test.ts.
+    // So a cold instance's first sign-in skips a dozen inspection queries.
     advanced: { database: { validateSchema: false } },
     user: { modelName: 'auth_user' },
     session: { modelName: 'auth_session' },
     account: {
       modelName: 'auth_account',
-      // Connecting Google or Apple from the account menu (linkSocial) may
-      // bring an email unlike the account's: an Apple ID hiding its own
-      // behind Apple's relay, say. The account keeps its own email, and so
-      // its owner or invitee standing; only a signed-in account can link,
-      // and only a provider account it signs in as. Signing in with an
-      // unlinked provider still joins an account only on the same verified
-      // email.
+      // Menu linking (linkSocial) allows unlike emails, e.g. Apple's relay. The account
+      // keeps its email and owner/invitee standing; only signed-in accounts link.
+      // Unlinked providers still join only on the same verified email.
       accountLinking: { allowDifferentEmails: true },
     },
     verification: { modelName: 'auth_verification' },
@@ -224,7 +190,8 @@ export function authOptions(env: Env = process.env) {
           ? required(env, 'GOOGLE_CLIENT_SECRET')
           : (env.GOOGLE_CLIENT_SECRET ?? 'exchanged-by-production'),
         prompt: 'select_account' as const,
-        // Sign-in is the redirect only; see the top of this file.
+        // Sign-in is the redirect only. Previews get an ID token with each
+        // profile, and production would otherwise accept it for an hour.
         disableIdTokenSignIn: true,
         // Each sign-in takes the account's name from Google again.
         overrideUserInfoOnSignIn: true,
@@ -242,10 +209,14 @@ export function authOptions(env: Env = process.env) {
         origin,
         schema: { passkey: { modelName: 'auth_passkey' } },
       }),
+      // The proxy secret's holder still gets profiles (name, email, picture, tokens) of
+      // production-started sign-ins. Production sends them to any named address.
       oAuthProxy({
         productionURL: PRODUCTION_ORIGIN,
         secret: required(env, 'OAUTH_PROXY_SECRET'),
       }),
+      // One Tap signs in by ID token: production only, with its own client
+      // (VITE_GOOGLE_ONE_TAP_CLIENT_ID), whose tokens no preview ever sees.
       ...(isProduction(env) && env.VITE_GOOGLE_ONE_TAP_CLIENT_ID
         ? [oneTap({ clientId: env.VITE_GOOGLE_ONE_TAP_CLIENT_ID })]
         : []),
@@ -253,10 +224,8 @@ export function authOptions(env: Env = process.env) {
     databaseHooks: {
       session: {
         create: {
-          // Each sign-in brings the account's `users` row up to date: an
-          // owner's role and name, an editor's name (never a new row). One
-          // that fails is logged, not the sign-in's failure: the next one
-          // tries again.
+          // Each sign-in updates the `users` row: owner's role and name, editor's
+          // name (never a new row). Failure is logged, not fatal; next sign-in retries.
           after: async (session: { userId: string }) => {
             try {
               const rs = await db().execute({

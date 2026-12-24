@@ -10,9 +10,9 @@ import {
 } from '../_trips.js';
 import { requireMemberCtx, type GqlContext } from '../_gqlContext.js';
 
-// Candidate (trip_activities) mutations. addTripActivity is keyed by tripId;
-// assignSlot/setDisplayOrder/removeTripActivity are keyed by taId, so they load
-// the row first to resolve the trip, then gate on membership.
+// Candidate (trip_activities) mutations. addTripActivity is keyed by tripId.
+// assignSlot/setDisplayOrder/removeTripActivity are keyed by taId: they load
+// the row to find the trip, then gate on membership.
 
 async function addTripActivity(
   _parent: unknown,
@@ -52,9 +52,9 @@ async function assignSlot(
   ctx: GqlContext,
 ) {
   const { ta, trip } = await loadTaForMember(input.taId, ctx);
-  // Absent-vs-null survives the hand-off (a displayOrder-only assignSlot stays
-  // allowed during voting): a key the client didn't send reads as undefined,
-  // and patchTripActivity treats undefined as "not provided".
+  // Absent-vs-null survives (displayOrder-only assignSlot stays allowed during
+  // voting): unsent keys read undefined, which patchTripActivity treats as
+  // "not provided".
   const updated = await patchTripActivity(ta, trip, {
     dayIndex: input.dayIndex,
     startTime: input.startTime,

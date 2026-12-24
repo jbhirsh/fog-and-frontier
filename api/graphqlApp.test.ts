@@ -3,17 +3,14 @@ import http, { type Server } from 'node:http';
 import { createRequire } from 'node:module';
 import { GraphQLError } from 'graphql';
 
-// End-to-end test of the actual deployed module (api/graphql.ts): exercises the
-// express app + express.json() body parsing + the lazy Apollo middleware +
-// cached server.start() + buildContext + ensureAllSchemas, over a real HTTP
-// socket. The broader graphql.test.ts builds its own ApolloServer, so this is
-// the only coverage of the express wiring itself. DB is mocked at the boundary.
+// End-to-end test of deployed api/graphql.ts over a real HTTP socket: express.json(),
+// lazy Apollo middleware, cached server.start(), buildContext, ensureAllSchemas. The
+// only express wiring coverage. DB mocked.
 
 const { execute, batch } = vi.hoisted(() => ({ execute: vi.fn(), batch: vi.fn() }));
 vi.mock('./_db.js', () => ({ db: () => ({ execute, batch }) }));
-// One graphql for all: vitest would load its ESM build for this repo's code
-// and Node its CommonJS build for Apollo, two GraphQLError classes that fail
-// each other's instanceof. Deployed, both are the CommonJS build.
+// One graphql for all: vitest would load ESM and Apollo CommonJS, two
+// GraphQLError classes failing instanceof. Deployed, both are CommonJS.
 vi.mock('graphql', () => createRequire(import.meta.url)('graphql') as object);
 // Better Auth's node handler, spied on so a test can break a response midway.
 vi.mock(import('better-auth/node'), async (importOriginal) => {
@@ -88,8 +85,8 @@ type GqlResponse = {
   errors?: { message: string; extensions?: Record<string, unknown> }[];
 };
 
-// Use node:http directly — the shared jsdom setup stubs global fetch to reject
-// ("offline"), which would otherwise intercept this real in-process request.
+// node:http directly: shared jsdom setup stubs fetch to reject ("offline"),
+// which would intercept this real request.
 type Posted = {
   status: number;
   json: GqlResponse;
@@ -171,14 +168,14 @@ function get(path: string): Promise<{ status: number; body: string }> {
 }
 
 describe('api/graphql.ts express app (real wiring)', () => {
-  // A fresh copy of the function, so this test has its cold start (the
-  // schema setup is cached per module) wherever it runs in the file.
+  // A fresh copy of the function, giving this test its own cold start
+  // (setup is cached per module).
   it('tries a failed schema setup again, then sets it up once for requests that arrive together', async () => {
     vi.resetModules();
     const fresh = await listen((await import('./graphql.js')).default);
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    // Only the context calls performance.now() before the schema is set up,
-    // right before it waits for the setup: a call per request waiting on it.
+    // Only the context calls performance.now() before setup, just before
+    // awaiting it: one call per waiting request.
     const now = vi.spyOn(performance, 'now');
     try {
       batch.mockClear();
@@ -226,8 +223,8 @@ describe('api/graphql.ts express app (real wiring)', () => {
     }
   });
 
-  // Only a 4xx the error marks as the client's (body-parser's `expose`) is
-  // answered as itself; anything else is the server's: logged, a bare 500.
+  // Only 4xx marked client-facing (body-parser's `expose`) answer as
+  // themselves; others are logged bare 500s.
   it.each([
     [{ status: 400, expose: true }, 400],
     [{ status: 499, expose: true }, 499],
@@ -293,16 +290,16 @@ describe('api/graphql.ts express app (real wiring)', () => {
     expect(r.json.errors?.[0]?.extensions?.code).toBe('UNAUTHENTICATED');
   });
 
-  // buildContext reads the session cookie: one that names no live session
-  // (here, one Better Auth can't verify) is signed out, not an error.
+  // A session cookie naming no live session (here unverifiable) is
+  // signed out, not an error.
   it('a session cookie naming no session resolves to anon', async () => {
     const r = await post('{ trips { id } }', '__Secure-better-auth.session_token=forged.value');
     expect(r.status).toBe(200);
     expect(r.json.errors?.[0]?.extensions?.code).toBe('UNAUTHENTICATED');
   });
 
-  // The session is a cookie, so a cross-site form post would carry it:
-  // Apollo's CSRF prevention refuses a request a form could make.
+  // The session cookie would ride a cross-site form post, so Apollo's CSRF
+  // prevention refuses form-like requests.
   it('refuses a request a cross-site form could send', async () => {
     const r = await post('{ activities { id } }', undefined, 'text/plain');
     expect(r.status).toBe(400);
@@ -443,8 +440,8 @@ describe('api/graphql.ts express app (real wiring)', () => {
     expect(r.headers['access-control-allow-origin']).toBe('*');
   });
 
-  // An error once the response has started can't be answered with a clean
-  // 500: it is logged, and express closes the connection.
+  // An error after the response started can't 500 cleanly: it's logged,
+  // and express closes the connection.
   it('logs an error after the response started, and cuts the response off', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.mocked(toNodeHandler).mockImplementationOnce(() => (_req, res) => {

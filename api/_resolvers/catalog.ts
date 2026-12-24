@@ -16,19 +16,17 @@ import { deleteBlobs, deletePhotosOf, pathnamesFrom } from './photos.js';
 // reads parse and validate each row (parseCatalogActivity) and writes
 // JSON.stringify the input.
 
-// libsql types a row's values as InValue (binary and Date included). An id is
-// a string or a number in practice; anything else is skipped, never
-// String()'d into "[object ArrayBuffer]". Narrowing to strings alone once
-// dropped every row in production (#1's first attempt).
+// libsql types row values as InValue. Ids are string or number; else skip, never
+// String() into "[object ArrayBuffer]". Narrowing to strings alone once dropped
+// every production row (#1's first attempt).
 function rowIdToString(id: unknown): string | null {
   if (typeof id === 'string') return id;
   if (typeof id === 'number') return id.toString();
   return null;
 }
 
-// A stored row the schema can't serve. Skipping it keeps one bad row from
-// failing the whole public catalog; logging it (with the row id) is how the
-// owner finds out it needs fixing.
+// An unservable stored row. Skipping stops it failing the whole catalog;
+// logging its id tells the owner to fix it.
 function skipCatalogRow(id: string, reason: string): void {
   logServerError(new Error(`skipped invalid catalog row: ${reason}`), {
     route: '/api/graphql',
@@ -84,12 +82,9 @@ export type ActivityInput = Record<string, unknown> & {
   contributors?: string[] | null;
 };
 
-// Build the persisted catalog JSON from a SaveActivityInput. The input lacks
-// `id` (it's a sibling field), so we splice it in; `completedDate` arrives as a
-// Date object from the Date scalar and is normalized back to 'YYYY-MM-DD'. An
-// absent completedDate stays absent: dateToIso(undefined) is undefined, which
-// JSON.stringify drops. `contributors` is the list resolveContributors settled
-// (undefined, likewise dropped, for an activity left uncredited).
+// Persisted catalog JSON from SaveActivityInput, splicing in `id`. The `completedDate`
+// Date becomes 'YYYY-MM-DD'; absent stays absent (JSON.stringify drops undefined), as
+// does uncredited `contributors`.
 export function buildStoredActivity(
   id: string,
   activity: ActivityInput,
@@ -117,14 +112,9 @@ function storedContributors(j: unknown): string[] {
   }
 }
 
-// Who to credit for an activity (#9). An omitted list credits the caller on
-// a new activity and keeps an existing one's list. An existing activity with
-// no list (saved before #9) stays uncredited (undefined) for the backfill to
-// credit, rather than crediting whoever happens to edit it first. A given
-// list must name at least one person; any it adds to the stored list must
-// be an account in `users`, so the contributor filter works on real
-// identities rather than free text. Names already credited aren't checked
-// again, so an edit never fails on a list it didn't change.
+// Who to credit (#9). Omitted credits the caller on new activities, keeps existing
+// lists, and leaves pre-#9 ones uncredited for backfill. Given lists need one
+// name; new names must be `users` accounts. Already-credited ones aren't rechecked.
 async function resolveContributors(
   row: Record<string, unknown> | undefined,
   given: string[] | null | undefined,
@@ -231,15 +221,13 @@ async function saveActivity(
   // The park it's part of (#269); a new activity has no sub-items yet.
   await checkParent(input.create ? null : input.id, input.activity.parentId);
   if (input.create) {
-    // A new activity that looks like a saved one (#17) waits for the owner
-    // to say it's different; the client checks first, so this is the
-    // backstop. Then it takes a free id: a slug can be taken by a place
-    // whose name no longer matches, and saving there would replace it.
+    // A lookalike new activity (#17) waits for the owner's say; this backstops the
+    // client's check. Then take a free id: saving over a taken slug would replace
+    // another place.
     if (!input.allowDuplicate) await refuseDuplicate(input.activity);
     const contributors = await resolveContributors(undefined, input.activity.contributors, caller.email);
-    // The free-id check and the write aren't one step, so two creates of the
-    // same name at once could both find the same id free. The insert never
-    // replaces a row: if another create got there first, take the next id.
+    // Free-id check and write aren't atomic, so concurrent creates can pick
+    // one id. The insert never replaces: on conflict, take the next.
     for (let attempt = 0; attempt < MAX_CREATE_ATTEMPTS; attempt++) {
       const id = await freeCatalogId(input.id);
       const { stored, json } = storedJson(id, input.activity, contributors);
@@ -257,8 +245,8 @@ async function saveActivity(
   const id = input.id;
   const row = await rowById(id);
   const contributors = await resolveContributors(row, input.activity.contributors, caller.email);
-  // Like contributors, an edit that leaves the park or the card copy (#295)
-  // out keeps the stored one; null clears it.
+  // As with contributors, omitted park or card copy (#295) keeps the stored
+  // one; null clears.
   const activity = withStoredCardCopy(
     input.activity.parentId === undefined
       ? { ...input.activity, parentId: parentIdOf(row?.j) ?? undefined }
@@ -288,13 +276,9 @@ async function deleteActivity(_parent: unknown, { input }: { input: { id: string
   requireOwnerCtx(ctx);
   const id = input.id;
   if (!id) throw badInput('missing id');
-  // Owner reviews (#184) and photos (#19) live in their own tables, so they
-  // need an explicit cascade — otherwise a deleted activity leaves rows behind
-  // that no surface can reach, and a reused id would inherit them. One batch
-  // so the catalog row and its side rows never diverge. The photos' blobs go
-  // after it, and a failure there is logged rather than failing a delete that
-  // already happened: it leaves only unlisted blobs, not a broken row. A
-  // park's hikes and stops (#269) are left standalone in the same batch.
+  // Reviews (#184) and photos (#19) have own tables: cascade, or a reused id inherits
+  // them. One batch keeps rows consistent; a park's hikes (#269) go standalone in it.
+  // Blobs follow, failures logged: only unlisted blobs remain.
   const results = await db().batch(
     [
       { sql: 'DELETE FROM a WHERE id = ?', args: [id] },
@@ -336,8 +320,8 @@ async function setCompleted(
   return { id, completed: input.value };
 }
 
-// Contributors are for signed-in eyes only (#9): the server drops them for a
-// signed-out caller rather than trusting the client to hide them.
+// Contributors are for signed-in eyes only (#9): the server drops them
+// when signed out, not trusting the client.
 function contributorsField(parent: { contributors?: string[] | null }, _args: unknown, ctx: GqlContext) {
   return ctx.caller ? (parent.contributors ?? null) : null;
 }

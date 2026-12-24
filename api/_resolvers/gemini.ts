@@ -22,21 +22,14 @@ import {
 // The city alone, for "some San Jose, some Bay Area".
 const HOME_CITY = HOME_BASE.split(',')[0];
 
-// Gemini-backed resolvers (paid calls, owner-gated except generateActivity,
-// which any signed-in account may use a few times a day to draft a
-// suggestion, #73): generateActivity, alltrailsLookup and
-// suggestTripActivities mutations and the lazy `discover` query. Upstream
-// failures throw BAD_GATEWAY (REST 502); we keep the explicit
-// logServerError calls so the #20 observability of those 502s survives
-// (BAD_GATEWAY is "user-facing", so formatError won't double-log it). A
-// missing API key throws a plain Error → INTERNAL, also logged — matching the
-// REST 500.
+// Gemini-backed resolvers (paid; owner-gated except generateActivity, #73).
+// Upstream failures throw BAD_GATEWAY (REST 502), explicitly logged for #20
+// since formatError won't log user-facing errors. A missing API key throws
+// plain Error → INTERNAL (REST 500).
 
-// Gemini 3 can combine a JSON response schema with the built-in Google Search
-// and URL context tools, so the calls below look facts up (and read the links
-// they're given) instead of answering from memory, and still return
-// schema-shaped JSON. Trip suggestions alone search nothing: they only choose
-// from the catalog they're handed. Exported so the eval harness reports the model it graded.
+// Gemini 3 combines a JSON response schema with Google Search and URL context. So calls
+// look facts up and read given links. Trip suggestions search nothing, choosing only
+// from the catalog. Exported for the eval to report the model.
 export const MODEL = 'gemini-3.8-flash';
 export const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 const ROUTE = '/api/graphql';
@@ -44,9 +37,8 @@ const ROUTE = '/api/graphql';
 // Google Search for facts, URL context to read the pages a prompt names.
 const GROUNDING_TOOLS = [{ googleSearch: {} }, { urlContext: {} }];
 
-// No temperature: from Gemini 3.6 on, Google ignores temperature/topP/topK
-// (later models will reject them), so effort is set with a thinking level.
-// Structured output alongside tools is a Gemini 3 preview feature.
+// No temperature: Gemini 3.6+ ignores temperature/topP/topK (later rejects),
+// so thinking level sets effort. Structured output with tools is preview.
 export function jsonConfig(schema: unknown, thinkingLevel: 'low' | 'medium') {
   return {
     responseMimeType: 'application/json',
@@ -57,9 +49,8 @@ export function jsonConfig(schema: unknown, thinkingLevel: 'low' | 'medium') {
 
 type GeminiPart = { text?: string; thought?: boolean };
 
-// The answer's text. A grounded reply can arrive in more than one part, and a
-// thinking model may add thought parts, so join the text of every part that
-// isn't a thought.
+// The answer's text: grounded replies may have several parts, plus thought
+// parts, so join all non-thought text.
 export function responseText(data: { candidates?: { content?: { parts?: GeminiPart[] } }[] }): string | undefined {
   const parts = data.candidates?.[0]?.content?.parts;
   if (!parts) return undefined;
@@ -72,10 +63,9 @@ export function responseText(data: { candidates?: { content?: { parts?: GeminiPa
 
 // --- generateActivity ------------------------------------------------------
 
-// Legal value sets for ACTIVITY_SCHEMA's enum fields. Exported so the eval
-// harness (eval/, issue #122) grades against the same source of truth instead
-// of a drifting copy; referencing them below serializes identically to the
-// previous inline arrays.
+// Legal values for ACTIVITY_SCHEMA's enum fields. Exported so the eval
+// harness (#122) grades against the same source, not a copy. Referencing
+// them below serializes identically to inline arrays.
 export const CATEGORY_VALUES = [
   'hiking',
   'cycling',
@@ -94,9 +84,8 @@ export const PRICE_RANGE_VALUES = ['$', '$$', '$$$', '$$$$'] as const;
 // What an activity costs to do (#85); mirrors COST_TIERS in api/_gqlMap.ts.
 export const COST_TIER_VALUES = ['free', '$', '$$', '$$$'] as const;
 
-// ACTIVITY_SCHEMA's required-field list, hoisted for the same reason as the
-// enum arrays above: the eval harness grades required-field presence and must
-// not drift from what the schema actually demands of the model.
+// ACTIVITY_SCHEMA's required fields, hoisted like the enums so the eval
+// harness can't drift from what the model must return.
 export const ACTIVITY_REQUIRED_FIELDS = [
   'name',
   'shortDescription',
@@ -219,19 +208,14 @@ const ACTIVITY_SCHEMA = {
   required: ACTIVITY_REQUIRED_FIELDS,
 };
 
-// Non-null scalar fields of `GeneratedActivity` (api/_schema.ts) that are sourced
-// straight from Gemini's parsed object. lat/lng are numeric; the rest are
-// strings. If the model omits one, GraphQL would otherwise serialize an opaque
-// non-null error that bubbles to the client — the m3 parity guard in
-// generateActivity rejects with a clear BAD_GATEWAY instead.
+// Required scalars of `GeneratedActivity` taken from Gemini (lat/lng numeric,
+// rest strings). The m3 guard in generateActivity rejects omissions with a clear
+// BAD_GATEWAY, not GraphQL's opaque non-null error.
 const REQUIRED_GENERATED_FIELDS = ['name', 'shortDescription', 'category', 'city', 'lat', 'lng', 'duration'] as const;
 
-// Optional fields of GeneratedActivity whose value must come from a fixed set:
-// difficulty/parkType are GraphQL enums (an unknown value fails serialization
-// with an opaque error), and priceRange / costTier are Strings the client
-// narrows to its PriceRange / CostTier unions. A value outside the set is
-// dropped, like an omitted field.
-// (category, the one required enum, is checked separately.)
+// Optional fields with fixed value sets: difficulty/parkType are GraphQL enums
+// (unknown values fail serialization), priceRange/costTier client unions. Outside
+// values are dropped. category, required, is checked separately.
 const OPTIONAL_GENERATED_ENUMS: Record<string, readonly string[]> = {
   difficulty: DIFFICULTY_VALUES,
   parkType: PARK_TYPE_VALUES,
@@ -239,9 +223,10 @@ const OPTIONAL_GENERATED_ENUMS: Record<string, readonly string[]> = {
   costTier: COST_TIER_VALUES,
 };
 
-// Grounded replies can cite Google's short-lived search redirect in place of
-// the page itself, so a drafted link is held to the same rule as a saved one
-// (LINK_HOSTS, api/_links.ts) and dropped if it fails.
+// Grounded replies can cite short-lived Google redirects: drafted links follow
+// the saved-link rule (api/_links.ts) or are dropped.
+// Keep the prompt's named-places-need-a-source rule. Without it, a draft
+// put Bohemian Grove inside Muir Woods.
 const GENERATE_SYSTEM_PROMPT = `You are a Bay Area outdoor-activity research assistant for a personal travel app called "Fog and Frontier". Given a user's free-form title and optional notes/links, populate a structured Activity record.
 
 Rules:
@@ -268,10 +253,9 @@ Rules:
 // follow what they take.
 const TRAIL_SEARCH_TIMEOUT_MS = 45_000;
 
-// The AllTrails search's requests (#6, api/_allTrailsSearch.ts): Gemini at
-// the same endpoint as the draft, and the Agent Search app, whose key
-// (AGENT_SEARCH_API_KEY) is restricted to that API. Either one answering
-// with an error status throws, which ends the search.
+// AllTrails search requests (#6): Gemini, and the Agent Search app
+// (AGENT_SEARCH_API_KEY, restricted to that API). Either's error status
+// throws, ending the search.
 function trailTools(apiKey: string, searchKey: string): TrailTools {
   const signal = AbortSignal.timeout(TRAIL_SEARCH_TIMEOUT_MS);
   const post = async (url: string, body: unknown): Promise<unknown> => {
@@ -297,10 +281,8 @@ function trailTools(apiKey: string, searchKey: string): TrailTools {
   };
 }
 
-// How long a draft's Gemini request may take, answer included. Drafts that
-// search and read pages take a while, so this only stops one that hangs:
-// each logs its time (draft.generated), so the limit can follow what they
-// take.
+// Draft request limit, answer included. Searching drafts are slow, so it only
+// stops hangs; each logs draft.generated time for tuning.
 const DRAFT_TIMEOUT_MS = 90_000;
 
 type GeminiDraft = Parameters<typeof responseText>[0] & {
@@ -322,9 +304,8 @@ function timedOut(err: unknown, started: number): unknown {
 
 const count = (list: unknown) => (Array.isArray(list) ? list.length : 0);
 
-// What a draft's Gemini answer cost in time: what it searched for, how many
-// pages it read, its tokens (thinking ones are much of the wait), and why it
-// stopped. One line, written after the answer, so it adds nothing to it.
+// A draft answer's time costs: searches, pages read, tokens (thinking is much
+// of the wait), stop reason. One line, written after, adding nothing.
 function logDraft(data: GeminiDraft, ms: number) {
   const candidate = data.candidates?.[0];
   const queries: unknown = candidate?.groundingMetadata?.webSearchQueries;
@@ -343,9 +324,8 @@ function logDraft(data: GeminiDraft, ms: number) {
   });
 }
 
-// The saved park a draft is part of (#269), matched from the name Gemini
-// gave it, or else from its own name. No catalog to match against (the eval
-// has no database) means no parent, never a failed draft.
+// The saved park a draft is part of (#269), by Gemini's name or its own.
+// No catalog (the eval) means no parent, never failure.
 async function draftParent(draft: { name: string; lat: number; lng: number; partOf: unknown }) {
   try {
     const catalog = (await catalogActivities()).map((a) => {
@@ -375,8 +355,8 @@ async function generateActivity(
   { input }: { input: { title?: unknown; notes?: unknown } },
   ctx: GqlContext,
 ) {
-  // Any signed-in account can draft an activity to suggest (#73); past the
-  // owners, it's a capped number of paid calls a day.
+  // Any signed-in account can draft a suggestion (#73); non-owners get
+  // capped paid calls daily.
   const caller = requireUserCtx(ctx);
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error('GEMINI_API_KEY not configured');
@@ -387,8 +367,8 @@ async function generateActivity(
   // One day for the claim and any give-back, even across midnight UTC.
   const now = new Date();
   if (caller.role !== 'owner') {
-    // The daily cap counts calls; these bound what one costs, since every
-    // link in the notes is read and billed as input.
+    // The daily cap counts calls; these bound each one's cost, as every
+    // noted link is read and billed.
     if (title.length > MAX_ASSIST_TITLE) throw badInput('title is too long');
     if (notes.length > MAX_ASSIST_NOTES) throw badInput('notes are too long');
     // Links in the title are read and billed too.
@@ -410,9 +390,8 @@ async function generateActivity(
   const userPrompt = notes ? `Title: ${title}\n\nUser notes/links:\n${notes}` : `Title: ${title}`;
 
   const started = Date.now();
-  // One limit for the request and its answer, so a draft that hangs fails in
-  // time to try again rather than leaving the form waiting (one ran past two
-  // minutes in the eval).
+  // One limit for request and answer, so hung drafts can be retried
+  // (one ran past two minutes in eval).
   const signal = AbortSignal.timeout(DRAFT_TIMEOUT_MS);
   let r: Response;
   try {
@@ -488,11 +467,9 @@ async function generateActivity(
   }
   const parsed = json as Record<string, unknown>;
 
-  // Parity guard (#91 m3): the old REST handler returned Gemini's object verbatim
-  // and the client tolerated gaps. Under GraphQL the partly-non-null
-  // GeneratedActivity type turns a missing required field into an opaque non-null
-  // error that bubbles to the client. Validate the required fields up front and
-  // surface a clear BAD_GATEWAY (REST 502, the upstream-failure channel) instead.
+  // Parity guard (#91 m3): REST tolerated gaps, but GraphQL's partly non-null
+  // GeneratedActivity errors opaquely on missing required fields. Fail up front
+  // with BAD_GATEWAY (REST 502).
   const missing = REQUIRED_GENERATED_FIELDS.filter((field) =>
     field === 'lat' || field === 'lng' ? typeof parsed[field] !== 'number' : typeof parsed[field] !== 'string',
   );
@@ -518,8 +495,8 @@ async function generateActivity(
     });
     throw badGateway(detail);
   }
-  // A region it named outside the list (#274) is dropped, for the form to
-  // ask for, rather than failing a draft that was billed.
+  // An unlisted region (#274) is dropped for the form to ask,
+  // not failing a billed draft.
   parsed.region = toRegion(parsed.region);
   // Just the park's name, should Gemini's answer have run on past it.
   parsed.partOf = parkName(parsed.partOf);
@@ -528,27 +505,23 @@ async function generateActivity(
   const card = draftCardCopy(parsed);
   parsed.cardLine = card.cardLine;
   parsed.cardName = card.cardName;
-  // An omitted one stays omitted (the eval's judge reads the draft as it
-  // is); parsed JSON holds no undefined, so `in` is "Gemini gave one".
+  // Omitted stays omitted (the eval's judge reads drafts as-is).
+  // Parsed JSON holds no undefined: `in` means Gemini gave one.
   for (const [field, values] of Object.entries(OPTIONAL_GENERATED_ENUMS)) {
     if (field in parsed && !values.includes(parsed[field] as string)) parsed[field] = null;
   }
   for (const [field, host] of Object.entries(LINK_HOSTS)) {
     if (field in parsed && !isSavableUrl(parsed[field], host)) parsed[field] = null;
   }
-  // Dog rules (#296) only for a place dogs are welcome at, and only from
-  // the place's or its park's own site, never a listing of it.
+  // Dog rules (#296) only for dog-welcoming places, from the place's or
+  // park's own site, never a listing.
   if (parsed.dogFriendly !== true || !isDogRulesPage(parsed.dogRulesUrl)) {
     parsed.dogRulesUrl = null;
   }
 
-  // Location-aware Wikimedia Commons lookup (#36). The required-field guard
-  // above means name/category/lat/lng are present and typed. No match leaves
-  // the cover unset so the UI shows the category placeholder. Alongside it, a
-  // hike's AllTrails page is searched for on AllTrails itself, part of the
-  // same draft (it isn't counted again). Its answer replaces the draft's own
-  // link, which is kept only when the search fails, or (with no search key)
-  // doesn't run.
+  // Wikimedia Commons cover lookup (#36); guarded fields are typed. No match: category
+  // placeholder. Meanwhile a hike's AllTrails page is searched (not counted again).
+  // It replaces the draft's link unless the search fails or has no key.
   const place = {
     name: parsed.name as string,
     lat: parsed.lat as number,
@@ -825,11 +798,8 @@ async function discover(_parent: unknown, { range }: { range?: string | null }, 
 }
 
 // --- suggestTripActivities (#78) ---------------------------------------------
-// From a free-form "what are you in the mood for?", Gemini picks and ranks
-// activities from the owners' own catalog to seed a new trip. It only
-// chooses: every id it returns is checked against the list it was given, so
-// a made-up activity can't reach the trip. No search tools: the catalog is
-// the whole world here.
+// Gemini picks and ranks owners' catalog activities for a mood. Every id is
+// checked against the given list, so none is invented. No search tools.
 
 const MAX_TRIP_CANDIDATES = 300;
 const MAX_EXCLUDED = 50;

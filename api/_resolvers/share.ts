@@ -16,17 +16,10 @@ import { logEvent, logServerError } from '../_log.js';
 import { catalogPlaces } from './catalog.js';
 import { ENDPOINT, jsonConfig, responseText } from './gemini.js';
 
-// The places in a shared Instagram post or reel (#6): read the post
-// (api/_instagram.ts), hand Gemini what it gave — caption, picture, video,
-// geotag — with the user's hint, and have it name every place the post
-// features, each checked with Google Search. The page then drafts the ones
-// the user picks with generateActivity, one at a time.
-//
-// Robust by construction: each Instagram source is on its own time limit,
-// and a post read from either still gets an answer (the embed page alone
-// gives its caption and picture); one that gives nothing gets an empty list
-// (the page asks for a hint) without a call to Gemini. Which sources
-// answered is logged with each call.
+// Places in a shared Instagram post or reel (#6): Gemini gets what api/_instagram.ts
+// read, plus the hint. It names places checked by Google Search. The page drafts
+// picks via generateActivity. Each source is timed, the embed page suffices; an empty
+// post returns an empty list without calling Gemini. Answering sources are logged.
 
 const ROUTE = '/api/graphql';
 
@@ -41,8 +34,8 @@ export const GEMINI_TIMEOUT_MS = 120_000;
 /** No further video is tried once this long has gone on media. */
 export const MEDIA_BUDGET_MS = 20_000;
 /**
- * Google Search, to check each place, but not URL reading: the caption is a
- * stranger's text, and the only link is the post, which Gemini can't open.
+ * Google Search to check places, but no URL reading: captions are strangers'
+ * text, and Gemini can't open the post anyway.
  */
 const PLACES_TOOLS = [{ googleSearch: {} }];
 
@@ -199,9 +192,8 @@ async function findSharedPlaces(_parent: unknown, args: { url: string; hint?: st
   if (!apiKey) throw new Error('GEMINI_API_KEY not configured');
 
   const { post, steps } = await readInstagramPost(link);
-  // The video, or else the picture: both together could pass Gemini's
-  // 20 MB, and the video shows what the picture does. A video too big to
-  // send inline is uploaded, and deleted once Gemini has answered.
+  // Video, else picture: both could exceed Gemini's 20 MB, and video shows the
+  // same. Too-big videos are uploaded, deleted after the answer.
   const deadline = Date.now() + MEDIA_BUDGET_MS;
   const media = post.videoUrls ? await firstMedia(post.videoUrls, MAX_VIDEO_BYTES, deadline) : null;
   let video: Record<string, unknown> | null = null;

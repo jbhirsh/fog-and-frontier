@@ -3,8 +3,8 @@ import { db } from './_db.js';
 // Files in api/ that start with `_` are not exposed as routes by Vercel.
 //
 // Who a signed-in caller is to the app. Better Auth (_betterAuth.ts) says who
-// signed in; this says what they may do (owner or editor) and keeps their
-// `users` row, which the invite picker and every attribution read, in step.
+// signed in. This says what they may do (owner or editor). It keeps their
+// `users` row in step, which the invite picker and attributions read.
 
 const ownerEmails = new Set(
   (process.env.OWNER_EMAILS ?? '')
@@ -13,10 +13,9 @@ const ownerEmails = new Set(
     .filter(Boolean),
 );
 
-// Read OWNER_EMAILS lazily as well so callers (e.g. the trips backfill) that
-// run after a late env injection still see the configured owners. The module
-// `ownerEmails` set above is sufficient for the hot path; this getter exists
-// for code outside this module that needs the list.
+// Also read OWNER_EMAILS lazily, so outside callers (e.g. the trips backfill)
+// running after late env injection see the owners. `ownerEmails` above
+// suffices for the hot path.
 export function getOwnerEmails(): Set<string> {
   return new Set(
     (process.env.OWNER_EMAILS ?? '')
@@ -43,20 +42,17 @@ export type SessionLike = {
   user: { email: string; name?: string | null; emailVerified: boolean };
 } | null;
 
-// The account's first name (Google's given name, set as the account's name
-// at sign-in), for showing people as "Tarun" rather than their email. Null
-// when there is none.
+// The account's first name (Google's given name, set at sign-in), or null.
+// Shows people as "Tarun" rather than their email.
 function firstNameOf(name: string | null | undefined): string | null {
   const first = typeof name === 'string' ? name.trim() : '';
   return first ? first.slice(0, 50) : null;
 }
 
 /**
- * The caller a session belongs to, or null for a signed-out one. An email
- * that isn't verified is no identity to trust, and with no owners configured
- * nobody is signed in (a misconfigured deployment stays read-only). The
- * GraphQL guards in api/_gqlContext.ts build on this: `requireOwnerCtx`
- * remains the gate for site-wide writes and paid endpoints.
+ * The session's caller, or null if signed out. Unverified emails aren't trusted.
+ * With no owners configured nobody is signed in: misconfigured deployments stay read-only.
+ * api/_gqlContext.ts builds on this; `requireOwnerCtx` gates site-wide writes and paid endpoints.
  */
 export function callerFromSession(session: SessionLike): CurrentUser | null {
   if (!session || ownerEmails.size === 0) return null;
@@ -71,18 +67,9 @@ export function callerFromSession(session: SessionLike): CurrentUser | null {
 }
 
 /**
- * Brings an account's `users` row up to date when it signs in. Callers MUST
- * have run `ensureAllSchemas()` first (it creates the `users` table).
- *
- * Only owners get a `users` row written here. A non-owner row is created
- * exactly when that account claims a trip invite or has a suggestion
- * accepted. Writing one for *every* signed-in visitor would let any random
- * Google sign-in seed a row and pollute the global invite-picker
- * autocomplete (#51 c4), which is meant to list owners + invitees only. The
- * owner upsert also keeps `role` correct if an editor is later promoted into
- * OWNER_EMAILS. Either way the row takes the account's first name, so people
- * show as "Tarun" rather than their email (a sign-in with no name keeps the
- * one stored).
+ * Updates an account's `users` row at sign-in. Callers MUST have run `ensureAllSchemas()`.
+ * Only owners get rows here, so random Google sign-ins can't pollute invite
+ * autocomplete (#51 c4). Non-owner rows come from invite claims or accepted suggestions.
  */
 export async function syncUserRow(rawEmail: string, name: string | null): Promise<void> {
   const email = rawEmail.trim().toLowerCase();

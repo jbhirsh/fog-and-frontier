@@ -1,10 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 
-// The names a person's Google or Apple account hands over, as attributions
-// show them: whatever was typed, the result is trimmed, at most 50
-// characters by code point, never half an emoji, and (for Apple's whole
-// names) a single word.
+// Google and Apple account names as attributions show them. Whatever was
+// typed, the result is trimmed, at most 50 code points, never half an emoji.
+// Apple's whole names become a single word.
 
 vi.mock('./_db.js', () => ({ db: () => ({ execute: vi.fn() }) }));
 vi.mock('./_auth.js', () => ({ syncUserRow: vi.fn() }));

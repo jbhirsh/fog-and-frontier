@@ -1,10 +1,9 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { ApolloServer } from '@apollo/server';
 
-// Driving miles (#66). Exercised through the schema, mocking only the `db`
-// boundary and `fetch` (OpenRouteService). The db fake serves the catalog and
-// keeps a real in-memory `ors_usage` table with the upsert's semantics, so the
-// hourly budget is actually counted rather than stubbed.
+// Driving miles (#66), through the schema, mocking only `db` and
+// OpenRouteService's `fetch`. The fake keeps a real `ors_usage` table, so the
+// hourly budget is counted.
 
 const { execute, batch } = vi.hoisted(() => ({ execute: vi.fn(), batch: vi.fn() }));
 vi.mock('../_db.js', () => ({ db: () => ({ execute, batch }) }));

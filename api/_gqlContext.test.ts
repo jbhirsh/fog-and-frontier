@@ -1,12 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Request } from 'express';
 
-// Unit tests for the GraphQL context: the session cookie read in buildContext
-// and the auth guards (requireUserCtx / requireOwnerCtx / requireMemberCtx /
-// requireCreatorCtx / loadTripForMemberOrNull), which are the server-side gate
-// for every resolver. Better Auth's session lookup, the session→caller
-// mapping and the trip reads are mocked at their module boundaries
-// (_betterAuth.test.ts, _auth.test.ts and _trips.test.ts cover them).
+// Unit tests for the GraphQL context: buildContext's session cookie read and the
+// auth guards (requireUserCtx, requireOwnerCtx, requireMemberCtx,
+// requireCreatorCtx, loadTripForMemberOrNull). They gate every resolver
+// server-side. Session lookup, caller mapping and trip reads are mocked
+// (covered by _betterAuth.test.ts, _auth.test.ts, _trips.test.ts).
 
 const { getSession, callerFromSession, logServerError } = vi.hoisted(() => ({
   getSession: vi.fn(),

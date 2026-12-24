@@ -1,12 +1,10 @@
-// GraphQL schema (SDL) for the consolidated API — see issue #91 + the migration plan.
-// Single source of truth; resolvers in api/_resolvers/* implement this contract.
-// Custom scalars (DateTimeISO, Date, LocalTime) come from graphql-scalars and are
-// wired into the resolver map (not declared here beyond `scalar`).
+// GraphQL SDL for the API (issue #91 + migration plan), the single source of truth
+// that api/_resolvers/* implement. Custom scalars come from graphql-scalars via the
+// resolver map.
 //
-// Conventions: camelCase fields (DB stays snake_case; mapped at the resolver boundary);
-// every mutation takes a single `input` object and returns a dedicated `XxxPayload`;
-// catalog `Activity` is strict non-null, the trip's frozen `ActivitySnapshot` is a
-// separate embedded all-nullable type (resolver null-coerces a nonconforming snapshot).
+// Conventions: camelCase fields (DB snake_case, mapped by resolvers). Mutations take
+// one `input` and return `XxxPayload`. Catalog `Activity` is strictly non-null; the
+// all-nullable `ActivitySnapshot` null-coerces bad snapshots.
 
 export const typeDefs = /* GraphQL */ `
   scalar DateTimeISO # ISO-8601 datetime string; DB epoch-ms -> ISO

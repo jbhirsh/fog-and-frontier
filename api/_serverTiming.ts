@@ -1,10 +1,8 @@
 // Files in api/ that start with `_` are not exposed as routes by Vercel.
 //
-// Where a GraphQL request's time went on the server, sent back as a
-// Server-Timing header, which the browser's network panel shows beside the
-// request's own timings: setting up the schema (only a cold instance's
-// first request waits for it), checking who's signed in (the session
-// cookie's lookup in Turso), and running the operation.
+// A GraphQL request's server time, sent as Server-Timing for the network panel.
+// It covers schema setup (only a cold instance's first request waits), sign-in check (Turso
+// session lookup) and the operation.
 
 export type RequestTiming = {
   /** Waiting for the schema batch: nonzero only on a cold instance. */
