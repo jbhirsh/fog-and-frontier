@@ -4,8 +4,8 @@ name: Smoke gate for skipped builds
 # Vercel skips (vercel.json's `ignoreCommand`) reports only the status "Vercel:
 # Canceled by Ignored Build Step", so the PR would wait forever.
 #
-# That status triggers this. Nothing the site reads changed since the last,
-# already-probed deployment, so `smoke` passes on the skipped commit.
+# That status triggers this. Nothing the site reads changed since the branch's
+# last deployment or base. So `smoke` passes on the skipped commit.
 on:
   status:
 

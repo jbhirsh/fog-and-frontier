@@ -1,6 +1,6 @@
 // Signing in on a phone (#317): card, failing passkey error, close. The GIF build
-// (gif.build.env, .github/ci.json) needs VERCEL_ENV=production to show sign-in,
-// VITE_APPLE_CLIENT_ID for Apple, and withPasskeys.
+// (gif.build.env, .github/ci.json) sets VERCEL_ENV=production to show sign-in and
+// VITE_APPLE_CLIENT_ID for Apple; setup calls withPasskeys.
 //
 //   npm run gif -- scripts/gif-scenarios/sign-in.ts
 //

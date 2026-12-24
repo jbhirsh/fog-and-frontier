@@ -1,5 +1,5 @@
 // The catalog on a laptop: main has tagged cards, filter pills and a wide
-// dialog. The branch the phone's design, widened. Opens filters, picks
+// dialog. The branch widens the phone's design. Opens filters, picks
 // hikes, then a place.
 //
 //   npm run gif -- scripts/gif-scenarios/desktop-catalog.ts

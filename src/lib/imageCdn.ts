@@ -1,4 +1,4 @@
-// On Vercel, covers go through /_vercel/image: resized AVIF/WebP, cached,
+// On Vercel deployments, covers go through /_vercel/image: resized AVIF/WebP, cached,
 // sparing Wikimedia (which throttles). Only vercel.json's remotePatterns hosts,
 // so no open proxy. Elsewhere, or if it fails (CdnImage), covers load directly.
 

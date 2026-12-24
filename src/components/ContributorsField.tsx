@@ -15,8 +15,8 @@ interface Props {
 const MAX_CONTRIBUTORS = 10;
 
 // Credit for an activity (#9): a chip per account and a picker of the rest. No
-// free text: the server needs a `users` row. A credit needs one, so the last
-// chip stays.
+// free text: the server needs a `users` row. A credited activity keeps at
+// least one account, so the last chip stays.
 export function ContributorsField({ value, users, onChange }: Props) {
   const authorLabel = usePersonLabel();
   const rest = value.length < MAX_CONTRIBUTORS ? users.filter((email) => !value.includes(email)) : [];

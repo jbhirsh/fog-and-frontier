@@ -16,9 +16,9 @@ function TabIcon({ name }: { name: IconName }) {
 }
 
 /**
- * Phone tabs (#289): Places, Map (replacing Show/Hide map), Explore (#111),
- * Trips, Add or Suggest (#73) signed in. Above home indicator, hidden md+. Tabs
- * keep search and filters. Hidden with keyboard up, else iPhone floats it.
+ * Phone tabs (#289): Places, Map (replacing Show/Hide map), Explore (owners,
+ * #111), Trips, Add or Suggest (#73) signed in. Above home indicator, hidden
+ * md+. Tabs keep search and filters. Hidden with keyboard up, else iPhone floats it.
  */
 export function PhoneTabBar() {
   const { pathname } = useLocation();

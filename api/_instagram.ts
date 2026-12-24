@@ -220,7 +220,7 @@ export const EMBED_HEADERS = {
   'user-agent': 'FogAndFrontier/1.0 (+https://fog-and-frontier.vercel.app)',
 };
 // The post page holds its data only for no-JavaScript clients with first-visit cookies.
-// Browser agents, or without those headers, get a lazy-loading page (tested Oct 2026).
+// A browser agent, or none of those headers, gets a lazy-loading page (tested Oct 2026).
 export const PAGE_HEADERS = {
   'user-agent': 'curl/8.5.0',
   accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',

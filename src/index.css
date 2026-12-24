@@ -11,7 +11,7 @@
 
   /* One type scale (#397): five sizes. Tailwind's are cleared so unknown
      classes fail lint; typeScale.test.ts refuses text-[Npx] and inline
-     fontSize. At five on screen, layout lint suggests four. */
+     fontSize on text. At five on screen, layout lint suggests four. */
   --text-*: initial;
 
   /* Page titles. */

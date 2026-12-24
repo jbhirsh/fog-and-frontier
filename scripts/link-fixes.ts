@@ -19,8 +19,8 @@ import { judge } from './link-check.mjs';
 import { ScriptError, runAsScript } from './run-as-script.ts';
 
 /**
- * The link fields a fix may change. Never `allTrailsUrl`, as AllTrails answers scripts 403,
- * unchecked. Never `sourceUrl`: a record of origin, not a link to keep alive.
+ * The link fields a fix may change. Never `allTrailsUrl`: AllTrails answers scripts 403,
+ * so it can't be checked. Never `sourceUrl`: a record of origin, not a link to keep alive.
  */
 export const FIX_FIELDS = ['menuUrl', 'reservationUrl', 'dogRulesUrl', 'coverImage'] as const;
 
@@ -292,8 +292,8 @@ async function transaction(stmts: Stmt[], deps: Deps): Promise<number[]> {
 }
 
 /**
- * `apply`: needs TURSO_HOST and TURSO_LINK_FIXES_TOKEN (read/update `a` only). Checks every row first, then
- * one transaction sets links and `t`, read back publicly. Changed or gone entries skip.
+ * `apply`: needs TURSO_HOST and TURSO_LINK_FIXES_TOKEN (read/update `a` only). Checks every row first; a
+ * refusal stops all. One transaction sets links and `t`, read back publicly. Changed or gone entries skip.
  */
 export async function apply(files: string[], deps: Deps) {
   const entries = readFiles(files, deps.read);

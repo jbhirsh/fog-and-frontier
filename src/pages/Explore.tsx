@@ -44,8 +44,8 @@ function isFutureOrToday(e: DiscoverEvent, today: string): boolean {
 
 const RANGE_VALUES: readonly unknown[] = ['today', 'tomorrow', 'weekend', 'week'];
 
-// Parsed JSON: only null fields can't be read; other values fail the checks
-// safely.
+// Parsed JSON: reading a field throws only on null. Other values give fields
+// the checks below refuse.
 function hasFields(v: unknown): v is Record<string, unknown> {
   return v !== null;
 }

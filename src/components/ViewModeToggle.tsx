@@ -22,8 +22,8 @@ type Props = {
 
 /**
  * Segmented List · Split · Map control with symbols, names and tooltips, 44px
- * in the header row. Only `lg+`: smaller screens use "Show map"
- * (CuratedAdventures, #96). A radiogroup: arrows move and select; one tab stop.
+ * in the header row. Only `lg+`: md uses "Show map" (CuratedAdventures, #96),
+ * phones the Map tab. A radiogroup: arrows move and select; one tab stop.
  */
 export function ViewModeToggle({ value, onChange }: Props) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);

@@ -1,5 +1,5 @@
 // Writes src/lib/iconPaths.ts (#338): Material Symbols Outlined paths at 48 px optical
-// size. It's ~quarter thinner than the old font's 24 px (owner's choice).
+// size. Strokes are ~a quarter thinner than the old font's 24 px cut (owner's choice).
 //
 //   npm run icons:gen                          refetch every listed icon
 //   npm run icons:gen -- <name>[:fill|:pin]…   add icons, keep the rest

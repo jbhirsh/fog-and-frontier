@@ -113,8 +113,8 @@ function storedContributors(j: unknown): string[] {
 }
 
 // Who to credit (#9). Omitted credits the caller on new activities, keeps existing
-// lists, and leaves pre-#9 ones uncredited for backfill. Given lists need one
-// name; new names must be `users` accounts. Already-credited ones aren't rechecked.
+// lists, and leaves pre-#9 ones uncredited for backfill. Given lists need at
+// least one name; new names must be `users` accounts. Already-credited ones aren't rechecked.
 async function resolveContributors(
   row: Record<string, unknown> | undefined,
   given: string[] | null | undefined,
@@ -277,7 +277,7 @@ async function deleteActivity(_parent: unknown, { input }: { input: { id: string
   const id = input.id;
   if (!id) throw badInput('missing id');
   // Reviews (#184) and photos (#19) have own tables: cascade, or a reused id inherits
-  // them. One batch keeps rows consistent; a park's hikes (#269) go standalone in it.
+  // them. One batch keeps rows consistent; a park's hikes and stops (#269) go standalone.
   // Blobs follow, failures logged: only unlisted blobs remain.
   const results = await db().batch(
     [

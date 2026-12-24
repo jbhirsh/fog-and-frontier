@@ -9,8 +9,8 @@ import { ONE_TAP_CLIENT_ID, authClient } from './authClient';
 const signedIn = { onSuccess: () => authClient.$store.notify('$sessionSignal') };
 
 /**
- * Delay before loading Google's script: first reads and most catalog photos are
- * done. The load event fires before reads, so it's no signal.
+ * Delay before loading Google's script, by when the first reads, catalog and
+ * first photos are mostly in. The load event fires too early to say.
  */
 const SETTLE_MS = 3000;
 

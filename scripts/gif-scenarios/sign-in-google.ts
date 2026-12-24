@@ -1,5 +1,5 @@
-// Google's sign-in button (#319): it drew, then swapped for a personalized one, a
-// flash. The card now draws its own. Record as production, with a stand-in
+// Google's sign-in button (#319): signed in to Google, it drew, then swapped for a
+// personalized one, a flash. The card now draws its own. Record as production, with a stand-in
 // One Tap client:
 //
 //   VITE_GOOGLE_ONE_TAP_CLIENT_ID=123-test.apps.googleusercontent.com \

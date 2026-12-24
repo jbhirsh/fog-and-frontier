@@ -11,9 +11,9 @@ export type TransactionEvent = Parameters<NonNullable<Sentry.BrowserOptions['bef
 
 // Browser errors and tracing (#20); server: api/_log.ts.
 //
-// Strips URL query strings, so no keys or upstream call patterns leak. Else
-// Sentry 11 defaults (user, IP, cookies), owner's choice over sendDefaultPii: false
-// (#193). Secret-looking names are filtered.
+// Strips URL query strings, so no keys or upstream call patterns leak.
+// Otherwise Sentry 11 defaults apply (user, IP, cookies), the owner's choice
+// over sendDefaultPii: false (#193). Secret-looking names are filtered.
 
 type Breadcrumb = Sentry.Breadcrumb;
 type Event = Sentry.ErrorEvent;

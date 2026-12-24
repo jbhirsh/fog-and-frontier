@@ -212,8 +212,7 @@ export function PhoneActions({
 }
 
 /**
- * Text clamped to three lines at a line break, no ellipsis. More only if
- * needed.
+ * Text cut to three whole lines, never with an ellipsis. More only if needed.
  */
 export function ClampedText({ text }: { text: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
