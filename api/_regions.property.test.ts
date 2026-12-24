@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { ISO_REGIONS } from '../shared/isoRegions.js';
 import { CALIFORNIA_REGIONS } from '../shared/regions.js';
 import { toRegion } from './_regions.js';
@@ -18,8 +18,8 @@ const value = fc.oneof(
 );
 
 describe('toRegion, for anything sent (#274)', () => {
-  it('names a region on the list, or none, and never throws', () => {
-    fc.assert(
+  it('names a region on the list, or none, and never throws', async () => {
+    await fc.assert(
       fc.property(value, (v) => {
         const region = toRegion(v);
         expect(region === null || REGIONS.has(region)).toBe(true);
@@ -27,8 +27,8 @@ describe('toRegion, for anything sent (#274)', () => {
     );
   });
 
-  it('reads a region it named as itself', () => {
-    fc.assert(
+  it('reads a region it named as itself', async () => {
+    await fc.assert(
       fc.property(value, (v) => {
         const region = toRegion(v);
         if (region !== null) expect(toRegion(region)).toBe(region);

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 // Google and Apple account names as attributions show them. Whatever was
 // typed, the result is trimmed, at most 50 code points, never half an emoji.
@@ -28,8 +28,8 @@ const names = fc.oneof(
 );
 
 describe('clipName', () => {
-  it('is trimmed, at most 50 code points, and well formed', () => {
-    fc.assert(
+  it('is trimmed, at most 50 code points, and well formed', async () => {
+    await fc.assert(
       fc.property(names, (name) => {
         const clipped = clipName(name);
         expect(Array.from(clipped).length).toBeLessThanOrEqual(50);
@@ -39,8 +39,8 @@ describe('clipName', () => {
     );
   });
 
-  it('keeps a short name as it was, trimmed', () => {
-    fc.assert(
+  it('keeps a short name as it was, trimmed', async () => {
+    await fc.assert(
       fc.property(fc.string({ unit: 'grapheme', maxLength: 20 }), (name) => {
         expect(clipName(` ${name} `)).toBe(name.trim());
       }),
@@ -49,8 +49,8 @@ describe('clipName', () => {
 });
 
 describe('firstWord', () => {
-  it('is one word, from the start of the name', () => {
-    fc.assert(
+  it('is one word, from the start of the name', async () => {
+    await fc.assert(
       fc.property(names, (name) => {
         const word = firstWord(name);
         expect(word).not.toMatch(/\s/);

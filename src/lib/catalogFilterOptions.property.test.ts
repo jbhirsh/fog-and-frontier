@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   appliedFilters,
@@ -27,8 +27,8 @@ const values: fc.Arbitrary<FilterValues> = fc.record({
 const name = (email: string) => email;
 
 describe('appliedFilters, for any filters', () => {
-  it('gives each chip its own key', () => {
-    fc.assert(
+  it('gives each chip its own key', async () => {
+    await fc.assert(
       fc.property(values, (v) => {
         const keys = appliedFilters(v, name).map((f) => f.key);
         expect(new Set(keys).size).toBe(keys.length);
@@ -36,8 +36,8 @@ describe('appliedFilters, for any filters', () => {
     );
   });
 
-  it('takes off exactly the chip removed, the rest staying in order', () => {
-    fc.assert(
+  it('takes off exactly the chip removed, the rest staying in order', async () => {
+    await fc.assert(
       fc.property(values, fc.nat(), (v, pick) => {
         const on = appliedFilters(v, name);
         fc.pre(on.length > 0);

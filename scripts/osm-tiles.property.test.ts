@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { osmTileUrl, tileOf } from './osm-tiles.ts';
 
@@ -12,8 +12,8 @@ const place = fc
   .map(([z, x, y]) => `${z}/${x}/${y}`);
 
 describe('tileOf (property)', () => {
-  it('never throws, and gives a z/x/y or null', () => {
-    fc.assert(
+  it('never throws, and gives a z/x/y or null', async () => {
+    await fc.assert(
       fc.property(fc.string(), (s) => {
         const tile = tileOf(s);
         expect(tile === null || /^\d+\/\d+\/\d+$/.test(tile)).toBe(true);
@@ -21,8 +21,8 @@ describe('tileOf (property)', () => {
     );
   });
 
-  it('reads back the place of any tile URL built from it', () => {
-    fc.assert(
+  it('reads back the place of any tile URL built from it', async () => {
+    await fc.assert(
       fc.property(
         place,
         fc.constantFrom('a', 'b', 'c', 'd'),

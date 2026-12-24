@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { TripActivity } from './userTrips';
 import { dayOrder, moveInDay, moveWithinDay } from './tripDays';
 
@@ -31,8 +31,8 @@ function stop(id: string, start_time: string | null): TripActivity {
 }
 
 describe('moveWithinDay, for any day', () => {
-  it('moves the place exactly one step, with times inside the day, and nothing else', () => {
-    fc.assert(
+  it('moves the place exactly one step, with times inside the day, and nothing else', async () => {
+    await fc.assert(
       fc.property(
         fc.array(time, { minLength: 1, maxLength: 12 }),
         fc.nat(),
@@ -60,8 +60,8 @@ describe('moveWithinDay, for any day', () => {
 });
 
 describe('moveInDay, for any day', () => {
-  it('drops the place exactly where it was dropped, the rest in their order', () => {
-    fc.assert(
+  it('drops the place exactly where it was dropped, the rest in their order', async () => {
+    await fc.assert(
       fc.property(fc.array(time, { minLength: 1, maxLength: 12 }), fc.nat(), fc.nat(), (times, pickFrom, pickTo) => {
         const day = dayOrder(times.map((t, i) => stop(`p${i}`, t)));
         const from = pickFrom % day.length;

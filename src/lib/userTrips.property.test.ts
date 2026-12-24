@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { parseHHMM } from './userTrips';
 
 // A start time arrives from the API or a time input, so parseHHMM must hold
@@ -29,16 +29,16 @@ function isTimeOfDay(value: string): boolean {
 }
 
 describe('parseHHMM, for any string', () => {
-  it('never throws, and parses exactly the times of day written HH:MM', () => {
-    fc.assert(
+  it('never throws, and parses exactly the times of day written HH:MM', async () => {
+    await fc.assert(
       fc.property(fc.oneof(nearly, fc.string({ unit: 'binary', maxLength: 12 })), (value) => {
         expect(parseHHMM(value) !== null).toBe(isTimeOfDay(value));
       }),
     );
   });
 
-  it('reads back the hour and minute every time of day was written with', () => {
-    fc.assert(
+  it('reads back the hour and minute every time of day was written with', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 23 }), fc.integer({ min: 0, max: 59 }), (hours, minutes) => {
         expect(parseHHMM(`${pad(hours)}:${pad(minutes)}`)).toEqual({ hours, minutes });
       }),

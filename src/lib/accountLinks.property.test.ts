@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { linkResult, linkReturnURL, withoutLinkResult } from './accountLinks';
 
 // Return addresses are untrusted. Reading any never throws, names only Google
@@ -12,8 +12,8 @@ const queries = fc
   .map((pairs) => `?${new URLSearchParams(pairs).toString()}`);
 
 describe('linkResult', () => {
-  it('never throws, and names only Google or Apple', () => {
-    fc.assert(
+  it('never throws, and names only Google or Apple', async () => {
+    await fc.assert(
       fc.property(fc.oneof(queries, fc.string()), (search) => {
         const result = linkResult(search);
         if (result) expect(['google', 'apple']).toContain(result.provider);
@@ -21,8 +21,8 @@ describe('linkResult', () => {
     );
   });
 
-  it('reads back what linkReturnURL wrote', () => {
-    fc.assert(
+  it('reads back what linkReturnURL wrote', async () => {
+    await fc.assert(
       fc.property(
         queries,
         fc.constantFrom('google' as const, 'apple' as const),
@@ -37,8 +37,8 @@ describe('linkResult', () => {
 });
 
 describe('withoutLinkResult', () => {
-  it('leaves nothing a linking added, and the rest as it was', () => {
-    fc.assert(
+  it('leaves nothing a linking added, and the rest as it was', async () => {
+    await fc.assert(
       fc.property(queries, (search) => {
         const tidied = new URLSearchParams(withoutLinkResult(search));
         for (const name of ['account', 'provider', 'error', 'error_description']) {

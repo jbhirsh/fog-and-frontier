@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { WORLD_BOUNDS, WORLD_EDGE_LAT, fillZoom } from './mapFit';
 
 describe('fillZoom', () => {
@@ -23,8 +23,8 @@ describe('fillZoom', () => {
     expect(fillZoom(Number.POSITIVE_INFINITY)).toBe(0);
   });
 
-  it('always gives the least zoom whose world is at least as tall as the map', () => {
-    fc.assert(
+  it('always gives the least zoom whose world is at least as tall as the map', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 257, max: 100_000 }), (height) => {
         const z = fillZoom(height);
         expect(256 * 2 ** z).toBeGreaterThanOrEqual(height);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   GROUP_MAX_SIZE,
   GROUP_RADIUS_PX,
@@ -28,8 +28,8 @@ function distance(a: { x: number; y: number }, b: { x: number; y: number }) {
 }
 
 describe('groupPins, for any pins', () => {
-  it('puts every pin in exactly one group', () => {
-    fc.assert(
+  it('puts every pin in exactly one group', async () => {
+    await fc.assert(
       fc.property(pins, radius, (given, r) => {
         const ids = groupPins(given, r).flatMap((g) => g.ids);
         expect([...ids].sort()).toEqual(given.map((p) => p.id).sort());
@@ -37,8 +37,8 @@ describe('groupPins, for any pins', () => {
     );
   });
 
-  it('keeps every member within the radius of where its group draws', () => {
-    fc.assert(
+  it('keeps every member within the radius of where its group draws', async () => {
+    await fc.assert(
       fc.property(pins, radius, (given, r) => {
         const at = new Map<string, ScreenPin>(given.map((p) => [p.id, p]));
         for (const group of groupPins(given, r)) {
@@ -48,8 +48,8 @@ describe('groupPins, for any pins', () => {
     );
   });
 
-  it('draws no two groups closer than the radius, so no markers overlap', () => {
-    fc.assert(
+  it('draws no two groups closer than the radius, so no markers overlap', async () => {
+    await fc.assert(
       fc.property(pins, radius, (given, r) => {
         const groups = groupPins(given, r);
         for (const [i, a] of groups.entries()) {
@@ -61,8 +61,8 @@ describe('groupPins, for any pins', () => {
     );
   });
 
-  it('keeps the pin seeded first where it is, at the head of its group', () => {
-    fc.assert(
+  it('keeps the pin seeded first where it is, at the head of its group', async () => {
+    await fc.assert(
       fc.property(
         pins.filter((p) => p.length > 0),
         radius,
@@ -78,8 +78,8 @@ describe('groupPins, for any pins', () => {
     );
   });
 
-  it('groups the same whatever order the pins come in', () => {
-    fc.assert(
+  it('groups the same whatever order the pins come in', async () => {
+    await fc.assert(
       fc.property(
         pins.chain((p) => fc.tuple(fc.constant(p), fc.shuffledSubarray(p, { minLength: p.length }))),
         ([given, shuffled]) => {
@@ -89,8 +89,8 @@ describe('groupPins, for any pins', () => {
     );
   });
 
-  it('draws any group narrower than the space between groups', () => {
-    fc.assert(
+  it('draws any group narrower than the space between groups', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 100_000 }), (count) => {
         expect(groupSize(count)).toBeLessThanOrEqual(GROUP_MAX_SIZE);
         expect(groupSize(count)).toBeLessThan(GROUP_RADIUS_PX);
@@ -118,8 +118,8 @@ const home = fc.record({
 const zooms = fc.tuple(fc.integer({ min: 0, max: 3 }), fc.integer({ min: 0, max: 3 }));
 
 describe('drawPins, for any places', () => {
-  it('draws home once, where it is, and every place exactly once', () => {
-    fc.assert(
+  it('draws home once, where it is, and every place exactly once', async () => {
+    await fc.assert(
       fc.property(mapPins, home, zooms, (given, at, [zoom, deeper]) => {
         const drawn = drawPins(given, at, project, zoom, zoom + deeper);
         const homes = drawn.filter((d) => d.home);
@@ -130,8 +130,8 @@ describe('drawPins, for any places', () => {
     );
   });
 
-  it('draws no two markers closer than the radius', () => {
-    fc.assert(
+  it('draws no two markers closer than the radius', async () => {
+    await fc.assert(
       fc.property(mapPins, home, zooms, (given, at, [zoom, deeper]) => {
         const points = drawPins(given, at, project, zoom, zoom + deeper).map((d) => project(d.lat, d.lng, zoom));
         for (const [i, a] of points.entries()) {
@@ -143,8 +143,8 @@ describe('drawPins, for any places', () => {
     );
   });
 
-  it('parts at the deepest zoom any group it says splits', () => {
-    fc.assert(
+  it('parts at the deepest zoom any group it says splits', async () => {
+    await fc.assert(
       fc.property(mapPins, home, zooms, (given, at, [zoom, deeper]) => {
         const max = zoom + deeper;
         const deepest = drawPins(given, at, project, max, max);
