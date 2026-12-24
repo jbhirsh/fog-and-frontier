@@ -1,30 +1,21 @@
-// Fixed fixture data for visual tests. Hand-curated for coverage:
-// - long name vs short name
-// - completed vs not completed
-// - with and without optional fields (difficulty, rating, dogFriendly)
+// Visual-test fixtures: long and short names, completed or not, optional fields. Edit here to change
+// coverage; never generate from prod.
 //
-// Editing this file is the explicit way to update what visual tests cover.
-// Do NOT auto-generate from prod — adding an activity in prod must not change
-// the visual screenshots.
+// Photos (#338): WebPs, at most 512 px, metadata stripped, in tests/visual/photos/.
+// mockApis serves them at the unresolvable PHOTO_HOST. Public domain or CC0:
 //
-// Photos (#338): small real ones, kept in tests/visual/photos/ (WebP, at most
-// 512 px on the long edge, metadata stripped), so a card shows how a photo
-// sits in it, as a visitor sees. Each is at PHOTO_HOST, a reserved .test
-// name that never resolves, which mockApis answers from that folder, so no
-// test reaches the network for one. All public domain or CC0:
-//
-//   hike.webp       hiking fixture      "Headwaters Forest Reserve", BLM California,
-//                                       flickr.com/photos/50976304@N07/33025496163 (Public Domain Mark)
-//   food.webp       food fixture        "Fish Tacos Pronto!", cogdogblog,
-//                                       flickr.com/photos/37996646802@N01/46808436981 (CC0 1.0)
-//   scenic.webp     scenic fixture      "Lost Coast Headlands", BLM California,
-//                                       flickr.com/photos/50976304@N07/28356714391 (Public Domain Mark)
-//   owner1.webp     owner photo 1       "Piedras Blancas Light Station", BLM California,
-//                                       flickr.com/photos/50976304@N07/34038050175 (Public Domain Mark)
-//   owner2.webp     owner photo 2       "Headwaters Forest Reserve", BLM California,
-//                                       flickr.com/photos/50976304@N07/33798168846 (Public Domain Mark)
-//   generated.webp  add-activity review "Lost Coast Headlands", BLM California,
-//                                       flickr.com/photos/50976304@N07/29323308154 (Public Domain Mark)
+//     hike.webp       hiking fixture      "Headwaters Forest Reserve", BLM California,
+//                                         flickr.com/photos/50976304@N07/33025496163 (Public Domain Mark)
+//     food.webp       food fixture        "Fish Tacos Pronto!", cogdogblog,
+//                                         flickr.com/photos/37996646802@N01/46808436981 (CC0 1.0)
+//     scenic.webp     scenic fixture      "Lost Coast Headlands", BLM California,
+//                                         flickr.com/photos/50976304@N07/28356714391 (Public Domain Mark)
+//     owner1.webp     owner photo 1       "Piedras Blancas Light Station", BLM California,
+//                                         flickr.com/photos/50976304@N07/34038050175 (Public Domain Mark)
+//     owner2.webp     owner photo 2       "Headwaters Forest Reserve", BLM California,
+//                                         flickr.com/photos/50976304@N07/33798168846 (Public Domain Mark)
+//     generated.webp  add-activity review "Lost Coast Headlands", BLM California,
+//                                         flickr.com/photos/50976304@N07/29323308154 (Public Domain Mark)
 //
 // BLM California's are US federal works.
 import type { Activity } from '../../src/data/types';
@@ -85,8 +76,7 @@ const FIXTURES: Activity[] = [
 
 export const fixtureActivities: Record<string, Activity> = Object.fromEntries(FIXTURES.map((a) => [a.id, a]));
 
-// Overrides keyed by fixture ids only — never reference real catalog ids,
-// so the test stays independent of what the live catalog holds.
+// Fixture ids only, so tests ignore the live catalog.
 export const fixtureCompleted: Record<string, boolean> = {
   'fixture-completed-scenic': true,
 };
@@ -118,9 +108,8 @@ export interface FixtureTrip {
   votes: { tripActivityId: string; memberEmail: string; value: number }[];
 }
 
-// Planning: two activities scheduled on day 1, an empty day 2, and one
-// activity still unscheduled, so the detail snapshot covers the map, both day
-// tabs, the itinerary (filled and empty days) and the Unscheduled panel.
+// Planning: two day-1 activities, empty day 2, one unscheduled, covering map,
+// tabs, itinerary and Unscheduled.
 const PLANNING: FixtureTrip = {
   id: 'fixture-trip-planning',
   title: 'Coast Weekend',
