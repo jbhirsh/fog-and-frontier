@@ -64,6 +64,11 @@ jobs:
         # pins/check.mjs says what counts and where the reason goes).
         uses: jbhirsh/ci/pins@main
 
+      - name: Prose
+        # The docs and the words the app shows are held to short sentences
+        # (jbhirsh/ci's prose/rules.ts says what counts and why).
+        uses: jbhirsh/ci/prose@main
+
       - name: Lint
         run: npm run lint
 
