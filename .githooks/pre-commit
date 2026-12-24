@@ -1,17 +1,17 @@
 #!/bin/sh
-# Fast local sensors before a commit — the static half of CI, so failures
+# Fast local sensors before a commit: the static half of CI, so failures
 # surface here instead of after a push. eslint is cached (under node_modules,
 # already gitignored) so unchanged-file runs are near-instant.
 #
-# No-op in CI: the CI jobs run these as explicit steps, and the semgrep/claude
-# autofix agents (which `npm ci`, then commit) do their own validation — the
+# No-op in CI: CI jobs run these as explicit steps. The semgrep/claude
+# autofix agents (which `npm ci`, then commit) validate themselves. The
 # hook must not fire inside their commits.
 [ -n "$CI" ] && exit 0
 
 set -e
 echo "▶ pre-commit: prettier (staged files)"
-# Only what this commit stages; --ignore-unknown skips images and the like,
-# and .prettierignore still applies to files named on the command line.
+# Only what this commit stages. --ignore-unknown skips images and the like.
+# .prettierignore still applies to named files.
 git diff --cached --name-only --diff-filter=ACMR -z \
   | xargs -0 -r npx prettier --check --ignore-unknown
 echo "▶ pre-commit: eslint"
@@ -19,9 +19,7 @@ npx eslint . --cache --cache-location node_modules/.cache/eslint/
 echo "▶ pre-commit: stylelint"
 npm run lint:css
 echo "▶ pre-commit: dependency-cruiser"
-# depcruise arrives in its own branch; skip cleanly until that lands so this
-# hook is valid on its own (mirrors semgrep-autofix.yml's "skip if this script
-# doesn't exist yet").
+# Skip until depcruise lands, so this hook is valid alone (as semgrep-autofix.yml does).
 if npm run 2>/dev/null | grep -q '^  depcruise'; then
   npm run depcruise
 else
