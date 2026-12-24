@@ -90,10 +90,10 @@ first, ask before production, and never read `auth_*`. This app's own:
 
 ## Visual review
 
-**Merging accepts a screen change**: main's next run becomes the reference. A PR that merges itself
-(auto-merge on) fails `Visual changes` when a screen changed. On the owner's own PR, turning
-auto-merge on after the table appears accepts it. Turning it on before needs off and on again. A
-bot's PR is never accepted that way: a person merges it.
+**The owner's tick accepts a screen change.** A changed screen fails `Visual changes` until the
+owner ticks "Screens approved" in the PR's Checklist. A new push opens the box again. Once merged,
+main's next run becomes the reference. A bot's PR has no box: it fails while auto-merge is on, and a
+person merges it.
 
 ## The auth model
 
