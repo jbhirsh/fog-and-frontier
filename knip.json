@@ -1,4 +1,9 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["scripts/gif-scenarios/*.ts", "scripts/gif-setup.ts", "scripts/vercel-ignore.ts"]
+  "entry": [
+    "scripts/gif-scenarios/*.ts",
+    "scripts/gif-setup.ts",
+    "scripts/vercel-ignore.ts",
+    "tests/visual/coverage/progress.ts"
+  ]
 }
