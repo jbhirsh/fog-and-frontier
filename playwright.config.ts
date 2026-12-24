@@ -18,6 +18,8 @@ export default defineConfig({
   reporter: process.env.CI
     ? [
         ['github'],
+        // Logs tests done out of all (ci#435).
+        ['./tests/visual/coverage/progress.ts'],
         ['html', { open: 'never' }],
         [
           'junit',
