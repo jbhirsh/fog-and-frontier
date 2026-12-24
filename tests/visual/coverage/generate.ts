@@ -13,10 +13,19 @@
 // not-shot exception stand (compare.ts), and the check then fails an offered
 // key with neither a shot nor an accepted exception.
 //
+// Each shot is then checked, as a handwritten one is after its test (ci#400): the spec template gives
+// the checks (axe, the keyboard walk, motion), which the app holds beside its own visual spec. What
+// they find is returned, not thrown, so every shot is taken and written first; the spec fails on it.
+//
+// A large app's run can be shared between machines (`VISUAL_CRAWL_SLICE`, "1/2" and "2/2"): every
+// run crawls the whole app and lists all it offers, and each shoots and checks only its own keys.
+// A key's run comes from the key alone, so two crawls that find things in another order still agree.
+//
 // What the crawl found is written to `visual-shots/coverage/offered.json` for
 // the check to read, with the keys' routes, how each was reached, and what
 // the crawl skipped or cut short.
 
+import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { crawl, replay } from './crawl.ts';
@@ -84,6 +93,54 @@ export interface Adapter<P extends Page> {
   saved?: Readonly<Record<string, string>>;
 }
 
+/** One check of a generated shot's page. */
+export interface Check<P extends Page> {
+  /** once per theme (its colours differ); without, once a state, on the first theme's page */
+  everyTheme?: boolean;
+  /** what is wrong with the page as it was shot, as the text to show; empty when nothing is */
+  find(page: P): Promise<string>;
+}
+
+/** The failure for what the checks found: each shot by name, then what is wrong on it. */
+export function describeBroken(broken: Readonly<Record<string, string>>): string {
+  const names = Object.keys(broken);
+  return `${names.length} generated shot(s) broke a rule:\n\n${names.map((n) => `${n}\n${broken[n]}`).join('\n\n')}`;
+}
+
+/** Runs the checks a shot takes; a check that cannot run counts as broken, never as clean. */
+async function check<P extends Page>(page: P, checks: readonly Check<P>[], firstTheme: boolean): Promise<string> {
+  const found: string[] = [];
+  for (const c of checks) {
+    if (!firstTheme && !c.everyTheme) continue;
+    try {
+      found.push(await c.find(page));
+    } catch (error) {
+      found.push(`a check did not run: ${String(error instanceof Error ? error.message : error).slice(0, 300)}`);
+    }
+  }
+  return found.filter(Boolean).join('\n');
+}
+
+/** The calls of a Playwright page `keepingMotion` makes. */
+export interface Moving {
+  evaluate(expression: string): Promise<unknown>;
+  emulateMedia(options: { reducedMotion: 'reduce' | 'no-preference' }): Promise<void>;
+}
+
+/**
+ * Runs a check that turns reduced motion on (motion-check.ts), then puts the page's setting back: it
+ * stays on the page, so the next shot would be taken with it. Put back as read, never as `null`,
+ * which would drop what the project's own `use.reducedMotion` asks for.
+ */
+export async function keepingMotion<T>(page: Moving, run: () => Promise<T>): Promise<T> {
+  const reduced = await page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches");
+  try {
+    return await run();
+  } finally {
+    await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+  }
+}
+
 /** The one call of a Playwright page `registerOnce` wraps. */
 export interface Scripted {
   addInitScript(script: unknown, arg?: unknown): Promise<unknown>;
@@ -106,8 +163,36 @@ export function registerOnce(page: Scripted): void {
   };
 }
 
+/** The one call of a Playwright page's mouse a shared run makes. */
+export interface Pointed {
+  mouse: { move(x: number, y: number): Promise<void> };
+}
+
+/** One of the runs that share a crawl's shots: `index` of `of`, from 1. */
+export interface Slice {
+  index: number;
+  of: number;
+}
+
+/** The slice `VISUAL_CRAWL_SLICE` names ("2/3"); unset or empty is the whole run. Anything else is refused. */
+export function sliceOf(text: string | undefined): Slice | undefined {
+  if (!text) return undefined;
+  const match = /^([1-9])\/([1-9])$/.exec(text);
+  const index = Number(match?.[1]);
+  const of = Number(match?.[2]);
+  // No match leaves both NaN, which no comparison holds for.
+  if (!(index <= of)) throw new Error(`VISUAL_CRAWL_SLICE is '${text}': give it as 1/2, 2/2 and so on`);
+  return { index, of };
+}
+
+/** Whether a slice shoots a key: every key is in exactly one of the `of` slices. */
+export function inSlice(key: string, slice: Slice | undefined): boolean {
+  if (!slice) return true;
+  return createHash('sha256').update(key).digest().readUInt32BE() % slice.of === slice.index - 1;
+}
+
 /**
- * Crawls, then shoots every offered key in every theme.
+ * Crawls, then shoots every offered key (of the slice's, when given one) in every theme, and checks each shot's page.
  *
  * @param page the test's page
  * @param origin the app's origin
@@ -115,6 +200,8 @@ export function registerOnce(page: Scripted): void {
  * @param worker the test's parallel index, for the sidecar file
  * @param suffix what the project and platform add after a shot's name in its file (`suffixOf`)
  * @param base the app's root
+ * @param checks what each shot's page is held to
+ * @param slice which of the keys this run shoots, when other runs shoot the rest
  */
 export async function generate<P extends Page & { url(): string }>(
   page: P,
@@ -123,7 +210,9 @@ export async function generate<P extends Page & { url(): string }>(
   worker: number,
   suffix: string,
   base = '.',
-): Promise<{ offered: Offered[]; failed: Record<string, string> }> {
+  checks: readonly Check<P>[] = [],
+  slice?: Slice,
+): Promise<{ offered: Offered[]; failed: Record<string, string>; broken: Record<string, string> }> {
   registerOnce(page as unknown as Scripted);
   const answered = recordAnswers(page as unknown as Parameters<typeof recordAnswers>[0]);
   const found = await crawl(page, origin, {
@@ -132,11 +221,15 @@ export async function generate<P extends Page & { url(): string }>(
     saved: adapter.saved,
   });
   const failed: Record<string, string> = {};
+  const broken: Record<string, string> = {};
   for (const theme of adapter.themes) {
-    for (const o of found.offered) {
+    for (const o of found.offered.filter((o) => inSlice(o.key, slice))) {
       const name = shotName(o.key, theme);
       const since = Date.now();
       try {
+        // A reload leaves the pointer where the shot before clicked, and which shot that was depends on
+        // the slice: from the corner, a shot's hover is from its own clicks alone.
+        if (slice) await (page as unknown as Pointed).mouse.move(0, 0);
         await replay(
           page,
           origin,
@@ -164,6 +257,9 @@ export async function generate<P extends Page & { url(): string }>(
         generated: true,
         ...(await partsNow(page)),
       });
+      // Last, as a check may move the page: the next shot loads its own.
+      const wrong = await check(page, checks, theme === adapter.themes[0]);
+      if (wrong) broken[name] = wrong;
     }
   }
   mkdirSync(path.join(base, SIDE), { recursive: true });
@@ -179,5 +275,5 @@ export async function generate<P extends Page & { url(): string }>(
       failed,
     }),
   );
-  return { offered: found.offered, failed };
+  return { offered: found.offered, failed, broken };
 }
