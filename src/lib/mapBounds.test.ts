@@ -399,8 +399,7 @@ describe('debounce', () => {
   });
 
   it('re-arms after firing: a later call schedules a fresh invocation', () => {
-    // This is the actual pan/zoom usage pattern — the map settles, fires, then
-    // the user pans again and it must fire a second time.
+    // Real usage: after settling and firing, a second pan must fire again.
     vi.useFakeTimers();
     const fn = vi.fn();
     const debounced = debounce(fn, 400);

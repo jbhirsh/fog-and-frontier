@@ -1,18 +1,15 @@
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 
-// Centralized GraphQL error mapping — the single replacement for the old
-// per-call `jsonOrThrow` (issue #91). Apollo surfaces resolver errors as a
-// `CombinedGraphQLErrors` (HTTP 200 + `errors[]`); transport/network failures
-// arrive as plain Errors with no `errors` array.
+// Central GraphQL error mapping, replacing `jsonOrThrow` (#91). Resolver errors
+// are `CombinedGraphQLErrors` (HTTP 200, `errors[]`); network failures are plain
+// Errors.
 //
-// The server sets two extension fields on each GraphQL error (see the plan's
-// error model):
-//   • `extensions.code`    — Apollo category: UNAUTHENTICATED / FORBIDDEN /
-//                            NOT_FOUND / CONFLICT / BAD_USER_INPUT /
-//                            BAD_GATEWAY / INTERNAL
-//   • `extensions.appCode` — REST discriminator: trip_past / voting_locked /
-//                            not_adder / not_voting / not_planning / duplicate /
-//                            already_member / creator_cannot_leave
+// Extensions:
+// - `extensions.code`: UNAUTHENTICATED / FORBIDDEN / NOT_FOUND / CONFLICT /
+// BAD_USER_INPUT / BAD_GATEWAY / INTERNAL
+// - `extensions.appCode`: REST discriminator: trip_past / voting_locked /
+// not_adder / not_voting / not_planning / duplicate / already_member /
+// creator_cannot_leave
 
 export type GqlErrorInfo = {
   /** Apollo error category from `extensions.code`, or null for network errors. */
@@ -51,10 +48,9 @@ export function errorCodeOf(error: unknown): string | null {
   return gqlErrorInfo(error).code;
 }
 
-// Trip read-state, mirroring the old REST mapping (401→unauthorized,
-// 404→not-found, else failed). Note: `trip(id)` returns *null* (not an error)
-// for missing/non-member trips — callers map `data.trip === null` to
-// 'not-found' themselves; this maps the *error* channel only.
+// Trip read states as old REST (401, 404, else). `trip(id)` returns null for
+// missing or non-member trips; callers map that to 'not-found'. This maps
+// errors only.
 export type TripLoadError = 'unauthorized' | 'not-found' | 'failed';
 
 export function tripLoadErrorFrom(error: unknown): TripLoadError {

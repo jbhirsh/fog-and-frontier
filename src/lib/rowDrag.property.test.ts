@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { dropIndex, rowShift } from './rowDrag';
 
-// The pointer goes anywhere, over rows of any height: the drop is always a
-// place in the day, and the rows passed make exactly the room it takes.
+// Any pointer and row heights: the drop is always a valid place, with exactly
+// its room.
 
 const day = fc.array(fc.integer({ min: 20, max: 200 }), { minLength: 1, maxLength: 12 }).map((heights) => {
   let top = 0;

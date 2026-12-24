@@ -44,9 +44,8 @@ function isFutureOrToday(e: DiscoverEvent, today: string): boolean {
 
 const RANGE_VALUES: readonly unknown[] = ['today', 'tomorrow', 'weekend', 'week'];
 
-// The cache is parsed JSON, where reading a field of any value but null
-// never throws, and gives something the checks below refuse unless the
-// value is the cache's own object: null is the one value they can't look into.
+// Parsed JSON: only null fields can't be read; other values fail the checks
+// safely.
 function hasFields(v: unknown): v is Record<string, unknown> {
   return v !== null;
 }
@@ -72,10 +71,8 @@ function isDiscoverSource(v: unknown): v is DiscoverSource {
   return hasFields(v) && typeof v.uri === 'string' && typeof v.title === 'string';
 }
 
-// The cache is whatever this browser kept, possibly from an older build, and
-// it's read during the first render, where a wrong shape would throw into the
-// root error boundary on every reload. Check it here; a cache that doesn't fit
-// reads as none.
+// The cache may be from an older build, read at first render, where a bad shape
+// would crash every reload. Misfits read as none.
 function isCacheShape(v: unknown): v is CacheShape {
   return (
     hasFields(v) &&
@@ -155,8 +152,7 @@ export function Explore() {
   } | null>(initial);
   const [lastFetched, setLastFetched] = useState<{ range: Range; at: number } | null>(initial?.lastFetched ?? null);
 
-  // One-time cache GC on mount: prune past-dated entries from localStorage so
-  // hydrateFromCache (above) and future reads don't have to re-filter them.
+  // On mount, prune past entries from localStorage, once.
   useEffect(() => {
     const cached = readCache();
     if (!cached) return;

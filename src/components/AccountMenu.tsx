@@ -19,10 +19,8 @@ const dateAdded = (at: Date | string) =>
   new Date(at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 
 /**
- * The account's passkeys, each by the device that made it, when, and
- * whether it syncs (iCloud Keychain, Google Password Manager), with a
- * Remove that asks first. Mounted only while the menu is open, so the list
- * is read then and not as every page opens.
+ * Passkeys by device, date and syncing, with confirmed Remove. Mounted only
+ * while the menu is open, so read then, not on every page.
  */
 function PasskeyList() {
   const { data, isPending, error } = authClient.useListPasskeys();
@@ -35,8 +33,8 @@ function PasskeyList() {
   const list = useRef<HTMLUListElement>(null);
   // Its selector, or '' for none.
   const focusNext = useRef('');
-  // Where focus goes when that button is gone by then (a reload of the list
-  // landed first, without it): the dialog, rather than the page under it.
+  // Focus fallback if that button is gone (reload landed first):
+  // the dialog, not the page.
   const focusElse = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!focusNext.current) return;
@@ -61,9 +59,8 @@ function PasskeyList() {
   async function remove(id: string) {
     setRemoving(id);
     setFailed(false);
-    // Found now, while the row that asked is still in the list: by the
-    // answer, a reload may have emptied it. The list is always in the
-    // account dialog.
+    // Found now, while the asking row is listed: a reload may empty it by the
+    // answer. The list is always in the account dialog.
     const dialog = list.current!.closest<HTMLElement>('[role="dialog"]')!;
     const result = await authClient.passkey.deletePasskey({ id });
     setRemoving(null);
@@ -78,8 +75,8 @@ function PasskeyList() {
       setFailed(true);
       return;
     }
-    // Focus goes to the next passkey's Remove (or the one before), or, with
-    // none left, to the dialog, rather than to the page under it.
+    // Focus the next passkey's Remove (or previous), else the dialog,
+    // not the page.
     const at = passkeys.findIndex((passkey) => passkey.id === id);
     const neighbour = passkeys[at + 1] ?? passkeys[at - 1];
     if (neighbour) {
@@ -163,10 +160,8 @@ function PasskeyList() {
 }
 
 /**
- * The signed-in account, in the header: its initial, which opens what can be
- * done with it (its passkeys, adding one so the next sign-in is Face ID or
- * Touch ID; sign out), a card like the sign-in dialog's. The dialog goes to
- * the body, as SignInButton's does.
+ * The header's account initial, opening a card (passkeys for Face ID/Touch ID, sign
+ * out) like sign-in's. The dialog goes to body, as SignInButton's does.
  */
 export function AccountMenu() {
   const { email, name } = useAuthState();

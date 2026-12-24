@@ -1,8 +1,7 @@
 import { useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 
-// Keys that move a closed <select>'s value without opening it (Chrome and
-// Firefox on Windows and Linux fire `change` for each), or type ahead to an
-// option. Space opens the list instead, so it doesn't count.
+// Keys that change or type-ahead a closed <select> without opening it
+// (Windows/Linux fire `change`). Space opens it, so doesn't count.
 function browses(e: KeyboardEvent): boolean {
   if (e.altKey) return false; // Alt+Down opens the list
   const k = e.key;
@@ -17,10 +16,8 @@ function browses(e: KeyboardEvent): boolean {
 }
 
 /**
- * Props for a <select> that adds the option picked to a list (#9). Picking
- * with the mouse or a native picker adds it at once; browsing with the
- * keyboard only moves the selection, which Enter or leaving the control then
- * adds, so arrowing through the names doesn't add every one on the way.
+ * <select> props for adding to a list (#9). Mouse or native picks add at once;
+ * keyboard browsing adds only on Enter or leaving, not every name passed.
  */
 export function useAddPicker(onAdd: (value: string) => void) {
   const [pending, setPending] = useState('');

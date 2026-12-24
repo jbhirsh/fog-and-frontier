@@ -139,9 +139,8 @@ describe('validateDraft', () => {
 });
 
 // --- data layer against the real apolloClient singleton ---------------------
-// Same posture as userCompleted.test.ts: the hook reads through useQuery and
-// the mutations write through the module-level client, so we render against
-// that client and stub fetch to serve the GraphQL ops.
+// As in userCompleted.test.ts: useQuery reads, module client writes, fetch
+// stubbed.
 describe('useActivityReviews / saveActivityReview / deleteActivityReview', () => {
   let saved: { activityId: string; rating: number | null; note: string | null }[];
   let deleted: string[];

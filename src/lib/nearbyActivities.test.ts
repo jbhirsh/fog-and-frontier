@@ -12,8 +12,7 @@ import {
   type NearbyActivity,
 } from './nearbyActivities';
 
-// Minimal Activity at the given coords; only id, category and coords matter to
-// the selector, the rest is filler for the type.
+// Only id, category and coords matter to the selector; the rest is filler.
 function make(id: string, category: Category, lat: number, lng: number): Activity {
   return {
     id,
@@ -27,8 +26,7 @@ function make(id: string, category: Category, lat: number, lng: number): Activit
   };
 }
 
-// Origin in the South Bay; 0.01° of latitude is ~0.69 mi, so `north(n)` sits
-// n × 0.69 mi due north of it.
+// South Bay origin; `north(n)` is n × 0.69 mi (0.01° each).
 const ORIGIN_LAT = 37;
 const ORIGIN_LNG = -122;
 const origin = make('origin', 'hiking', ORIGIN_LAT, ORIGIN_LNG);

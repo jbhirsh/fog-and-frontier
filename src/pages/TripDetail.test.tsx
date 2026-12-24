@@ -20,10 +20,8 @@ import { RouteStateProbe } from '../test/RouteStateProbe';
 import { makeTrip, tripActivity } from '../test/trips';
 import { deferred } from '../test/deferred';
 
-// The trip's page (#51, #294): its loading, invite and error screens, the
-// voting and planning bodies, and every action it sends. Its children are
-// stubs that record their props, so each test drives the page's own handlers
-// and reads what it hands down; the children have their own tests.
+// The trip page (#51, #294): load, invite and error screens, voting and
+// planning, every action. Children are prop-recording stubs, tested separately.
 
 const h = vi.hoisted(() => ({
   props: Object.create(null) as Record<string, unknown>,
@@ -199,8 +197,7 @@ async function settle(fn: () => unknown) {
 const location = () =>
   `${screen.getByTestId('route-navigation').textContent} ${screen.getByTestId('route-state').textContent}`;
 
-// The page logs a failed action to the console; a test expecting one says so
-// with expectLogged, and any other log fails the test.
+// Unexpected console errors fail; expected ones use expectLogged.
 let consoleError: MockInstance<typeof console.error>;
 
 function expectLogged(err: unknown) {

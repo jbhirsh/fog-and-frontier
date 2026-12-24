@@ -63,8 +63,7 @@ describe('Curated Adventures page', () => {
     expect(screen.getByText('Test Tide Pools')).toBeInTheDocument();
   });
 
-  // Free-text search now lives in the global header and reaches the page via
-  // the `?q=` URL param (the header isn't mounted in this page-only test).
+  // Header search reaches the page via `?q=` (header not mounted here).
   it('filters by the ?q= search param', async () => {
     renderExplore('/?q=tide');
     expect(await screen.findByText('Test Tide Pools')).toBeInTheDocument();

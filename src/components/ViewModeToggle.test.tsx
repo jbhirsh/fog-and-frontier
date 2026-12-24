@@ -84,9 +84,8 @@ describe('ViewModeToggle', () => {
   });
 
   it('moves focus and the tab stop to the newly selected segment on arrow nav', async () => {
-    // Drive a real controlled wrapper so `value` actually updates — proving the
-    // roving tabindex and focus follow the selection after a keypress, not just
-    // that onChange fired.
+    // A real controlled wrapper, so roving tabindex and focus are proven to
+    // follow selection.
     function Controlled() {
       const [value, setValue] = useState<ViewMode>('list');
       return <ViewModeToggle value={value} onChange={setValue} />;

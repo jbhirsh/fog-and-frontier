@@ -26,9 +26,8 @@ function sentHeaders(fetchMock: ReturnType<typeof stubFetch>): Record<string, st
 }
 
 describe('apolloClient', () => {
-  // Vercel's edge compresses application/json but not
-  // application/graphql-response+json, which Apollo Client asks for first by
-  // default; asking for it sent the catalog uncompressed.
+  // Vercel compresses application/json, not application/graphql-response+json
+  // (Apollo Client's default), which sent the catalog uncompressed.
   it('asks for plain JSON, which the edge compresses', async () => {
     const fetchMock = stubFetch();
     await apolloClient.query({ query: COMPLETED_QUERY, fetchPolicy: 'network-only' });

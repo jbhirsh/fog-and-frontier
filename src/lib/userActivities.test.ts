@@ -7,10 +7,8 @@ import { apolloClient } from './apolloClient';
 import { deleteUserActivity, rowToActivity, saveUserActivity, useUserActivities } from './userActivities';
 import { toActivityRow } from '../test/render';
 
-// Boundary-mapper round-trip for the catalog Activity: GraphQL row (camelCase)
-// → domain → ActivityInput (camelCase). `rowToActivity` is exported and tested
-// directly; the private `activityToInput` is exercised through saveUserActivity
-// by capturing the GraphQL variables it sends (behavior, not implementation).
+// Activity mapping round-trip: GraphQL row → domain → ActivityInput.
+// `activityToInput` is tested through saveUserActivity's variables (behavior).
 
 function jsonResponse(obj: unknown): Response {
   return new Response(JSON.stringify(obj), {
@@ -156,8 +154,8 @@ describe('rowToActivity ↔ activityToInput round-trip', () => {
     expect(captured).toHaveProperty('coverCredit', null);
   });
 
-  // Null asks the server to keep the stored list (#9): a signed-out read or a
-  // new activity has none, and saving must not wipe who added it.
+  // Null keeps stored contributors (#9): signed-out reads and new ones have
+  // none.
   it('maps missing contributors to undefined and sends them as null', async () => {
     const plain: Activity = { ...richActivity, contributors: undefined };
     expect(rowToActivity(toActivityRow(plain)).contributors).toBeUndefined();

@@ -24,10 +24,9 @@ export default function App() {
   useCatalogRefresh();
   return (
     <BrowserRouter>
-      {/* Asks for the visitor's location on their first visit, for "miles
-          from you" (#66); distances fall back to home without it. Road miles
-          from there replace the straight-line estimate once they load.
-          Activity permalinks (#86) open over whichever page is below. */}
+      {/* Asks location on first visit for "miles from you" (#66), else from home;
+          road miles replace estimates once loaded. Permalinks (#86) open over
+          the page below. */}
       <DistanceOriginProvider>
         {/* People by their first name, for whoever is signed in. */}
         <PeopleProvider>
@@ -35,8 +34,8 @@ export default function App() {
             <ActivityPermalinkRoutes routes={SentryRoutes}>
               <Route element={<Layout />}>
                 <Route path="/" element={<CuratedAdventures />} />
-                {/* Explore is owner-only (#111): Discover is a paid owner call, so a
-                  non-owner would only ever see a dead end here. */}
+                {/* Explore is owner-only (#111): Discover is a paid owner call, so
+                    non-owners would hit a dead end. */}
                 <Route
                   path="/explore"
                   element={
@@ -54,13 +53,11 @@ export default function App() {
                 <Route path="/trips" element={<Trips />} />
                 <Route path="/trips/new" element={<NewTrip />} />
                 <Route path="/trips/:id" element={<TripDetail />} />
-                {/* An Instagram post or reel shared to the app (#6): from the
-                  iPhone Shortcut, Android's share sheet (the manifest's
-                  share_target) or a pasted link. */}
+                {/* A shared Instagram post or reel (#6): iPhone Shortcut, Android
+                    share sheet (manifest share_target) or pasted link. */}
                 <Route path="/share" element={<SharePage />} />
-                {/* Never rendered here (an activity draws over the page below
-                  it, in ActivityPermalinkRoutes), but it gives Sentry, which
-                  matches the real URL against these routes, a name for it. */}
+                {/* Never rendered here (activities draw over the page in
+                    ActivityPermalinkRoutes), but names the URL for Sentry. */}
                 <Route path={ACTIVITY_PATH} element={null} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>

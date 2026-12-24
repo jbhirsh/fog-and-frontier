@@ -8,9 +8,8 @@ import {
 } from './useCatalogFilters';
 import { COST_TIERS } from './cost';
 
-// The catalog filters' choices, and the filters a list has on, for the two
-// ways the Curated page offers them: a row of pickers on wider screens, and
-// on a phone one Filters button with the filters on shown beneath it.
+// Catalog filter choices and active filters, for the Filters button, its sheet
+// and chips.
 
 /** Every catalog filter but the search, which lives in the app's header. */
 export type FilterValues = Omit<CatalogFilterState, 'search'>;

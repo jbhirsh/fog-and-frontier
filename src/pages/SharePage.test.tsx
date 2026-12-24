@@ -7,9 +7,8 @@ import type { SharedPlace, SharedPlaces } from '../lib/sharedPlaces';
 
 import { SharePage } from './SharePage';
 
-// Sharing an Instagram post or reel to the app (#6): the page finds the
-// post's places and adds them one at a time, through the usual Add dialog
-// for owners only, and asks a signed-out visitor to sign in first.
+// Instagram sharing (#6): finds places, adds one at a time via Add (owners);
+// signed-out are asked to sign in.
 
 const ownerState = vi.hoisted(() => ({
   isLoaded: true,
@@ -42,8 +41,7 @@ vi.mock('../components/SignIn', () => ({
 const opened = vi.hoisted(() => ({ fn: vi.fn() }));
 vi.mock('../lib/activityRoute', () => ({ useOpenActivity: () => opened.fn }));
 
-// The Add dialog has its own tests: here it shows what it was seeded with, and
-// lets a test save, open or close it.
+// A stand-in Add dialog: shows its seed, lets tests save, open or close.
 vi.mock('../components/AddActivity', () => ({
   AddActivity: (props: {
     suggest?: boolean;

@@ -6,21 +6,15 @@ import { glyphNudge } from './iconMetrics';
 import { PIN_ICONS, type IconName, type PinIconName } from './iconPaths';
 import { TYPE_SCALE } from './typeScale';
 
-// Shared map surface styling for every Leaflet map in the app (the standalone
-// `/map`, each trip's `TripMap`, and the #4 split view later). Keep the basemap
-// and the pin treatment here so all maps stay visually identical and there's a
-// single place to evolve the look. See issue #88.
+// Shared styling for every Leaflet map (the catalog's and `TripMap`), so maps
+// look identical (#88).
 
-// CARTO Positron — a light, minimal raster basemap, the closest free match to
-// the Apple-Maps look from the #4 mockups. Attribution required (OSM data +
-// CARTO styling). The `{r}` token serves @2x tiles on retina.
+// CARTO Positron, closest free match to the mockups' Apple Maps look (#4).
+// Attribution required; `{r}` serves retina.
 //
-// CARTO now requires a (free) API key on every tile request: keyless requests
-// still return 200 but with "API KEY REQUIRED" baked into the image. The key
-// is a `?key=` query param and is meant to be public (it ships in every tile
-// URL), so it lives in a `VITE_` env var. Request one at
-// https://carto.com/basemaps/apikey and restrict it to the app's domains in
-// the CARTO dashboard.
+// Keyless tiles return 200 with "API KEY REQUIRED" baked in. The public `?key=`
+// (`VITE_`) comes from https://carto.com/basemaps/apikey; restrict it to the
+// app's domains.
 const CARTO_TILE_BASE = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
 
 export function cartoTileUrl(apiKey: string | undefined): string {
@@ -30,10 +24,9 @@ export function cartoTileUrl(apiKey: string | undefined): string {
 
 export const CARTO_TILE_URL = cartoTileUrl(import.meta.env.VITE_CARTO_API_KEY);
 
-// Each category's icon: the semantic glyph inside a pin, and the single source
-// for ActivityCard's category pill and the CoverImage fallback, so a place
-// reads the same on the map as it does in the catalog. So each has a pin's cut
-// and an outlined one (`npm run icons:gen -- <name> <name>:pin`).
+// Category glyphs for pins, ActivityCard pills and CoverImage fallbacks, so
+// places match. Each needs pin and outlined cuts
+// (`npm run icons:gen -- <name> <name>:pin`).
 export const CATEGORY_ICON: Record<Category, IconName & PinIconName> = {
   hiking: 'directions_walk',
   cycling: 'pedal_bike',
@@ -46,8 +39,7 @@ export const CATEGORY_ICON: Record<Category, IconName & PinIconName> = {
   other: 'explore',
 };
 
-// A pin's content is either an icon (semantic/category glyph), in its pin cut,
-// or a short bit of text (a number, a ✓ — anything that fits in the circle).
+// A pin holds an icon (pin cut) or short text (number, ✓).
 export type PinGlyph = { icon: PinIconName } | { text: string };
 
 // Visual variants of a pin (#94). `highlighted` enlarges the disc and deepens
@@ -58,18 +50,14 @@ export interface PinOptions {
   name?: string;
 }
 
-// Past this many miles from the distance origin (home, or the visitor), an
-// activity's pin is a minor dot. It's the "Within 100 mi" step of the catalog's
-// distance filter, about the edge of a day trip. It moves with the origin, so
-// "far" always means far from where the visitor measures from.
+// Beyond this from the origin (home or visitor), pins are minor dots. It's the
+// "Within 100 mi" filter step, about a day trip.
 export const MINOR_PIN_MILES = 100;
 
 /**
- * Whether the map shows a near pin (within {@link MINOR_PIN_MILES}) in the
- * viewport, or anywhere before the viewport is known. Far pins only shrink
- * beside a near one: a map of only far places (zoomed into Oregon, say, or a
- * visitor far from the West Coast) keeps every pin whole, since there's
- * nothing nearer for them to step back from.
+ * Whether a near pin (within {@link MINOR_PIN_MILES}) is in view, or anywhere
+ * if unknown. Far pins shrink only beside near ones; far-only maps keep them
+ * whole.
  */
 export function hasNearPinInView(
   pins: readonly { lat: number; lng: number; miles: number }[],
@@ -79,49 +67,41 @@ export function hasNearPinInView(
 }
 
 /**
- * Whether an activity's pin draws as a minor dot: it's more than
- * {@link MINOR_PIN_MILES} from the origin, a near pin is in view (see
- * {@link hasNearPinInView}), and it isn't active. An active one (its card
- * hovered or focused, or the pin hovered) is a full pin, so it can be found
- * and read.
+ * Minor if beyond {@link MINOR_PIN_MILES}, a near pin is in view
+ * ({@link hasNearPinInView}), and not active. Hovered or focused pins stay
+ * full.
  */
 export function isMinorPin(miles: number, active: boolean, nearInView: boolean): boolean {
   return nearInView && !active && miles > MINOR_PIN_MILES;
 }
 
 /**
- * A pin's `zIndexOffset`: a raised one (highlighted or hovered) sits above its
- * neighbours so its larger disc isn't clipped (#94), and minor dots sit under
- * the full pins (#109).
+ * `zIndexOffset`: raised pins sit above so discs aren't clipped (#94); minor
+ * dots below (#109).
  */
 export function pinZIndex(raised: boolean, minor: boolean): number {
   if (raised) return 1000;
   return minor ? -1000 : 0;
 }
 
-// The visible dot, and the box around it that takes the hover and tap: a
-// bare 10px dot would be too small a target. 24px is WCAG 2.2's minimum.
+// The dot and its hit box: 10px is too small a target; WCAG 2.2 requires 24px.
 const MINOR_DOT_SIZE = 10;
 const MINOR_HIT_SIZE = 24;
 
 const PIN_SIZE = 30;
-// Highlighted pins grow so a hovered card's match reads instantly against its
-// neighbours; the caller also lifts them with `zIndexOffset` so they sit above.
+// Highlighted pins grow to show the hovered card's match; `zIndexOffset` lifts
+// them.
 const PIN_SIZE_HIGHLIGHTED = 40;
 
-// A glyph pin's markup, which homePin wraps with its badge.
-// A count or a pin's number: the app's text face (its 600 weight, which the
-// page loads), trimmed to the digits' height, so they sit in the middle of
-// the circle rather than a pixel high, as a line box's room for descenders
-// would put them.
+// A glyph pin's markup (homePin adds its badge). Counts and numbers use the
+// app's 600-weight text, trimmed to digit height to center, not a pixel high.
 const COUNT_STYLE =
   "font-weight:600;line-height:1;color:#fff;font-family:'Inter Variable',system-ui,-apple-system,sans-serif;text-box:trim-both cap alphabetic;";
 
 function glyphPinHtml(color: string, glyph: PinGlyph, opts: PinOptions = {}): string {
   const { highlighted = false } = opts;
   const size = highlighted ? PIN_SIZE_HIGHLIGHTED : PIN_SIZE;
-  // Whole pixels, the circle less its border leaving an even margin around
-  // the glyph, so it lands on the pixel grid rather than blurring across it.
+  // Whole pixels, so the glyph sits crisp with even margins.
   const iconFontSize = highlighted ? 22 : 18;
   const textFontSize = highlighted ? TYPE_SCALE.body : TYPE_SCALE.emphasis;
   const border = highlighted ? 3 : 2;
@@ -144,11 +124,8 @@ function glyphPinHtml(color: string, glyph: PinGlyph, opts: PinOptions = {}): st
   ">${inner}</div>`;
 }
 
-// Circular "glyph" marker: a colored disc with a white border and a soft
-// shadow, holding a white glyph — replacing the old rotated teardrop. Color
-// still carries meaning (completion status / trip-day hue); only the shape and
-// treatment changed. Stays an `L.divIcon` so it's the same mechanism the maps
-// already use.
+// A disc marker with white border, shadow and white glyph, replacing the
+// teardrop. Color still means status or trip day. Still an `L.divIcon`.
 export function glyphPin(color: string, glyph: PinGlyph, opts: PinOptions = {}): L.DivIcon {
   const size = opts.highlighted ? PIN_SIZE_HIGHLIGHTED : PIN_SIZE;
   const html = glyphPinHtml(color, glyph, opts) + (opts.name ? label(opts.name) : '');
@@ -165,9 +142,8 @@ export function glyphPin(color: string, glyph: PinGlyph, opts: PinOptions = {}):
 }
 
 /**
- * A far-away activity's pin (#109): its status color as a small dot with a
- * thin white ring and no glyph, centred in a larger transparent hit box, so
- * the map doesn't read as a wall of equal pins. See {@link isMinorPin}.
+ * A far activity's pin (#109): a status-color dot, white ring, big hit box, so
+ * pins don't form a wall. See {@link isMinorPin}.
  */
 export function minorPin(color: string, name = ''): L.DivIcon {
   const html = `<div style="
@@ -189,29 +165,23 @@ export function minorPin(color: string, name = ''): L.DivIcon {
   });
 }
 
-// A group's circle (#291): the app's navy, so it reads apart from the status
-// colors of single pins. A highlighted one (holding the card under the
-// pointer, #94) takes the to-do blue as its ring, staying the same size so
-// it can't grow into a neighbour. A group of only far places (#109) is a
-// small muted disc, stepping back as their dots do.
+// Group circle (#291): navy, unlike status colors. Highlighted (holding the
+// hovered card, #94): to-do blue ring, same size to avoid overlap. Far-only
+// groups (#109): small muted discs.
 const GROUP_COLOR = '#001e37';
 const GROUP_RING_HIGHLIGHTED = '#0ea5e9';
 const MINOR_GROUP_COLOR = '#64748b';
 const MINOR_GROUP_SIZE = 24;
-// Three figures at the subtext size are 21 to 23px wide, past a 24px disc's
-// 20px inside its ring, so a minor group that large grows to hold them.
+// Three subtext digits (21-23px) exceed a 24px disc's 20px inside, so grow.
 const MINOR_GROUP_SIZE_WIDE = 28;
 
-// Home's badge: a disc (a pill past one figure) tucked onto the house's
-// shoulder, inside the reach every marker keeps to.
+// Home's badge on the house's shoulder, within the marker reach.
 const BADGE_SIZE = 16;
 const BADGE_OUT = 3;
 
 /**
- * The farthest any marker reaches from its point, in pixels: a highlighted
- * pin's 40px disc, a group at its widest, home with its badge, a far dot's
- * hit box. Twice this is at most GROUP_RADIUS_PX, the least distance between
- * markers, so none overlap (#291).
+ * The farthest any marker reaches from its point, in px. Twice it is at most
+ * GROUP_RADIUS_PX, so none overlap (#291).
  */
 export const MARKER_REACH_PX = Math.max(
   PIN_SIZE_HIGHLIGHTED / 2,
@@ -248,10 +218,8 @@ export function groupPin(count: number, name: string, opts: PinOptions & { minor
 }
 
 /**
- * Home's pin holding the places beside it at this zoom (#291): its house,
- * with their count in a small navy badge at its shoulder, named by `name`.
- * None beside it, it's the plain pin. Highlighted (a card beside it hovered,
- * #94), the badge turns to-do blue.
+ * Home's pin holding nearby places (#291): a navy count badge named `name`;
+ * plain if none. Highlighted (a hovered card, #94), the badge turns blue.
  */
 export function homePin(color: string, nearby: number, name = '', opts: PinOptions = {}): L.DivIcon {
   const pin = glyphPin(color, { icon: 'home' }, { name: name || undefined });

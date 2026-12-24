@@ -5,9 +5,8 @@ import icon192 from '../../public/icon-192.png?inline';
 import icon512 from '../../public/icon-512.png?inline';
 import appleTouchIcon from '../../public/apple-touch-icon.png?inline';
 
-// Home-screen install (#52). Chrome rejects icons whose bytes don't match the
-// declared type, and the old icons were JPEGs named .png, so check the real
-// format and size of every icon the manifest and index.html point at.
+// Install icons (#52): Chrome rejects mismatched types (old JPEGs named .png),
+// so check every icon's format and size.
 
 const manifest = JSON.parse(manifestSource) as {
   id: string;

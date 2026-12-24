@@ -1,17 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// How Vercel caches what the build ships (#346), held here since vercel.json
-// can't carry a comment. Vite names every file in /assets by its contents
-// (index-CS4_3lgu.js), so a name never changes what it serves: browsers keep
-// those a year and never ask again (`immutable`). Everything else, index.html
-// first, keeps Vercel's default of revalidating on each visit, so a deploy
-// shows on the next one. The single-page fallback to index.html leaves
-// /assets/ out: a chunk an old page asks for after a deploy is a 404, not
-// index.html cached for a year under a script's name. That 404 carries the
-// year-long header too (Vercel's headers match the path, not the status):
-// harmless, as no deploy serves that name again unless it's rolled back to
-// the very deploy that had it.
+// Build caching (#346), here since vercel.json can't comment. Hashed /assets
+// are `immutable` for a year; the rest revalidates. The SPA fallback excludes
+// /assets/, so stale chunks 404, not cache index.html. That cached 404 is
+// harmless unless rolled back to that deploy.
 
 interface VercelConfig {
   rewrites: { source: string; destination: string }[];

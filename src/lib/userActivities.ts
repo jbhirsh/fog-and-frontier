@@ -79,25 +79,17 @@ export function activityToInput(a: Activity) {
     completed: a.completed ?? null,
     completedDate: a.completedDate ?? null,
     notes: a.notes ?? null,
-    // Null asks the server to keep the stored list (or credit the caller on
-    // a new activity), so a save never drops who added it (#9).
+    // Null keeps the stored list, or credits the caller if new (#9).
     contributors: a.contributors ?? null,
   };
 }
 
 export const CATALOG_LOAD_ERROR = "Couldn't load activities. Try again in a moment.";
 
-// Public catalog read. Apollo's default fetch policy, cache-first (held to
-// one read by catalogReads.test.tsx): the first reader in a page load fetches
-// it, and every later one (each detail step, its neighbours, a trip's
-// catalog) reads the cache. With cache-and-network each of those mounts
-// fetched the whole catalog again, so every swipe through the detail
-// downloaded it. Saves refetch it, and a change of account resets the store
-// (offline persistence was dropped in the GraphQL migration). `error`
-// is a user-facing message when the read failed, so a page can say so instead
-// of rendering the failure as an empty catalog. `loading` is the first load
-// only (nothing cached yet), so a permalink can tell "not loaded" from "no
-// such activity" (#86).
+// Public catalog, cache-first (catalogReads.test.tsx): cache-and-network
+// refetched it on every swipe. Saves refetch; account changes reset. `error`
+// avoids showing failure as empty. `loading` is first load only, for permalinks
+// (#86).
 export function useUserActivities(): {
   activities: Activity[];
   error: string | null;
@@ -116,12 +108,9 @@ export function useAllActivities(): Activity[] {
   return useUserActivities().activities;
 }
 
-// Owner-only upsert; refetches the catalog so a new card appears (a normalized
-// edit updates in place, but a brand-new id won't join the list otherwise).
-// `create` saves a new activity (#17): the server matches it against the
-// catalog and saves it under a free id, which this returns; without it the
-// save is an edit of `activity.id`. `allowDuplicate` creates it even when it
-// looks like one already saved, once the owner has said it's different.
+// Owner upsert, refetching so new cards appear. `create` saves new (#17):
+// server-matched, under a free id it returns; else it edits `activity.id`.
+// `allowDuplicate` creates a look-alike the owner called different.
 export async function saveUserActivity(
   activity: Activity,
   { create = false, allowDuplicate = false }: { create?: boolean; allowDuplicate?: boolean } = {},
@@ -136,9 +125,8 @@ export async function saveUserActivity(
         ...(allowDuplicate ? { allowDuplicate: true } : {}),
       },
     },
-    // Road miles too (#66). The server forgets its cached catalog on save, so
-    // the new or moved activity usually gets road miles straight away; if the
-    // refetch lands on another instance, within a minute.
+    // Road miles too (#66): the server drops its cache on save, so miles
+    // usually arrive immediately, else within a minute.
     refetchQueries: [{ query: ACTIVITIES_QUERY }, 'DrivingMiles'],
     awaitRefetchQueries: true,
   });

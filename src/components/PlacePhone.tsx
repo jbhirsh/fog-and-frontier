@@ -13,15 +13,13 @@ import { PlaceRow } from './NearbyList';
 import { Icon } from './Icon';
 import type { IconName } from '../lib/iconPaths';
 
-// A place's page on a phone (#293): the pieces ActivityDetail lays out below
-// md, saying the same as the desktop dialog in less: a shorter photo, the
-// facts on one line in symbols where they're clear, the three things to do
-// in a row, and the rest of the catalog as a list.
+// A phone place page (#293): ActivityDetail's below-md pieces, saying less than
+// desktop. Shorter photo, one-line symbol facts, three actions, and the catalog
+// as a list.
 
 /**
- * The dog's head for a dog-friendly place (#296), beside its name: a 44px
- * link to its dog rules when it has a page for them, else the symbol alone.
- * Nothing for a place dogs aren't welcome at.
+ * A dog-friendly place's dog head (#296): a 44px link to its rules, else the
+ * symbol. Nothing otherwise.
  */
 function DogRulesLink({ activity }: { activity: Activity }) {
   if (!activity.dogFriendly) return null;
@@ -80,8 +78,8 @@ const DOT = (
 );
 
 /**
- * The name, whole, with the dog beside it; the park and town under it; and
- * the facts on one line: kind · duration · distance · ★ rating · cost.
+ * Name with dog, park and town, then one facts line: kind · duration · distance
+ * · ★ rating · cost.
  */
 export function PhoneHeading({
   activity,
@@ -154,9 +152,8 @@ function ActionIcon({ name }: { name: IconName }) {
 }
 
 /**
- * Directions, Trip and Done in a row. Trip is for a signed-in account (#112);
- * Done is a toggle for the owners and, for anyone else, a badge shown only
- * once it's done (owner writes are hidden from everyone else, never greyed).
+ * Directions, Trip (signed-in, #112), Done. Owners toggle Done; others see a
+ * badge only when done (owner writes hidden, never greyed).
  */
 export function PhoneActions({
   activity,
@@ -215,8 +212,8 @@ export function PhoneActions({
 }
 
 /**
- * Text cut to three lines, with More to show the rest: cut at a line, never
- * with an ellipsis, and More only when there's more.
+ * Text clamped to three lines at a line break, no ellipsis. More only if
+ * needed.
  */
 export function ClampedText({ text }: { text: string }) {
   const ref = useRef<HTMLParagraphElement>(null);

@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { deviceName } from './passkeys';
 
-// A browser hands over any user agent, a spoofed or empty one included:
-// whatever it is, a passkey gets one of the names the account menu shows.
+// Any user agent, spoofed or empty, yields a passkey name the menu shows.
 
 const NAMES = ['iPhone', 'iPad', 'Mac', 'Android', 'Windows', 'Chromebook', 'Linux', 'This device'];
 

@@ -26,9 +26,8 @@ import { Icon } from './Icon';
 
 interface Props {
   onClose: () => void;
-  // When provided, the form opens in "edit mode": skips the title/notes
-  // generate step, seeds the review form from this activity, and upserts
-  // against the same id on save. See issue #49.
+  // Edit mode (#49): skips the generate step, seeds the review form, and
+  // upserts the same id.
   editActivity?: Activity;
   // Called with the saved activity right before onClose so the parent can
   // refresh any cached copy (e.g. ActivityDetail's displayed activity).
@@ -36,16 +35,15 @@ interface Props {
   // Opens a saved activity's detail; offered when a new one looks like it
   // (#17). Without it the warning just names the look-alike.
   onOpenActivity?: (id: string) => void;
-  // A signed-in non-owner's suggestion (#73): drafted the same way (a capped
-  // number a day), then sent for the owners to review instead of saved. No
-  // AllTrails refresh (an owner-only call) and no crediting: whoever suggests
-  // it is credited when it's accepted.
+  // A non-owner's suggestion (#73): drafted (capped daily), then sent for owner
+  // review. No AllTrails refresh (owner-only) or crediting: the suggester is
+  // credited on acceptance.
   suggest?: boolean;
-  // A place picked from a shared Instagram post (#6): the form starts with
-  // its title and notes, and drafts it straight away.
+  // A place from a shared Instagram post (#6): prefills title and notes and
+  // drafts immediately.
   seed?: { title: string; notes: string };
-  // Where it was found (#6): a shared post's link, kept on the activity as
-  // its sourceUrl, so the catalog links back to the reel it came from.
+  // The shared post's link (#6), kept as sourceUrl so the catalog links back to
+  // the reel.
   source?: string;
 }
 
@@ -65,14 +63,9 @@ const DIFFICULTIES: Difficulty[] = ['easy', 'moderate', 'advanced'];
 const PARK_TYPES: ParkType[] = ['national', 'state', 'regional', 'county', 'city', 'private', 'none'];
 const PRICE_RANGES: PriceRange[] = ['$', '$$', '$$$', '$$$$'];
 
-// When the AllTrails URL changes (or is newly added), refresh rating /
-// distance / elevation from the lookup endpoint. When it's cleared, drop
-// the derived fields so we don't keep stale data. When it's unchanged,
-// pass through untouched. `previousUrl` is the URL on the activity before
-// the user opened the editor — undefined in create mode means anything
-// non-empty triggers a lookup. `knownUrl` is a trail whose three numbers
-// the draft's AllTrails search already gave (#6): while the URL is still
-// that one and all three are there, the lookup, a paid call, is skipped.
+// Refreshes rating, distance and elevation when the AllTrails URL is new or
+// changed; cleared drops them. No `previousUrl` (create) looks up any URL. A URL
+// still at `knownUrl`, with all three draft numbers (#6), skips the paid lookup.
 async function refreshTrailDetails(
   draft: Activity,
   previousUrl: string | undefined,
@@ -106,9 +99,8 @@ async function refreshTrailDetails(
   };
 }
 
-// A draft with a trail's link and its own numbers, as far as the search
-// had them: what it lacks is cleared, since the draft's were another
-// trail's, or Gemini's guess.
+// A draft with the picked trail's link and search numbers. Missing numbers are
+// cleared: the draft's were another trail's, or a guess.
 function withTrailNumbers(draft: Activity, trail: TrailOption): Activity {
   return {
     ...draft,
@@ -131,7 +123,7 @@ function slugify(name: string): string {
 }
 
 export function AddActivity({ onClose, editActivity, onSaved, onOpenActivity, suggest = false, seed, source }: Props) {
-  // The button that opened the dialog gets focus back when it closes, so a keyboard user isn't dropped at the top of the page.
+  // Focus returns to the opener on close, not the top of the page.
   useReturnFocus();
   const titleInputRef = useRef<HTMLInputElement>(null);
   const mode: 'create' | 'edit' = editActivity ? 'edit' : 'create';
@@ -141,12 +133,11 @@ export function AddActivity({ onClose, editActivity, onSaved, onOpenActivity, su
   const [title, setTitle] = useState(seed?.title ?? '');
   const [notes, setNotes] = useState(seed?.notes ?? '');
   const [error, setError] = useState<string | null>(null);
-  // Today's AI drafts are used up (#260): the form leads to filling the
-  // details in by hand instead of a dead end.
+  // Today's AI drafts are used up (#260): offer filling in by hand.
   const [draftsUsed, setDraftsUsed] = useState(false);
   const [draft, setDraft] = useState<Activity | null>(editActivity ?? null);
-  // The trails the draft's AllTrails search found to choose from (#6), and
-  // the one whose numbers the draft now holds from it, if any.
+  // The trails the draft's AllTrails search found (#6), and the one whose
+  // numbers it holds.
   const [trailOptions, setTrailOptions] = useState<TrailOption[]>([]);
   const [numbersFor, setNumbersFor] = useState<string>();
   // A suggestion held back for what it lacks: said until it lacks nothing,
@@ -177,10 +168,8 @@ export function AddActivity({ onClose, editActivity, onSaved, onOpenActivity, su
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    // Save and restore the previous overflow value so we don't unlock the
-    // body when this is rendered on top of another modal (e.g. ActivityDetail
-    // opens the editor — closing the editor should leave the underlying
-    // detail modal's scroll lock intact).
+    // Restore the previous overflow, so closing over another modal (the editor
+    // over ActivityDetail) keeps its scroll lock.
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     titleInputRef.current?.focus();
@@ -240,8 +229,8 @@ export function AddActivity({ onClose, editActivity, onSaved, onOpenActivity, su
         // so a suggestion doesn't carry one.
         parentId: suggest ? undefined : g.parentId,
       };
-      // The picked trail's own numbers, where its page gave them, over the
-      // ones Gemini wrote down; where it gave none, Gemini's stand.
+      // The picked trail's page numbers beat Gemini's; where absent, Gemini's
+      // stand.
       const picked = g.allTrailsOptions?.find((o) => o.url === g.allTrailsUrl);
       const numbered: Activity = {
         ...activity,
@@ -266,8 +255,8 @@ export function AddActivity({ onClose, editActivity, onSaved, onOpenActivity, su
     }
   }
 
-  // A seeded place (#6) is drafted as the dialog opens, once: on the next
-  // tick, which a remount in development cancels.
+  // A seeded place (#6) drafts once on open, on the next tick. A development
+  // remount cancels it.
   const draftSeed = useEffectEvent(() => void generate());
   const seeded = Boolean(seed?.title);
   useEffect(() => {
@@ -276,10 +265,9 @@ export function AddActivity({ onClose, editActivity, onSaved, onOpenActivity, su
     return () => clearTimeout(start);
   }, [seeded]);
 
-  // A suggestion filled in by hand (#260), from the title and notes so far:
-  // no draft is spent, and nothing is guessed. Its menus start on "Choose"
-  // (UNCHOSEN), and there's no pin until one is dropped (0, 0 reads as none),
-  // so no look-alike check until then either.
+  // Filling a suggestion by hand (#260): no draft spent, nothing guessed. Menus
+  // start on "Choose" (UNCHOSEN). No pin until dropped (0, 0 means none), so no
+  // look-alike check before.
   function fillByHand() {
     if (!title.trim()) {
       setError('Title is required');
@@ -302,11 +290,9 @@ export function AddActivity({ onClose, editActivity, onSaved, onOpenActivity, su
     setStep('review');
   }
 
-  // A new activity that looks like a saved one (#17): matched as the review
-  // opens, again whenever its name or pin changes (the newest answer wins),
-  // and again on save. A high match holds the save until the owner picks
-  // "Save anyway" for the matches on screen; one they haven't seen holds it
-  // again.
+  // Look-alike check (#17): on review open, name or pin changes (newest wins),
+  // and save. A high match holds saving until "Save anyway" for the matches
+  // shown; new ones hold again.
   const [matches, setMatches] = useState<DuplicateMatch[]>([]);
   const checks = useRef(0);
   const recheck = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -351,22 +337,21 @@ export function AddActivity({ onClose, editActivity, onSaved, onOpenActivity, su
 
   async function save(acknowledged: readonly string[] = []) {
     if (!draft) return;
-    // A suggestion may be filled in by hand (#260), and the owners can't
-    // edit it before accepting it: it needs what a card and a pin need.
+    // Suggestions can be hand-filled (#260) and owners can't edit them first.
+    // Require what card and pin need.
     if (suggest && missingForSuggestion(draft).length > 0) {
       setError(null);
       setHeldBack(true);
       return;
     }
-    // A draft can come without one, when Gemini names a region not on the
-    // list (#274); the server would refuse it.
+    // Gemini may name an unlisted region (#274), leaving none; the server would
+    // refuse.
     if (!draft.region) {
       setError('Choose a region before saving.');
       return;
     }
-    // Shown whole on a card (#295), so it has to fit; the server agrees.
-    // Every new place gets a line; one saved before #295 gets its line from
-    // the backfill, so an edit doesn't ask for one.
+    // Cards show it whole (#295), and the server agrees. New places need a
+    // line. Ones saved before #295 get it from backfill, so edits don't ask.
     const cardProblem =
       cardCopyProblem(draft) ??
       (mode === 'create' && !draft.cardLine?.trim() ? 'Add a card line before saving.' : null);
@@ -399,8 +384,8 @@ export function AddActivity({ onClose, editActivity, onSaved, onOpenActivity, su
           setStep('sent');
           return;
         }
-        // The id follows the name as it is now; the server takes the next
-        // free one if that's taken, and says which it used.
+        // The id follows the current name. The server takes the next free one
+        // and returns it.
         const id = await saveUserActivity(
           { ...finalDraft, id: slugify(finalDraft.name) },
           { create: true, allowDuplicate },
@@ -451,9 +436,9 @@ export function AddActivity({ onClose, editActivity, onSaved, onOpenActivity, su
             type="button"
             onClick={onClose}
             aria-label="Close"
-            // Pulled out by its 10px of padding and the glyph's 4.5px of
-            // empty side, so the × lines up with the fields' right edge; its
-            // focus ring is drawn inside, where the panel can't clip it.
+            // Pulled out 10px padding plus the glyph's 4.5px, so × aligns with
+            // the fields. The focus ring is inside, where the panel can't clip
+            // it.
             className="mr-[-14.5px] flex size-11 items-center justify-center rounded-full transition-colors hover:bg-surface-variant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-inset"
           >
             <Icon name="close" />
@@ -507,9 +492,8 @@ export function AddActivity({ onClose, editActivity, onSaved, onOpenActivity, su
 }
 
 /**
- * A menu a hand-filled suggestion leaves for the person to pick (#260): no
- * category, region or duration is a fair guess, and the owners can't change
- * one before accepting it. Shown as "Choose", and never sent.
+ * A menu a hand-filled suggestion leaves unset (#260): no guess is fair, and
+ * owners can't change it first. Shown as "Choose", never sent.
  */
 const UNCHOSEN = '' as never;
 
@@ -533,17 +517,15 @@ function listOf(items: readonly string[]): string {
 }
 
 function SentStep({ onDone }: { onDone: () => void }) {
-  // The review step's Send button is gone: keep focus in the dialog, on a
-  // button that reads out what happened (a status rendered with its text
-  // isn't reliably announced).
+  // Send is gone: keep focus in the dialog, on a button reading the outcome. A
+  // status rendered with text isn't reliably announced.
   const done = useRef<HTMLButtonElement>(null);
   const sentId = useId();
   useEffect(() => done.current!.focus(), []);
   return (
     <div className="space-y-md px-md pt-xl pb-[calc(var(--spacing-xl)+env(safe-area-inset-bottom))] text-center">
-      {/* The glyph leaves 4px empty on its left and 1.3px on its right, so a
-          centred box draws it 1.3px right of centre; shifted back by half
-          the difference, its ink is centred instead. */}
+      {/* The glyph has 4px empty left and 1.3px right, drawing it 1.3px
+          right of center. Shift it back by half the difference. */}
       <Icon
         name="mark_email_read"
         className="text-primary"
@@ -595,12 +577,9 @@ function FormStep({
   onCancel: () => void;
   suggest: boolean;
 }) {
-  // The form comes back after a draft (failed, or left with Back), and the
-  // button pressed went with it, so focus must land here rather than fall to
-  // the page under the dialog. Generate is gone once the drafts are used up:
-  // focus goes to what replaced it, which reads out why. After any other
-  // failure Generate takes it, reading out the error, to try again; back from
-  // the review, the title. (On first opening, the dialog focuses the title.)
+  // After a failed draft or Back, the pressed button is gone, so place focus.
+  // Drafts used up: the replacement, which says why. Other failures: Generate,
+  // reading the error. From review: the title.
   const byHand = useRef<HTMLButtonElement>(null);
   const generateButton = useRef<HTMLButtonElement>(null);
   const usedId = useId();
@@ -781,8 +760,8 @@ function ReviewStep({
         <input type="text" value={draft.name} onChange={(e) => patch('name', e.target.value)} className={inputCls} />
       </Field>
 
-      {/* Only a name too long for a card asks for a shorter one (#295), or
-          one that already has it, so it can be cleared. */}
+      {/* Only a name too long for a card asks for a short one (#295). An
+          existing one shows, so it can be cleared. */}
       {(needsCardName(draft.name) || draft.cardName) && (
         <CardCopyField
           label="Card name"
@@ -795,9 +774,8 @@ function ReviewStep({
       )}
 
       <Field label="Short description">
-        {/* Wrapped, and as tall as it is, so all of it can be read: one line
-            hid most of a drafted one. Still one paragraph: a line break
-            reads as a space. */}
+        {/* Full height, so it's all readable; one line hid most drafts.
+            Still one paragraph: line breaks read as spaces. */}
         <textarea
           value={draft.shortDescription}
           onChange={(e) => patch('shortDescription', e.target.value.replace(/\s*\n\s*/g, ' '))}
@@ -978,9 +956,9 @@ function ReviewStep({
           />
         </Field>
         <TrailPicker url={draft.allTrailsUrl} options={trailOptions} onChoose={onChooseTrail} />
-        {/* Rating, distance, and elevation are fetched from AllTrails on save
-            when the URL changes — there are no manual inputs for them. A
-            suggestion isn't saved, so there's no refresh to promise. */}
+        {/* AllTrails numbers are fetched on save when the URL changes, with
+            no manual inputs. Suggestions aren't saved, so promise no
+            refresh. */}
         {!suggest && (
           <p className="font-body-sm text-on-surface-variant">
             On save, rating, distance, and elevation will be refreshed from AllTrails when the URL changes.
@@ -1079,8 +1057,8 @@ function ReviewStep({
         />
       </Field>
 
-      {/* Only for a place dogs are welcome at (#296): the page that says
-          where they may go, which the place's page links its dog to. */}
+      {/* Dog-welcoming places only (#296): the page saying where dogs may
+          go, linked from the place. */}
       {draft.dogFriendly && (
         <Field label="Dog rules page (optional)">
           <input
@@ -1135,8 +1113,8 @@ function ReviewStep({
 
       {error && <div className="font-body-md text-error">{error}</div>}
 
-      {/* Pinned to the bottom of the dialog, so Save is in reach from
-          anywhere in a long draft, above the iPhone's home indicator. */}
+      {/* Pinned to the dialog's bottom, so Save stays reachable above the
+          iPhone's home indicator. */}
       <div className="sticky bottom-0 z-10 -mx-md -mb-md flex justify-between gap-sm border-t border-outline-variant/30 bg-surface-container-lowest px-md pt-sm pb-[calc(var(--spacing-sm)+env(safe-area-inset-bottom))]">
         <button
           type="button"
@@ -1156,9 +1134,8 @@ function ReviewStep({
           aria-busy={saving}
           className="grid rounded-full bg-primary px-md py-sm font-body-md text-on-primary hover:opacity-90 disabled:opacity-50"
         >
-          {/* Stack both labels in the same grid cell so the button reserves
-              the wider label's width and the swap doesn't shift layout or
-              cross-fade. Only the active label is visible. */}
+          {/* Both labels share a grid cell, so the wider sets the width and
+              swapping doesn't shift layout. */}
           <span
             aria-hidden={saving}
             className={`col-start-1 row-start-1 flex items-center justify-center gap-xs ${saving ? 'invisible' : ''}`}
@@ -1184,9 +1161,8 @@ function ReviewStep({
 const inputCls =
   'w-full bg-surface-container-low rounded-md px-sm py-sm border border-outline focus:border-primary focus:outline-none';
 
-// A select drawn like the text inputs beside it. The native control indents
-// its text ~3.5px further and stands 2px shorter, and its arrow ignores the
-// padding; so it's drawn without one, with the filter pills' caret instead.
+// A select matching the text inputs. The native one indents ~3.5px more, is 2px
+// shorter, and its arrow ignores padding. So it gets the filter pills' caret.
 const selectCls = `${inputCls} appearance-none pr-10 select-caret`;
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {

@@ -363,8 +363,8 @@ describe('a trip’s page on a phone (#294)', () => {
   });
 
   describe('dragging a place by its handle', () => {
-    // Saturday's rows, 76px each from 200 down; the day buttons above them,
-    // Saturday from 0 to 120 across, Sunday from 130 to 250.
+    // Saturday's 76px rows from 200 down; day buttons above: Saturday 0-120,
+    // Sunday 130-250.
     function layout() {
       vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
         const box = (x: number, y: number, width: number, height: number) =>

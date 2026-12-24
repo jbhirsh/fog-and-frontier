@@ -207,12 +207,9 @@ function ListRow({
 type Page = 'main' | 'park' | 'people';
 
 /**
- * The phone's catalog filters, all in one sheet that rises from the bottom
- * of the screen (#287, calmed in #292): the categories as tiles, distance
- * and duration as segments, the yes-or-no filters as switches, and park type
- * and contributors as rows that open their own lists. It fits a phone's
- * screen without scrolling. A change applies to the list at once, and the
- * footer's button, which says how many places are left, closes it.
+ * The catalog filters in one bottom sheet (#287, #292): category tiles,
+ * segments, switches, and park type and contributor lists. Fits a phone without
+ * scrolling. Changes apply at once; the footer's count button closes.
  */
 export function FilterSheet({
   values,
@@ -402,8 +399,8 @@ export function FilterSheet({
     </>
   );
 
-  // Buttons, not radios: a radio changes on an arrow key, which would
-  // pick a type and leave the list at every step.
+  // Buttons, not radios: an arrow key changes a radio, leaving the list at
+  // every step.
   const parkPage = (
     <div role="group" aria-label="Park type">
       {PARK_TYPE_OPTIONS.map((p) => {

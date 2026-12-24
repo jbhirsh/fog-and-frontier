@@ -2,9 +2,8 @@ import type { Activity } from '../data/types';
 import { apolloClient } from './apolloClient';
 import { CHECK_DUPLICATE_QUERY } from './gqlDocs';
 
-// Saved activities that look like one being added (#17), as the server
-// matches them: 'high' (same name within 500 m) blocks the save until the
-// owner says it's different; 'possible' is only a heads-up.
+// Saved look-alikes of a new activity (#17). A 'high' one (same name within 500 m)
+// blocks saving until confirmed different; 'possible' only warns.
 export type DuplicateMatch = {
   id: string;
   name: string;
@@ -33,9 +32,8 @@ export async function checkDuplicates(activity: Activity): Promise<DuplicateMatc
 }
 
 /**
- * The high-confidence matches the owner hasn't said are different places
- * (#17). "Save anyway" acknowledges the ones on screen; a save holds while
- * any other turns up, so it never approves a match nobody saw.
+ * Unacknowledged high matches (#17). "Save anyway" covers those on screen; new
+ * ones hold the save.
  */
 export function unacknowledgedHigh(
   found: readonly DuplicateMatch[],

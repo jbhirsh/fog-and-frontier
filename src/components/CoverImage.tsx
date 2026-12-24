@@ -21,23 +21,19 @@ interface Props {
   /** Fallback glyph size in px. */
   glyphSize?: number;
   /**
-   * How wide the cover is shown, for the browser to pick a width from the
-   * image CDN (src/lib/imageCdn.ts): the whole viewport unless said.
+   * Displayed width, for the image CDN pick (src/lib/imageCdn.ts). Default:
+   * viewport.
    */
   sizes?: string;
 }
 
 /**
- * An activity cover, through Vercel's image CDN on a deployment (CdnImage),
- * that degrades to the category glyph on the placeholder surface when the
- * image is missing or fails to load (#120), instead of the browser's
- * broken-image icon. The parent owns the box (aspect ratio, radius,
- * background); both states fill it, so a failed cover never shifts layout.
+ * An activity cover via CdnImage, falling back to the category glyph on failure
+ * (#120), not a broken image. The parent owns the box, so nothing shifts.
  */
 export function CoverImage({ src, alt, category, className, loading, glyphSize = 44, sizes = '100vw' }: Props) {
-  // Track the URL that failed rather than a boolean, so a new `src` (the
-  // detail view swapping activities in place, or a card's cover becoming a
-  // user photo) gets its own load attempt instead of inheriting the failure.
+  // Track the failed URL, not a boolean, so a new `src` (swapped activity, user
+  // photo) loads afresh.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
   if (src && isWebUrl(src) && failedSrc !== src) {
@@ -56,8 +52,8 @@ export function CoverImage({ src, alt, category, className, loading, glyphSize =
   return (
     <div
       className="flex size-full items-center justify-center bg-surface-variant text-on-surface-variant/40"
-      // A meaningful cover keeps its name when it falls back; a decorative one
-      // stays invisible to assistive tech, as the empty-alt <img> was.
+      // A meaningful fallback keeps its name; a decorative one stays hidden, as
+      // the empty-alt <img> was.
       {...(alt ? { role: 'img', 'aria-label': alt } : {})}
     >
       <Icon name={CATEGORY_ICON[category]} style={{ fontSize: glyphSize }} />

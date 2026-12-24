@@ -3,17 +3,12 @@ import { act } from '@testing-library/react';
 import * as L from 'leaflet';
 import { vi } from 'vitest';
 
-// A stand-in for react-leaflet, for the maps' tests: jsdom lays nothing out,
-// so a real Leaflet map has no size to fit or pan in. A test mocks the module
-// with it:
+// A react-leaflet stand-in (jsdom can't size real Leaflet):
 //
-//   vi.mock('react-leaflet', () => import('../test/fakeReactLeaflet'));
+//     vi.mock('react-leaflet', () => import('../test/fakeReactLeaflet'));
 //
-// and drives `fake` from here: the map every hook and ref hands out, its zoom,
-// size and viewport, and `emit`, which plays the events Leaflet would fire.
-// This module holds that state and the hooks; FakeLeaflet.tsx the components,
-// which draw a marker's icon HTML (its screen-reader text queryable) with its
-// popup and tooltip beside it, always open.
+// `fake` drives the map: zoom, size, viewport, `emit`. State and hooks here;
+// FakeLeaflet.tsx draws markers with popups and tooltips open.
 
 type Handler = (event: { type: string }) => void;
 

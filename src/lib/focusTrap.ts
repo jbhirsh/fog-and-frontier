@@ -1,16 +1,14 @@
 import { useEffect, useState, type RefObject } from 'react';
 
-// Keyboard focus for a modal dialog (#258): Tab stays inside it, and closing
-// it hands focus back to whatever opened it.
+// Modal focus (#258): Tab stays inside; closing returns it to the opener.
 
 // The kinds of control the app puts in a dialog; [tabindex] covers the rest
 // (a map, say).
 const TABBABLE = ['a[href]', 'button', 'input:not([type="hidden"])', 'select', 'textarea', '[tabindex]'].join(', ');
 
 /**
- * The controls inside `container` that Tab reaches, in order: enabled, not
- * taken out by tabindex="-1", and not inert, hidden or (where the browser can
- * tell, which jsdom can't) laid out invisibly.
+ * Tab-reachable controls in order: enabled, not tabindex="-1", inert, hidden or
+ * (where detectable, not jsdom) invisible.
  */
 export function tabbables(container: HTMLElement): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>(TABBABLE)).filter(
@@ -23,11 +21,9 @@ export function tabbables(container: HTMLElement): HTMLElement[] {
 }
 
 /**
- * Keeps Tab inside the element `dialog` points at while `enabled`: Tab from
- * its last control wraps to its first, and Shift+Tab from its first (or from
- * the dialog itself) wraps to its last. Everything in between is left to the
- * browser. A layer drawn beside the dialog (the edit form) isn't inside it,
- * so its keys never reach this.
+ * Traps Tab in `dialog` while `enabled`, wrapping at both ends (Shift+Tab from
+ * the dialog too). A layer beside it (edit form) isn't inside, so its keys
+ * don't arrive.
  */
 export function useFocusTrap(dialog: RefObject<HTMLElement | null>, enabled = true): void {
   useEffect(() => {
@@ -58,11 +54,9 @@ export function useFocusTrap(dialog: RefObject<HTMLElement | null>, enabled = tr
 }
 
 /**
- * Hands focus back, on unmount, to the element that had it when the caller
- * first rendered (the card or pin that opened a dialog), if it's still on the
- * page. Without scrolling: the page under the dialog hasn't moved. A dialog
- * the page opened itself (a link straight to one) has no opener: focus goes to
- * the page's main region, so closing it doesn't drop focus to the document.
+ * On unmount, refocuses what had focus at first render, without scrolling.
+ * Page-opened dialogs have no opener, so focus goes to main rather than the
+ * document.
  */
 export function useReturnFocus(): void {
   const [opener] = useState(() => document.activeElement);

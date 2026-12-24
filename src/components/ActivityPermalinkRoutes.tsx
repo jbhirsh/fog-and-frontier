@@ -11,10 +11,8 @@ interface Props {
 }
 
 /**
- * An activity permalink (#86) draws its detail over another page: the one it
- * was opened from, or the catalog for a link opened fresh. The page routes
- * render that background page, so its filters and scroll survive, and the
- * detail renders on top.
+ * An activity permalink (#86) draws detail over its opener, or the catalog if
+ * opened fresh. The background page keeps its filters and scroll.
  */
 export function ActivityPermalinkRoutes({ children, routes: PageRoutes = Routes }: Props) {
   const location = useLocation();

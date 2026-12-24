@@ -2,8 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { useMediaQuery } from './useMediaQuery';
 
-// A controllable matchMedia: each query has a current `matches` value, and
-// `setMatches` flips it and fires `change` on that query's live lists.
+// Controllable matchMedia: `setMatches` flips a query and fires `change`.
 function stubMatchMedia(initial: Record<string, boolean>) {
   const state = { ...initial };
   const listeners = new Map<string, Set<() => void>>();

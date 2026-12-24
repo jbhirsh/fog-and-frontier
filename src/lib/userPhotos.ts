@@ -4,14 +4,11 @@ import { ACTIVITY_PHOTOS_QUERY, ADD_ACTIVITY_PHOTO, PHOTO_UPLOAD, REMOVE_ACTIVIT
 import { appCodeOf, errorCodeOf } from './gqlError';
 import { toJpeg } from './photoResize';
 
-// Owner photos (#19), kept in private Vercel Blob storage so they sync across
-// the owners' devices and survive a cleared browser. Owners only, read and
-// write: the server gates every call (requireOwnerCtx), and the client asks
-// only when the viewer is an owner.
+// Owner photos (#19) in private Vercel Blob, synced across devices. Owner-only
+// read and write (requireOwnerCtx).
 //
-// An upload is three steps: ask the server for a pathname and a token that
-// can write only there; send the downscaled JPEG straight to Blob with it (so
-// the bytes never pass through the API function); then record the photo.
+// Upload: get a pathname and scoped token, send the JPEG straight to Blob
+// (bypassing the function), record it.
 
 /** Mirrors the server's cap (api/_resolvers/photos.ts). */
 export const MAX_PHOTOS_PER_ACTIVITY = 20;
@@ -44,9 +41,8 @@ export function dropLegacyPhotos(storage: Pick<Storage, 'removeItem'> = localSto
 }
 
 /**
- * Waits before each retry of recording an uploaded photo. The upload itself
- * has already been paid for, so a blip there is worth riding out rather than
- * sending the photo again.
+ * Retry delays for recording an uploaded photo: the upload is paid for, so ride
+ * out blips.
  */
 export const RECORD_RETRY_MS = [300, 1200];
 
@@ -84,9 +80,8 @@ export function useActivityPhotos(activityId: string, enabled: boolean) {
     [refetch],
   );
 
-  // Both tagged with their activity, so when the detail swaps in place a late
-  // failure, or an upload still finishing, for the previous activity never
-  // shows on the next one.
+  // Tagged by activity, so a swapped detail never shows the previous one's
+  // failure or upload.
   const [failure, setFailure] = useState<{ id: string; message: string } | null>(null);
   const [uploadingFor, setUploadingFor] = useState<string | null>(null);
   const saveError = failure?.id === activityId ? failure.message : null;

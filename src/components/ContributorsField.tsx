@@ -14,19 +14,15 @@ interface Props {
 // The server credits at most this many (api/_resolvers/catalog.ts).
 const MAX_CONTRIBUTORS = 10;
 
-// Who gets the credit for an activity (#9), in the Add / Edit review step: a
-// chip per credited account and a picker of the other registered accounts.
-// No free text: the server only credits accounts with a `users` row. The
-// last chip can't be removed, since a credited activity keeps at least one.
+// Credit for an activity (#9): a chip per account and a picker of the rest. No
+// free text: the server needs a `users` row. A credit needs one, so the last
+// chip stays.
 export function ContributorsField({ value, users, onChange }: Props) {
   const authorLabel = usePersonLabel();
   const rest = value.length < MAX_CONTRIBUTORS ? users.filter((email) => !value.includes(email)) : [];
-  // Where focus goes once a change lands: a chip's remove button by email,
-  // or '' for the picker; null when no change of ours is landing. The control
-  // it was on can unmount under it, which drops focus to <body>; focus that
-  // moved on by itself (a pick committed by tabbing away) is left alone. When
-  // the target isn't there (a lone chip has no remove button; the accounts
-  // haven't loaded), the picker or else the group takes it.
+  // Focus target after a change: a chip's email, '' for the picker, null if
+  // none. Unmounting drops focus to <body>; focus moved elsewhere stays. A
+  // missing target falls to picker, then group.
   const focusNext = useRef<string | null>(null);
   const removers = useRef(new Map<string, HTMLButtonElement | null>());
   const pickerRef = useRef<HTMLSelectElement>(null);
@@ -57,8 +53,7 @@ export function ContributorsField({ value, users, onChange }: Props) {
         {value.map((email) => (
           <span
             key={email}
-            // The remove button brings its own room on the right; a lone chip
-            // has none, so it pads both sides alike.
+            // The remove button brings right room; a lone chip pads evenly.
             className={`inline-flex h-9 items-center gap-xs rounded-full border border-outline-variant bg-surface-container-low pl-sm ${value.length > 1 ? 'pr-xs' : 'pr-sm'} text-emphasis`}
           >
             {authorLabel(email)}
@@ -82,10 +77,8 @@ export function ContributorsField({ value, users, onChange }: Props) {
           </span>
         ))}
         {rest.length > 0 && (
-          // The native arrow ignores the select's padding and sits on the
-          // border, so it's hidden and drawn as a caret.
-          // The caret's glyph sits ~5px inside its box, so the right padding
-          // is trimmed to match the label's inset on the left.
+          // The native arrow ignores padding, so it's a drawn caret. Its glyph
+          // sits ~5px inside its box, hence less right padding.
           <label className="inline-flex h-9 cursor-pointer items-center gap-xs rounded-full border border-dashed border-outline-variant pr-[9px] pl-sm text-emphasis transition-colors focus-within:border-primary-container focus-within:ring-2 focus-within:ring-primary-container/40 hover:bg-surface-container-low">
             <select
               ref={pickerRef}

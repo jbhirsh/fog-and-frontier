@@ -1,6 +1,6 @@
 /**
- * A trail the draft's AllTrails search found (#6): its page, name and
- * description, and what its page gave the search of its picture and numbers.
+ * An AllTrails search trail (#6): page, name, description, and its picture and
+ * numbers.
  */
 export type TrailOption = {
   url: string;

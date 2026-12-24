@@ -9,8 +9,8 @@ import { muirWoods } from '../test/fixtures';
 
 import { CuratedAdventures } from './CuratedAdventures';
 
-// Trip CTAs (#112): hidden — not greyed out — from signed-out visitors, and
-// the per-card "Add to trip" control appears only while building a trip.
+// Trip CTAs (#112) hidden from signed-out; per-card "Add to trip" only while
+// building.
 
 const SIGNED_IN: AuthState = {
   isLoaded: true,
@@ -36,8 +36,7 @@ function renderAs(auth: AuthState, entry: InitialEntry = '/') {
   );
 }
 
-// The per-card control lives in the card's action slot; scope to the card so
-// the selection bar's own "Add to trip" button isn't counted.
+// Scoped to the card, so the selection bar's "Add to trip" isn't counted.
 function cardAddToTrip(container: HTMLElement) {
   const card = container.querySelector<HTMLElement>(`[data-activity-id="${muirWoods.id}"]`);
   if (!card) throw new Error('card not rendered');

@@ -1,12 +1,9 @@
-// The geometry of an icon's path (#338), which iconMetrics' tables hold:
-// where its ink sits in the 960-unit box (viewBox 0 -960 960 960) and its
-// centre of mass. Material Symbols' paths use only M, L, H, V, Q, T and Z
-// (absolute and relative); a curve is flattened into short lines, exact to
-// well under the thousandth of an em the tables keep. The centre of mass sums
-// signed areas, which is right only for a path that winds each hole against
-// its outline: the filled pin cuts (PIN_ICONS) do, but the outlined ones
-// (ICONS) don't all, so take a centre of mass only from a pin's path. The ink
-// box, and so a side bearing, is right for any.
+// Icon path geometry (#338) for iconMetrics: ink box and center of mass in the
+// 960 box (0 -960 960 960). Handles only M, L, H, V, Q, T, Z (Material
+// Symbols'), flattening curves.
+//
+// Signed-area mass needs holes wound opposite. PIN_ICONS do, not all ICONS, so
+// use mass for pins only. Ink box and bearing are always right.
 
 type Point = readonly [number, number];
 
@@ -43,8 +40,7 @@ function polygons(d: string): Point[][] {
     const oy = rel ? y : 0;
     switch (cmd.toUpperCase()) {
       case 'M':
-        // An empty polygon (before the first move, or after a close) adds
-        // no ink and no area, so each is pushed whether or not it has points.
+        // Empty polygons add no ink or area, so push unconditionally.
         out.push(poly);
         x = ox + num();
         y = oy + num();
@@ -106,8 +102,7 @@ export function inkOf(d: string) {
   const polys = polygons(d);
   const xs = polys.flat().map((p) => p[0]);
   const ys = polys.flat().map((p) => p[1]);
-  // Signed areas: a hole wound against its outline is taken out by summing
-  // (the pin cuts' holes are; see the header for the outlined icons).
+  // Signed areas subtract opposite-wound holes (pin cuts; see header).
   let area = 0;
   let cx = 0;
   let cy = 0;
@@ -140,10 +135,8 @@ export function sideBearing(d: string): number {
 }
 
 /**
- * Where the ink looks centred, from the middle of the box, in em: three
- * quarters of the way from the middle of its bounding box to its centre of
- * mass, which is where the eye puts it. For a pin's path (PIN_ICONS); see
- * the header.
+ * Optical center, in em from box middle: three quarters from ink-box center
+ * toward center of mass. PIN_ICONS only (see header).
  */
 export function opticalOffset(d: string): { x: number; y: number } {
   const ink = inkOf(d);

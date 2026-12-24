@@ -13,9 +13,8 @@ interface Props extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'srcSe
 }
 
 /**
- * A photo through Vercel's image CDN where it can be, falling back to its own
- * URL if the CDN can't serve it (a host Vercel can't reach, an outage), and
- * only then to `onFailed`, for the caller's own fallback.
+ * A photo via Vercel's image CDN, falling back to its own URL if the CDN fails.
+ * Only then `onFailed` runs.
  */
 export function CdnImage({ src, sizes, onFailed, cdn, alt, ...rest }: Props) {
   // Which URL failed through the CDN: a new `src` gets the CDN again.

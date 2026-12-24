@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 
-// Google's One Tap prompt on production, put off until the page has settled
-// and is idle, and kept away while the sign-in card is open.
+// Production's One Tap prompt, deferred until idle and hidden while sign-in is
+// open.
 
 const client = vi.hoisted(() => ({
   oneTap: vi.fn<(opts: unknown) => Promise<void>>(),

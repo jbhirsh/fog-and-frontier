@@ -32,16 +32,9 @@ type Props = {
 };
 
 /**
- * A frosted, draggable bottom sheet with peek / half / full rest positions,
- * pinned over the full-screen mobile map so the list rides above it (#96).
- * Fixed to the viewport bottom and fully controlled: the parent owns `snap`.
- *
- * The grabber works without dragging: tap it (or press Enter / Space) to cycle
- * peek → half → full, or use the Up / Down arrow keys to step. Dragging it or
- * the header resizes the sheet live and snaps to the nearest rest position on
- * release. `touch-none` keeps a touch drag from scrolling the page instead.
- * The height animates between rest positions unless the user prefers reduced
- * motion.
+ * A draggable sheet (peek / half / full) over the mobile map (#96), controlled
+ * by `snap`. Tap or Enter/Space on the grabber cycles; Up/Down step. Drags snap
+ * on release; `touch-none` stops page scroll. Respects reduced motion.
  */
 export function BottomSheet({ snap, onSnapChange, header, children, label }: Props) {
   const hintId = useId();
@@ -51,17 +44,15 @@ export function BottomSheet({ snap, onSnapChange, header, children, label }: Pro
   const [liveHeight, setLiveHeight] = useState<number | null>(null);
   // Removes the in-flight gesture's window listeners; `null` when idle.
   const endGestureRef = useRef<(() => void) | null>(null);
-  // Set when a drag ends so the click the browser fires after pointerup on the
-  // grabber doesn't also cycle. Reset at the start of every gesture: a touch
-  // drag that lifts off the grabber fires no click to consume it.
+  // Set after a drag so pointerup's click on the grabber doesn't cycle. Reset
+  // each gesture: a touch drag lifting off fires no click.
   const suppressClickRef = useRef(false);
 
   // An unmount mid-drag must not leave window listeners behind.
   useEffect(() => () => endGestureRef.current?.(), []);
 
-  // `fromGrabber`: only a drag that starts on the grabber ends in a click on
-  // it. A header drag's click lands on the header, so suppressing for it
-  // would eat the next Enter / Space on the grabber instead.
+  // `fromGrabber`: only grabber drags end in a click on it. Suppressing after a
+  // header drag would eat the next Enter/Space.
   function startDrag(event: React.PointerEvent<HTMLElement>, fromGrabber: boolean) {
     // A second finger mid-drag would bind a duplicate listener set.
     if (endGestureRef.current) return;
@@ -73,8 +64,8 @@ export function BottomSheet({ snap, onSnapChange, header, children, label }: Pro
       // listeners below still track the gesture.
     }
     suppressClickRef.current = false;
-    // The screen above the phone's tab bar (#289), where the sheet sits: its
-    // bottom edge, once it's laid out (jsdom lays nothing out).
+    // The screen above the phone's tab bar (#289): the sheet's bottom edge once
+    // laid out (never in jsdom).
     const rect = sheetRef.current?.getBoundingClientRect();
     const heights = snapHeights(rect && rect.height > 0 ? rect.bottom : window.innerHeight);
     const startY = event.clientY;
@@ -95,8 +86,8 @@ export function BottomSheet({ snap, onSnapChange, header, children, label }: Pro
         onSnapChange(nearestSnap(height, heights));
       }
     }
-    // The browser took the pointer over (e.g. a system gesture): drop the drag
-    // and settle back at the current rest position.
+    // The browser took the pointer (system gesture): drop the drag and settle
+    // back.
     function endGesture() {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
@@ -134,15 +125,12 @@ export function BottomSheet({ snap, onSnapChange, header, children, label }: Pro
 
   const dragging = liveHeight !== null;
 
-  // z-[60] sits above the sticky app header (z-50): at `full` the sheet
-  // overlaps the header and the grabber must stay on top so it can always be
-  // dragged back down. The detail dialog (z-[1000]) still opens above it.
+  // z-[60] is above the sticky header (z-50), so at `full` the grabber stays
+  // draggable. The detail dialog (z-[1000]) opens above.
   return (
-    // Above a phone's tab bar (#289), which keeps the home indicator clear.
-    // Clipped to its height: at peek the list's padding can't shrink, and
-    // its top would spill over the tab bar. Clip, not hidden: a hidden box
-    // still scrolls when a card in its list is scrolled into view, which
-    // would ride the grabber and header up out of sight.
+    // Above the tab bar (#289), which clears the home indicator. At peek, clip
+    // so padding can't spill over it. Not hidden: that still scrolls, riding
+    // grabber and header out of sight.
     <section
       ref={sheetRef}
       aria-label={label}

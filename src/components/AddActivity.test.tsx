@@ -5,17 +5,15 @@ import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import type { Activity } from '../data/types';
 import { deferred } from '../test/deferred';
 
-// react-leaflet imports browser-only Leaflet code that doesn't render under
-// jsdom. Stub the bits the LocationPicker uses with inert React nodes so the
-// review step can mount without booting a real map. The map's click handler
-// and the pin's dragend are kept, so a test can tap the map or drag the pin;
-// the map shows where it was opened, and the pin where it is and its icon.
+// react-leaflet's Leaflet code doesn't render under jsdom, so stub what
+// LocationPicker uses. Click and dragend handlers are kept for tests. The stubs
+// show the map's opening spot, the pin and its icon.
 const mapEvents = vi.hoisted(() => ({
   click: undefined as undefined | ((e: { latlng: { lat: number; lng: number } }) => void),
   dragend: undefined as undefined | (() => void),
 }));
-// The one map the picker is handed: where it looks (as if panned there), its
-// zoom, each setView, and where the next drag of the pin ends.
+// The picker's one map: its view (as if panned), zoom, setView calls, and the
+// next pin drag's end.
 const mapView = vi.hoisted(() => ({
   center: { lat: 0, lng: 0 },
   zoom: 11,
@@ -424,9 +422,8 @@ describe('AddActivity — edit mode', () => {
   });
 
   it('upserts against the same id with edited fields, preserving id / completed / notes / unknown fields', async () => {
-    // Sneak an unknown field onto the activity to verify it round-trips —
-    // future schema additions (contributors, addedBy, …) should not be
-    // stripped by the edit flow.
+    // An unknown field checks round-trips: future fields (contributors,
+    // addedBy, …) must survive editing.
     const withExtras = {
       ...baseActivity,
       addedBy: 'someone@example.com',
@@ -1616,8 +1613,8 @@ describe('AddActivity — a suggestion filled in by hand (#260)', () => {
     dropPin(37.23, -122.1);
     await userEvent.click(screen.getByRole('button', { name: 'Send suggestion' }));
     expect(await screen.findByRole('button', { name: 'Done' })).toBeInTheDocument();
-    // The look-alike check runs on send, as for a draft; the server's own
-    // checks (the pending cap, links, size) are the same mutation's.
+    // The look-alike check runs on send, as for drafts. The server's checks
+    // (pending cap, links, size) apply.
     expect(dupSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Castle Rock',

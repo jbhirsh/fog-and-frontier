@@ -1,15 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-// Incremental list rendering (#102): show one page of cards, add a page each
-// time the end of the list comes into view, and grow to any card that has to
-// be shown (a clicked map pin's). Filtering still runs over the whole list;
-// this only limits how many of its cards are in the DOM.
+// Incremental rendering (#102): a page of cards, more as the end shows, growing
+// to a required card (clicked pin). Filtering covers the whole list; only DOM
+// cards are limited.
 
 /**
- * How many of `total` items to render: at least one page, growing a page at a
- * time. The count carries over when the list changes (new filters, a new map
- * area), so the page never shrinks under someone scrolled far down; it only
- * limits the first render, not later ones.
+ * Items to render: at least a page, growing. Kept across list changes, so
+ * scrolled readers never see it shrink.
  */
 export function useRevealedCount(total: number, pageSize: number) {
   const [revealed, setRevealed] = useState(pageSize);
@@ -37,13 +34,9 @@ export function useRevealedCount(total: number, pageSize: number) {
 }
 
 /**
- * Calls `onVisible` when the element given to the returned callback ref comes
- * within `margin` px below the viewport (or inside a scrolling ancestor that
- * clips it). It looks again when the element is replaced (a view switch
- * remounts it) and whenever `watchKey` changes, so after a page is added with
- * the end still in view, the next page follows without waiting for a scroll.
- * No-op where IntersectionObserver is missing: a "Show more" button covers
- * that.
+ * Calls `onVisible` when the ref'd element nears the viewport (`margin`, or
+ * clipping ancestor). Re-checks on replacement or `watchKey` change, so pages
+ * keep coming. No-op without IntersectionObserver ("Show more" covers).
  */
 export function useWhenVisible<T extends Element>(onVisible: () => void, watchKey: string, margin = 600) {
   const [el, setEl] = useState<T | null>(null);

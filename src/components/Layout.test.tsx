@@ -34,8 +34,7 @@ function renderAt(path: string) {
   );
 }
 
-// A page that puts a control of its own in the header's row, or says it
-// has no header to put it in.
+// A page putting its own control in the header's row, or lacking one.
 function PageWithControl() {
   const slot = useHeaderSlot();
   if (slot === undefined) return <p>no header</p>;
@@ -74,9 +73,8 @@ describe('Layout', () => {
 
   it('marks the Curated link active on the home route', () => {
     renderAt('/');
-    // aria-current="page" is set by NavLink only on the active link, so this
-    // distinguishes active from inactive (the inactive class also contains
-    // `hover:text-secondary`, so a className substring match would not).
+    // NavLink sets aria-current="page" only on the active link. A class
+    // substring check wouldn't work: inactive has `hover:text-secondary`.
     const curated = header().getByRole('link', { name: 'Curated' });
     expect(curated).toHaveAttribute('aria-current', 'page');
     expect(header().getByRole('link', { name: 'Explore' })).not.toHaveAttribute('aria-current');
@@ -136,10 +134,8 @@ describe('Layout', () => {
     expect(header().getByRole('link', { name: 'Trips' })).toBeInTheDocument();
   });
 
-  // The mobile map is a full-screen backdrop (#96): on a tablet (md to lg)
-  // the header drops its search and nav there; lg+ keeps them. A phone
-  // keeps its one-line search (#289), and never shows the nav, whose links
-  // are the tab bar's.
+  // The full-bleed mobile map (#96) drops header search and nav on tablets (md
+  // to lg). Phones keep one-line search (#289) and never show nav.
   it('collapses the header between md and lg on the map view only', () => {
     const { unmount } = renderAt('/?view=map');
     expect(screen.getByRole('search')).toHaveClass('md:max-lg:hidden');

@@ -63,9 +63,8 @@ export function MembersStrip({
                   aria-label={`Remove ${member.email}`}
                   className="relative inline-flex shrink-0 items-center justify-center text-on-surface-variant/60 before:absolute before:-inset-y-sm before:-right-sm before:left-0 before:content-[''] hover:text-on-surface-variant disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  {/* Pulled out by the glyph's empty side, so the chip's insets
-                    match; the hit area reaches past it up, down and right for
-                    a finger, but never left over the name. */}
+                  {/* Pulled out by the glyph's empty side to match insets. The
+                    finger hit area never goes left, over the name. */}
                   <Icon name="close" className="text-icon-sm" style={{ marginRight: glyphBleed('close') }} />
                 </button>
               )}

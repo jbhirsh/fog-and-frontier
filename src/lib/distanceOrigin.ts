@@ -1,12 +1,9 @@
 import { createContext, useContext } from 'react';
 import { HOME_LOCATION } from '../data/home';
 
-// Where distances are measured from (#66). The browser asks for the visitor's
-// location on their first visit; with it, distances, distance sorting, the
-// distance filter and the map's home pin follow the visitor ("from you").
-// Without it (declined, failed, unsupported) they fall back to the fixed home
-// point ("from San Jose"). The position is never stored; only a coarse
-// (~1 km) version leaves the browser, to fetch road miles (drivingMiles.ts).
+// Distance origin (#66): the visitor's location ("from you"), else home ("from
+// San Jose"). It drives distances, sorting, filter and map pin. Never stored;
+// only a ~1 km version is sent (drivingMiles.ts).
 
 export interface DistanceOrigin {
   source: 'device' | 'home';
@@ -73,15 +70,10 @@ export const POSITION_OPTIONS: PositionOptions = {
 const PERMISSION_DENIED = 1;
 
 /**
- * Asks for the visitor's position unless they declined before, reporting a
- * device origin on success. Declining is remembered; a timeout or an
- * unavailable position isn't, so the next visit tries again. Without
- * geolocation support nothing happens and distances stay "from home".
- *
- * After a "no", the app doesn't ask again, but the visitor can still allow
- * location in the browser's site settings. The Permissions API reports that
- * without prompting, so a stored "no" is set aside once the browser says
- * "granted".
+ * Asks for position unless declined before. A decline is remembered; timeout or
+ * unavailable isn't. No geolocation: stays "from home". A stored "no" is
+ * dropped once the Permissions API says "granted" (site settings), without
+ * prompting.
  */
 export function locateVisitor(
   geolocation: Pick<Geolocation, 'getCurrentPosition'> | undefined,

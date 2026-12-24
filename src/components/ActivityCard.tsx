@@ -13,11 +13,9 @@ interface Props {
   selected?: boolean;
   selectionMode?: boolean;
   /**
-   * Optional overlay affordance (e.g. an add-to-trip control) rendered in the
-   * top-right corner. It sits as a sibling of the card button — never nested
-   * inside it — so it stays a valid interactive control and any popover it
-   * opens can overflow the card. The card keeps its badges in a row above it
-   * so the two never collide.
+   * Optional top-right overlay (e.g. add-to-trip), a sibling of the card button.
+   * Never nested, so it stays interactive and popovers can overflow. Badges sit
+   * above, so they don't collide.
    */
   actionSlot?: ReactNode;
   /**
@@ -27,16 +25,13 @@ interface Props {
    */
   onHoverChange?: (hovering: boolean) => void;
   /**
-   * Render the card in its highlighted state (same cover outline + lift as
-   * `selected`) when its map pin is hovered (#94) — the reverse of
-   * {@link onHoverChange}. Only the cards currently in the list react; a pin
-   * whose card is filtered out of the view simply has nothing to outline.
+   * Highlight like `selected` when the map pin is hovered (#94), reverse of
+   * {@link onHoverChange}. Filtered-out cards have nothing to outline.
    */
   highlighted?: boolean;
   /**
-   * A park with its hikes and stops in the list (#269): the card
-   * drawn as a stack, its back edges fanned out to the right of the photo,
-   * and their count on the photo, a button that opens them.
+   * A park with listed hikes and stops (#269). A stacked card with a count
+   * button on the photo that opens them.
    */
   stack?: ParkStack;
 }
@@ -68,11 +63,8 @@ export function ActivityCard({
   const overrides = useOverrides();
   const completed = isEffectivelyCompleted(activity, overrides);
 
-  // Pointer hover and keyboard focus both light the matching pin (#94); track
-  // them separately and emit their OR, so moving the mouse away doesn't drop a
-  // still-focused highlight and vice-versa. Handlers live on the root (not the
-  // button) so the corner action overlay — a sibling sitting on top of the
-  // button — doesn't trigger a spurious mouse-leave and flicker the highlight.
+  // Hover and focus both light the pin (#94), ORed, so neither drops the other.
+  // Handlers on the root: the corner overlay over the button won't flicker it.
   const activeRef = useRef({ pointer: false, focus: false });
   const emitHover = () => onHoverChange?.(activeRef.current.pointer || activeRef.current.focus);
 
@@ -95,8 +87,8 @@ export function ActivityCard({
         emitHover();
       }}
       onBlur={(e) => {
-        // Ignore focus moving between elements inside the same card (e.g. button
-        // → the add-to-trip control); only clear when focus leaves the card.
+        // Ignore focus moving within the card (button → add-to-trip); clear only
+        // when focus leaves.
         if (e.currentTarget.contains(e.relatedTarget)) return;
         activeRef.current.focus = false;
         emitHover();
@@ -106,22 +98,17 @@ export function ActivityCard({
         type="button"
         onClick={onClick}
         aria-pressed={selectionMode ? !!selected : undefined}
-        // `items-stretch` is load-bearing: WebKit/Safari resolves `align-items`
-        // to `flex-start` (not `stretch`) on a <button> flex container, so the
-        // body column shrinks to its content and a long title overflows the
-        // card, overlapping the neighbour. Chromium stretches by default, which
-        // is why this only reproduces in Safari. Forcing stretch keeps the body
-        // at the card width so the title wraps inside it.
+        // `items-stretch` is load-bearing: Safari gives a <button> flex container
+        // `flex-start`, so long titles overflow onto neighbours. Chromium stretches, so
+        // only Safari reproduces it.
         className="group flex size-full flex-col items-stretch text-left focus:outline-none"
       >
-        {/* A park's stack: two back edges fanned out to the right of its
-            photo, which gives up their room so the card keeps its width and
-            its photo lines up with its neighbour's. */}
+        {/* A park's stack: two back edges fan right of the photo, which yields
+            room so width and photo alignment hold. */}
         <div className={stack ? 'relative aspect-4/3 pr-4' : 'contents'}>
           {stack &&
-            // Back to front: two of the park's own places as the cards
-            // behind it, each edged in the page's colour so it reads as a
-            // card of its own.
+            // Back to front: two of the park's places behind, each edged in page
+            // colour to read as a card.
             [
               { cover: stack.covers?.[1], place: 'inset-y-3 right-0 rounded-xl' },
               { cover: stack.covers?.[0], place: 'inset-y-1.5 right-2 rounded-[13px]' },
@@ -161,10 +148,9 @@ export function ActivityCard({
               // Two to a row on a phone (#290), more as the screen widens.
               sizes="(min-width: 1024px) 25vw, 50vw"
             />
-            {/* The facts ride on the photo (#290): Free at the top left
-              (while not selecting, when the check is there), and the time,
-              distance and rating along the bottom, over a shade that keeps
-              them legible on any photo. */}
+            {/* Facts on the photo (#290): Free top left (except while selecting,
+                for the check). Time, distance, rating sit along the bottom, on a shade
+                for legibility. */}
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-linear-to-t from-black/70 to-transparent"
@@ -214,12 +200,9 @@ export function ActivityCard({
         </div>
       </button>
       {/*
-        Top-right overlay. The badges (stack count, dog, done check) and the
-        optional action affordance (e.g. add-to-trip) share this corner but
-        stack vertically, so they never overlap. Rendered as a sibling of the
-        card button — not nested inside it — so the action stays interactive
-        and its popover can overflow the card. Free and the selection check
-        take the top left.
+        Top-right: badges (stack count, dog, done) stacked above the optional action
+        (e.g. add-to-trip). It's a sibling of the card button so it stays interactive
+        and its popover overflows. Free and selection check: top left.
       */}
       {(completed || actionSlot || activity.dogFriendly || stack) && (
         <div
@@ -228,9 +211,8 @@ export function ActivityCard({
             stack ? 'right-6' : 'right-base'
           }`}
         >
-          {/* One row, so the dog never pushes the check down: the check
-              keeps the corner, the dog beside it, both the same 22px circle
-              (#290), as tall as Free and the stack's count. */}
+          {/* One row so the dog never pushes the check down: both 22px
+              circles (#290), matching Free and the stack count. */}
           {(completed || activity.dogFriendly || stack) && (
             <div className="flex items-center gap-xs">
               {stack && (

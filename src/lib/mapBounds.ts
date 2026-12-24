@@ -15,8 +15,7 @@ export interface MapBounds {
   west: number;
 }
 
-// Minimal structural shape of a Leaflet LatLngBounds, so the adapter below can
-// accept the real thing without importing Leaflet into this pure module.
+// Minimal LatLngBounds shape, so this pure module needn't import Leaflet.
 interface LeafletLatLngBoundsLike {
   getNorth(): number;
   getSouth(): number;
@@ -30,15 +29,10 @@ function wrapLng(lng: number): number {
 }
 
 /**
- * Adapter from a Leaflet `LatLngBounds` (or anything with the same getters) to
- * the plain {@link MapBounds} shape consumed by {@link filterByBounds}. This is
- * the only seam that touches Leaflet's API; everything downstream is pure.
- *
- * Normalizes longitudes: Leaflet's `getWest()/getEast()` run outside
- * [-180, 180] once the user pans across world copies (e.g. `west: -200`), and
- * the activities use normalized longitudes. A viewport spanning a full world
- * or more contains every longitude, so it collapses to the whole range rather
- * than wrapping into a misleading antimeridian window.
+ * Converts Leaflet bounds to {@link MapBounds}, the only Leaflet seam.
+ * Normalizes longitudes, which exceed [-180, 180] across world copies. Spans of
+ * a full world or more become the whole range, not a misleading antimeridian
+ * window.
  */
 export function toMapBounds(bounds: LeafletLatLngBoundsLike): MapBounds {
   const north = bounds.getNorth();
@@ -50,16 +44,9 @@ export function toMapBounds(bounds: LeafletLatLngBoundsLike): MapBounds {
 }
 
 /**
- * Returns true when the given latitude/longitude falls inside `bounds`.
- * Edges are inclusive (matching Leaflet's `LatLngBounds.contains`).
- *
- * Longitude handling supports an antimeridian-crossing viewport (where the
- * eastern edge is numerically smaller than the western edge, e.g. panned across
- * the 180°/-180° line): in that case a point matches if it is east of `west`
- * OR west of `east`.
- *
- * Assumes both the point and the bounds use normalized longitudes in
- * [-180, 180]; {@link toMapBounds} normalizes a Leaflet viewport.
+ * Whether a point is inside `bounds`, edges inclusive. Antimeridian viewports
+ * (east < west) match either side. Longitudes must be normalized
+ * ({@link toMapBounds}).
  */
 export function isWithinBounds(lat: number, lng: number, bounds: MapBounds): boolean {
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
@@ -74,12 +61,8 @@ export function isWithinBounds(lat: number, lng: number, bounds: MapBounds): boo
 }
 
 /**
- * Pure bounds filter: given a list of activities and a plain {@link MapBounds},
- * return those whose coordinates fall inside the bounds. Activities missing or
- * with non-finite coordinates are excluded.
- *
- * This stacks on top of the other catalog filters — callers pass an already
- * filtered list and narrow it further to the current viewport.
+ * Activities within {@link MapBounds}, excluding missing or non-finite
+ * coordinates. Stacks on other catalog filters: pass an already filtered list.
  */
 export function filterByBounds(activities: readonly Activity[], bounds: MapBounds): Activity[] {
   return activities.filter((activity) => {
@@ -95,10 +78,8 @@ export function filterByBounds(activities: readonly Activity[], bounds: MapBound
 export type LatLngCorners = [[number, number], [number, number]];
 
 /**
- * The smallest box enclosing every activity with finite coordinates, as
- * corners Leaflet's `fitBounds` / `flyToBounds` accept, or `null` when no
- * activity has usable coordinates (there is nothing to fit). "Clear bounds"
- * re-frames the map to this box so the map and the list agree again (#106).
+ * Smallest box around activities with finite coordinates for
+ * `fitBounds`/`flyToBounds`, or `null`. "Clear bounds" reframes to it (#106).
  */
 export function activitiesBounds(activities: readonly Activity[]): LatLngCorners | null {
   let south = Infinity;
@@ -125,18 +106,15 @@ export function activitiesBounds(activities: readonly Activity[]): LatLngCorners
 }
 
 /**
- * Lets the map's bounds watcher tell its own viewport changes from a
- * programmatic one. The "Clear bounds" re-fit (#106) arms the gate before it
- * flies the map; the watcher then swallows the events that flight fires,
- * through the `moveend` that ends it, instead of re-applying a bounds filter
- * the user just cleared.
+ * Separates programmatic viewport changes from the user's. "Clear bounds"
+ * (#106) arms it; the watcher ignores that flight through its `moveend`.
  */
 export interface MoveGate {
   /** Mark the next viewport change, up to its `moveend`, as programmatic. */
   arm(): void;
   /**
-   * Hand the viewport back to the user mid-move: a drag stops a flight
-   * without the flight's own `moveend`, so the drag's must count.
+   * Return the viewport mid-move: a drag stops a flight without its `moveend`,
+   * so the drag's counts.
    */
   disarm(): void;
   /** Whether a programmatic move is under way. */
@@ -169,10 +147,8 @@ export function createMoveGate(): MoveGate {
 }
 
 /**
- * Padding for fitting pins into a map of `size` pixels, scaled down so at
- * least half of each axis is left for the pins: Leaflet can't fit bounds into
- * a map smaller than its padding (a phone in landscape) and fails with a NaN
- * zoom. Null for a map with no size (not laid out), which can't fit anything.
+ * Fit padding for a `size` map, leaving half each axis for pins. Too much
+ * padding (landscape phones) gives a NaN zoom. Null if not laid out.
  */
 export function fitPaddingFor(
   size: { x: number; y: number },
@@ -188,10 +164,7 @@ export function fitPaddingFor(
   };
 }
 
-/**
- * Whether a point, in the map's pixels, sits inside the padded part of a map
- * of `size`: where a pan to show it with that padding wouldn't move.
- */
+/** Whether a map-pixel point is inside the padding, so a pan wouldn't move. */
 export function isInsidePadding(
   point: { x: number; y: number },
   size: { x: number; y: number },
@@ -201,13 +174,8 @@ export function isInsidePadding(
 }
 
 /**
- * Small generic debounce. Delays invoking `fn` until `delay` ms have elapsed
- * since the last call — used to recompute the bounds filter only after the map
- * settles (~400 ms after the final pan/zoom). The returned function exposes a
- * `cancel` to drop any pending invocation (e.g. on unmount).
- *
- * No existing debounce helper was found in `src/lib`, so this is the canonical
- * one for the repo.
+ * Debounce: runs `fn` `delay` ms after the last call, for the ~400 ms bounds
+ * recompute. `cancel` drops pending calls. The repo's one debounce helper.
  */
 export function debounce<Args extends unknown[]>(
   fn: (...args: Args) => void,

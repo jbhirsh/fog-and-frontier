@@ -1,10 +1,8 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Calls `onRestore` when the browser brings this page back from its
- * back-forward cache (Back from Google's or Apple's sign-in page): the page
- * returns as it was left, mid-way to somewhere else, so whatever said
- * "Opening…" has to stand down.
+ * Calls `onRestore` on a back-forward cache restore (Back from sign-in), so
+ * "Opening…" stands down.
  */
 export function useOnPageRestore(onRestore: () => void): void {
   const latest = useRef(onRestore);

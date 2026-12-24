@@ -9,9 +9,8 @@ import { PENDING_SUGGESTIONS } from '../lib/gqlDocs';
 import { CuratedAdventures } from './CuratedAdventures';
 import { textWithIcons } from '../test/icons';
 
-// The catalog's add entry (#73): owners add an activity, any other signed-in
-// account suggests one for them to review, and signed-out visitors see
-// neither (hidden, not greyed out).
+// Add entry (#73): owners add, others signed in suggest, signed-out see neither
+// (hidden).
 
 const SIGNED_IN: AuthState = {
   isLoaded: true,

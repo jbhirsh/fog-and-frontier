@@ -2,9 +2,8 @@ import { useId } from 'react';
 import { copyLength } from '../lib/cardCopy';
 
 /**
- * A field for card copy (#295), with a count of what's left: the copy is
- * shown whole on a phone's card, so it has to fit rather than be cut off.
- * Past the cap the count turns red, and the form won't save.
+ * A card copy field (#295) with a remaining count, since cards show it whole.
+ * Over the cap, the count turns red and save is blocked.
  */
 export function CardCopyField({
   label,

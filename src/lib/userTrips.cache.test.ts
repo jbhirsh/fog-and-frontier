@@ -48,11 +48,8 @@ import { toActivityRow } from '../test/render';
 import { completedHike, muirWoods } from '../test/fixtures';
 import { deferred } from '../test/deferred';
 
-// These tests exercise the Apollo client cache/optimistic logic that the trip
-// data layer adds on top of the apolloClient singleton — the same client the
-// app wires into ApolloProvider in prod. We render/mutate against that singleton
-// and stub fetch so the GraphQL ops resolve, then assert the cache state
-// end-to-end. Mirrors the pattern in src/lib/userCompleted.test.ts.
+// Tests cache and optimistic logic on the app's apolloClient singleton, stubbing
+// fetch. Mirrors userCompleted.test.ts.
 
 function jsonResponse(obj: unknown): Response {
   return new Response(JSON.stringify(obj), {
@@ -69,8 +66,8 @@ function gqlErrorResponse(message: string, extensions: Record<string, unknown>):
 
 type Responder = (vars: Record<string, unknown>) => Response | Promise<Response>;
 
-// Routes the stubbed fetch by GraphQL operationName so a single test can answer
-// the seed read, the mutation, and any awaited refetch.
+// Routes stubbed fetch by operationName: seed read, mutation and awaited
+// refetch.
 function installFetch(routes: Record<string, Responder>): void {
   vi.stubGlobal(
     'fetch',
@@ -338,8 +335,8 @@ describe('markTripPast completion write-through', () => {
       query: ACTIVITIES_QUERY,
       data: { activities: [toActivityRow(muirWoods), toActivityRow(completedHike)] },
     });
-    // The completed list is loaded (as it is wherever badges show); the mirror
-    // only merges into a cached list, never builds one from these ids alone.
+    // Load the completed list, as with badges: the mirror only merges into
+    // cache.
     apolloClient.cache.writeQuery({
       query: COMPLETED_QUERY,
       data: { completed: [] },

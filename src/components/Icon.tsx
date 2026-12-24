@@ -1,14 +1,10 @@
-// An icon (#338): Material Symbols Outlined, drawn as inline SVG from the
-// paths scripts/gen-icons.ts generates (src/lib/iconPaths.ts), where the app
-// once loaded Google's icon font. The SVG is in the page's first paint (the
-// font drew each icon's name as text until it loaded, or for good when
-// Google was unreachable), and a name with no path is a type error. Add an
-// icon with `npm run icons:gen -- <name>`.
+// An icon (#338): Material Symbols as inline SVG, paths from
+// scripts/gen-icons.ts (src/lib/iconPaths.ts). Unlike Google's font, in the
+// first paint; unknown names are type errors. Add with
+// `npm run icons:gen -- <name>`.
 //
-// It keeps the font's sizing contract: a 1em square in a span (the `icon`
-// class: 24px unless a class or `style` sets the font size), so a call
-// site's `text-[14px]`, `size-5` or `style={{ fontSize }}` means what it did.
-// `data-icon` names the icon, for tests.
+// Keeps the font's sizing: a 1em span (`icon`: 24px default). `data-icon` is
+// for tests.
 import type { CSSProperties } from 'react';
 import { FILLED_ICONS, ICONS, type FillableIconName, type IconName } from '../lib/iconPaths';
 

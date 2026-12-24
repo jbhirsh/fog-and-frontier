@@ -1,12 +1,8 @@
 import type { IconName, PinIconName } from './iconPaths';
 
-// How much empty space an icon's ink leaves inside its box on its narrower
-// side (the two are within a twentieth of an em), in em, from its path in src/lib/iconPaths.ts (iconGeometry's sideBearing,
-// which iconMetrics.test.ts holds these to: regenerate the icons and it says
-// which to change). It differs by icon, from none (forest) to a quarter of
-// the box (expand_more), so a pill padded evenly in CSS still looks lopsided
-// once an icon starts or ends it. A pill pads evenly and pulls its edge icons
-// out by this much (`glyphBleed`), so the visible ink sits at the padding.
+// Each icon's empty space on its narrower side, in em, from iconGeometry's sideBearing (checked by
+// iconMetrics.test.ts). Sides differ by at most a twentieth. Pills pull edge icons out by this (`glyphBleed`) to look
+// even.
 export const ICON_SIDE_BEARING: Readonly<Partial<Record<IconName, number>>> = {
   add: 0.208,
   check_box: 0.125,
@@ -37,13 +33,9 @@ export function glyphBleed(icon: IconName): string {
   return em ? `-${em}em` : '0';
 }
 
-// Where a pin's glyph (its filled weight-500 path) looks centred, from the
-// middle of its box, in em, for a pin's circle (#291): three-quarters of the
-// way from the middle of its ink's box to its ink's centre of mass, which is
-// where the eye puts it (a mountain's wide base sits low, the fork and
-// knife's tines high). From iconGeometry's opticalOffset, as the bearings
-// are; a glyph within half a hundredth of an em of the middle (explore)
-// isn't listed.
+// Pin glyphs' optical offset in em (#291), from iconGeometry's opticalOffset:
+// weighted toward the center of mass, as the eye sees. Offsets within 0.005
+// (explore) are omitted.
 export const ICON_OPTICAL_OFFSET: Readonly<Partial<Record<PinIconName, { x: number; y: number }>>> = {
   check: { x: -0.001, y: 0.017 },
   directions_walk: { x: -0.012, y: 0.008 },

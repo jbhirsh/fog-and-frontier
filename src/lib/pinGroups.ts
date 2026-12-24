@@ -17,22 +17,16 @@ export interface PinGroup {
 }
 
 /**
- * How close, in pixels, two pins may be before they group. Every marker
- * reaches less than half this from its point (see MARKER_REACH_PX in
- * mapPins.ts), so markers this far apart never overlap.
+ * Grouping distance in px. Markers reach under half (MARKER_REACH_PX,
+ * mapPins.ts), so never overlap.
  */
 export const GROUP_RADIUS_PX = 48;
 
 /**
- * The pins grouped so that no two markers overlap: the pin with the most
- * neighbours within `radius` seeds a group, takes every ungrouped pin within
- * `radius` of it, and draws at its own point; then the next. A later seed is
- * never within `radius` of an earlier one, or it would have been taken, so
- * the groups' points are at least `radius` apart. Ties go to the lower id,
- * so the grouping doesn't depend on the order the pins come in.
- *
- * The pin `firstId` names (home, which must stay where it is) seeds first,
- * so the places beside it join it rather than drawing over it.
+ * Groups pins so no markers overlap: the most-neighbored seeds, absorbs
+ * ungrouped pins within `radius`, then the next. Seeds are thus `radius` apart.
+ * Ties by lower id (order-independent). `firstId` (home) seeds first, so
+ * neighbors join it.
  */
 export function groupPins(pins: readonly ScreenPin[], radius = GROUP_RADIUS_PX, firstId?: string): PinGroup[] {
   const near = (a: ScreenPin, b: ScreenPin) => Math.hypot(a.x - b.x, a.y - b.y) < radius;
@@ -60,9 +54,8 @@ const GROUP_MIN_SIZE = 34;
 export const GROUP_MAX_SIZE = 46;
 
 /**
- * A group's circle, in pixels: wider the more it holds, up to
- * {@link GROUP_MAX_SIZE}, and always even, so its middle falls on a pixel's
- * edge and its count can be centred on a screen of one pixel per point.
+ * Group diameter in px: grows to {@link GROUP_MAX_SIZE}, always even, so the
+ * count centers on 1x screens.
  */
 export function groupSize(count: number): number {
   const grown = GROUP_MIN_SIZE + 3 * Math.log2(Math.max(count, 2) / 2);
@@ -98,9 +91,8 @@ export type Project = (lat: number, lng: number, zoom: number) => { x: number; y
 const HOME_ID = '\u0000home';
 
 /**
- * What the map draws at `zoom` (#291): the places that would overlap grouped,
- * home among them seeded first so it stays put, each group noting whether
- * the map's deepest zoom would part it.
+ * What to draw at `zoom` (#291): overlaps grouped, home seeded first, each
+ * group noting if max zoom would part it.
  */
 export function drawPins(
   pins: readonly MapPin[],

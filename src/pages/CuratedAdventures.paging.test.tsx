@@ -6,8 +6,7 @@ import type { Activity } from '../data/types';
 import type { MapBounds } from '../lib/mapBounds';
 import { muirWoods } from '../test/fixtures';
 
-// Fourteen activities heading north from San Jose, so the distance sort puts
-// them in order: Spot 1 nearest, Spot 14 farthest.
+// Fourteen spots heading north of San Jose: Spot 1 nearest, 14 farthest.
 const SPOTS: Activity[] = Array.from({ length: 14 }, (_, i) => ({
   ...muirWoods,
   id: `spot-${i + 1}`,

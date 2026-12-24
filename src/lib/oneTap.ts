@@ -1,22 +1,16 @@
 import { useEffect } from 'react';
 import { ONE_TAP_CLIENT_ID, authClient } from './authClient';
 
-// Google's One Tap prompt on production, through Better Auth's One Tap
-// client: it hands back an ID token for ONE_TAP_CLIENT_ID, which
-// /api/auth/one-tap/callback turns into a session. Google's script loads
-// only once the page has settled and gone idle, so a visit never waits on
-// it. A sign-in through it neither leaves the page nor re-reads the session
-// by itself (there's no callbackURL), so it tells useSession to. (The
-// sign-in card draws its own Google button: Google's, once drawn, swapped
-// itself for a personalized one, a flash the card couldn't hide.)
+// Production's One Tap: an ID token for ONE_TAP_CLIENT_ID becomes a session at
+// /api/auth/one-tap/callback. Script loads once idle. No callbackURL, so it
+// tells useSession. The sign-in card draws its own Google button: Google's
+// flashed into a personalized one.
 
 const signedIn = { onSuccess: () => authClient.$store.notify('$sessionSignal') };
 
 /**
- * How long the prompt waits before it loads Google's script: the app's
- * first reads have gone out within a second of the session answering, and
- * its catalog and first photos are mostly in by then. (The page's load
- * event comes before the reads do, so it says nothing.)
+ * Delay before loading Google's script: first reads and most catalog photos are
+ * done. The load event fires before reads, so it's no signal.
  */
 const SETTLE_MS = 3000;
 
@@ -42,8 +36,8 @@ function cancelPrompt() {
 let held = 0;
 
 /**
- * Keeps the One Tap prompt away while a sign-in dialog is open, closing one
- * already showing (the dialog asks instead); the returned function lets go.
+ * Hides the One Tap prompt while sign-in is open; the returned function
+ * releases.
  */
 export function holdOneTapPrompt(): () => void {
   held += 1;
@@ -54,9 +48,8 @@ export function holdOneTapPrompt(): () => void {
 }
 
 /**
- * Offers a signed-out visitor Google's One Tap prompt, once the page
- * settles, unless a sign-in dialog is open; and closes it once they're
- * signed in some other way (a passkey).
+ * Offers signed-out visitors One Tap once settled, unless sign-in is open;
+ * closes it on other sign-in (passkey).
  */
 export function useOneTapPrompt(signedOut: boolean): void {
   useEffect(() => {

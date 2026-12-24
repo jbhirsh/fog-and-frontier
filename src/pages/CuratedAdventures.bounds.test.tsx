@@ -5,10 +5,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { completedHike, dogFriendlyTidepools, muirWoods } from '../test/fixtures';
 import type { MapBounds } from '../lib/mapBounds';
 
-// Mock the map: instead of Leaflet, render two buttons that fire the
-// `onBoundsChange` callback with a known viewport, so we can drive the bounds
-// filter deterministically. The fixtures sit in California (lng ~ -122). The
-// re-fit signal (#106) is exposed as an attribute.
+// Mock map: buttons fire `onBoundsChange` with known viewports (California, lng
+// ~ -122). The re-fit signal (#106) is an attribute.
 vi.mock('../components/ActivityMap', () => ({
   ActivityMap: ({ onBoundsChange, fitSignal }: { onBoundsChange?: (b: MapBounds) => void; fitSignal?: number }) => (
     <div data-testid="activity-map" data-fit-signal={fitSignal}>

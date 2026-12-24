@@ -177,10 +177,8 @@ describe('defaultStartTimeForDay', () => {
     const existing = [
       ta(
         { start_time: '10:13' },
-        // Force unknown duration via Multi-Day → 1440 min (out of range), so use 'other' indirectly:
-        // We coerce a 60-min default by using a snapshot whose duration triggers the fallback branch.
-        // Simulating via a snapshot with an unknown duration is awkward, so we instead use 2-3 Hours
-        // (150 min) and verify 10:13 + 150 + 30 = 13:13 → rounded → 13:15.
+        // An unknown duration is awkward to simulate, so use 2-3 Hours (150 min). 10:13 + 150 + 30 =
+        // 13:13, rounded to 13:15.
         { duration: '2-3 Hours' },
       ),
     ];

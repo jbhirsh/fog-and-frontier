@@ -1,16 +1,6 @@
-// Cover photos through Vercel's image CDN: on a Vercel deployment, an
-// activity's photo is asked for at /_vercel/image on our own domain, which
-// fetches it from its host once per size, resizes it, converts it to AVIF or
-// WebP, and serves it from Vercel's CDN from then on. Visitors (and the PR
-// recordings) don't each go to Wikimedia, which hosts most of the catalog's
-// photos and throttles a machine that asks too often, and a card loads a
-// card-sized image rather than the 1280px original.
-//
-// Only hosts vercel.json's images.remotePatterns allows go through it, so it
-// can't be used as an open image proxy on our quota; any other cover, and
-// every cover off a deployment (`vite`, `vercel dev`, `vite preview`, the
-// tests), loads from its own URL as before. CdnImage falls back to that URL
-// if the CDN fails.
+// On Vercel, covers go through /_vercel/image: resized AVIF/WebP, cached,
+// sparing Wikimedia (which throttles). Only vercel.json's remotePatterns hosts,
+// so no open proxy. Elsewhere, or if it fails (CdnImage), covers load directly.
 
 /** The widths the CDN makes: vercel.json's images.sizes. */
 export const CDN_WIDTHS = [96, 192, 384, 640, 960, 1280] as const;
@@ -51,10 +41,8 @@ export function isWebUrl(src: string): boolean {
 }
 
 /**
- * `src` as an <img>'s source, or undefined if it may not be one (isWebUrl).
- * Its `"`, `<` and `>` are percent-encoded, as a browser encodes them in a
- * URL anyway, so it can't be read as HTML (what CodeQL's
- * js/xss-through-dom asks of text a form took in, such as the cover field).
+ * `src` as an <img> source, or undefined (isWebUrl). Encodes `"`, `<` and `>`
+ * as browsers do, so CodeQL's js/xss-through-dom passes for form text.
  */
 export function imageSrc(src: string): string | undefined {
   return isWebUrl(src) ? src.replace(/["<>]/g, (c) => encodeURIComponent(c)) : undefined;
@@ -80,11 +68,7 @@ export interface ImageSources {
   srcSet?: string;
 }
 
-/**
- * The sources for a photo: through the CDN, every width for the browser to
- * pick from by the `sizes` it's shown at, where it can be; else the photo's
- * own URL.
- */
+/** CDN sources at every width, chosen by `sizes`, or the photo's own URL. */
 export function imageSources(src: string, enabled = onVercel()): ImageSources {
   if (!enabled || !viaCdn(src)) return { src };
   return {

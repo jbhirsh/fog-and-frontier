@@ -11,10 +11,8 @@ interface Props {
   anywayLabel?: string;
 }
 
-// The Add review step's duplicate warning (#17). A high-confidence match
-// (same name within 500 m) holds the save: open the saved one, or say this is
-// different and save anyway. A possible one is a heads-up that doesn't stop
-// the save. Nothing renders without a match.
+// Duplicate warning (#17). A high match (same name within 500 m) holds the save
+// until opened or "Save anyway". A possible one only warns.
 export function DuplicateNotice({ matches, onOpenActivity, onSaveAnyway, saving, anywayLabel = 'Save anyway' }: Props) {
   // The buttons' labels lean on the sentence; point them at it.
   const sentenceId = useId();

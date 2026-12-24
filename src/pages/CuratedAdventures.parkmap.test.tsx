@@ -7,8 +7,7 @@ import type { Activity } from '../data/types';
 import type { MapBounds } from '../lib/mapBounds';
 import { muirWoods } from '../test/fixtures';
 
-// The map, as pins to click: one button per activity it's given, and a way
-// to pan it to just around the lighthouse.
+// Mock map: a button per activity, and a pan around the lighthouse.
 vi.mock('../components/ActivityMap', () => ({
   ActivityMap: ({
     activities,
@@ -141,8 +140,8 @@ describe('a park’s hikes and stops on the map (#269)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'pan to the lighthouse' }));
     expect(cards()).toEqual([PARK.id]);
 
-    // Opened, then the view cleared: the park is eighth, past Split's first
-    // six cards, so it closes rather than staying open out of sight.
+    // The park is eighth, past Split's first six, so clearing the view closes
+    // it.
     await userEvent.click(screen.getByRole('button', { name: '2 hikes & stops in Test Seashore' }));
     expect(
       within(screen.getByTestId('activity-map')).getByRole('button', { name: 'pin Test Far' }),

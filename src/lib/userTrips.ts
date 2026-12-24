@@ -28,9 +28,6 @@ import {
   type TripRow,
 } from './gqlDocs';
 
-// 'voting' is exercised by the v1 voting PR; the union is widened now so the
-// client never receives a status its type says is impossible once the server
-// can emit it.
 export type TripStatus = 'voting' | 'planning' | 'past';
 
 export type UserRole = 'owner' | 'editor';
@@ -50,9 +47,8 @@ export type TripInvite = {
   invited_at: number;
 };
 
-// Snapshot stored in trip_activities.snapshot_json. Server stores whatever the
-// catalog activity looked like at add-time; we trust it has Activity-shaped
-// fields but treat optional ones as optional.
+// The catalog activity at add time (trip_activities.snapshot_json): trusted
+// Activity-shaped, optional fields optional.
 export type TripActivitySnapshot = Activity;
 
 export type TripActivity = {
@@ -162,10 +158,8 @@ function rowToTripListItem(row: TripListRow): TripListItem {
 // ---- reads ----
 
 export function useTripsList() {
-  // TRIPS_QUERY is auth-gated; firing before the session has loaded would
-  // show a signed-in member a sign-in prompt, then UNAUTHENTICATED for a
-  // stale or missing cookie with no self-heal (the link has no retry).
-  // `skip` until isLoaded; the query auto-runs once it flips.
+  // TRIPS_QUERY is auth-gated. Before the session loads it would fail with a
+  // sign-in prompt and no retry. `skip` until isLoaded.
   const { isLoaded } = useAuthState();
   const { data, loading, error, refetch } = useQuery(TRIPS_QUERY, {
     fetchPolicy: 'cache-and-network',
@@ -220,8 +214,8 @@ export type CreateTripInput = {
   status?: 'voting' | 'planning';
 };
 
-// Returns the new trip's id (the list query is a different type — TripListItem —
-// so we refetch `trips` rather than relying on cache merge).
+// Returns the new id. The list type is TripListItem, so refetch `trips` instead
+// of merging.
 export async function createTrip(body: CreateTripInput): Promise<{ id: string }> {
   const { data } = await apolloClient.mutate({
     mutation: CREATE_TRIP,
@@ -253,8 +247,8 @@ export type PatchTripInput = {
 };
 
 export async function patchTrip(id: string, body: PatchTripInput): Promise<void> {
-  // Build the patch with only the keys actually present so a displayOrder-only
-  // or cover-only edit doesn't trip status guards (absent vs null matters).
+  // Only present keys, so order or cover edits don't trip status guards (absent
+  // vs null).
   const patch: {
     title?: string;
     description?: string | null;
@@ -291,8 +285,8 @@ export async function addActivityToTrip(
     });
     return { alreadyOnTrip: false, tripPast: false };
   } catch (err) {
-    // Switch on the server's appCode discriminator so wording changes don't
-    // silently flip flows: 'trip_past' vs 'duplicate' (both were 409 in REST).
+    // Switch on appCode, not wording: 'trip_past' vs 'duplicate' (both REST
+    // 409).
     const appCode = appCodeOf(err);
     if (appCode === 'trip_past') return { alreadyOnTrip: false, tripPast: true };
     if (appCode === 'duplicate') return { alreadyOnTrip: true, tripPast: false };
@@ -536,13 +530,9 @@ export function derivedEndTime(activity: TripActivity): string | null {
   return addMinutesToHHMM(activity.start_time, approxDurationMinutes(activity.snapshot));
 }
 
-// Default start_time when dropping onto a day. Per spec: 30 min after the
-// last scheduled activity's derived end on that day, rounded to the nearest
-// 15 minutes, capped at 23:45; 09:00 if the day is empty.
-//
-// We compute end-of-day without wrapping past midnight (unlike derivedEndTime,
-// which is for display). A 23:00 + Full-Day combo should NOT roll over to
-// 07:30 the next morning — clamp to the same-day cap.
+// Default start when dropping on a day: 30 min after the last end, rounded to
+// 15, max 23:45; empty 09:00. No midnight wrap (unlike derivedEndTime): late
+// days clamp.
 export function defaultStartTimeForDay(existingOnDay: TripActivity[]): string {
   const scheduled = existingOnDay.filter((a): a is TripActivity & { start_time: string } => !!a.start_time);
   if (scheduled.length === 0) return '09:00';
@@ -612,9 +602,8 @@ export type MemberVote = {
   leftTrip: boolean;
 };
 
-// Per-candidate by-member breakdown (#51 c5). For the given trip_activity_id, return one entry per
-// vote row, joining display_name from members when present. leftTrip = the voter's email is NOT in
-// `members` (they voted then left). Sort: upvotes (1) before downvotes (-1), then email asc.
+// Per-candidate votes by member (#51 c5), with member display_name. leftTrip: voter not in
+// `members` (voted, then left). Sort: up (1) before down (-1), then email.
 export function memberVoteBreakdown(votes: TripVote[], members: TripMember[], tripActivityId: string): MemberVote[] {
   const memberMap = new Map<string, TripMember>();
   for (const m of members) {

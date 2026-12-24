@@ -1,15 +1,11 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
-// Touch gestures on an open activity: swipe down to close it, swipe left or
-// right to step to the next or previous one in the list it was opened from
-// (#64). The rules are plain functions so they can be tested exactly; the
-// hook below only feeds them touches and moves the panel.
+// Swipe down to close, or sideways to step through the opening list (#64).
+// Plain, testable rule functions; the hook just feeds touches.
 
 /**
- * How far a finger travels before the gesture picks an axis, in px. Under
- * the distance at which a browser starts scrolling (about 8px on Chrome for
- * Android, 10pt on iOS), so a swipe is claimed before a scroll or bounce can
- * begin.
+ * Travel in px before picking an axis. Under browser scroll thresholds (8px
+ * Android, 10pt iOS), so swipes are claimed before scroll or bounce.
  */
 export const SLOP = 4;
 /** Share of the panel's width or height that commits a swipe on release. */
@@ -21,10 +17,7 @@ export const FLICK_PX_PER_MS = 0.5;
 export const RESIST = 1 / 3;
 /** How long the panel takes to leave, or to settle back, in ms. */
 export const SETTLE_MS = 200;
-/**
- * The space between the panel and the neighbours that ride beside it on a
- * track while it's swiped sideways, in px.
- */
+/** Gap in px between panel and neighbors during sideways swipes. */
 export const PEEK_GAP = 16;
 
 /** What a gesture is doing once it has picked an axis. */
@@ -39,9 +32,8 @@ export interface SwipeContext {
 }
 
 /**
- * The axis a gesture takes once it has moved past the slop, or null while it
- * hasn't. Sideways steps only with somewhere to step to; down closes only from
- * the top. Anything else ('none') is left to the browser: a scroll.
+ * The gesture's axis past the slop, else null. Sideways needs somewhere to go;
+ * down only from the top. 'none' leaves it to scrolling.
  */
 export function lockAxis(dx: number, dy: number, ctx: SwipeContext): SwipeAxis | null {
   const ax = Math.abs(dx);
@@ -52,9 +44,8 @@ export function lockAxis(dx: number, dy: number, ctx: SwipeContext): SwipeAxis |
 }
 
 /**
- * Where the panel sits under the finger. A close follows it down but never
- * up; a step follows it sideways, and drags past an end of the list with
- * resistance.
+ * Panel position under the finger. A close only moves down; a step goes
+ * sideways, resisting past list ends.
  */
 export function dragOffset(
   axis: SwipeAxis,
@@ -118,16 +109,11 @@ export interface SwipeHandlers {
 }
 
 /**
- * Wires the gestures to a scrolling panel and the scrim behind it. Touch
- * events rather than pointer events: the panel scrolls, and only a non-passive
- * touchmove can stop that scroll once the gesture turns out to be a swipe.
- * The panel moves through its inline transform, so a drag doesn't re-render.
+ * Wires gestures to a scrolling panel and scrim. Only non-passive touchmove
+ * (not pointer events) stops scroll. Inline transforms avoid re-renders.
  *
- * With a `track` (the panel's parent, carrying previews of its neighbours
- * PEEK_GAP to either side), the track moves instead: a sideways swipe brings
- * the neighbour in beside the panel, and a step leaves it where the panel
- * was, for the next activity to take over in place. The track is marked
- * `data-swiping` while it's off centre, so the previews can show only then.
+ * A `track` (parent with neighbor previews) moves instead, landing the
+ * neighbor. `data-swiping` shows previews off-center.
  */
 export function useSwipe(
   panel: RefObject<HTMLElement | null>,
@@ -249,9 +235,8 @@ export function useSwipe(
         act();
         return;
       }
-      // Away the way it was going (a step lands on the neighbour riding
-      // beside it, or else goes off the screen), then act; the detail that
-      // replaces it (or the page below) takes over from there.
+      // Slide off its way (a step lands on the neighbor), then act; the next
+      // view takes over.
       const across = track?.current ? el!.offsetWidth + PEEK_GAP : Math.max(el!.offsetWidth, window.innerWidth);
       if (outcome === 'close') place(0, Math.max(el!.offsetHeight, window.innerHeight), true);
       else place(outcome === 'next' ? -across : across, 0, true);
@@ -261,8 +246,8 @@ export function useSwipe(
       }, SETTLE_MS);
     }
 
-    // A passive touchstart keeps scrolling prompt; touchmove must not be
-    // passive, or it couldn't stop the scroll once a swipe is ours.
+    // Passive touchstart keeps scrolling prompt; touchmove must block scroll
+    // once ours.
     el.addEventListener('touchstart', onStart, { passive: true });
     el.addEventListener('touchmove', onMove, { passive: false });
     el.addEventListener('touchend', onEnd);

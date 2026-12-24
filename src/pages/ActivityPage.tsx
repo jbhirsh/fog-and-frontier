@@ -15,12 +15,9 @@ import type { Activity } from '../data/types';
 import { Icon } from '../components/Icon';
 
 /**
- * An activity's permalink (#86): the detail for /activity/:id, drawn over the
- * page it was opened from (or the catalog, for a link opened fresh). The
- * catalog is already loaded on the way here, so the id is looked up in it;
- * until the first load lands nothing shows, and an id it doesn't have gets a
- * "not found" dialog rather than a silent bounce home. If the catalog failed
- * to load, it says that instead: the link may be fine.
+ * /activity/:id (#86), drawn over the opening page or catalog, looked up in the
+ * loaded catalog. Nothing until loaded; unknown ids get "not found"; a failed
+ * load says so, since the link may be fine.
  */
 export function ActivityPage() {
   const { id } = useParams();
@@ -32,16 +29,13 @@ export function ActivityPage() {
   // page stays mounted while it steps between activities, so that's the
   // opener of the first one.
   useReturnFocus();
-  // The page stays mounted while Back, Forward or a nearby pick moves between
-  // activities, so only the one it opened with animates in (#63), and only
-  // until it moves on: coming back to it doesn't replay the open.
+  // The page stays mounted across Back, Forward and nearby picks. Only the
+  // first activity animates (#63), not on return.
   const [openedWith, setOpenedWith] = useState(id);
   if (openedWith !== undefined && id !== openedWith) setOpenedWith(undefined);
 
-  // Stepping through the list it was opened from (#64): each step opens the
-  // neighbour one deeper, so Back retraces them and close leaves them all.
-  // An id no longer in the catalog (deleted since the list was shown) is
-  // stepped over rather than onto a dead end.
+  // Stepping the opening list (#64) opens one deeper: Back retraces, close
+  // leaves all. Deleted ids are skipped.
   const location: Location<unknown> = useLocation();
   const [stepped, setStepped] = useState<{ to: string; by: 'prev' | 'next'; swiped: boolean }>();
   const list = readActivityState(location.state)?.list?.filter((listed) => activities.some((a) => a.id === listed));
@@ -50,8 +44,8 @@ export function ActivityPage() {
     setStepped({ to, by, swiped });
     open(to);
   };
-  // Focus and the slide-in follow a step only onto the entry it pushed, not a
-  // later Back or Forward onto it (or onto an entry before it).
+  // Focus and slide follow only onto the pushed entry, not later Back or
+  // Forward.
   const navigation = useNavigationType();
   const arrived = navigation === NavigationType.Push && stepped?.to === id ? stepped : undefined;
 

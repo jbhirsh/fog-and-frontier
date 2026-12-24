@@ -79,12 +79,9 @@ export function CuratedAdventures() {
       : null;
 
   const { isOwner, email } = useOwner();
-  // Adding to a trip is a member power, not an owner-only one (#51): invited
-  // editors can shortlist activities too. The trip affordances are hidden, not
-  // greyed out, from signed-out visitors (#112); the server enforces per-trip
-  // membership on the actual add. (Catalog "Add activity" stays owner-only
-  // below; other accounts get "Suggest activity", #73.) A signed-out visitor
-  // arriving via location.state falls back to vanilla Curated.
+  // Trip adding is a member power (#51), hidden signed out (#112),
+  // server-enforced. "Add activity" stays owner-only; others suggest (#73).
+  // Signed-out arrivals with location.state get plain Curated.
   const isSignedIn = !!email;
   const acceptTarget = isSignedIn && initialTarget !== null;
 
@@ -106,22 +103,17 @@ export function CuratedAdventures() {
     setContributors,
     applyFilters,
   } = useCatalogFilters();
-  // Layout mode (#4 / #93). Source of truth is the `?view=` param so the choice
-  // is shareable and survives reloads; when absent we default to Split on
-  // desktop and List on mobile. `isLg` also gates mounting the map column —
-  // below `lg` there's no Split; Map there is a full-screen map with the list
-  // in a bottom sheet (#96).
+  // Layout (#4 / #93) from `?view=`, shareable. Default Split desktop, List
+  // mobile. `isLg` gates the map column; below `lg`, Map is full-screen with a
+  // list sheet (#96).
   const [searchParams, setSearchParams] = useSearchParams();
   const isLg = useMediaQuery('(min-width: 1024px)');
   const viewParam = searchParams.get('view');
   const requestedView: ViewMode = isViewMode(viewParam) ? viewParam : isLg ? 'split' : 'list';
-  // Split needs the two-column desktop layout; below `lg` there's no room, so
-  // a `?view=split` link (or a window narrowed while in Split) falls back to
-  // List there instead.
+  // Below `lg` Split has no room, so it falls back to List.
   const view: ViewMode = requestedView === 'split' && !isLg ? 'list' : requestedView;
-  // Split is desktop-only, and only asked for there: its toggle shows from
-  // `lg` up, and the review button asks for it only at `lg`. So the URL never
-  // carries a `?view=split` that would silently activate if widened.
+  // Split is requested only at `lg`, so the URL never holds a latent
+  // `?view=split`.
   function setView(next: ViewMode) {
     setSearchParams(
       (prev) => {
@@ -136,35 +128,30 @@ export function CuratedAdventures() {
   // draggable bottom sheet, Apple-Maps style. Only below `lg`; at lg+ Split
   // already pairs the list and the map side by side.
   const mobileMap = view === 'map' && !isLg;
-  // The page's controls go in the header's row (Layout's slot), and the
-  // chips for the filters on in a row of their own under it. Rendered
-  // alone, as in its tests, the page draws them in a toolbar of its own.
+  // Page controls go in the header slot, filter chips in a row below. Alone
+  // (tests), a local toolbar.
   const headerSlot = useHeaderSlot();
   const inHeader = headerSlot !== undefined;
   const [chipsRow, setChipsRow] = useState<HTMLElement | null>(null);
-  // The sheet starts collapsed so the map is the prominent surface the user
-  // just asked for, and collapses again each time the map opens (below).
+  // The sheet starts collapsed, so the map leads, and again on each open.
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>('peek');
   // The pin tapped on the mobile map, whose card shows over the sheet (#291).
   const [pinCardId, setPinCardId] = useState<string | null>(null);
 
-  // Free-text search now lives in the global header (#4 mockup) and is shared
-  // via the `?q=` param; mirror it into the catalog filter state.
+  // Header search is shared via `?q=`; mirror it into filter state.
   const query = searchParams.get('q') ?? '';
   useEffect(() => {
     setSearch(query);
   }, [query, setSearch]);
 
-  // "Completed only" (#5) is likewise URL-sourced (`?completed=1`, which the
-  // retired /adventures route redirects to); the chip below writes the param
-  // and this mirrors it into the shared filter state.
+  // "Completed only" (#5) is URL-sourced (`?completed=1`, /adventures redirects
+  // here), mirrored into filter state.
   const completedOnly = readCompletedOnly(searchParams);
   useEffect(() => {
     setCompletedOnly(completedOnly);
   }, [completedOnly, setCompletedOnly]);
-  // Contributors (#9) are URL-sourced too (`?contributors=`). Only signed-in
-  // callers get contributor data, so for anyone else the filter is off rather
-  // than matching nothing, and its chip isn't rendered.
+  // `?contributors=` (#9). Only signed-in callers get contributor data;
+  // otherwise off, with no chip.
   const contributorsRaw = searchParams.get(CONTRIBUTORS_PARAM);
   const selectedContributors = useMemo(
     () => (isSignedIn ? parseContributors(contributorsRaw) : []),
@@ -173,8 +160,8 @@ export function CuratedAdventures() {
   useEffect(() => {
     setContributors(selectedContributors);
   }, [selectedContributors, setContributors]);
-  // The filter sheet and chips change any filters at once ("Clear
-  // all" sets them all), the URL-sourced ones in a single history entry.
+  // Filter sheet and chips change several filters at once, URL ones in one
+  // history entry.
   const filterValues: FilterValues = {
     maxDistance,
     duration,
@@ -209,10 +196,8 @@ export function CuratedAdventures() {
   const openActivity = useOpenActivity();
   // The owners' review queue (#73); nothing is asked for anyone else.
   const pending = usePendingSuggestions(isOwner);
-  // The toolbar's Review button (#259) asks the queue to show itself. Map
-  // has no list header to hold the queue, so it first switches to the view
-  // that does: Split on a desktop, keeping the map; the list on a phone,
-  // which drops the map's area filter as leaving the phone's map does (below).
+  // The Review button (#259) shows the queue. Map has no list header, so switch
+  // to Split (desktop) or List (phone, dropping the area filter).
   const [revealQueue, setRevealQueue] = useState(false);
   const queueRevealed = useCallback(() => setRevealQueue(false), []);
   function showQueue() {
@@ -220,9 +205,8 @@ export function CuratedAdventures() {
     setRevealQueue(true);
   }
   const [adding, setAdding] = useState(false);
-  // The phone's Add or Suggest tab (#289) arrives with `add` in the state:
-  // open the dialog once, and drop the ask so a reload or Back doesn't
-  // open it again.
+  // The phone's Add or Suggest tab (#289) passes `add`: open once, clear it for
+  // reloads and Back.
   const addAsked = isSignedIn || isOwner ? incomingState?.add === true : false;
   const [prevAddKey, setPrevAddKey] = useState<string | null>(null);
   if (addAsked && prevAddKey !== location.key) {
@@ -237,18 +221,13 @@ export function CuratedAdventures() {
   const [selectionMode, setSelectionMode] = useState(acceptTarget);
   const [selectedForTrip, setSelectedForTrip] = useState<Set<string>>(() => new Set());
   const [tripDialogOpen, setTripDialogOpen] = useState(false);
-  // Signed out with the dialog up (in another tab, the session refetched as
-  // this one regains focus): a signed-out visitor sees neither Add nor
-  // Suggest (#73), so the dialog doesn't stay either.
+  // Signed out (e.g. another tab) with the dialog up: close it (#73).
   if (adding && !isOwner && !isSignedIn) setAdding(false);
   const [tripAddedToast, setTripAddedToast] = useState<string | null>(null);
   const [targetTrip, setTargetTrip] = useState<TargetTrip | null>(acceptTarget ? initialTarget : null);
-  // Selection is a signed-in mode (#112), so restart it whenever sign-in
-  // changes. The session loads after the first render, so a trip
-  // target that arrived with location.state (a reload keeps it) is applied
-  // once the user is known; signing out drops any selection, whose
-  // "Cancel select" toggle is hidden from signed-out visitors, and the trip
-  // dialog that was adding it.
+  // Selection is signed-in only (#112), restarting on sign-in changes. A
+  // reloaded location.state target applies once the session loads. Sign-out
+  // drops selection and the trip dialog.
   const [prevSignedIn, setPrevSignedIn] = useState(isSignedIn);
   if (prevSignedIn !== isSignedIn) {
     setPrevSignedIn(isSignedIn);
@@ -258,8 +237,7 @@ export function CuratedAdventures() {
     setTargetTrip(acceptTarget ? initialTarget : null);
   }
   const [submittingTarget, setSubmittingTarget] = useState(false);
-  // The guard against a second press: state shows "Adding…", but a press
-  // before the re-render still sees the old value, and would add again.
+  // Guards a second press before "Adding…" re-renders.
   const submittingTargetRef = useRef(false);
   const { activities: all, error: loadError } = useUserActivities();
   const contributorChoices = useMemo(() => contributorOptions(all), [all]);
@@ -283,13 +261,9 @@ export function CuratedAdventures() {
     setTargetTrip(null);
   }
 
-  // The mobile map's sheet (#96) sits above the selection bar and the trip
-  // dialog, and "Show map" steps aside while selecting, as the selection bar
-  // covers a phone's tab bar (#289). A selection can only reach the mobile
-  // map by the window narrowing mid-select (Map at lg+, then an iPad turned
-  // to portrait), so end it there rather than leave the bar buried with card
-  // taps still toggling selection. However the map opens, its sheet starts
-  // at peek, so a previous full-height drag doesn't bury it.
+  // The mobile map sheet (#96) covers selection bar and dialog, and selecting
+  // covers the tab bar (#289). Narrowing mid-select ends selection, so taps
+  // don't keep toggling. The sheet opens at peek.
   const [prevMobileMap, setPrevMobileMap] = useState(mobileMap);
   if (prevMobileMap !== mobileMap) {
     setPrevMobileMap(mobileMap);
@@ -317,8 +291,7 @@ export function CuratedAdventures() {
           return;
         }
       }
-      // The trip opens at once and lists what was added, so nothing is said
-      // here: a note on this page would be gone before it could be read.
+      // The trip opens listing what was added; a note here would vanish unread.
       void navigate(`/trips/${targetTrip.id}`);
     } catch (err) {
       setTripAddedToast(err instanceof Error ? err.message : 'Failed to add to trip.');
@@ -336,40 +309,30 @@ export function CuratedAdventures() {
     [applyFilters, all, overrides, origin, driving],
   );
 
-  // Bounds filter (#95): when the user pans/zooms an interactive map, narrow the
-  // list to the activities inside the current viewport, on top of the catalog
-  // filters. `null` = inactive (never moved, or "Clear bounds"). The map keeps
-  // plotting `results` (as parks, #269, below); only the list narrows.
+  // Bounds filter (#95): pan or zoom narrows the list to the viewport. `null` is
+  // inactive. The map keeps all `results`, as parks (#269).
   const [bounds, setBounds] = useState<MapBounds | null>(null);
-  // Leaving the phone's map (Hide map, a tab, #289, or Review) drops its
-  // area filter: the list shouldn't stay narrowed to a map no longer shown.
-  // A tablet turned to landscape keeps it: the map is still shown, at lg.
+  // Leaving the phone map (Hide map, tab #289, Review) drops its filter.
+  // Rotating to lg keeps it.
   const [prevMobileMapForBounds, setPrevMobileMapForBounds] = useState(mobileMap);
   if (prevMobileMapForBounds !== mobileMap) {
     setPrevMobileMapForBounds(mobileMap);
     if (!mobileMap && view !== 'map') setBounds(null);
   }
-  // Linked card↔pin state (#94), lifted here since both the list and the map are
-  // rendered in this component.
-  //   - `hoveredId` drives the highlighted pin (a hovered/focused card).
-  //   - `pinHoveredId` is the reverse: a hovered pin outlines its list card.
-  // Clicking a card opens detail but never moves the map (the user may have
-  // framed it deliberately), so there's nothing else to coordinate.
+  // Card-pin link (#94), shared by list and map. `hoveredId` highlights a pin;
+  // `pinHoveredId` outlines a card. Card clicks never move the map.
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [pinHoveredId, setPinHoveredId] = useState<string | null>(null);
   const handleBoundsChange = useCallback((next: MapBounds) => setBounds(next), []);
-  // "Clear bounds" also flies the map out to fit every result (#106), so the
-  // map and the list agree again; bumping the signal asks the map to re-fit.
+  // "Clear bounds" also re-fits the map to all results (#106), via this signal.
   const [fitSignal, setFitSignal] = useState(0);
   const clearBounds = useCallback(() => {
     setBounds(null);
     setFitSignal((n) => n + 1);
   }, []);
   const visibleResults = useMemo(() => (bounds ? filterByBounds(results, bounds) : results), [bounds, results]);
-  // A park's hikes and stops (#269) sit under its card, and open below its
-  // row. Which park holds what is decided from the filtered catalog, not the
-  // map's viewport, so panning can't unfold a park. Not while selecting for a
-  // trip: every activity must be pickable.
+  // Park children (#269) open below its row. Decided from the filtered catalog,
+  // so panning never unfolds. Off while selecting: everything must be pickable.
   const nested = useMemo(
     (): Nested => (selectionMode ? { top: results, subItems: new Map() } : nestUnderParks(results)),
     [results, selectionMode],
@@ -384,10 +347,8 @@ export function CuratedAdventures() {
   const topIds = useMemo(() => visibleTop.map((a) => a.id), [visibleTop]);
   // Desktop Map mode shows no list, so there's no card to reveal or scroll to.
   const listShown = !(view === 'map' && isLg);
-  // Render the list a page at a time (#102): a screenful to start, more as
-  // its end comes into view. Desktop List's three-column grid gets a bigger
-  // page; everything else is one or two columns. Prev/next and filtering still
-  // see every card.
+  // Paged rendering (#102): a screenful, more on scroll. Desktop List's three
+  // columns get bigger pages. Prev/next and filtering see all.
   const {
     count: revealedCount,
     remaining,
@@ -397,9 +358,8 @@ export function CuratedAdventures() {
   const endOfListRef = useWhenVisible<HTMLDivElement>(showMore, `${revealedCount}/${visibleTop.length}`);
   const [gridRef, columns] = useGridColumns<HTMLDivElement>();
   const [openPark, setOpenPark] = useState<string | null>(null);
-  // Open only while its card is on screen with something to hold: a filter,
-  // a search, the viewport or Map mode closes it for good, rather than it
-  // reopening unasked when they change back.
+  // Open only while its card shows with contents: filter, search, viewport or
+  // Map closes it for good.
   const opened = useMemo((): OpenPark | null => {
     const held = nested.subItems.get(openPark ?? '');
     return held && listShown && topIds.slice(0, revealedCount).includes(openPark ?? '')
@@ -418,10 +378,8 @@ export function CuratedAdventures() {
   const pinCard = pinCardId ? (mapActivities.find((a) => a.id === pinCardId) ?? null) : null;
   // Stable, as the card's Escape listener depends on it.
   const closePinCard = useCallback(() => setPinCardId(null), []);
-  // The list as shown, which an activity opened from here steps through
-  // (#64): the cards in order, with an open park's own after the last card
-  // of its row, where its section sits, `shownCount` cards being rendered.
-  // Desktop Map mode has no list: there it's every pin in view.
+  // The list as shown, for stepping (#64): cards in order, open park's after
+  // its row, `shownCount` rendered. Desktop Map: pins in view.
   const idsShowing = useCallback(
     (park: OpenPark | null, shownCount: number) => {
       if (!park) return topIds;
@@ -438,10 +396,8 @@ export function CuratedAdventures() {
   // Which cards the list holds, for a scroll asked of it to still apply.
   const visibleKey = useMemo(() => topIds.join('|'), [topIds]);
 
-  // A pin's card to scroll to once it's rendered (#94, #102). Each click is a
-  // new request for the list as it stood; the ref marks the one served, so a
-  // later page load doesn't scroll back to it, and a request for a list
-  // that has since changed is dropped.
+  // A pin card to scroll to once rendered (#94, #102). The ref marks it served,
+  // so later pages don't rescroll; changed lists drop it.
   const [scrollRequest, setScrollRequest] = useState<{ id: string; list: string } | null>(null);
   const servedScroll = useRef<{ id: string; list: string } | null>(null);
   useEffect(() => {
@@ -453,9 +409,7 @@ export function CuratedAdventures() {
     servedScroll.current = scrollRequest;
   }, [scrollRequest, revealedCount, visibleKey, opened]);
 
-  // "Show more" moves focus to the first card it added, so keyboard users
-  // land on the new cards instead of tabbing past them, and focus isn't lost
-  // when the last page removes the button.
+  // "Show more" focuses the first added card, so focus isn't lost or skipped.
   const focusAfterShowMore = useRef<string | null>(null);
   function handleShowMore() {
     focusAfterShowMore.current = topIds[revealedCount] ?? null;
@@ -468,10 +422,8 @@ export function CuratedAdventures() {
     cardElement(id)?.querySelector<HTMLElement>('button, a[href]')?.focus();
   }, [revealedCount]);
 
-  // Pin click (#94): open detail and scroll the matching card into view,
-  // first rendering the list down to it (#102). The card exists in Split and
-  // in the mobile map's sheet; desktop Map mode has no list.
-  // A park's hike opens its park's section, below the park's row (#269).
+  // Pin click (#94): open detail and scroll to the card (Split, mobile sheet),
+  // rendering down to it (#102). Park hikes open their park (#269).
   function handlePinActivate(activity: Activity) {
     const held = nested.subItems.get(activity.parentId ?? '');
     const park = held?.includes(activity) ? { id: activity.parentId ?? '', held } : null;
@@ -497,9 +449,8 @@ export function CuratedAdventures() {
     document.getElementById(parkBarId(id))?.focus();
   }, [opened]);
 
-  // Cards go two to a row on a phone (#290), more as the screen widens, in
-  // the list and the mobile map's sheet. Split (lg and up) is narrower than
-  // the full-width List layout, since the list shares the row with the map.
+  // Two cards per phone row (#290), more when wider. Split is narrower than
+  // List, sharing with the map.
   const gridColsClass =
     view === 'split'
       ? 'grid-cols-2 xl:grid-cols-3'
@@ -547,8 +498,7 @@ export function CuratedAdventures() {
     );
   }
 
-  // The cards shown, each park's with its bar, and the open park's section
-  // after the last card of its row (#269), so it reads in place.
+  // Shown cards, parks with bars, the open park's section after its row (#269).
   const shown = visibleTop.slice(0, revealedCount);
   // -1 with no park open: no card's id is undefined.
   const openIndex = shown.findIndex((a) => a.id === opened?.id);
@@ -575,8 +525,7 @@ export function CuratedAdventures() {
       revealTo(i);
       setOpenPark((was) => (was === a.id ? null : a.id));
     };
-    // A park's card is a stack, with how many of its hikes and stops the
-    // list holds on its photo, opening the park's section.
+    // A park card is a stack with its count, opening the section.
     const item = !held
       ? card(a)
       : card(a, {
@@ -617,13 +566,12 @@ export function CuratedAdventures() {
       </>
     );
 
-  // Compact list-head (replaces the old hero's H1) — shown above the grid in
-  // List and Split; Map mode gives the whole viewport to the map.
+  // List-head for List and Split; Map gets the whole viewport.
   const listHeader = (
     <div className="mb-md space-y-sm">
       <div>
-        {/* A phone's tab bar says where this is (#289): the heading stays
-            for screen readers, and the count takes one short line. */}
+        {/* The phone tab bar names the page (#289): keep the heading for
+            screen readers, one short count line. */}
         <h1 className="sr-only font-display text-h2 text-primary md:not-sr-only">Curated Adventures</h1>
         <p className="font-body-sm text-emphasis text-on-surface-variant md:mt-xs">
           <span className="md:hidden">
@@ -677,9 +625,8 @@ export function CuratedAdventures() {
   // How many suggestions wait for the owners (#259), in every view: the
   // queue itself only shows above the list. Tapping it goes there.
   const waiting = pending.length;
-  // 44px tall in the header's row, 36px in the map's sheet.
-  // In the header's row a symbol with its count on the corner, 44px like
-  // the rest; in the map's sheet "Review" and its count.
+  // 44px in the header (symbol with corner count), 36px in the map sheet
+  // ("Review" and count).
   const reviewButton = (inRow: boolean) =>
     isOwner &&
     waiting > 0 && (
@@ -713,8 +660,8 @@ export function CuratedAdventures() {
       </button>
     );
 
-  // Filters (#291): one button opening the filter sheet, with a chip for
-  // each filter on, in the header's row and the mobile map's sheet (#96).
+  // A Filters button (#291) and active chips, in header and mobile map sheet
+  // (#96).
   const filterProps = {
     values: filterValues,
     onChange: changeFilters,
@@ -725,9 +672,8 @@ export function CuratedAdventures() {
     contributorOptions: isSignedIn ? contributorChoices : [],
   };
   const compactFilters = <CompactFilters {...filterProps} />;
-  // The mobile map's sheet header (#96), one row: a phone's Filters (#291),
-  // the way out from md up, the owners' review count (#259), and how many
-  // places the map holds, which at peek is the way up to the whole list.
+  // The sheet header (#96): phone Filters (#291), exit from md, review count
+  // (#259), place count (at peek, opens the list).
   function renderMobileSheetHeader() {
     const count = bounds ? visibleResults.length : results.length;
     const countText = (
@@ -765,9 +711,8 @@ export function CuratedAdventures() {
               type="button"
               aria-label={`${count} place${count === 1 ? '' : 's'}${bounds ? ' in this area' : ''}, see list`}
               onClick={() => setSheetSnap('full')}
-              // No ^ beside it: the grab bar above already says the sheet
-              // slides up, and the count opens it all the same.
-              // 36px drawn, 44px to tap: the tap area reaches 4px past it above and below
+              // No ^: the grab bar shows it slides, and the count opens it. 36px drawn;
+              // the tap area reaches 4px above and below.
               className="relative inline-flex h-9 items-center rounded-full px-sm transition-colors after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:bg-surface-variant"
             >
               <span>{countText}</span>
@@ -795,15 +740,13 @@ export function CuratedAdventures() {
     );
   }
 
-  // The header's row (#289): Filters, the view toggle, the owners' review
-  // count, Select for trip and Add, each 44px tall; Select and Add are
-  // symbols, named in a tooltip.
+  // Header row (#289), all 44px: Filters, view toggle, review count, Select,
+  // Add (symbols with tooltips).
   const pageControls = (
     <>
       <CompactFilters {...filterProps} inHeader chipsIn={inHeader ? chipsRow : undefined} />
-      {/* Split only exists at lg+, so the segmented control does too;
-          below it, a floating "Show map" button (below) opens the
-          full-screen map and the sheet's "Hide map" closes it (#96). */}
+      {/* Segmented control only at lg+, like Split; below, "Show map"/"Hide
+          map" (#96). */}
       {isLg && <ViewModeToggle value={view} onChange={setView} />}
       {reviewButton(true)}
       {isSignedIn && (
@@ -846,9 +789,8 @@ export function CuratedAdventures() {
     </>
   );
 
-  // Under the header, in every view but the mobile map's: the chips for the
-  // filters on, and a failed catalog read, which must not pass for an empty
-  // catalog.
+  // Under the header (except mobile map): filter chips and load errors, so
+  // failure never looks empty.
   const loadErrorRow = loadError && (
     <div className="mx-auto max-w-screen-2xl pt-sm px-margin">
       <InlineError message={loadError} />
@@ -887,12 +829,9 @@ export function CuratedAdventures() {
     <>
       {headerSlot && !mobileMap && createPortal(pageControls, headerSlot)}
       {mobileMap ? (
-        // Mobile (#96): the map is a full-screen backdrop behind the
-        // translucent app header, and the list rides over it in a draggable
-        // sheet. No filter toolbar competes for the height: the sheet header
-        // carries the exit and the count, and its body the filter chips.
-        // It ends at a phone's tab bar (#289), so the legend, attribution
-        // and fit padding, all measured from its foot, clear the sheet.
+        // Mobile (#96): full-screen map behind the header, list in a draggable
+        // sheet with exit, count and chips. It ends at the tab bar (#289), so
+        // legend, credit and fit padding clear the sheet.
         <>
           <div className="fixed inset-x-0 top-0 bottom-(--tab-bar) z-0">
             <ActivityMap
@@ -931,8 +870,7 @@ export function CuratedAdventures() {
             label="Activities on the map"
             header={renderMobileSheetHeader()}
           >
-            {/* The toolbar that shows a failed catalog read elsewhere isn't
-                here, and a failed read must not pass for an empty catalog. */}
+            {/* No toolbar here: a failed read mustn't look empty. */}
             {loadError && (
               <div className="pb-sm">
                 <InlineError message={loadError} />
@@ -944,9 +882,8 @@ export function CuratedAdventures() {
       ) : view === 'map' ? (
         <div className="flex h-[calc(100dvh-5rem)] flex-col overflow-hidden">
           {filterToolbar}
-          {/* Map fills exactly the space below the nav: a flex child in a
-              fixed-height, overflow-clipped column, so the page never scrolls
-              and the map can't slide under the sticky header. */}
+          {/* Map fills exactly below the nav, so the page never scrolls or
+              slides under the header. */}
           <section className="min-h-0 flex-1 px-gutter py-md">
             <h1 className="sr-only">Curated Adventures — map</h1>
             <div className="size-full">{desktopMap}</div>
@@ -956,16 +893,14 @@ export function CuratedAdventures() {
         <>
           {filterToolbar}
           <section className="mx-auto max-w-screen-2xl lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            {/* List column flows in the normal page scroll (Airbnb-style): the
-              page's own scrollbar moves the cards while the map stays pinned —
-              no separate inner scrollbar. */}
+            {/* The list scrolls with the page while the map stays pinned
+              (Airbnb-style). */}
             <div className={`py-md px-margin ${selectionMode && selectedForTrip.size > 0 ? 'pb-32' : ''}`}>
               {listHeader}
               {listContent}
             </div>
-            {/* Map column: sticky at top-20, fills the viewport and stays put as
-              the list scrolls past. Split is only ever shown at lg+ (below it
-              `view` falls back to List), so Leaflet never mounts on a phone. */}
+            {/* Map column sticky at top-20. Split is lg+ only, so phones never
+              mount Leaflet here. */}
             <div className="hidden p-md lg:sticky lg:top-20 lg:block lg:h-[calc(100vh-80px)]">{desktopMap}</div>
           </section>
         </>
@@ -1000,8 +935,7 @@ export function CuratedAdventures() {
       )}
 
       {selectionMode && (
-        // Over a phone's tab bar (#289) while selecting, as a phone's select
-        // mode does, so its Map tab can't end the selection (below).
+        // Over the tab bar (#289) while selecting, so Map can't end selection.
         <div className="fixed inset-x-0 bottom-0 z-46 border-t border-outline-variant/30 bg-surface/95 pt-md px-margin pb-[calc(var(--spacing-md)+env(safe-area-inset-bottom))] backdrop-blur-xl">
           <div className="mx-auto flex max-w-screen-2xl flex-wrap items-center justify-between gap-md">
             <div className="font-body-md text-on-surface">

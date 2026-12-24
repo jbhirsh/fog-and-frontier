@@ -6,9 +6,8 @@ import { muirWoods } from '../test/fixtures';
 import { ActivityDetail } from './ActivityDetail';
 import { getIcon, queryIcon, textWithIcons } from '../test/icons';
 
-// A place's page on a phone (#293). jsdom matches no media query, so the
-// rest of the detail's tests see the desktop dialog; here the phone's query
-// matches.
+// A place's phone page (#293). jsdom matches no media query, so other detail tests
+// see desktop; here the phone query matches.
 
 const ownerState = vi.hoisted(() => ({ isOwner: false, email: null as string | null }));
 vi.mock('../lib/useOwner', () => ({
@@ -218,8 +217,8 @@ describe('a place’s page on a phone (#293)', () => {
   });
 
   it('puts the trip picker away once its account is signed out', async () => {
-    // Signed out in another tab, the session refetch lands here with the
-    // picker up: a signed-out visitor sees no trip action (#112).
+    // Another tab's sign-out refetch lands with the picker up: signed-out
+    // visitors see no trip action (#112).
     ownerState.email = 'friend@example.com';
     const ui = <ActivityDetail activity={HIKE} onClose={() => {}} />;
     const { rerender } = render(ui, { activities: ALL });
@@ -421,9 +420,8 @@ describe('a place’s page on a phone (#293)', () => {
     expect(within(prev).getByText('Trailside Tacos')).toBeInTheDocument();
     expect(queryIcon('arrow_back', prev)).not.toBeNull();
     expect(within(prev).getByText('1 of 3')).toBeInTheDocument();
-    // A neighbour draws its whole page, as the page will once the step lands,
-    // so nothing fills in after it: its park named as the page names it, its
-    // actions, its trail. Inert, so none of it can be tapped.
+    // A neighbour draws its whole page as it will once landed (park name, actions,
+    // trail), so nothing fills in. Inert: nothing tappable.
     const next = screen.getByTestId('peek-next');
     expect(next).toHaveAttribute('inert');
     expect(within(next).getByRole('button', { name: 'Test Redwoods Park', hidden: true })).toBeInTheDocument();
@@ -434,9 +432,8 @@ describe('a place’s page on a phone (#293)', () => {
   });
 });
 
-// Each of the page's optional parts shows only when the place has what it
-// shows, and shows all of it: a part with nothing to show is left out whole,
-// heading and all.
+// Optional parts show only when the place has content, then show all of it;
+// empty ones are omitted, heading included.
 describe('a place’s optional parts on a phone', () => {
   const FULL: Activity = {
     ...TACOS,

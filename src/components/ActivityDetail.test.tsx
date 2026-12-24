@@ -6,8 +6,8 @@ import type { Activity } from '../data/types';
 import { ActivityDetail } from './ActivityDetail';
 import { completedHike, muirWoods } from '../test/fixtures';
 import { getIcon, queryIcon, textWithIcons } from '../test/icons';
-// One of the activities the catalog started with, before owners could add
-// their own: delete and edit must work on it the same as on one they added.
+// A seed activity from before owners added their own: delete and edit
+// must work as on added ones.
 function builtInActivity(): Activity {
   return {
     id: 'mt-diablo-summit',
@@ -66,9 +66,8 @@ vi.mock('../lib/userActivities', async () => {
   return { ...actual, deleteUserActivity: deleteSpy };
 });
 
-// AddActivity pulls in react-leaflet, which doesn't render under jsdom. Stub
-// it with a marker that exposes the props the edit flow cares about so we
-// can assert pre-population and exercise Save/Cancel without booting Leaflet.
+// AddActivity uses react-leaflet, which jsdom can't render. A stub exposing edit-flow
+// props tests pre-population and Save/Cancel.
 const addActivityProps = vi.hoisted(() => ({
   current: null as null | {
     onClose: () => void;
@@ -341,9 +340,8 @@ describe('ActivityDetail', () => {
       await user.click(screen.getByRole('button', { name: /Trailside Tacos/ }));
 
       expect(screen.getByRole('dialog', { name: 'Trailside Tacos' })).toBeInTheDocument();
-      // Now centred on the restaurant: it drops out of its own list, the hike
-      // it was reached from appears, and food no longer leads (the open
-      // activity is food), so groups go by nearest member.
+      // Recentred on the restaurant: it leaves its own list, the origin hike
+      // appears, food stops leading. So groups sort by nearest member.
       expect(screen.queryByRole('region', { name: 'Nearby food' })).not.toBeInTheDocument();
       expect(screen.getAllByRole('heading', { level: 4 }).map(textWithIcons)).toEqual([
         '<landscape>Nearby scenic spots',
@@ -808,8 +806,8 @@ describe('ActivityDetail', () => {
     });
 
     it('puts the edit form away once its owner is signed out, and keeps it away', async () => {
-      // Signed out in another tab, the session refetch lands here with the
-      // form up: a non-owner sees no owner write (#67).
+      // Another tab's sign-out refetch lands with the form up: non-owners
+      // see no owner write (#67).
       const { rerender } = render(<ActivityDetail activity={muirWoods} onClose={() => {}} />);
       await userEvent.click(screen.getByRole('button', { name: /edit activity/i }));
       await screen.findByTestId('add-activity-modal');
@@ -844,8 +842,8 @@ describe('ActivityDetail — focus around the edit form (#258)', () => {
     expect(screen.queryByTestId('add-activity-modal')).not.toBeInTheDocument();
     expect(edit).toHaveFocus();
 
-    // And the trap is back on: Tab from the detail's last control wraps
-    // within it rather than leaving for the page.
+    // The trap is back: Tab from the last control wraps within,
+    // not to the page.
     const panel = screen.getByRole('dialog');
     tabbables(panel).at(-1)!.focus();
     await userEvent.tab();

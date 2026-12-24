@@ -3,14 +3,11 @@ import { distanceMiles } from '../data/home';
 import { hasUsableCoords } from './nearbyActivities';
 import type { TripActivity } from './userTrips';
 
-// Suggested candidates for a trip in voting (#72): catalog activities near the
-// ones already shortlisted, leaning toward the categories the shortlist lacks
-// (four hikes and no food suggests food first). Pure so it can be unit- and
-// mutation-tested; TripDetail renders the result.
+// Candidates for a voting trip (#72): catalog activities near the shortlist,
+// favoring missing categories (all hikes suggests food). Pure for tests;
+// TripDetail renders.
 
-// "Near the trip" means a short drive from something already on it. Distance,
-// not region: a region like `norcal` runs from Shasta to Tahoe, too wide to
-// say two activities belong on one trip.
+// "Near" is a short drive, not region: `norcal` spans Shasta to Tahoe.
 export const TRIP_SUGGESTION_RADIUS_MILES = 25;
 
 // How many suggestions show at first, and how many more each "Show more" adds.
@@ -24,10 +21,7 @@ export interface TripSuggestion {
   nearName: string;
 }
 
-/**
- * The activities a trip's candidates stand for: the catalog's current row
- * when it still has one, else the snapshot taken when it was added.
- */
+/** Candidates' current catalog rows, else their add-time snapshots. */
 export function candidateActivities(
   candidates: readonly Pick<TripActivity, 'activity_id' | 'snapshot'>[],
   catalog: readonly Activity[],
@@ -43,11 +37,9 @@ export function candidateActivities(
 }
 
 /**
- * Catalog activities within `radiusMiles` of any candidate, excluding the
- * candidates themselves. Ordered for variety: one from each category in turn,
- * categories the trip has fewest of first (ties: the one with the nearer
- * activity), each category nearest first. Empty when no candidate has usable
- * coordinates, a brand-new trip included.
+ * Catalog activities within `radiusMiles` of candidates, excluding them.
+ * Round-robin by category, scarcest first (ties: nearer), nearest first within.
+ * Empty without coordinates (new trips).
  */
 export function suggestForTrip(
   candidates: readonly Pick<TripActivity, 'activity_id' | 'snapshot'>[],
@@ -57,8 +49,8 @@ export function suggestForTrip(
   const onTrip = candidateActivities(candidates, catalog);
   const anchors = onTrip.filter(hasUsableCoords);
 
-  // A candidate still in the catalog resolves to its current row, so its id
-  // is the catalog id; one that left the catalog can't be suggested anyway.
+  // In-catalog candidates resolve to catalog ids; departed ones can't be
+  // suggested.
   const taken = new Set<string>(onTrip.map((a) => a.id));
 
   const tripCount = new Map<Category, number>();

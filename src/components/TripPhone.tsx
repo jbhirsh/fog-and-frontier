@@ -18,13 +18,9 @@ import { ModalShell } from './ModalShell';
 import { Icon } from './Icon';
 import type { IconName } from '../lib/iconPaths';
 
-// A trip's page on a phone (#294): a short header, Plan / Ideas / Map as
-// one control, and the plan a day at a time, each place a compact row.
-// TripDetail keeps the trip's state and its dialogs, and hands this the
-// parts it shares with the desktop page (the menu, the members, the ideas,
-// the map) as they are. A place's handle drags it to another place in the
-// day, or onto another day's button; a tap on it opens what can be done to
-// it, the same moves among them, for a keyboard or a screen reader.
+// A phone trip page (#294): header, Plan / Ideas / Map, plan by day. TripDetail
+// keeps state, dialogs and shared parts. Handles drag places within or across
+// days; tapping offers the same for keyboards and screen readers.
 
 export type TripTab = 'plan' | 'ideas' | 'map';
 
@@ -95,9 +91,8 @@ export function TripPhone(props: Props) {
 
   return (
     <>
-      {/* White across a phone, a bar at the top of the screen; on a wider
-          screen, in the page's column, it would be a white box ending
-          above the days, so it takes the page's own colour there. */}
+      {/* White on phones; on wider screens it takes the page color, not a
+          white box ending above the days. */}
       <header className="space-y-sm bg-surface-container-lowest pt-xs px-margin pb-sm md:bg-transparent md:px-gutter">
         <div className="flex items-center justify-between">
           <Link
@@ -218,9 +213,8 @@ function Days({ trip, isPast, onOpen, onSchedule, onMove, onEditTime, onUnschedu
   const onDay = (i: number) => dayOrder(trip.activities.filter((a) => a.day_index === i));
   const places = onDay(day);
   const unscheduled = trip.activities.filter((a) => a.day_index === null);
-  // By id, looked up in the day as it is now: the trip reloads under an
-  // open sheet (votes, other members), and its places come back as new
-  // objects. Gone from the day, the sheet goes with it.
+  // By id in today's day: reloads bring new objects under an open sheet. If
+  // gone, the sheet closes.
   const [actingId, setActingId] = useState<string | null>(null);
   const acting = places.find((p) => p.id === actingId);
   const actingIndex = places.findIndex((p) => p.id === actingId);
@@ -368,13 +362,9 @@ type HandleEvents = Pick<
 const dayKey = (places: readonly TripActivity[]) => places.map((p) => `${p.id}@${p.start_time}`).join(' ');
 
 /**
- * Dragging a place by its handle: past the slop a press is a drag, which
- * holds the row under the pointer while the rows it passes step aside, and
- * drops it there (moveInDay's times, saved as one write, the rows shown in
- * their new order until the save is done) or on another day's button
- * (onToDay). Under the slop it stays a tap, which opens the menu. One
- * pointer at a time, none while a change is saving, and a drop is let go
- * if the day changed under it (the trip reloads while it's open).
+ * Drag a handle past the slop: rows step aside. Drop in-list (moveInDay, one
+ * save, shown meanwhile) or on a day (onToDay). Under the slop, taps open
+ * the menu. One pointer, none while saving, reloads void drops.
  */
 function useRowDrag({
   places,
@@ -391,9 +381,8 @@ function useRowDrag({
 }) {
   const list = useRef<HTMLOListElement>(null);
   const dayButtons = useRef<(HTMLButtonElement | null)[]>([]);
-  // The press under way: its pointer, where it began, the day as it was,
-  // the rows' boxes once it's a drag, and where it's held now (what a
-  // release drops, whether or not React has drawn the last move yet).
+  // The press: pointer, start, day, row boxes (once dragging) and held
+  // position, used on release even before React draws it.
   const press = useRef<{
     pointerId: number;
     from: number;

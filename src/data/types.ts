@@ -58,11 +58,11 @@ export interface Activity {
   dietary?: string[];
   // Where it was found (#6): the Instagram post it was added from, say.
   sourceUrl?: string;
-  // For a dog-friendly place (#296), the page where it or its park gives its
-  // dog rules; the app shows them as a link, never as text.
+  // Dog-friendly places (#296): the page with dog rules, shown as a link, never
+  // text.
   dogRulesUrl?: string;
-  // What its card shows on a phone (#295), written to fit and shown whole: a
-  // line of at most 50 characters, and for a name over 40, a shorter one.
+  // Phone card copy (#295), shown whole: a line of at most 50 characters. Names
+  // over 40 get a shorter one.
   cardLine?: string;
   cardName?: string;
   // The activity it's part of (#269): a park, for one of its hikes or stops.

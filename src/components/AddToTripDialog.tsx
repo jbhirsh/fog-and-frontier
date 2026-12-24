@@ -16,8 +16,8 @@ export function AddToTripDialog({ activityIds, onClose, onAdded }: Props) {
   const { trips, isLoading } = useTripsList();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Focus in as it opens, Tab kept inside, and back to its opener as it
-  // closes: over a place's page (#293), the page's own trap is off.
+  // Focus in, Tab trapped, focus back on close. Over a place's page (#293), the
+  // page's trap is off.
   const dialog = useRef<HTMLDivElement>(null);
   useFocusTrap(dialog);
   useReturnFocus();

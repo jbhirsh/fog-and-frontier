@@ -2,9 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { DistanceOriginCtx, HOME_ORIGIN, localAnswerStore, locateVisitor } from '../lib/distanceOrigin';
 
 /**
- * Asks for the visitor's location once, on load (#66), and hands every
- * distance below it the result: the visitor's position, or home until then
- * and whenever there's no position to use.
+ * Asks for location once on load (#66) for all distances below: the visitor's,
+ * or home if unavailable.
  */
 export function DistanceOriginProvider({ children }: { children: ReactNode }) {
   const [origin, setOrigin] = useState(HOME_ORIGIN);

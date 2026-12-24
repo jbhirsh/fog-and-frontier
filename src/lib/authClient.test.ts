@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// What the sign-in dialog offers, from the build's settings: One Tap's own
-// Google client only on production (where alone the server takes it), and
-// Apple once its Services ID is set.
+// Sign-in offers by build settings. One Tap's client is only on production
+// (where the server takes it). Apple needs its Services ID.
 
 afterEach(() => {
   vi.unstubAllEnvs();

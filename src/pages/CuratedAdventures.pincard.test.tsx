@@ -7,9 +7,8 @@ import { AuthCtx, type AuthState } from '../lib/authShim';
 import type { Activity } from '../data/types';
 import { completedHike, muirWoods } from '../test/fixtures';
 
-// A tapped pin on the mobile map shows its card (#291). The map is mocked:
-// its buttons tap the first pin, or the map itself, and it says which pin
-// it highlights.
+// A mobile-map pin tap shows its card (#291). Mock buttons tap the first pin or
+// map, showing the highlight.
 vi.mock('../components/ActivityMap', () => ({
   ActivityMap: ({
     activities,

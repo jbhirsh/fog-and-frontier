@@ -12,10 +12,8 @@ export function isEffectivelyCompleted(activity: Activity, overrides: Overrides)
   return overrides[activity.id] ?? !!activity.completed;
 }
 
-// Upsert/remove a single completed entry in the normalized COMPLETED_QUERY
-// result. `completed === null` clears the override (removes the row). Returns
-// false, writing nothing, when the list isn't cached yet: a one-entry list
-// would stand in for the whole set until the first read lands.
+// Upsert or remove (`completed === null`) a COMPLETED_QUERY entry. False,
+// writing nothing, if uncached: one entry would pose as all.
 function writeCompletedEntry(cache: typeof apolloClient.cache, id: string, completed: boolean | null): boolean {
   const existing = cache.readQuery({ query: COMPLETED_QUERY })?.completed;
   if (!existing) return false;
@@ -26,9 +24,8 @@ function writeCompletedEntry(cache: typeof apolloClient.cache, id: string, compl
 }
 
 export async function setCompleted(id: string, value: boolean | null): Promise<void> {
-  // Whether the confirmed result made it into the cached list. The update
-  // callback below runs last for the server's response, so it's set whenever
-  // there's a result to read it for; unset reads as not written.
+  // Whether the confirmed result reached the cached list. update runs last with
+  // the server response; unset means not written.
   const written: { current?: boolean } = {};
   const { data } = await apolloClient.mutate({
     mutation: SET_COMPLETED,
@@ -44,10 +41,8 @@ export async function setCompleted(id: string, value: boolean | null): Promise<v
   });
   const result = data?.setCompleted;
   if (!result || written.current) return;
-  // The list's first read was still in flight, and it may have been answered
-  // before this mutation committed, so it can land with pre-toggle data. Wait
-  // for it (Apollo dedupes this onto the in-flight request; with none in
-  // flight it's a fresh read) and lay the confirmed result over it.
+  // The in-flight first read may predate this mutation. Wait for it (Apollo
+  // dedupes; else fresh), then lay the confirmed result over it.
   try {
     await apolloClient.query({
       query: COMPLETED_QUERY,
@@ -76,12 +71,9 @@ export async function setCompleted(id: string, value: boolean | null): Promise<v
   writeCompletedEntry(apolloClient.cache, result.id, result.completed);
 }
 
-// Mirror the server-side completion write-through (after transitionTrip to=past)
-// into the local cache so badges and the "Completed only" filter on Curated /
-// Map update without a refresh. Replaces the old localStorage mirror.
-// Unchecked-but-eligible activities get false to override stale baselines. The list is only merged
-// into when it's cached: a list built from these ids alone would stand in for
-// the whole set until the first read lands (see writeCompletedEntry).
+// Mirrors the server's completion write-through (transitionTrip to=past), so badges and filters
+// update. Unchecked eligible ones get false over stale baselines. Only merges into a cached list
+// (writeCompletedEntry).
 export function applyCompletionMirror(completed: string[], uncompleted: string[]): void {
   if (completed.length === 0 && uncompleted.length === 0) return;
   const cache = apolloClient.cache;
@@ -111,10 +103,8 @@ export function applyCompletionMirror(completed: string[], uncompleted: string[]
   for (const id of uncompleted) setActivityCompleted(id, false);
 }
 
-// Apollo's default fetch policy, cache-first, like the catalog: every card
-// reads this, and with cache-and-network each card that mounted after the
-// first read fetched it again (catalogReads.test.tsx holds it to one read).
-// Toggles write the cache (setCompleted).
+// Cache-first: cache-and-network made each new card refetch
+// (catalogReads.test.tsx). setCompleted writes the cache.
 export function useOverrides(): Overrides {
   const { data } = useQuery(COMPLETED_QUERY);
   return useMemo(() => {

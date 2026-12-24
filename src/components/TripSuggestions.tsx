@@ -14,10 +14,8 @@ interface Props {
   onOpen: (activity: Activity) => void;
 }
 
-// "Suggested for this trip" in the voting view (#72): catalog activities near
-// the candidates, the trip's missing categories first (see tripSuggestions).
-// Each one opens like any activity, or joins the trip as a candidate in one
-// tap through the same add-to-trip call the catalog uses.
+// "Suggested for this trip" in voting (#72): nearby catalog activities, missing
+// categories first (tripSuggestions). Open one, or add it as a candidate.
 export function TripSuggestions({ suggestions, busy, onAdd, onOpen }: Props) {
   const [shown, setShown] = useState(TRIP_SUGGESTIONS_PAGE);
   const [added, setAdded] = useState<string | null>(null);
@@ -25,9 +23,8 @@ export function TripSuggestions({ suggestions, busy, onAdd, onOpen }: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const visible = suggestions.slice(0, shown);
 
-  // The added card leaves the list and its new candidate card may be off
-  // screen, so say what happened, and keep focus in the section rather than
-  // losing it with the card.
+  // The added card moves, maybe off screen, so announce it and keep focus in
+  // the section.
   async function add(a: Activity) {
     if (await onAdd(a)) {
       setAdded(`Added ${a.name} as a candidate.`);

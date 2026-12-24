@@ -1,12 +1,11 @@
 import { CARD_LINE_MAX, CARD_NAME_MAX } from '../../shared/cardCopy';
 
-// A place's card copy (#295): its card line, and for a long name a shorter
-// card name, each written to fit its cap (shared/cardCopy.ts) and shown whole
-// on a phone's card. The server holds saves to the same caps.
+// Card copy (#295): card line and, for long names, a card name, fitting caps
+// (shared/cardCopy.ts). The server enforces them too.
 
 export { CARD_LINE_MAX, CARD_NAME_MAX };
 
-/** How long a card's copy is, as a person counts it: in characters, so an é or an emoji is one. */
+/** Copy length as a person counts: é or an emoji is one. */
 export function copyLength(text: string): number {
   return [...text].length;
 }

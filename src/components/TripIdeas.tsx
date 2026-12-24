@@ -12,11 +12,9 @@ interface Props {
   max: number;
 }
 
-// AI trip ideas on the New Trip form (#78): describe what you're in the mood
-// for, and Gemini picks matching activities from the catalog, each with a
-// reason. Nothing is added until it's ticked; ticked ones join the trip's
-// starting activities. Asking again keeps what's ticked and never suggests
-// it, or anything the trip already has, a second time.
+// AI trip ideas (#78): Gemini picks catalog activities with reasons. Only
+// ticked ones are added. Asking again keeps ticks and repeats nothing ticked or
+// already in the trip.
 export function TripIdeas({ seeded, picked, onChange, max }: Props) {
   const promptId = useId();
   const [prompt, setPrompt] = useState('');
@@ -51,9 +49,8 @@ export function TripIdeas({ seeded, picked, onChange, max }: Props) {
   }
 
   return (
-    // Styled like the form around it: the "Open voting first" box's surface,
-    // the form's inputs, and a heading where a fieldset would notch its border
-    // (a floated legend sits in the flow like any block).
+    // Styled like the form: the "Open voting first" surface and inputs. A
+    // heading, not a notched legend (floated legends flow as blocks).
     <fieldset className="space-y-sm rounded-lg bg-surface-container-low p-md">
       <legend className="float-left w-full font-body-md text-on-surface">Trip ideas</legend>
       <label htmlFor={promptId} className="clear-left block font-body-md text-on-surface-variant">
@@ -102,8 +99,8 @@ export function TripIdeas({ seeded, picked, onChange, max }: Props) {
             return (
               <li
                 key={idea.activityId}
-                // Bled out by its padding, so the checkbox lines up with the
-                // text above while the hover fill has room around it.
+                // Bled by padding, aligning the checkbox with text above with
+                // hover room.
                 className="-mx-sm flex items-start gap-sm rounded-md px-sm py-xs hover:bg-surface-container"
               >
                 {/* As tall as the name's line (24px), so the checkbox

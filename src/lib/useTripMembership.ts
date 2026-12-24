@@ -1,8 +1,5 @@
-// UI hint only — the server-side requireMemberCtx check (api/_gqlContext.ts)
-// is the actual gate.
-// This hook mirrors the framing of useOwner.ts: it tells the UI whether the
-// current user is a trip member so it can grey out or show editing affordances,
-// but the server will independently reject any unauthorized mutations.
+// UI hint only: requireMemberCtx (api/_gqlContext.ts) is the gate. Like
+// useOwner.ts, it decides which controls show (hidden, never greyed, #67).
 
 import { useAuthState } from './authShim';
 import { useOwner } from './useOwner';

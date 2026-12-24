@@ -6,8 +6,7 @@ import { BottomSheet } from './BottomSheet';
 import type { SheetSnap } from '../lib/bottomSheetSnap';
 import { stubReducedMotion } from '../test/reducedMotion';
 
-// jsdom's window is 768px tall, so the rest heights the drag math uses are
-// peek 88, half 399 and full 691.
+// jsdom's window is 768px tall: peek 88, half 399, full 691.
 
 // A controlled host so the sheet's snap prop follows the changes it requests,
 // the way CuratedAdventures owns the snap state.
@@ -110,8 +109,8 @@ describe('BottomSheet', () => {
     const onSnapChange = vi.fn();
     render(<Host onSnapChange={onSnapChange} />);
 
-    // ArrowDown at peek: already at the bottom, so nothing changes, but the
-    // key is still consumed so the page doesn't scroll.
+    // ArrowDown at peek changes nothing, but consumes the key so the page
+    // doesn't scroll.
     expect(fireEvent.keyDown(grabber(), { key: 'ArrowDown' })).toBe(false);
     expect(onSnapChange).not.toHaveBeenCalled();
 
@@ -168,14 +167,13 @@ describe('BottomSheet', () => {
   it('measures its rest heights from the screen above the phone’s tab bar (#289)', () => {
     const onSnapChange = vi.fn();
     render(<Host onSnapChange={onSnapChange} />);
-    // Laid out above a 56px tab bar: its bottom edge at 712, not the
-    // window's 768, so half is 370 and full 641.
+    // Laid out above a 56px tab bar: bottom at 712, so half is 370, full 641.
     vi.spyOn(sheet(), 'getBoundingClientRect').mockReturnValue({
       bottom: 712,
       height: 88,
     } as DOMRect);
-    // 88 + 458 = 546: nearer full (641) than half (370) above the bar,
-    // where the whole window (half 399, full 691) would say half.
+    // 88 + 458 = 546 is nearer full (641) than half (370). The whole window
+    // would say half.
     drag(grabber(), 242);
     expect(onSnapChange).toHaveBeenCalledWith('full');
   });
@@ -183,9 +181,8 @@ describe('BottomSheet', () => {
   it('sits above the phone’s tab bar, which keeps the home indicator clear (#289)', () => {
     render(<Host />);
     expect(sheet()).toHaveClass('bottom-(--tab-bar)', 'max-md:pb-0');
-    // Nothing of the list spills over the tab bar at peek (#291), and a card
-    // scrolled into view can't scroll the sheet itself, riding its grabber
-    // and header up out of sight.
+    // At peek nothing spills over the tab bar (#291). A scrolled-into-view card
+    // can't scroll the sheet and hide its grabber and header.
     expect(sheet()).toHaveClass('overflow-clip');
   });
 
@@ -223,8 +220,8 @@ describe('BottomSheet', () => {
   it('still cycles on a tap after a drag that fired no click', () => {
     const onSnapChange = vi.fn();
     render(<Host onSnapChange={onSnapChange} />);
-    // A touch drag that lifts off the grabber fires no click to consume the
-    // suppression; the next tap must still cycle.
+    // A touch drag lifting off the grabber fires no click; the next tap must
+    // still cycle.
     drag(grabber(), 100);
     expect(onSnapChange).toHaveBeenLastCalledWith('full');
 
@@ -280,8 +277,8 @@ describe('BottomSheet', () => {
   it('cycles on Enter after a header drag, whose click lands on the header', async () => {
     const onSnapChange = vi.fn();
     render(<Host onSnapChange={onSnapChange} />);
-    // Dragging from the header leaves the browser's click on the header, so
-    // nothing consumes the drag's click suppression on the grabber.
+    // A header drag's click lands on the header, so nothing consumes the
+    // grabber's suppression.
     drag(screen.getByText('23 places'), 500);
     expect(onSnapChange).toHaveBeenCalledTimes(1);
 

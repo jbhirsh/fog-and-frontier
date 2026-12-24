@@ -2,10 +2,7 @@ import { useRef } from 'react';
 import { Icon } from './Icon';
 import type { IconName } from '../lib/iconPaths';
 
-/**
- * The three layout modes of the combined Curated + Map surface (#4 / #93):
- * a full-width list, a list/map split, and a full-width map.
- */
+/** The Curated and Map layouts (#4 / #93): list, split, map. */
 export type ViewMode = 'list' | 'split' | 'map';
 
 type Option = { value: ViewMode; label: string; icon: IconName };
@@ -24,15 +21,9 @@ type Props = {
 };
 
 /**
- * iOS-style segmented control for switching between the List · Split · Map
- * layouts, a symbol each (the cards' grid, the list beside the map, the
- * map), named for a screen reader and in a tooltip. It sits in the header's
- * one row, 44px tall like everything else there. Shown
- * only at `lg+`: below it Split has no two-column layout, so the mobile UX is
- * a floating "Show map" button instead (see CuratedAdventures, #96).
- *
- * Accessible as a radiogroup: arrow keys move (and select) between segments,
- * with a roving tabindex so the group is a single tab stop.
+ * Segmented List · Split · Map control with symbols, names and tooltips, 44px
+ * in the header row. Only `lg+`: smaller screens use "Show map"
+ * (CuratedAdventures, #96). A radiogroup: arrows move and select; one tab stop.
  */
 export function ViewModeToggle({ value, onChange }: Props) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);

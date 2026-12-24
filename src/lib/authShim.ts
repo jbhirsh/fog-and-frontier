@@ -1,15 +1,12 @@
 import { createContext, useContext } from 'react';
 
-// Who is signed in, as the UI sees it. <AuthProvider> (authSession.tsx) fills
-// it from the session cookie's account; without it every visitor is signed
-// out: the site stays viewable, owner-gated UI is hidden (#67), and no
-// sign-in shows.
+// The UI's signed-in user, filled by <AuthProvider> (authSession.tsx). Without
+// it: signed out, owner UI hidden (#67), no sign-in.
 
 /**
- * Whether this build can sign anyone in: one Vercel made (production, a
- * preview, or `vercel dev`), which serves /api/auth beside the app. Builds
- * made elsewhere (the visual tests', the PR GIFs', the README screenshots')
- * have no sign-in to offer, and show none.
+ * Whether this build can sign in: Vercel builds (production, preview,
+ * `vercel dev`) serve /api/auth. Test, GIF and screenshot builds show no
+ * sign-in.
  */
 export const SIGN_IN_ENABLED = Boolean(import.meta.env.VITE_VERCEL_ENV);
 

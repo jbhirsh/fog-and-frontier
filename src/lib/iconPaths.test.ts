@@ -4,10 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { FILLED_ICONS, ICONS, PIN_ICONS } from './iconPaths';
 import { CATEGORY_ICON } from './mapPins';
 
-// The generated icons (npm run icons:gen) are the ones the app draws. One the
-// source doesn't draw is a path every visitor downloads for nothing, so each
-// cut is held to where that cut is drawn. A missing icon needs no test: it's
-// a type error.
+// Every generated icon (npm run icons:gen) must be drawn, or visitors download
+// unused paths. Missing ones are type errors.
 
 const root = process.cwd();
 

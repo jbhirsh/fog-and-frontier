@@ -1,7 +1,6 @@
 import { addMinutesToHHMM, parseHHMM, type Trip, type TripActivity } from './userTrips';
 
-// A trip's days on a phone (#294): one day at a time, each place a row
-// saying when in the day it falls, reordered a step at a time.
+// Phone trip days (#294): one day at a time, timed rows, reordered stepwise.
 
 export type TimeOfDay = 'Morning' | 'Afternoon' | 'Evening';
 
@@ -59,15 +58,10 @@ function hhmm(minutes: number): string {
 }
 
 /**
- * The start times that move the place at `index` of a day (in
- * {@link dayOrder}) one step earlier (-1) or later (+1), so it lands exactly
- * one place on. Two with their own different times swap them. Otherwise, or
- * where a third place shares a time, each place from the move on keeps its
- * time if it's still later than the one before, and is otherwise timed a
- * minute after it (an untimed one from the next time, or nine). A run that
- * would pass the day's last minute is timed back from it instead. The two
- * moved come first, earlier then later (a swap: the moved one first), then
- * any other place whose time changed. Nothing at the day's ends.
+ * Start times moving `index` one place (-1/+1) in {@link dayOrder}. Distinct
+ * times swap; otherwise, or with a third sharing, later ones are retimed.
+ * Returns the moved two (a swap: moved first), then others changed. Nothing at
+ * day's ends.
  */
 export function moveWithinDay(
   day: readonly TripActivity[],
@@ -86,16 +80,16 @@ export function moveWithinDay(
   const swap = a !== null && b !== null && a !== b;
   // A swap: the earlier time goes first, whichever way it moved.
   if (swap) [own[from], own[from + 1]] = [Math.min(a, b), Math.max(a, b)];
-  // Untimed places can only trail the day, so the two moved are the last
-  // that need a time, and any untimed before them need one too.
+  // Untimed places trail, so earlier untimed ones need times too.
   const last = from + 1;
   const firstUntimed = own.indexOf(null);
   const start = firstUntimed === -1 ? from : Math.min(from, firstUntimed);
   const timed = [...own];
   let overflow = false;
+  // Each keeps its time if still later than the one before, else follows it by a minute.
   for (let k = start; k < order.length; k++) {
-    // Past the two moved, a place after one that kept its time is where it
-    // was, and so is the rest: places sharing a time there keep theirs.
+    // Past the moved two, an unchanged time means the rest, ties included,
+    // stay.
     if (k > last + 1 && timed[k - 1] === own[k - 1]) break;
     const prev = k > 0 ? timed[k - 1] : null;
     let t = timed[k];
@@ -139,11 +133,8 @@ export function moveWithinDay(
 }
 
 /**
- * The start times that move the place at `from` of a day (in
- * {@link dayOrder}) to `to`, as a drag drops it: a step at a time by
- * {@link moveWithinDay}, so it lands where it was dropped by the same rules,
- * each place whose time changed listed once with its last time, moved place
- * first. Nothing when it's dropped where it was.
+ * Start times for dragging `from` to `to`: repeated {@link moveWithinDay}
+ * steps, same rules. Each changed place once, moved first. Nothing if unmoved.
  */
 export function moveInDay(
   day: readonly TripActivity[],

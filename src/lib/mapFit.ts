@@ -1,7 +1,5 @@
-// How far a map may zoom out (#291 follow-up): no further than the zoom at
-// which the world, 256px tall at zoom 0 and doubling with each step, is at
-// least as tall as the map, so it never shows grey above and below the
-// world. Sideways the world repeats, so width sets no limit.
+// Max zoom out (#291 follow-up): the world (256px at zoom 0, doubling) stays at
+// least map height, so no grey. Sideways it repeats, so width is unlimited.
 
 /** A Web Mercator tile's side, in px: the world's height at zoom 0. */
 const TILE_PX = 256;
@@ -16,8 +14,7 @@ export function fillZoom(height: number): number {
 }
 
 /**
- * A map's maxBounds: the world's top and bottom edges, and no edge sideways,
- * where the world repeats (far past any pan, which worldCopyJump brings back).
+ * maxBounds: the world's top and bottom, unbounded sideways, where it repeats.
  */
 export const WORLD_BOUNDS: [[number, number], [number, number]] = [
   [-WORLD_EDGE_LAT, -1e5],

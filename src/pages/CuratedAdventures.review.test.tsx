@@ -7,8 +7,8 @@ import type { MapBounds } from '../lib/mapBounds';
 import { muirWoods } from '../test/fixtures';
 import { PENDING_SUGGESTIONS } from '../lib/gqlDocs';
 
-// Leaflet doesn't render in jsdom; a button stands in for panning the map to
-// an empty patch, which narrows the list (the bounds filter, #95).
+// Leaflet doesn't render in jsdom; a button pans to empty, narrowing the list
+// (#95).
 vi.mock('../components/ActivityMap', () => ({
   ActivityMap: ({ onBoundsChange }: { onBoundsChange?: (b: MapBounds) => void }) => (
     <div data-testid="activity-map">
@@ -22,9 +22,8 @@ vi.mock('../components/ActivityMap', () => ({
 import { CuratedAdventures } from './CuratedAdventures';
 import { textWithIcons } from '../test/icons';
 
-// The review queue's count in the toolbar (#259): owners see how many
-// suggestions wait in every view, and it takes them to the queue, which
-// only shows above the list.
+// The toolbar's review count (#259): owners see it in every view; it opens the
+// queue above the list.
 
 const SIGNED_IN: AuthState = {
   isLoaded: true,

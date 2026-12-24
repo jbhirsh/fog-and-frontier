@@ -19,17 +19,13 @@ export function deviceName(userAgent: string, maxTouchPoints = 0): string {
   return 'This device';
 }
 
-/**
- * What to say when adding a passkey failed, from the error Better Auth's
- * passkey client gives (its code is the WebAuthn error's).
- */
+/** Message for a failed passkey add, from Better Auth's WebAuthn error code. */
 export function passkeyAddError({ code }: { code?: string; message?: string }): string {
   if (code === 'ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED') {
     return 'This device already has a passkey for your account, so there’s nothing to add.';
   }
-  // A dismissed Face ID or Touch ID sheet is the browser's NotAllowedError,
-  // which SimpleWebAuthn passes through under this code (as it does a
-  // timeout); an abort is a ceremony another one replaced.
+  // A dismissed Face/Touch ID sheet (or timeout) is NotAllowedError under this
+  // code. Abort means another ceremony replaced it.
   if (code === 'ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY' || code === 'ERROR_CEREMONY_ABORTED') {
     return 'Adding the passkey was cancelled or timed out.';
   }

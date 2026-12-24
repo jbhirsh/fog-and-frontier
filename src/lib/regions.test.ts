@@ -62,8 +62,8 @@ describe('searchRegions (#274)', () => {
 
   it('puts a label starting with what’s typed first, then keeps the list’s order', () => {
     expect(labels('w')).toEqual(['Washington, United States']);
-    // Utah's own name starts with "u", so it leads the other United States
-    // entries, though Oregon is first in the list.
+    // "Utah" starts with "u", leading other US entries, though Oregon lists
+    // first.
     expect(labels('u')).toEqual([
       'Utah, United States',
       'Oregon, United States',

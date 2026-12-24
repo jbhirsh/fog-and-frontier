@@ -24,9 +24,8 @@ function nameFromLink(link: string): string {
 }
 
 /**
- * One trail: its picture (when the search had one) beside its name and
- * numbers, its description in full under them, and a footer with a link
- * that opens it on AllTrails and, at the other end, `status`.
+ * One trail: picture (if any), name, numbers, full description, and a footer
+ * with AllTrails link and `status`.
  */
 function TrailCard({ trail, titleId, status }: { trail: TrailOption; titleId?: string; status?: React.ReactNode }) {
   const [broken, setBroken] = useState(false);
@@ -34,8 +33,7 @@ function TrailCard({ trail, titleId, status }: { trail: TrailOption; titleId?: s
   const numbers = trailNumbers(trail);
   return (
     <div className="space-y-sm">
-      {/* The name beside the picture; the numbers beside it too on a wide
-          screen, and under it, across the card, on a phone. */}
+      {/* Name beside picture; numbers too on wide screens, below on phones. */}
       <div className={`grid items-start gap-x-sm gap-y-xs ${pictured ? 'grid-cols-[auto_1fr]' : 'grid-cols-1'}`}>
         {pictured && (
           <img
@@ -81,11 +79,9 @@ function TrailCard({ trail, titleId, status }: { trail: TrailOption; titleId?: s
 }
 
 /**
- * The trail an AllTrails URL field holds, drawn as a card under it, and
- * the other trails the draft's search found (#6) behind "Not the right
- * trail?": opened, the card becomes a list of them all to select one from
- * (a tap anywhere on a card), each with a link to check it on AllTrails
- * first. A link typed by hand gets a card too, named from its address.
+ * The URL field's trail as a card. Other draft-search trails (#6) sit behind
+ * "Not the right trail?", each linked to AllTrails. Hand-typed links get a card
+ * named from the address.
  */
 export function TrailPicker({
   url,

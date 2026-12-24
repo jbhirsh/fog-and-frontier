@@ -10,12 +10,9 @@ const LOGOS: Record<LinkProvider, () => React.JSX.Element> = {
 };
 
 /**
- * The ways into this account, in the account menu: Google and Apple (once
- * it's set up), each connected or with Connect, which goes to Google or
- * Apple and comes back here (accountLinks.ts says how it went). Then
- * either signs in to this same account, whatever its email, so one signed
- * in with a passkey or Google can add the other ways. Read only while the
- * menu is open.
+ * The account's sign-in methods: Google and Apple, connected or Connect
+ * (accountLinks.ts reports results). Either joins this account whatever its
+ * email, so other ways can be added. Read only while open.
  */
 export function SignInMethods() {
   const [linked, setLinked] = useState<ReadonlySet<string> | null>(null);

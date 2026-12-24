@@ -14,19 +14,16 @@ function stopPropagation(el: HTMLDivElement | null) {
   L.DomEvent.disableScrollPropagation(el);
 }
 
-// Custom frosted zoom controls, replacing Leaflet's default `zoomControl`. The
-// MapContainer is mounted with `zoomControl={false}` and renders this as a
-// child so `useMap()` has the map in context. Shared across every map. See #88.
+// Frosted zoom controls replacing Leaflet's (`zoomControl={false}`), a child
+// for `useMap()`. Shared by every map (#88).
 //
-// `topInset` pushes the controls down when the map is a full-screen backdrop
-// under the slim mobile app header (the mobile map, #96).
+// `topInset` clears the slim header on the full-bleed mobile map (#96).
 export function MapZoomControls({ topInset = 12 }: { topInset?: number }) {
   const map = useMap();
   const [zoom, setZoom] = useState(() => map.getZoom());
 
-  // Zoomed out, the world stays at least as tall as the map, with no grey
-  // above or below it (the map's maxBounds stop a pan at its top and bottom
-  // edges). Kept as the map resizes.
+  // Zoomed out, keep the world at least map height, so no grey above or below.
+  // Kept on resize.
   useEffect(() => {
     const fit = () => map.setMinZoom(fillZoom(map.getSize().y));
     fit();
@@ -45,10 +42,8 @@ export function MapZoomControls({ topInset = 12 }: { topInset?: number }) {
   return (
     <div
       ref={stopPropagation}
-      // Top-right, clear of the attribution control Leaflet renders bottom-right.
-      // Positioning is inline (not Tailwind utilities) on purpose: Leaflet's
-      // stylesheet is imported unlayered, and unlayered rules beat Tailwind v4's
-      // layered utilities, so a layered `absolute`/`z-` would lose. Inline wins.
+      // Top-right, clear of attribution. Inline on purpose: Leaflet's unlayered
+      // CSS beats Tailwind's layered `absolute`/`z-`.
       style={{ position: 'absolute', right: 16, top: topInset, zIndex: 1000 }}
       className="flex flex-col overflow-hidden rounded-lg border border-white/50 bg-white/70 shadow-md backdrop-blur-sm"
     >

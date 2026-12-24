@@ -1,11 +1,8 @@
-// useVisibilityInterval — like setInterval but paused while the document is
-// hidden. When the document becomes visible again (visibilitychange) or the
-// window regains focus, the callback fires immediately and the interval
-// restarts from zero. The latest callback ref is captured so changing the
-// callback identity does NOT reset the interval timer.
+// Like setInterval, paused while hidden. On visibility or focus it fires at
+// once and restarts. A ref keeps callback changes from resetting it.
 //
 // Usage:
-//   useVisibilityInterval(refreshVotes, 30_000, status === 'voting');
+//     useVisibilityInterval(refreshVotes, 30_000, status === 'voting');
 
 import { useEffect, useRef } from 'react';
 
