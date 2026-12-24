@@ -188,7 +188,7 @@ The golden set's review history, the judge's calibration and past scores are in 
 
 | Check (workflow)                                                                                                  | What it runs                                                                                                                                                                                                                                     |
 | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `test` (`ci.yml`)                                                                                                 | commit messages, autofix triggers, pins, lint, Prettier, layering, type-check, type coverage and codegen drift. Then unit tests with coverage, unmeasured source files, build, bundle budget and `npm audit --omit=dev` (critical)               |
+| `test` (`ci.yml`)                                                                                                 | commit messages, autofix triggers, pins, lint, Prettier, layering, type-check, type coverage and codegen drift. Then unit tests with coverage, unmeasured source files, build, bundle budget and `npm audit --omit=dev` (critical)      |
 | `Claude Review` (`claude-review.yml`)                                                                             | jbhirsh/ci's AI review. This repo's guide is `.github/claude-review.md`                                                                                                                                                                          |
 | `Mutation Tests (Stryker)` (`mutation.yml`)                                                                       | mutation testing of the lines a PR changed                                                                                                                                                                                                       |
 | `visual` (`visual.yml`)                                                                                           | the pages' screenshots, taken for visual review. It fails on a page that breaks, never on a changed screen                                                                                                                                       |
@@ -276,14 +276,15 @@ When a grouped npm PR is stuck, read the failing check: usually one package's ma
   - PR GIFs attach (`pr-gif-attach.yml`), and PR GIFs by hand (`pr-gif-manual.yml`), to attach GIFs,
     for the same reason.
 
-- **Claude Review and autofix** sign in by workload identity federation. The workflows pass the IDs
-  of a rule in the Anthropic Console (Workload identity). The IDs aren't secret. Review and autofix
-  run on the Agent SDK (`"engine": "sdk"` in `.github/ci.json`), which the Max plan's API credit
-  pays for (jbhirsh/ci#68).
+- **Claude Review and autofix** run on the Agent SDK. They sign in to the API by workload identity
+  federation. The workflows pass the IDs of a rule in the Anthropic Console (Workload identity). The
+  IDs aren't secret. Claude Review uses the API only as a backup, after the subscription token (next
+  bullet).
 - **`CLAUDE_CODE_OAUTH_TOKEN`** is the owner's Claude subscription token, from `claude setup-token`.
   Keep it as an Actions secret and as a Dependabot secret. Dependabot's PRs see only Dependabot
-  secrets. Each Claude Review pass signs in with it first. A pass stopped at its limit runs once
-  more on the API. Without it, every pass runs on the API alone (jbhirsh/ci#57).
+  secrets. Each Claude Review pass signs in with it first. A pass stopped at its limit, or whose
+  token is refused, runs once more on the API. Without it, every pass runs on the API alone
+  (jbhirsh/ci#57).
 - **Link fixes** (#421): the weekly link audit (`links.yml`) writes each replacement Claude proves
   straight to production, with no PR. It uses a Turso token that can only read and update the
   activities table. Make it in the organization Vercel made, for a year:
