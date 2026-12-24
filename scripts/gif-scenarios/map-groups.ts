@@ -1,7 +1,5 @@
-// The mobile map: on main every pin drawn, overlapping along the Bay, and a
-// tapped pin opening the full detail; on the branch the pins that would
-// overlap grouped into counts (#291), a group's tap flying in to split it,
-// and a tapped pin showing its card above the tab bar.
+// The mobile map: main draws every pin, overlapping, tapping opens full detail.
+// The branch groups overlaps into counts (#291); taps split them or show a card.
 //
 //   npm run gif -- scripts/gif-scenarios/map-groups.ts
 //
@@ -14,8 +12,8 @@ import { PHONE, catalogReady } from './phone.ts';
 
 type Point = { x: number; y: number };
 
-// The middle of the widest marker matching `selector` in the clear part of
-// the map: below the header, above the sheet, away from the zoom buttons.
+// Middle of the widest matching marker in the clear map: below header,
+// above sheet, away from zoom buttons.
 async function widest(page: Page, selector: string): Promise<Point | null> {
   return page.evaluate((sel) => {
     let best: { x: number; y: number; w: number } | null = null;

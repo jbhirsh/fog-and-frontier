@@ -1,14 +1,10 @@
-// A drafted hike's trail as a card, and the others its search found (#6):
-// an owner drafts Alamere Falls, finds its trail drawn under the AllTrails
-// URL field, opens "Not the right trail?" and selects another.
+// A drafted hike's trail card and alternatives (#6): draft Alamere Falls, open
+// "Not the right trail?", pick another.
 //
 //   npm run gif -- scripts/gif-scenarios/trail-picker.ts
 //
-// Gemini's draft is stubbed (its key is only on the deployment), and with it
-// the trails its search found: their names and addresses are AllTrails'
-// own, their descriptions and numbers stand-ins, and only the first has a
-// picture, Wikimedia's photo of the falls. On main the field is a bare
-// address; on the branch it's a card, with the others to choose from.
+// Gemini is stubbed (key only deployed): real trail names and addresses, made-up
+// descriptions and numbers, one Wikimedia picture. Main shows a bare address.
 
 import { mockApis, signIn } from '../../tests/visual/helpers';
 import type { Scenario } from '../gif-types.ts';
@@ -100,9 +96,8 @@ const scenario: Scenario = {
   async play(page, gif) {
     await draftActivity(page, gif, 'Alamere Falls');
 
-    // Down the review to the AllTrails URL field, by just as far as it is,
-    // the pointer high enough that the map under the field never passes
-    // under it (the wheel would zoom the map instead).
+    // Scroll to the AllTrails URL field exactly. Keep the pointer high so the map below never
+    // passes under it (the wheel would zoom).
     const field = page.getByLabel('AllTrails URL');
     await gif.glide(page, { x: 500, y: 200 }, 400);
     await gif.scroll(page, (await field.boundingBox())!.y - 150);

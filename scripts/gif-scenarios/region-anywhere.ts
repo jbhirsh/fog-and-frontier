@@ -1,13 +1,10 @@
-// Region from anywhere (#274): an owner drafts a place in Kyoto, which the
-// draft could only file under a California area before, and finds its real
-// region by typing it.
+// Region from anywhere (#274): an owner drafts a Kyoto place, then types its
+// real region.
 //
 //   npm run gif -- scripts/gif-scenarios/region-anywhere.ts
 //
-// Gemini's draft is stubbed (its key is only on the deployment), filed under
-// SoCal as main's region list forced, with the cover the real lookup finds.
-// On main the Region field is a menu of West Coast areas, with nothing
-// nearer; on the branch it's a search over every region in the world.
+// Gemini is stubbed (key only deployed), filed SoCal as main forced, with the
+// real cover. Main's Region is a West Coast menu; the branch a worldwide search.
 
 import { mockApis, signIn } from '../../tests/visual/helpers';
 import type { Scenario } from '../gif-types.ts';
@@ -57,9 +54,8 @@ const scenario: Scenario = {
   async play(page, gif) {
     await draftActivity(page, gif, 'Fushimi Inari');
 
-    // Down the review to Region.
-    // Main's menu takes in its label's text and its options', so it's found by
-    // the start of its name; the branch's search is named Region alone.
+    // Down the review to Region. Main's menu label includes option text, so match
+    // the name's start; the branch's search is just Region.
     const region = page.getByRole('combobox', { name: /^Region/ });
     for (let i = 0; i < 6; i++) {
       const box = await region.boundingBox();
@@ -72,9 +68,8 @@ const scenario: Scenario = {
     await page.waitForTimeout(800);
 
     if ((await region.evaluate((el) => el.tagName)) === 'SELECT') {
-      // Main: a menu of West Coast areas, SoCal the nearest it has. A native
-      // menu opens outside the page, where no recording sees it, so it's
-      // shown open in place: every option it has, at once.
+      // Main: a native West Coast menu (SoCal nearest). Native menus draw outside the
+      // page, unrecorded, so show every option in place.
       await gif.click(page, region, { ms: 300 });
       await region.evaluate((el) => {
         const menu = el as HTMLSelectElement;

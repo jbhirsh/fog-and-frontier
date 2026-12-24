@@ -1,9 +1,6 @@
-// Map tiles by their place in the tile grid, `z/x/y` (#338). The app draws
-// CARTO's tiles, which need production's key, and the location picker
-// OpenStreetMap's, so the tools that stand in for the network answer either
-// with OpenStreetMap's tile at the same place: the PR GIFs fetch it live
-// (live-site.ts), the visual tests serve the copy committed in
-// tests/visual/tiles/.
+// Map tiles by grid place `z/x/y` (#338). CARTO's need production's key, so
+// network stand-ins answer CARTO and OpenStreetMap with OSM tiles. PR GIFs live
+// (live-site.ts), visual tests from tests/visual/tiles/.
 
 // CARTO's ({a-d}.basemaps.cartocdn.com/<style>/z/x/y[@2x].png, any query) and
 // OpenStreetMap's ([{a-c}.]tile.openstreetmap.org/z/x/y.png).

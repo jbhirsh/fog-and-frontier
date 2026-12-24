@@ -1,8 +1,5 @@
-// The mobile map's list sheet after a place is opened from a pin: on main
-// its card was scrolled into view by scrolling the sheet itself, so once
-// the place closed the sheet's grab bar and header had gone up out of
-// sight, the tops of the cards in their place; on the branch the sheet
-// stays as it was.
+// The map sheet after opening a place from a pin. Main scrolled the sheet itself,
+// pushing its grab bar and header out of sight. The branch leaves it.
 //
 //   npm run gif -- scripts/gif-scenarios/map-sheet.ts
 //

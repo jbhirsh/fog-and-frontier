@@ -1,26 +1,15 @@
 #!/usr/bin/env node
 /**
- * Production smoke gate. Verifies a deployed build actually serves what it should.
- * Usage:
+ * Production smoke gate: does a deployed build serve what it should?
  *   node scripts/smoke.mjs <baseUrl>
  *   SMOKE_BASE_URL=https://... node scripts/smoke.mjs
  *
- * Exit codes:
- *   0 — all checks passed
- *   1 — regression: build looks real (CSS link present) but some check failed
- *   2 — no-build stub: the preview Vercel served has no built CSS link AND the
- *       GraphQL API 404s (typical "Builds: [0ms]" cached/no-build preview).
- *   3 — usage error
+ * Exit: 0 pass; 1 regression; 2 no-build stub
+ * (no CSS link, API 404: "Builds: [0ms]"
+ * preview); 3 usage.
  *
- * CI (smoke.yml) runs it once Vercel reports the deployment ready, and fails on
- * any non-zero exit, saying what an exit 2 means and what to do about it.
- *
- * Single-function migration (#91): every REST endpoint now lives behind one
- * GraphQL function at /api/graphql. The read-only canary POSTs
- *   { activities { id } completed { id } }
- * and asserts the catalog floor — no mutations against prod. A second,
- * anonymous canary (#58, scripts/smoke-trips.mjs) checks the trips query still
- * validates and refuses an anonymous caller with UNAUTHENTICATED.
+ * Read-only canaries on /api/graphql (#91): catalog floor, and anonymous trips
+ * (#58, scripts/smoke-trips.mjs). No prod mutations.
  */
 
 import { judgeTripsCanary, TRIPS_QUERY } from './smoke-trips.mjs';
@@ -47,10 +36,9 @@ export async function main(argv, { env = process.env, fetch = globalThis.fetch }
   // via MIN_ACTIVITIES env when seeding new content legitimately raises the floor.
   const MIN_ACTIVITIES = Number(env.MIN_ACTIVITIES ?? 64);
 
-  // On Preview, the deployed app reads from a Turso replica that may not match
-  // Production's row set (same DB credentials, divergent reads observed in CI).
-  // Sentinel-by-slug is only meaningful when we know the read target is the same
-  // DB Production reads. Default to strict so local runs against prod stay strict.
+  // Preview may read a Turso replica with other rows (divergence seen in CI). So
+  // sentinel-by-slug means something only against production's DB. Default strict,
+  // for local prod runs.
   const STRICT = (env.SMOKE_ENV ?? 'Production') === 'Production';
 
   const baseUrl = argv[0] ?? env.SMOKE_BASE_URL;
@@ -188,8 +176,8 @@ export async function main(argv, { env = process.env, fetch = globalThis.fetch }
     record('GraphQL activities read', true, `${activities.length} activities (shape-only check on non-Production)`);
   }
 
-  // Anonymous trips canary (#58): no token, so the API must refuse, and refusing
-  // proves the query validates and the resolver and its auth gate run.
+  // Anonymous trips canary (#58): refusing proves the query validates and
+  // resolver and auth gate run.
   async function checkTrips() {
     const url = new URL('/api/graphql', baseUrl).toString();
     let res;
@@ -208,8 +196,8 @@ export async function main(argv, { env = process.env, fetch = globalThis.fetch }
     try {
       payload = await res.json();
     } catch (err) {
-      // A JSON content type with a body that won't parse is its own failure;
-      // for any other type, judgeTripsCanary reports the content type.
+      // JSON content type with unparseable body is its own failure; other types
+      // are reported by judgeTripsCanary.
       if (res.status === 200 && contentType.includes('application/json')) {
         record('GraphQL trips (anonymous)', false, `body was not JSON: ${err.message ?? err}`);
         return;
@@ -284,10 +272,8 @@ export async function main(argv, { env = process.env, fetch = globalThis.fetch }
     return EXIT_OK;
   }
 
-  // Decide between regression and a no-build stub. Vercel's no-build cached
-  // preview signature: HTML served (so we got past GET /) but no hashed CSS
-  // link AND the GraphQL route 404s. If we see that combination, tell the
-  // caller this is a stub, not a regression.
+  // Regression or no-build stub? Vercel's stub: HTML served, no hashed CSS link,
+  // GraphQL 404. Then report a stub.
   const graphql404 = signals.graphqlStatus === 404;
   const looksUnbuilt = !signals.cssLinkPresent && graphql404;
 

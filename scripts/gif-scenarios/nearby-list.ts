@@ -1,7 +1,5 @@
-// A place's Nearby on a phone: on main the grouped tiles the owners liked;
-// on the branch, after a sideways row they didn't, the same groups as rows,
-// each place's photo, name, town, miles from here and time. Scrolled
-// through.
+// A place's Nearby on a phone: main has grouped tiles; the branch, after a
+// disliked sideways row, groups as rows. Scrolled through.
 //
 //   npm run gif -- scripts/gif-scenarios/nearby-list.ts
 //

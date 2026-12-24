@@ -1,9 +1,7 @@
-// A local production build of the app, served by `vite preview`, for
-// scripts/readme-screenshots.ts to photograph: built in the test mode (for
-// the visual tests' owner and sign-in flags) and as Vercel builds production
-// (VERCEL_ENV), so covers ask for the image CDN as they do there. PR GIFs
-// build their own the same way (jbhirsh/ci's gif/build.mjs, set up by
-// .github/ci.json's `gif.build`).
+// Local production build served by `vite preview` for scripts/readme-screenshots.ts.
+// Uses test mode (owner and sign-in flags), VERCEL_ENV as production so covers use the
+// image CDN. PR GIFs build likewise (jbhirsh/ci's gif/build.ts, .github/ci.json's
+// `gif.build`).
 
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { createServer, type AddressInfo } from 'node:net';
@@ -29,8 +27,8 @@ export function freePort(): Promise<number> {
 }
 
 /**
- * Runs `vite build` in `cwd` into `outDir`, as Vercel builds production
- * (VERCEL_ENV), so covers ask for the image CDN as they do there.
+ * `vite build` from `cwd` to `outDir` with production's VERCEL_ENV,
+ * so covers use the image CDN.
  */
 export function build(root: string, cwd: string, outDir: string, mode: string) {
   console.log(`readme-screenshots: building ${cwd} (${mode})`);
@@ -46,11 +44,9 @@ export function build(root: string, cwd: string, outDir: string, mode: string) {
 }
 
 /**
- * Serves `outDir` with `vite preview` on a free port, and resolves once vite
- * says it's listening (its "Local:" line), failing if it exits first, or if
- * it hasn't said so within `timeoutMs`, a bound on a hang. On localhost:
- * tests/visual/helpers.ts's mockApis lets anything that isn't through to
- * the network.
+ * Serves `outDir` on a free port, resolving on vite's "Local:" line; fails on exit
+ * or after `timeoutMs` (hang bound). On localhost, as mockApis lets other hosts
+ * reach the network.
  */
 export async function serve(
   root: string,

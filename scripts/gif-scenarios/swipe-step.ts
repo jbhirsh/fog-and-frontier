@@ -1,12 +1,10 @@
-// Swiping from one place to the next on a phone: on main the neighbour
-// slides in as its photo and name alone and its page fills in once it has
-// landed; on the branch its whole page slides in, so nothing changes when it
-// lands.
+// Swiping between places on a phone. Main slides in only photo and name, filling
+// later; the branch slides the whole page.
 //
 //   npm run gif -- scripts/gif-scenarios/swipe-step.ts
 //
-// Production's catalog, signed out. The detail steps on touch, so the swipes
-// are gif.swipe's, a finger's, not drag's mouse.
+// Production's catalog, signed out. Detail steps on touch, so use gif.swipe
+// (finger), not drag's mouse.
 
 import { mockApis } from '../../tests/visual/helpers';
 import type { Scenario } from '../gif-types.ts';

@@ -209,8 +209,8 @@ describe('firstPushBase', () => {
 });
 
 describe('changedFiles', () => {
-  // Git hooks export GIT_DIR (absolute in a worktree), which changedFiles'
-  // git would follow instead of its cwd, diffing the outer repo.
+  // Git hooks export GIT_DIR (absolute in worktrees), which would make
+  // changedFiles diff the outer repo.
   beforeEach(() => {
     for (const name of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR']) {
       vi.stubEnv(name, undefined);

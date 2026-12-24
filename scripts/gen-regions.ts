@@ -1,8 +1,6 @@
-// Writes shared/isoRegions.ts, the regions beyond California (#274), from
-// ISO 3166 as Debian's iso-codes package publishes it: every country's
-// first-level subdivisions (US-OR, JP-26, CA-BC), and each country that has
-// none (HK) as a whole. California itself is left out: the app's own areas
-// (shared/regions.ts) divide it.
+// Writes shared/isoRegions.ts (#274): first-level subdivisions beyond California
+// (US-OR, JP-26), and whole countries with none (HK), from Debian's iso-codes.
+// shared/regions.ts divides California itself.
 //
 //   node --experimental-strip-types scripts/gen-regions.ts [iso-codes json dir]
 //
@@ -28,8 +26,8 @@ const DEFAULT_DIR = '/usr/share/iso-codes/json';
 const OUT = 'shared/isoRegions.ts';
 
 /**
- * Every first-level subdivision but California, then each country with none,
- * by country and then by name, so a country's own list reads in order.
+ * All subdivisions but California, then countries with none, by country
+ * then name, so lists read in order.
  */
 export function regionRows(countries: readonly Country[], subdivisions: readonly Subdivision[]): Row[] {
   const firstLevel = subdivisions.filter((s) => !s.parent && s.code !== 'US-CA');

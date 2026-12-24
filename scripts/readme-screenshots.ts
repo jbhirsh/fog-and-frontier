@@ -1,18 +1,11 @@
-// Takes the README's screenshots (docs/screenshots/) for readme-screenshots.yml,
-// which runs it after a UI change merges:
+// README screenshots (docs/screenshots/) for readme-screenshots.yml:
 //
 //   node --experimental-strip-types scripts/readme-screenshots.ts capture <out dir>
 //
-// capture builds this checkout as a PR GIF's "after" is built (scripts/local-build.ts): a
-// local production build in the test mode (for the owner flag Explore
-// needs), served by `vite preview`, reading production's catalog over the
-// visual tests' stub (liveSite) and production's photos through its image
-// CDN (cachePhotos). Each shot in SHOTS is taken at the size of the file it
-// replaces and written to <out dir> under that file's name. A photo that
-// fails to load stops it before anything is written: a README with blank
-// covers is worse than an old one. Which shots differ enough from the
-// README's to replace them, and the bot PR, are jbhirsh/ci's
-// (readme-screenshots/compare and the publish action).
+// Builds like a GIF "after" (test mode for Explore's owner flag). Production's
+// catalog and photos (liveSite, cachePhotos) overlay the stub. Shots match replaced
+// file sizes. A failed photo writes nothing: blank covers are worse than old
+// ones. jbhirsh/ci compares and publishes.
 
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

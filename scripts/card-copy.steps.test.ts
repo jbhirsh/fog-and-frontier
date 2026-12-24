@@ -1,6 +1,5 @@
-// The steps behind `npm run cards`, with production's catalog and Gemini
-// answered by a fake fetch, Turso by a fake client and the owner's answer
-// by a fake prompt. The pure helpers are tested in card-copy.test.ts.
+// The steps behind `npm run cards`, with fake fetch (catalog, Gemini), Turso
+// client and owner prompt. Pure helpers: card-copy.test.ts.
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -35,8 +34,8 @@ vi.mock('@libsql/client', () => ({
 type Asked = { id: string; name: string; lastTry?: string; partOf?: string }[];
 
 /**
- * Production's catalog and Gemini: `places` answer the catalog read, and
- * `gemini` answers each Gemini call from the places it asked about.
+ * Production catalog and Gemini: `places` answer the catalog read, `gemini`
+ * answers per call's places.
  */
 function network(
   activities: Record<string, unknown>[],

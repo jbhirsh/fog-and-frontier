@@ -1,9 +1,6 @@
-// The phone's Filters sheet: on main every option a wrapping chip, seven
-// durations among them, in a sheet that scrolls; on the branch (#292) the
-// categories as tiles, distance and four durations as segments, switches,
-// and park type as a row opening its own list, all on one screen. Each
-// picks hikes, a few hours' worth (1-2 Hours on main), dogs welcome and a
-// state park, then shows the places.
+// The phone's Filters sheet: main has wrapping chips needing scroll. The branch
+// (#292) fits tiles, segments, switches and park type on one screen. Picks
+// hikes, a few hours (1-2 on main), dogs, state park.
 //
 //   npm run gif -- scripts/gif-scenarios/filters-sheet.ts
 //

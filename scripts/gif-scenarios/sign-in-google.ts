@@ -1,9 +1,6 @@
-// Google's button in the sign-in card on production (#319): Google's
-// own button drew itself, then (for a browser signed in to Google) swapped
-// itself for a personalized one, a flash; the card now draws its own. The
-// card opens, closes and opens again. Google's button drew only on
-// production, with One Tap's client, so record as production does (a
-// stand-in client: Google draws its button for it all the same):
+// Google's sign-in button (#319): it drew, then swapped for a personalized one, a
+// flash. The card now draws its own. Record as production, with a stand-in
+// One Tap client:
 //
 //   VITE_GOOGLE_ONE_TAP_CLIENT_ID=123-test.apps.googleusercontent.com \
 //     npm run gif -- scripts/gif-scenarios/sign-in-google.ts

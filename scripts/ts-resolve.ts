@@ -1,8 +1,6 @@
-// Lets `node` run a script that imports the API's or the app's TypeScript
-// modules as they're written for the bundlers, with `.js` in a relative
-// specifier naming a `.ts` file: a resolve hook that, when such a `.js` file
-// isn't there, takes the `.ts` beside it. Loaded with `--import` before the
-// script (`links:fixes` in package.json), so it needs no package.
+// Runs app/API TypeScript under `node`: a resolve hook takes `.ts` when a
+// relative `.js` specifier's file is missing. `--import`ed by `links:fixes`
+// (package.json), so no package.
 
 import { registerHooks } from 'node:module';
 import type { ResolveHookContext, ResolveFnOutput } from 'node:module';

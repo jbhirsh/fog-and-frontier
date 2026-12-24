@@ -1,15 +1,10 @@
-// Opening an activity from the catalog, then a few keys: an example scenario
-// for `npm run gif` (scripts/gif.mjs), and a starting point for a PR's own:
-// a copy committed on the PR's branch, which each push that leaves the PR
-// changing it records (pr-gif.yml) and attaches to the PR
-// (pr-gif-attach.yml). To try one first:
+// Example `npm run gif` scenario: opens an activity, presses keys. PRs commit
+// their own copy, recorded (pr-gif.yml) and attached (pr-gif-attach.yml). Try:
 //
 //   npm run gif -- scripts/gif-scenarios/open-activity.ts
 //
-// Recorded on local builds of main and the branch, reading production's
-// catalog and photos. setup stubs the API for anything production can't
-// answer; a screen only an owner sees would also sign in here (signIn in
-// tests/visual/helpers.ts).
+// Local builds of main and branch read production's catalog. setup stubs what
+// it can't answer; owner screens sign in here (signIn, tests/visual/helpers.ts).
 
 import { mockApis } from '../../tests/visual/helpers';
 import type { Scenario } from '../gif-types.ts';

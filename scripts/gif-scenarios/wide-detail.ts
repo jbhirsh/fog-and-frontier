@@ -1,6 +1,5 @@
-// A place's page on a laptop: on main a phone's width in the middle of the
-// screen; on the branch wider, its photo taller, and Nearby's places two to
-// a row. Scrolled down to Nearby and back.
+// A place's laptop page: main is phone-width; the branch wider, taller photo,
+// two-up Nearby. Scrolls down and back.
 //
 //   npm run gif -- scripts/gif-scenarios/wide-detail.ts
 //

@@ -1,8 +1,6 @@
-// Gemini's draft for a recording, stubbed since its key is only on the
-// deployment, with the cover the real lookup finds (findCoverImage, as
-// generateActivity does). Call from a scenario's setup, after mockApis.
-// Beside it, the catalog's Add at any width (addButton), and the steps
-// that open it and draft an activity, for the scenarios that do.
+// Gemini's draft, stubbed (key only deployed), with the real cover
+// (findCoverImage). Call from setup after mockApis. Also addButton and draft
+// steps for scenarios.
 
 import type { Locator, Page } from '@playwright/test';
 import { findCoverImage } from '../../api/_coverImage.ts';
@@ -18,9 +16,8 @@ export interface Draft {
 }
 
 /**
- * Answers GenerateActivity with `draft` after `delayMs`, as a draft takes a
- * moment; with the cover Commons finds, unless `cover` is false (the draft
- * has its own, or none).
+ * Answers GenerateActivity with `draft` after `delayMs`, adding Commons'
+ * cover unless `cover` is false (own or none).
  */
 export async function stubDraft(
   page: Page,
@@ -53,8 +50,8 @@ export async function stubDraft(
 }
 
 /**
- * The catalog's Add for an owner: the toolbar's Add activity on a wider
- * screen, the tab bar's Add on a phone (#289), where the toolbar's is hidden.
+ * The owner's catalog Add: toolbar's Add activity on wide screens, tab bar's
+ * Add on phones (#289), where the toolbar's hides.
  */
 export function addButton(page: Page): Locator {
   return page

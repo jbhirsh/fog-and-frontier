@@ -1,7 +1,5 @@
-// capture and main with the browser, the build and production faked at
-// their modules: what's taken, in what order, and that a shot whose photos
-// failed writes nothing. SHOTS themselves are checked against the README in
-// readme-screenshots.test.ts.
+// capture and main with faked browser, build and production: what's taken and
+// ordered, and failed photos writing nothing. SHOTS: readme-screenshots.test.ts.
 import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

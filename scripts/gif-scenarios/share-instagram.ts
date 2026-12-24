@@ -1,14 +1,10 @@
-// Sharing an Instagram reel to the app (#6), on a phone: the reel is read,
-// its places listed, and one added through the usual dialog.
+// Sharing an Instagram reel (#6) on a phone: read, list places, add one.
 //
 //   npm run gif -- scripts/gif-scenarios/share-instagram.ts --after-only
 //
-// The post card is a real reel, as the reader reads it, and the draft's
-// cover is the real lookup's (findCoverImage, as generateActivity does it).
-// The places and the rest of the draft are stubbed: Gemini's answers need
-// its key, which only the deployment has, so they're written out by hand.
-// A food event has no AllTrails link; generateActivity gives one only for a
-// trail it found.
+// Real reel and cover (findCoverImage); Gemini's places and draft are handwritten
+// stubs, as its key is only deployed. Food events get no AllTrails link:
+// generateActivity gives only found trails.
 
 import type { Page } from '@playwright/test';
 import { findCoverImage } from '../../api/_coverImage.ts';

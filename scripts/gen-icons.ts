@@ -1,33 +1,18 @@
-// Writes src/lib/iconPaths.ts, the app's icons (#338): each one's SVG path,
-// from Material Symbols Outlined, the icon font the app drew them with
-// before, at its 48 px optical size: lighter at the app's 14-24 px than the
-// 24 px cut the font drew there (its strokes about a quarter thinner), the
-// owner's choice. It's the cut Google's @material-symbols/svg-* npm
-// packages carry, path for path.
+// Writes src/lib/iconPaths.ts (#338): Material Symbols Outlined paths at 48 px optical
+// size. It's ~quarter thinner than the old font's 24 px (owner's choice).
 //
-//   npm run icons:gen                          fetch every icon the file lists again
-//   npm run icons:gen -- <name>[:fill|:pin]…   add icons to it, leaving the rest as they are
+//   npm run icons:gen                          refetch every listed icon
+//   npm run icons:gen -- <name>[:fill|:pin]…   add icons, keep the rest
 //
-// `<name>` is the outlined icon <Icon name="…"> draws, by its name on
-// fonts.google.com/icons. `<name>:fill` adds that and its filled cut, which
-// <Icon fill> draws; `<name>:pin` adds the cut a map pin's glyph draws
-// (filled, weight 500; src/lib/mapPins.ts). To drop an icon nothing draws
-// any more, delete its entry and run this again.
-//
-// The SVGs are the ones fonts.google.com/icons downloads (SVG_BASE), drawn
-// from the font Google Fonts serves: every icon the app had matched it to
-// the pixel. Google's material-design-icons repository lags it (its explore
-// and ios_share are older drawings, and it has no terrain), so it isn't
-// used. The release isn't versioned, so adding an icon fetches only that
-// one, and a bare run, which fetches them all, brings in any Google has
-// redrawn since, as the font did by itself: check the visual diffs (and
-// src/lib/iconMetrics.ts's measurements) after one. Only this script uses
-// the network; the app ships the paths.
+// <name> is fonts.google.com/icons' name; :fill adds the filled cut, :pin the map
+// pin's (filled, weight 500). Delete an entry and rerun to drop one.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { format, resolveConfig } from 'prettier';
 import { ScriptError, runAsScript } from './run-as-script.ts';
 
+// The SVGs fonts.google.com/icons downloads, pixel-matching the old font (material-design-icons lags).
+// Unversioned: a bare run brings Google's redraws, so then check visual diffs and src/lib/iconMetrics.ts.
 const SVG_BASE = 'https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined';
 const OUT = 'src/lib/iconPaths.ts';
 
@@ -47,11 +32,9 @@ export function svgUrl(name: string, cut: Cut): string {
 }
 
 /**
- * The path an icon's SVG draws, or null if it isn't an icon as Google draws
- * them: one path, in the 960-unit box (viewBox 0 -960 960 960) every icon
- * the app draws shares, <Icon>'s and the pins' alike. Its data is held to
- * commands, figures, spaces and commas, as Google writes it, since it goes
- * into a quoted string in the generated file and into the pins' HTML.
+ * An icon SVG's path, or null unless Google-shaped: one path, viewBox 0 -960 960 960,
+ * shared by <Icon> and pins. Only commands, figures, spaces, commas, as it goes
+ * into quoted strings and pin HTML.
  */
 export function pathOf(svg: string): string | null {
   const open = /<svg\b[^>]*>/.exec(svg)?.[0];
@@ -130,9 +113,8 @@ const nodeIo: Io = {
 };
 
 /**
- * Adds the icons `argv` names to the file, fetching only those, or with none
- * named fetches every icon it lists again; writes the file, laid out by
- * Prettier. Writes nothing if an icon can't be had.
+ * Adds `argv`'s icons, fetching only those; with none, refetches all. Writes via
+ * Prettier, or nothing if an icon fails.
  */
 export async function main(argv: readonly string[], io: Io = nodeIo, out = OUT): Promise<void> {
   const paths = pathsIn(io.read(out) ?? '');

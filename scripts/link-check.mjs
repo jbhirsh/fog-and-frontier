@@ -1,22 +1,13 @@
 /**
- * Link audit (#68): the pure half. Which links an activity surfaces, how a
- * response is judged, and the report. scripts/check-links.mjs does the
- * fetching.
+ * Link audit (#68), pure half: surfaced links, verdicts, report;
+ * check-links.mjs fetches.
  *
- * Three verdicts:
- *   ok      — the link works (an image link must also serve an image).
- *   dead    — gone: 404/410, a host that doesn't resolve, or an image link
- *             that serves a page instead. Fix or remove these.
- *   review  — can't tell from a script: a bot block or challenge (any other
- *             4xx, a 202; every AllTrails page answers a script with 403), a
- *             rate limit (429, not checked this run), a server error, a
- *             timeout, a page that now redirects to the home page, or a host
- *             that kept refusing and wasn't probed further.
- *             Check these in a browser before calling them dead.
+ *   ok      — works (images must serve images).
+ *   dead    — 404/410, unresolved host, image serving a page. Fix or remove.
+ *   review  — check in a browser: bot blocks (other 4xx, 202; AllTrails 403),
+ *             429, server errors, timeouts, home redirects, refusing hosts.
  *
- * An Instagram post (an activity's source, #6) is judged by its embed page,
- * which a script can read: a post that's been taken down or made private
- * has no post in it.
+ * Instagram posts (#6) are judged by their embed page: none means removed or private.
  */
 
 /** The activity fields that link out, and whether each must be an image. */
@@ -67,9 +58,8 @@ export function instagramEmbedUrl(url) {
 }
 
 /**
- * Whether an embed page holds its post: true or false, or null when it has
- * no embed data at all (Instagram changed the page, or served something
- * else), which says nothing about the post.
+ * Whether an embed page holds its post; null without embed data (Instagram
+ * changed it), saying nothing about the post.
  */
 export function embedHasPost(html) {
   // A post that's gone has no context at all.
@@ -82,10 +72,8 @@ export function embedHasPost(html) {
 const REAL_SUCCESS = [200, 203, 206];
 
 /**
- * Judges one link from what fetching it produced: `{ status, contentType,
- * finalUrl }` for a response (after redirects), `{ error }` (a Node error
- * code, or 'timeout') when there was none, or `{ skipped }` for a link not
- * probed (its host kept refusing).
+ * Judges a link from its fetch: `{ status, contentType, finalUrl }`, `{ error }`
+ * (Node code or 'timeout'), or `{ skipped }` when its host kept refusing.
  */
 export function judge(link, outcome) {
   const host = hostOf(link.url);

@@ -7,11 +7,8 @@ import { main, run } from './gif.mjs';
 afterEach(() => vi.restoreAllMocks());
 
 /**
- * A checkout beside a folder for ../ci, a fake git on PATH that logs its
- * arguments and exits with GIT_EXIT, and a fake GIF tool that logs its
- * arguments and APP_ROOT: gif/cli.mjs, the command line ci has today, and
- * with `ts` gif/cli.ts, the one replacing it, logged as `gif-ts` so a test
- * sees which ran.
+ * A checkout beside ../ci, a fake git (logs args, exits GIT_EXIT). A fake GIF
+ * tool logs args and APP_ROOT: cli.mjs, and with `ts` cli.ts, logged `gif-ts`.
  */
 function setup({ cloned = true, tool = true, ts = false } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'gif-'));

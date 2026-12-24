@@ -1,8 +1,6 @@
-// The catalog on a laptop: on main its own design (cards with a category
-// tag, a cut-off name and a facts row, a row of filter pills, and a place
-// opening as a wide dialog); on the branch the phone's, widened (cards with
-// their facts on the photo, the Filters button and sheet, and the place's
-// page in a narrow dialog). Opens the filters, picks hikes, then a place.
+// The catalog on a laptop: main has tagged cards, filter pills and a wide
+// dialog. The branch the phone's design, widened. Opens filters, picks
+// hikes, then a place.
 //
 //   npm run gif -- scripts/gif-scenarios/desktop-catalog.ts
 //

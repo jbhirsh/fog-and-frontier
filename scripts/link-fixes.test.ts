@@ -242,8 +242,8 @@ function deps(given: Fake = {}) {
     const sentBody = JSON.parse(body) as Pipeline;
     sent.push(sentBody);
     if (turso !== 200) return response(`no${'.'.repeat(300)}`, turso);
-    // A batch as Turso runs one: a step after a failed one doesn't run, and
-    // ROLLBACK runs only when COMMIT didn't.
+    // A batch as Turso runs one: steps after a failure don't run; ROLLBACK
+    // only if COMMIT didn't.
     const batch = (steps: { stmt: Stmt }[]) => {
       const step_results: unknown[] = [];
       const step_errors: unknown[] = [];
