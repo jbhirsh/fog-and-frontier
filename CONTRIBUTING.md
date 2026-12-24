@@ -85,8 +85,8 @@ tests check the built CSS.
   - Visual review compares a PR's screenshots with main's of the commit it's built on. It puts a
     before/after table in the PR's description, and sets the `Visual changes` status. CLAUDE.md says
     what accepts a change.
-  - `Visual changes` is a required check. A changed screen stops only a PR that merges itself, but
-    the check also fails when the screenshots are missing.
+  - `Visual changes` is a required check. A changed screen fails it until the owner accepts the
+    change. It also fails when the screenshots are missing.
   - The `visual` job skips, and so passes, on a PR whose every changed file is one no browser loads.
     Those are the API, scripts, unit tests and documents. jbhirsh/ci's `ui-scope/scope.ts` lists
     them, for every app. Visual review then reads the PR as "No screens taken".
@@ -282,8 +282,8 @@ When a grouped npm PR is stuck, read the failing check: usually one package's ma
   pays for (jbhirsh/ci#68).
 - **`CLAUDE_CODE_OAUTH_TOKEN`** is the owner's Claude subscription token, from `claude setup-token`.
   Keep it as an Actions secret and as a Dependabot secret. Dependabot's PRs see only Dependabot
-  secrets. When the API refuses a pass for credit or a limit, Claude Review retries it on this
-  token, once. Without it, such a stop fails the check (jbhirsh/ci#57).
+  secrets. Each Claude Review pass signs in with it first. A pass stopped at its limit runs once
+  more on the API. Without it, every pass runs on the API alone (jbhirsh/ci#57).
 - **Link fixes** (#421): the weekly link audit (`links.yml`) writes each replacement Claude proves
   straight to production, with no PR. It uses a Turso token that can only read and update the
   activities table. Make it in the organization Vercel made, for a year:
