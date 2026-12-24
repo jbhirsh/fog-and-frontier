@@ -1,16 +1,12 @@
 /**
- * Architecture rules (dependency-cruiser). The layering was once only prose
- * — "src/ is the React app", "api/ is the GraphQL
- * function", "src/lib holds hooks and pure helpers", "src/data/types.ts is the
- * Activity model" — and the AI review re-checks it per PR, but nothing failed a
- * build on a violation. eslint's `import-x/no-cycle` catches cycles within each
- * lint group; these rules make the *cross-layer* boundaries computational too:
+ * Architecture rules (dependency-cruiser). The layering was once only prose, so
+ * nothing failed a build. Only per-lint-group cycles were caught; these check layers:
  *
- *   api ⇹ src                     (serverless function and browser SPA stay separate)
- *   src/lib ↛ src/components|pages (helpers/hooks sit under the UI, not beside it)
- *   src/data → src/data           (leaf: the Activity model + static constants)
+ *   - api ⇹ src (function, SPA apart)
+ *   - src/lib ↛ src/components|pages (under the UI)
+ *   - src/data → src/data (leaf: model, constants)
  *
- * CommonJS (.cjs) because the package is "type": "module" and
+ * CommonJS (.cjs): the package is "type": "module" and
  * dependency-cruiser loads its config via require().
  */
 module.exports = {
@@ -67,9 +63,8 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
-    // The solution tsconfig references the app/api/node/eval projects; combined
-    // with the extensionAlias below it lets the cruiser resolve both src/*.tsx
-    // and the api/*.ts files that import siblings with a `.js` extension.
+    // The solution tsconfig references the app/api/node/eval projects. With extensionAlias below, the cruiser resolves
+    // src/*.tsx and api/*.ts files importing siblings as `.js`.
     tsConfig: { fileName: 'tsconfig.json' },
     tsPreCompilationDeps: true,
     enhancedResolveOptions: {
