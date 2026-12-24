@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { dropIndex, rowShift } from './rowDrag';
 
 // Any pointer and row heights: the drop is always a valid place, with exactly
@@ -15,8 +15,8 @@ const day = fc.array(fc.integer({ min: 20, max: 200 }), { minLength: 1, maxLengt
 });
 
 describe('a row’s drag, for any day and any pointer', () => {
-  it('drops inside the day, and the rows passed move by the held row’s height', () => {
-    fc.assert(
+  it('drops inside the day, and the rows passed move by the held row’s height', async () => {
+    await fc.assert(
       fc.property(day, fc.nat(), fc.integer({ min: -5000, max: 5000 }), (rows, pick, dy) => {
         const from = pick % rows.length;
         const to = dropIndex(rows, from, dy);

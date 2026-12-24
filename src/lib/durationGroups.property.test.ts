@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { Duration } from '../data/types';
 import { DURATION_OPTIONS } from './catalogFilterOptions';
 import { DURATION_GROUPS, matchesDuration, type DurationFilter, type DurationGroup } from './useCatalogFilters';
@@ -12,24 +12,24 @@ const DURATIONS: readonly Duration[] = ['1-2 Hours', '2-3 Hours', 'Half Day', 'F
 const GROUPS = Object.keys(DURATION_GROUPS) as DurationGroup[];
 
 describe('duration groups, for any duration', () => {
-  it('put it in exactly one group', () => {
-    fc.assert(
+  it('put it in exactly one group', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...DURATIONS), (duration) => {
         expect(GROUPS.filter((g) => matchesDuration(duration, g))).toHaveLength(1);
       }),
     );
   });
 
-  it('keep it under Any', () => {
-    fc.assert(
+  it('keep it under Any', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...DURATIONS), (duration) => {
         expect(matchesDuration(duration, 'Any')).toBe(true);
       }),
     );
   });
 
-  it('keep it under a group exactly when the group lists it', () => {
-    fc.assert(
+  it('keep it under a group exactly when the group lists it', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...DURATIONS), fc.constantFrom(...GROUPS), (duration, group) => {
         expect(matchesDuration(duration, group)).toBe(DURATION_GROUPS[group].includes(duration));
       }),

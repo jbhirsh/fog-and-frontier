@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { LINK_HOSTS, isDogRulesPage, isSavableUrl, keepSavableLinks } from './_links.js';
 
 // Suggestions (#73) carry links written by people who aren't owners, so the
@@ -31,8 +31,8 @@ const activity = fc.record(
 );
 
 describe('keepSavableLinks, for any suggestion', () => {
-  it('leaves every link field savable or null, and the cover savable or empty', () => {
-    fc.assert(
+  it('leaves every link field savable or null, and the cover savable or empty', async () => {
+    await fc.assert(
       fc.property(activity, (input) => {
         const out = keepSavableLinks(input);
         for (const [field, host] of Object.entries(LINK_HOSTS)) {
@@ -48,8 +48,8 @@ describe('keepSavableLinks, for any suggestion', () => {
     );
   });
 
-  it('keeps the savable gallery images, in order', () => {
-    fc.assert(
+  it('keeps the savable gallery images, in order', async () => {
+    await fc.assert(
       fc.property(fc.array(link), (images) => {
         const out = keepSavableLinks({ coverImage: '', galleryImages: images });
         expect(out.galleryImages).toEqual(images.filter((u) => isSavableUrl(u, null)));
@@ -57,8 +57,8 @@ describe('keepSavableLinks, for any suggestion', () => {
     );
   });
 
-  it('changes nothing on a second pass, nor any field that is not a link', () => {
-    fc.assert(
+  it('changes nothing on a second pass, nor any field that is not a link', async () => {
+    await fc.assert(
       fc.property(activity, (input) => {
         const once = keepSavableLinks(input);
         expect(keepSavableLinks(once)).toEqual(once);
@@ -67,8 +67,8 @@ describe('keepSavableLinks, for any suggestion', () => {
     );
   });
 
-  it('never keeps a link that is not http(s)', () => {
-    fc.assert(
+  it('never keeps a link that is not http(s)', async () => {
+    await fc.assert(
       fc.property(fc.anything(), fc.constantFrom(null, LINK_HOSTS.allTrailsUrl), (value, host) => {
         if (isSavableUrl(value, host)) {
           expect(typeof value).toBe('string');
@@ -80,16 +80,16 @@ describe('keepSavableLinks, for any suggestion', () => {
 });
 
 describe('isDogRulesPage (#296), for any value', () => {
-  it('keeps only a savable http(s) page', () => {
-    fc.assert(
+  it('keeps only a savable http(s) page', async () => {
+    await fc.assert(
       fc.property(link, (value) => {
         if (isDogRulesPage(value)) expect(isSavableUrl(value, null)).toBe(true);
       }),
     );
   });
 
-  it('never keeps a page on a listing site, nor one under it', () => {
-    fc.assert(
+  it('never keeps a page on a listing site, nor one under it', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom('alltrails.com', 'www.yelp.com', 'm.facebook.com', 'BringFido.com'),
         fc.webPath(),

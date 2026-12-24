@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { isHHMM, isIsoDate } from './_trips.js';
 
 // Trip dates and place start times come straight from API callers, so checks
@@ -39,16 +39,16 @@ function isTimeOfDay(value: string): boolean {
 }
 
 describe('isIsoDate, for any input', () => {
-  it('never throws, and accepts exactly the strings in a date’s format', () => {
-    fc.assert(
+  it('never throws, and accepts exactly the strings in a date’s format', async () => {
+    await fc.assert(
       fc.property(anyInput, (value) => {
         expect(isIsoDate(value)).toBe(typeof value === 'string' && hasDateFormat(value));
       }),
     );
   });
 
-  it('accepts every date written YYYY-MM-DD', () => {
-    fc.assert(
+  it('accepts every date written YYYY-MM-DD', async () => {
+    await fc.assert(
       fc.property(fc.date({ noInvalidDate: true }), (date) => {
         const year = date.getUTCFullYear();
         fc.pre(year >= 0 && year <= 9999);
@@ -59,16 +59,16 @@ describe('isIsoDate, for any input', () => {
 });
 
 describe('isHHMM, for any input', () => {
-  it('never throws, and accepts exactly the times of day written HH:MM', () => {
-    fc.assert(
+  it('never throws, and accepts exactly the times of day written HH:MM', async () => {
+    await fc.assert(
       fc.property(anyInput, (value) => {
         expect(isHHMM(value)).toBe(typeof value === 'string' && isTimeOfDay(value));
       }),
     );
   });
 
-  it('accepts every minute of the day', () => {
-    fc.assert(
+  it('accepts every minute of the day', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 23 }), fc.integer({ min: 0, max: 59 }), (h, m) => {
         expect(isHHMM(`${pad(h, 2)}:${pad(m, 2)}`)).toBe(true);
       }),

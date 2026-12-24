@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { cycleSnap, dragHeight, isDrag, nearestSnap, snapHeights, stepSnap, type SheetSnap } from './bottomSheetSnap';
 
 // Properties over arbitrary viewports and pointer positions, alongside the
@@ -10,8 +10,8 @@ const viewport = fc.integer({ min: 400, max: 3000 });
 const y = fc.integer({ min: -5000, max: 5000 });
 
 describe('bottom sheet snapping, for any viewport and pointer', () => {
-  it('rests in order: peek below half below full', () => {
-    fc.assert(
+  it('rests in order: peek below half below full', async () => {
+    await fc.assert(
       fc.property(viewport, (vh) => {
         const h = snapHeights(vh);
         expect(h.peek).toBeLessThan(h.half);
@@ -20,8 +20,8 @@ describe('bottom sheet snapping, for any viewport and pointer', () => {
     );
   });
 
-  it('never drags the sheet past peek or full', () => {
-    fc.assert(
+  it('never drags the sheet past peek or full', async () => {
+    await fc.assert(
       fc.property(viewport, snap, y, y, (vh, from, startY, currentY) => {
         const h = snapHeights(vh);
         const height = dragHeight(h[from], startY, currentY, h);
@@ -31,8 +31,8 @@ describe('bottom sheet snapping, for any viewport and pointer', () => {
     );
   });
 
-  it('follows the pointer one for one inside the range', () => {
-    fc.assert(
+  it('follows the pointer one for one inside the range', async () => {
+    await fc.assert(
       // From 600 px up, half ± 100 px stays inside peek..full.
       fc.property(fc.integer({ min: 600, max: 3000 }), fc.integer({ min: -100, max: 100 }), (vh, delta) => {
         const h = snapHeights(vh);
@@ -41,8 +41,8 @@ describe('bottom sheet snapping, for any viewport and pointer', () => {
     );
   });
 
-  it('snaps to a rest position no farther than any other', () => {
-    fc.assert(
+  it('snaps to a rest position no farther than any other', async () => {
+    await fc.assert(
       fc.property(viewport, fc.integer({ min: 0, max: 4000 }), (vh, height) => {
         const h = snapHeights(vh);
         const chosen = nearestSnap(height, h);
@@ -53,8 +53,8 @@ describe('bottom sheet snapping, for any viewport and pointer', () => {
     );
   });
 
-  it('snaps a rest height to itself', () => {
-    fc.assert(
+  it('snaps a rest height to itself', async () => {
+    await fc.assert(
       fc.property(viewport, snap, (vh, rest) => {
         const h = snapHeights(vh);
         expect(nearestSnap(h[rest], h)).toBe(rest);
@@ -62,8 +62,8 @@ describe('bottom sheet snapping, for any viewport and pointer', () => {
     );
   });
 
-  it('comes back to where it started after three taps', () => {
-    fc.assert(
+  it('comes back to where it started after three taps', async () => {
+    await fc.assert(
       fc.property(snap, (start) => {
         expect(cycleSnap(cycleSnap(cycleSnap(start)))).toBe(start);
         expect(cycleSnap(start)).not.toBe(start);
@@ -71,9 +71,9 @@ describe('bottom sheet snapping, for any viewport and pointer', () => {
     );
   });
 
-  it('steps between neighbours and undoes a step, except at the ends', () => {
+  it('steps between neighbours and undoes a step, except at the ends', async () => {
     const order: SheetSnap[] = ['peek', 'half', 'full'];
-    fc.assert(
+    await fc.assert(
       fc.property(snap, fc.constantFrom<1 | -1>(1, -1), (start, direction) => {
         const next = stepSnap(start, direction);
         const moved = order.indexOf(next) - order.indexOf(start);
@@ -84,8 +84,8 @@ describe('bottom sheet snapping, for any viewport and pointer', () => {
     );
   });
 
-  it('calls a move a drag exactly when it travels past the threshold, either way', () => {
-    fc.assert(
+  it('calls a move a drag exactly when it travels past the threshold, either way', async () => {
+    await fc.assert(
       fc.property(y, y, (startY, currentY) => {
         expect(isDrag(startY, currentY)).toBe(isDrag(currentY, startY));
         expect(isDrag(startY, currentY)).toBe(Math.abs(startY - currentY) > 6);

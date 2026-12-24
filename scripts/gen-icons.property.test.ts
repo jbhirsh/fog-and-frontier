@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { parseIcon, pathOf } from './gen-icons.ts';
 
@@ -33,8 +33,8 @@ function draw({ box, paths, prefix }: Svg): string {
 }
 
 describe('pathOf', () => {
-  it('reads the path exactly when the SVG has one path, of path data, in the 960-unit box', () => {
-    fc.assert(
+  it('reads the path exactly when the SVG has one path, of path data, in the 960-unit box', async () => {
+    await fc.assert(
       fc.property(svg, (parts) => {
         const one = parts.paths.length === 1 ? parts.paths[0].d : null;
         const readable = parts.box === '0 -960 960 960' && one !== null && PATH_DATA.test(one) ? one : null;
@@ -45,8 +45,8 @@ describe('pathOf', () => {
     );
   });
 
-  it('never throws, and never lets a quote, an angle bracket or an ampersand through', () => {
-    fc.assert(
+  it('never throws, and never lets a quote, an angle bracket or an ampersand through', async () => {
+    await fc.assert(
       fc.property(fc.oneof(svg.map(draw), fc.string({ unit: 'binary' })), (text) => {
         const d = pathOf(text);
         if (d !== null) expect(d).not.toMatch(/["'<>&]/);
@@ -59,8 +59,8 @@ describe('parseIcon', () => {
   const name = fc.stringMatching(/^[a-z0-9_]{1,12}$/);
   const suffix = fc.constantFrom('', ':fill', ':pin', ':bold', ':', ':FILL', '::pin');
 
-  it('reads a name, alone or with :fill or :pin, as its cuts, and refuses anything else', () => {
-    fc.assert(
+  it('reads a name, alone or with :fill or :pin, as its cuts, and refuses anything else', async () => {
+    await fc.assert(
       fc.property(name, suffix, fc.constantFrom('', 'A', '-', ' ', '/'), (n, s, junk) => {
         const icon = parseIcon(`${junk}${n}${s}`);
         if (junk || !['', ':fill', ':pin'].includes(s)) {
@@ -75,8 +75,8 @@ describe('parseIcon', () => {
     );
   });
 
-  it('never throws on anything else', () => {
-    fc.assert(
+  it('never throws on anything else', async () => {
+    await fc.assert(
       fc.property(fc.string({ unit: 'binary' }), (arg) => {
         const icon = parseIcon(arg);
         if (icon) expect(arg).toMatch(/^[a-z0-9_]+(:fill|:pin)?$/);

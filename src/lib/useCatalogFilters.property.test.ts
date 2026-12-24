@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   CONTRIBUTORS_PARAM,
   parseContributors,
@@ -20,8 +20,8 @@ const otherParams = fc
   .map((entries) => new URLSearchParams(entries));
 
 describe('?contributors=, for any value', () => {
-  it('parses to trimmed, lower-cased, distinct, non-empty emails without commas', () => {
-    fc.assert(
+  it('parses to trimmed, lower-cased, distinct, non-empty emails without commas', async () => {
+    await fc.assert(
       fc.property(fc.option(fc.string(), { nil: null }), (raw) => {
         const emails = parseContributors(raw);
         expect(new Set(emails).size).toBe(emails.length);
@@ -34,8 +34,8 @@ describe('?contributors=, for any value', () => {
     );
   });
 
-  it('parses its own output to the same list', () => {
-    fc.assert(
+  it('parses its own output to the same list', async () => {
+    await fc.assert(
       fc.property(fc.string(), (raw) => {
         const once = parseContributors(raw);
         expect(parseContributors(once.join(','))).toEqual(once);
@@ -43,8 +43,8 @@ describe('?contributors=, for any value', () => {
     );
   });
 
-  it('reads back the list it wrote, and keeps the other params', () => {
-    fc.assert(
+  it('reads back the list it wrote, and keeps the other params', async () => {
+    await fc.assert(
       fc.property(otherParams, fc.string(), (params, raw) => {
         const list = parseContributors(raw);
         const next = withContributors(params, list);
@@ -58,8 +58,8 @@ describe('?contributors=, for any value', () => {
 });
 
 describe('?completed=, for any params', () => {
-  it('reads back what it wrote, keeps the other params and leaves the input alone', () => {
-    fc.assert(
+  it('reads back what it wrote, keeps the other params and leaves the input alone', async () => {
+    await fc.assert(
       fc.property(otherParams, fc.boolean(), (params, on) => {
         const before = params.toString();
         const next = withCompletedOnly(params, on);

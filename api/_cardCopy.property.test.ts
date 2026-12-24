@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { CARD_LINE_MAX, CARD_NAME_MAX } from '../shared/cardCopy.js';
 import { checkCardCopy, copyLength, draftCardCopy } from './_cardCopy.js';
 
@@ -11,8 +11,8 @@ const text = fc.oneof(fc.string({ maxLength: 80 }), fc.string({ unit: 'grapheme'
 const value = fc.oneof(text, fc.constant(null), fc.constant(undefined), fc.anything());
 
 describe('card copy, for anything sent (#295)', () => {
-  it('saves only copy within its cap, or refuses it', () => {
-    fc.assert(
+  it('saves only copy within its cap, or refuses it', async () => {
+    await fc.assert(
       fc.property(value, value, (cardLine, cardName) => {
         const a: Record<string, unknown> = { cardLine, cardName };
         try {
@@ -32,8 +32,8 @@ describe('card copy, for anything sent (#295)', () => {
     );
   });
 
-  it('drafts only copy within its cap, and never throws', () => {
-    fc.assert(
+  it('drafts only copy within its cap, and never throws', async () => {
+    await fc.assert(
       fc.property(value, value, value, (name, cardLine, cardName) => {
         const out = draftCardCopy({ name, cardLine, cardName });
         if (out.cardLine !== null) expect(copyLength(out.cardLine)).toBeLessThanOrEqual(CARD_LINE_MAX);

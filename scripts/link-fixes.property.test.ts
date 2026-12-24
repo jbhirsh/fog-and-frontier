@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { FIX_FIELDS, linkProblem, MAX_ENTRIES, parseFixes, SENTINEL_ID } from './link-fixes.ts';
 
@@ -13,16 +13,16 @@ const anyEntry = fc.record({
 });
 
 describe('parseFixes, for any input', () => {
-  it('never throws on any text', () => {
-    fc.assert(
+  it('never throws on any text', async () => {
+    await fc.assert(
       fc.property(fc.string(), (text) => {
         expect(() => parseFixes(text)).not.toThrow();
       }),
     );
   });
 
-  it('takes only entries that follow every rule', () => {
-    fc.assert(
+  it('takes only entries that follow every rule', async () => {
+    await fc.assert(
       fc.property(fc.array(anyEntry, { maxLength: MAX_ENTRIES + 5 }), (entries) => {
         const parsed = parseFixes(JSON.stringify({ entries }));
         if ('problems' in parsed) {

@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { quote, regionRows } from './gen-regions.ts';
@@ -6,8 +6,8 @@ import { quote, regionRows } from './gen-regions.ts';
 const code = fc.stringMatching(/^[A-Z]{2}$/);
 
 describe('quote', () => {
-  it('reads back, as a TypeScript string literal, exactly the text it was given', () => {
-    fc.assert(
+  it('reads back, as a TypeScript string literal, exactly the text it was given', async () => {
+    await fc.assert(
       fc.property(fc.string({ unit: 'binary' }), (s) => {
         // A single-quoted literal is valid JavaScript: evaluate it.
         const read: unknown = runInNewContext(quote(s));
@@ -18,8 +18,8 @@ describe('quote', () => {
 });
 
 describe('regionRows', () => {
-  it('lists every first-level subdivision but California once, and only undivided countries', () => {
-    fc.assert(
+  it('lists every first-level subdivision but California once, and only undivided countries', async () => {
+    await fc.assert(
       fc.property(
         fc.uniqueArray(fc.record({ alpha_2: code, name: fc.string() }), {
           selector: (c) => c.alpha_2,
