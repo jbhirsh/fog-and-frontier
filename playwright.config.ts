@@ -1,6 +1,6 @@
 // Visual screenshots (npm run test:visual, visual.yml) in Desktop Safari and iPhone 17 Pro
 // (WebKit). They're written to git-ignored tests/visual/shots/, never compared here;
-// jbhirsh/ci compares with main's. CI's count (laptop fonts differ). Photos and map
+// jbhirsh/ci compares with main's. Only CI's count (laptop fonts differ). Photos and map
 // tiles are stubbed (tests/visual/helpers.ts).
 import { defineConfig, devices } from '@playwright/test';
 

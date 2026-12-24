@@ -63,8 +63,8 @@ export async function liveSite(page: Pick<Page, 'route'>, api = LIVE_GRAPHQL): P
 /**
  * Where to fetch a picture, or null to leave it (build assets, never-resolving .test
  * hosts). Tiles: OpenStreetMap (CARTO needs Vercel's key).
- * Others go via production's CDN, sparing throttling Wikimedia. `direct` is
- * the fallback.
+ * Others go via production's CDN, as Wikimedia throttles direct requests.
+ * `direct` is the fallback.
  */
 export function pictureSource(url: string, production = PRODUCTION): { url: string; direct?: string } | null {
   const tile = osmTile(url);

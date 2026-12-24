@@ -452,8 +452,8 @@ describe('authOptions', () => {
 });
 
 // Better Auth's startup table check is off (validateSchema: false): SCHEMA
-// owns them. Instead, every table and column it writes is in
-// SCHEMA, so an upgrade adding one fails here, not at sign-in.
+// owns them. Instead, this checks SCHEMA has every table and column Better Auth writes.
+// So an upgrade adding one fails here, not at sign-in.
 describe('the auth tables in SCHEMA', () => {
   const created = new Map(
     SCHEMA.flatMap((sql) => {

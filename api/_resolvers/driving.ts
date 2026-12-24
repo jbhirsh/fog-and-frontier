@@ -6,8 +6,8 @@ import { logServerError } from '../_log.js';
 // Road miles from a point to every catalog activity (#66). Straight lines
 // understate Bay Area drives by often a third. One OpenRouteService matrix request
 // (ORS_API_KEY). Without key, on failure or over budget, returns nothing and the
-// client keeps estimates. Origins round to two decimals (~1 km) for labels and
-// cache keys; exact positions are never sent.
+// client keeps estimates. Origins round to two decimals (~1 km) before being
+// sent or cached; exact positions are never sent.
 
 // api.heigit.org replaced the deprecated api.openrouteservice.org host.
 export const ORS_MATRIX_URL = 'https://api.heigit.org/openrouteservice/v2/matrix/driving-car';

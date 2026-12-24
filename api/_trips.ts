@@ -228,9 +228,9 @@ export async function ensureAllSchemas(): Promise<void> {
   initialized = true;
 }
 
-// One-time migration from v0's all-owners sharing. Seed owner `users` rows and add
-// owners and creators to every trip, so Jess + Tarun keep access. A `meta` sentinel
-// read by ensureAllSchemas makes it once per database.
+// One-time migration from v0's all-owners sharing. Seeds owner `users` rows. Makes all
+// owners, plus its creator, members of each trip, so Jess + Tarun keep access. A `meta`
+// sentinel read by ensureAllSchemas makes it once per database.
 async function backfillOwnersAndMembers(): Promise<void> {
   const owners = [...getOwnerEmails()];
   const now = Date.now();

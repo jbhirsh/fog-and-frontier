@@ -1,5 +1,5 @@
 // A park's hikes and stops on a phone. Main has a boxed bar and cramped title.
-// The branch a card stack with count, section titled by name.
+// The branch has a card stack with count, its section titled by name.
 //
 //   npm run gif -- scripts/gif-scenarios/park-section.ts
 //

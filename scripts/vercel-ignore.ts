@@ -1,6 +1,6 @@
 // Vercel's Ignored Build Step (vercel.json's `ignoreCommand`): exit 0 skips builds.
-// That's when changes since the last deployment can't affect the site. It spares the free
-// plan's 100 daily deployments (shared with production). Production always builds, as when unsure.
+// That's when changes since the last deployment, or base, can't affect the site. That spares
+// the free plan's 100 daily deployments (shared with production). Production, or any doubt, builds.
 // Compares against VERCEL_GIT_PREVIOUS_SHA, else the PR base or main. Smoke
 // workflows aren't ignorable (must be smoke-tested), nor scripts/ (may join the
 // build) or configs.

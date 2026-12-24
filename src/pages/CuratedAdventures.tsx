@@ -331,7 +331,7 @@ export function CuratedAdventures() {
     setFitSignal((n) => n + 1);
   }, []);
   const visibleResults = useMemo(() => (bounds ? filterByBounds(results, bounds) : results), [bounds, results]);
-  // Park children (#269) open below its row. Decided from the filtered catalog,
+  // A park's hikes and stops (#269) open below its row. Decided from the filtered catalog,
   // so panning never unfolds. Off while selecting: everything must be pickable.
   const nested = useMemo(
     (): Nested => (selectionMode ? { top: results, subItems: new Map() } : nestUnderParks(results)),
@@ -745,8 +745,8 @@ export function CuratedAdventures() {
   const pageControls = (
     <>
       <CompactFilters {...filterProps} inHeader chipsIn={inHeader ? chipsRow : undefined} />
-      {/* Segmented control only at lg+, like Split; below, "Show map"/"Hide
-          map" (#96). */}
+      {/* Segmented control only at lg+, like Split. Below, "Show map"/"Hide
+          map" (md+, #96) or the phone's Map tab (#289). */}
       {isLg && <ViewModeToggle value={view} onChange={setView} />}
       {reviewButton(true)}
       {isSignedIn && (

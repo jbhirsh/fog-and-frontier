@@ -9,8 +9,8 @@ import { GraphQLError } from 'graphql';
 
 const { execute, batch } = vi.hoisted(() => ({ execute: vi.fn(), batch: vi.fn() }));
 vi.mock('./_db.js', () => ({ db: () => ({ execute, batch }) }));
-// One graphql for all: vitest would load ESM and Apollo CommonJS, two
-// GraphQLError classes failing instanceof. Deployed, both are CommonJS.
+// One graphql for all: vitest would load its ESM build here and Node its CJS build for
+// Apollo. Their GraphQLError classes fail instanceof. Deployed, both are CJS.
 vi.mock('graphql', () => createRequire(import.meta.url)('graphql') as object);
 // Better Auth's node handler, spied on so a test can break a response midway.
 vi.mock(import('better-auth/node'), async (importOriginal) => {

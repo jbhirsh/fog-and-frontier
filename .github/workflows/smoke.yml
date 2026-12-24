@@ -4,8 +4,8 @@ name: Smoke gate
 # Nothing polls for it (jbhirsh/ci#58). `smoke` is a required check.
 #
 # Failed deploys are reported by the required Vercel check. Skipped commits get
-# `smoke` from smoke-skipped.yml. Commits undeployed otherwise get none:
-# deploy them.
+# `smoke` from smoke-skipped.yml. A commit Vercel doesn't deploy for another
+# reason gets none: deploy it.
 on:
   deployment_status:
 

@@ -7,7 +7,7 @@
  *   INSTAGRAM_REPORT=report.md npm run instagram:check
  *   npm run instagram:check -- --debug
  *
- * Exits 1 if any embed page, every post page, or media can't be read. Replace removed
+ * Exits 1 if an embed page or media can't be read, or no post page can. Replace removed
  * reels in CANARY_POSTS. Failed posts reread once (Dec 7 blip); lasting failures go
  * to Claude (#419). `--debug` never prints page text: Claude reads it.
  */

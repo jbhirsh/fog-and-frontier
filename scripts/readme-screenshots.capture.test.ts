@@ -1,5 +1,5 @@
-// capture and main with faked browser, build and production: what's taken and
-// ordered, and failed photos writing nothing. SHOTS: readme-screenshots.test.ts.
+// capture and main with faked browser, build and production: what's taken,
+// in what order, and failed photos writing nothing. SHOTS: readme-screenshots.test.ts.
 import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

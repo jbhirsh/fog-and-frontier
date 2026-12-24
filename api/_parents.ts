@@ -129,8 +129,8 @@ function placeIn(name: string): string {
 
 /**
  * The saved park a draft is part of (#269), by `partOf` name, near the pin.
- * Closest name wins, then nearest. A park draft has none. Unnamed, its own
- * name can place it, whole only ("Bouldering at Castle Rock State Park").
+ * Closest name wins, then nearest. A park draft has none. With none named, a
+ * 2+ word park name held whole in "at/in/of …" still matches.
  */
 export function matchParent(
   draft: { name: string; lat: number; lng: number; partOf?: unknown },

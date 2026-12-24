@@ -5,8 +5,8 @@ import { MembersStrip } from './components/MembersStrip';
 import type { TripMember, TripInvite } from './lib/userTrips';
 
 // What jsdom still scans (ci#317): visual runs axe in real WebKit on pages.spec.ts
-// end states. The members list stays, in a tap-only sheet no visual state opens.
-// jsdom skips layout rules (color-contrast).
+// end states, so those aren't rescanned. The members list stays, in a tap-only
+// sheet no visual state opens. jsdom skips layout rules (color-contrast).
 //
 // Asserts `results.violations`: vitest-axe's `toHaveNoViolations` ships type-only
 // declarations and an empty runtime, incompatible with `verbatimModuleSyntax` + Vitest 4.

@@ -364,7 +364,7 @@ const dayKey = (places: readonly TripActivity[]) => places.map((p) => `${p.id}@$
 /**
  * Drag a handle past the slop: rows step aside. Drop in-list (moveInDay, one
  * save, shown meanwhile) or on a day (onToDay). Under the slop, taps open
- * the menu. One pointer, none while saving, reloads void drops.
+ * the menu. One pointer, none while saving; a changed day voids it.
  */
 function useRowDrag({
   places,

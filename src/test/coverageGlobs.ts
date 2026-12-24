@@ -1,7 +1,7 @@
 import viteConfigSource from '../../vite.config.ts?raw';
 
-// Coverage globs from vite.config.ts's text, for tests matching lists
-// (mutationScope).
+// Coverage globs from vite.config.ts's text, for tests that hold another list
+// in step with them (mutationScope).
 const coverageBlock = viteConfigSource.split('coverage: {')[1];
 
 function arrayBody(key: 'include' | 'exclude'): string {

@@ -5,9 +5,9 @@ name: Claude Auto-Fix PR Comments
 # .github/ci.json (commands a fix must pass), read from main.
 on:
   workflow_run:
-    # Must match each workflow's `name:`. Claude Review leaves review threads.
-    # Every pull-request workflow belongs here unless "autofix.exempt" says why
-    # (CI checks). "Smoke gate" is excluded: autofix reads only pull_request runs,
+    # Must match each workflow's `name:`.
+    # Every pull-request workflow belongs here unless "autofix.exempt" says why;
+    # CI's "Autofix triggers" step checks. "Smoke gate" is excluded: autofix reads only pull_request runs,
     # so red smoke waits for a person (jbhirsh/ci#63).
     workflows: ["CI", "Claude Review", "Visual regression", "Mutation"]
     types: [completed]

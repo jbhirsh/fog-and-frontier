@@ -54,8 +54,8 @@ export function useFocusTrap(dialog: RefObject<HTMLElement | null>, enabled = tr
 }
 
 /**
- * On unmount, refocuses what had focus at first render, without scrolling.
- * Page-opened dialogs have no opener, so focus goes to main rather than the
+ * On unmount, refocuses what had focus at first render, if still on the page,
+ * without scrolling. Page-opened dialogs have no opener, so focus goes to main rather than the
  * document.
  */
 export function useReturnFocus(): void {

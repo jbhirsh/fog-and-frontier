@@ -6,8 +6,8 @@ import { DrivingMilesCtx, NO_DRIVING_MILES, coarse, toDrivingMiles } from '../li
 
 /**
  * Fetches road miles from the origin (#66); straight-line until then or if
- * routing fails. Sends only a ~1 km origin. `no-cache`: fetched once per load,
- * uncached so origins can't overwrite each other.
+ * routing fails. Sends only a ~1 km origin. `no-cache`: each origin's answer is
+ * fetched once per load, and origins can't overwrite each other.
  */
 export function DrivingMilesProvider({ children }: { children: ReactNode }) {
   const origin = useDistanceOrigin();

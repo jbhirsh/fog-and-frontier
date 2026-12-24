@@ -12,8 +12,8 @@ const httpLink = new HttpLink({
 
 // Normalized cache (migration decision #8). Trip, TripActivity, Activity key by
 // `id`; User by `email`; ActivityReview by (activityId, authorEmail). Trip
-// sub-objects embed (keyFields:false), avoiding cross-trip (N1) and
-// catalog-snapshot (N2) collisions. A factory for tests.
+// members, invites, votes and snapshots embed (keyFields:false), avoiding
+// cross-trip (N1) and catalog-snapshot (N2) collisions. A factory for tests.
 export function createApolloCache(): InMemoryCache {
   return new InMemoryCache({
     typePolicies: {
