@@ -1,7 +1,5 @@
-// The app's side of regions (#274): each region's label, and finding one by
-// what's typed. The list is shared/regions.ts; its 3,600 ISO entries load
-// only when something asks for them (loadRegionOptions), so the app's first
-// load doesn't carry them.
+// App-side regions (#274): labels and typed search over shared/regions.ts. The
+// 3,600 ISO entries load lazily (loadRegionOptions), not at first load.
 
 import type { ISO_REGIONS } from '../../shared/isoRegions';
 import { CALIFORNIA_REGIONS, type Region } from '../../shared/regions';
@@ -40,8 +38,8 @@ function option(id: Region, label: string, also = ''): RegionOption {
 }
 
 /**
- * California's areas, each found by "California" too: the state is divided
- * into them, so it isn't a region of its own.
+ * California's areas, also found by "California"; the state isn't its own
+ * region.
  */
 export function californiaOptions(): RegionOption[] {
   return CALIFORNIA_REGIONS.map(([id, name]) => option(id, name, 'California'));
@@ -58,8 +56,8 @@ export function regionOptions(iso: typeof ISO_REGIONS): RegionOption[] {
 let loading: Promise<RegionOption[]> | undefined;
 
 /**
- * Every region, loaded once, when first asked for. A load that fails (a tab
- * open across a deploy asks for a file that's gone) is tried again next time.
+ * All regions, loaded once on demand. Failures (a tab open across a deploy)
+ * retry next time.
  */
 export function loadRegionOptions(): Promise<RegionOption[]> {
   loading ??= import('../../shared/isoRegions').then(
@@ -83,10 +81,9 @@ function wordsOf(text: string): string[] {
 }
 
 /**
- * The regions matching `query`, best first, at most `limit`: every word typed
- * must start a word of the label or id. One whose label starts with the query
- * comes first, then the list's own order (California's areas, then by
- * country). An empty query offers California's areas.
+ * Best matches up to `limit`: each typed word starts a label or id word.
+ * Label-prefix first, then list order (California, then countries). Empty gives
+ * California.
  */
 export function searchRegions(options: readonly RegionOption[], query: string, limit = 8): RegionOption[] {
   const words = wordsOf(fold(query));

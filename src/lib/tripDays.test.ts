@@ -195,8 +195,8 @@ describe('moveWithinDay', () => {
   });
 
   it('keeps the minute it gives the moved one when the day’s end runs back', () => {
-    // Found by the property: timing back from 23:59 undid the minute that
-    // put the moved one after the place it now follows.
+    // Property-found: timing back from 23:59 undid the minute ordering the
+    // moved place.
     const day = dayOrder([
       stop('p1', '23:59'),
       stop('p4', '00:00'),

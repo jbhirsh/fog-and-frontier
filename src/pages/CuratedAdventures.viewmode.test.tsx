@@ -9,10 +9,8 @@ import { muirWoods } from '../test/fixtures';
 import { getIcon } from '../test/icons';
 import { RouteStateProbe } from '../test/RouteStateProbe';
 
-// Mock the map so these layout-shell tests never touch Leaflet (which doesn't
-// render in jsdom). We only care that the page mounts the map in the right
-// modes, not what the map draws; the button reports a viewport with no
-// activities in it, to drive the bounds filter.
+// Mock the map (Leaflet won't render in jsdom): assert mount per mode. The
+// button reports an empty viewport for the bounds filter.
 vi.mock('../components/ActivityMap', () => ({
   ActivityMap: ({
     activities,
@@ -143,8 +141,7 @@ describe('Curated Adventures — view modes (#93)', () => {
 
   it("ends the mobile map at a phone's tab bar (#289)", () => {
     renderAt('/?view=map');
-    // The legend and attribution sit a set height above the map's foot,
-    // clear of the peeking sheet, which itself sits on the tab bar.
+    // Legend and credit clear the peeking sheet, which sits on the tab bar.
     expect(screen.getByTestId('activity-map').parentElement).toHaveClass('fixed', 'top-0', 'bottom-(--tab-bar)');
   });
 

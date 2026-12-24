@@ -144,9 +144,8 @@ describe('ActivityPage (#86)', () => {
   });
 
   it('opens another activity after closing one', async () => {
-    // The page below keeps its own location while a detail is open over it,
-    // so closing brings back the very entry it opened from. Opening again
-    // from there must still work.
+    // The page below keeps its location, so closing returns to that entry.
+    // Reopening must work.
     renderAt(['/'], CATALOG);
     await userEvent.click(screen.getByRole('button', { name: 'open Muir Woods' }));
     await userEvent.keyboard('{Escape}');
@@ -160,8 +159,7 @@ describe('ActivityPage (#86)', () => {
   });
 
   it('stacks an open from the page behind a detail on it, and closes past both', async () => {
-    // Tab can't reach a card behind the detail any more (#258), but a script
-    // or a screen reader's cursor can still focus one.
+    // Tab can't reach hidden cards (#258), but scripts and screen readers can.
     renderAt(['/'], CATALOG);
     await userEvent.click(screen.getByRole('button', { name: 'open Muir Woods' }));
     screen.getByRole('button', { name: 'open the hike from the list' }).focus();
@@ -353,9 +351,8 @@ describe('ActivityPage (#86)', () => {
         fireEvent.touchEnd(panel, { touches: [] });
       }
 
-      // A step remounts the detail, whose touch listeners bind in an effect
-      // just after it shows: swipe until one is taken. One that lands while
-      // the panel is leaving is ignored, so it can't step twice.
+      // A step remounts the detail; touch listeners bind just after it shows.
+      // Swipe until taken. Swipes during exit are ignored, so no double step.
       async function swipeTo(dx: number, to: string) {
         await waitFor(() => {
           if (path() !== to) swipe(dx, 0);
@@ -637,8 +634,7 @@ describe('ActivityPage (#86)', () => {
       renderAt(['/'], CATALOG);
       await userEvent.click(screen.getByRole('button', { name: 'open Muir Woods' }));
       const detail = screen.getByRole('dialog', { name: muirWoods.name });
-      // Once the form is up the detail's last control isn't the end of the
-      // line: the form, drawn after it, comes next.
+      // With the form up, the detail's last control leads into the form.
       await userEvent.click(screen.getByRole('button', { name: /EDIT ACTIVITY/ }));
       tabbables(detail).at(-1)!.focus();
       await userEvent.tab();

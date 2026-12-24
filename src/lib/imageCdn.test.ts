@@ -118,9 +118,8 @@ describe('imageSources', () => {
 });
 
 describe('vercel.json', () => {
-  // The CDN only serves what vercel.json allows, and refuses anything else:
-  // a host, width or quality asked for here but missing there would break
-  // every such photo.
+  // The CDN refuses anything vercel.json disallows, so every requested host,
+  // width and quality must be there.
   const images = (
     JSON.parse(readFileSync('vercel.json', 'utf8')) as {
       images: {

@@ -288,8 +288,8 @@ describe('FitToActivities', () => {
   });
 });
 
-// The two together, as ActivityMap mounts them: clearing the bounds re-fits
-// the map, and that flight must not re-apply a bounds filter (#106).
+// As ActivityMap mounts them: the re-fit after clearing bounds must not
+// re-filter (#106).
 describe('a re-fit with the bounds watcher', () => {
   it('does not report the re-fit as a pan', () => {
     const gate = createMoveGate();

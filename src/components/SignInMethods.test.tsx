@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { SignInMethods } from './SignInMethods';
 
-// The ways into the account, in its menu: which are connected, and
-// Connect, which hands Better Auth's linkSocial this page to come back to.
+// The account menu's sign-in methods, and Connect, which hands linkSocial this
+// page to return to.
 
 type Answer = { data: { providerId: string }[]; error: null } | { data: null; error: object };
 const client = vi.hoisted(() => ({

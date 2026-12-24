@@ -5,8 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AuthCtx } from '../lib/authShim';
 import { muirWoods } from '../test/fixtures';
 
-// The add dialog has its own tests: here it stands in with a button that
-// opens a place it found (a look-alike of what's being added).
+// A stand-in add dialog: a button opening a found look-alike.
 vi.mock('../components/AddActivity', () => ({
   AddActivity: ({ onOpenActivity }: { onOpenActivity: (id: string) => void }) => (
     <div role="dialog" aria-label="Add activity">

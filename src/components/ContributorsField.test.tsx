@@ -31,8 +31,8 @@ describe('ContributorsField (#9)', () => {
   });
 
   it('pads a lone chip evenly, and keeps room for the remove button when there are more', () => {
-    // A lone chip has no remove button, so it pads both sides alike; with one,
-    // the button's own box supplies the room on the right.
+    // A lone chip has no remove button and pads evenly; else the button
+    // supplies right room.
     const { rerender } = render(<ContributorsField value={[TARUN]} users={[]} onChange={() => {}} />);
     const chip = () => screen.getByText('Tarun', { selector: 'span' });
     expect(chip()).toHaveClass('pl-sm', 'pr-sm');

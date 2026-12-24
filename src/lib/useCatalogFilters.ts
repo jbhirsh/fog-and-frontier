@@ -6,11 +6,8 @@ import { COST_TIERS } from './cost';
 import { isEffectivelyCompleted, type Overrides } from './userCompleted';
 import type { DrivingMiles } from './drivingMiles';
 
-// The catalog filters, shared across every surface that lists activities
-// (the Curated grid today; the split view's list + map column next — see #4).
-// Keeping the state and the selector in one place means each surface filters
-// identically and #9 / #5 / #16 can stack onto the same seam rather than
-// duplicating `useState` clusters.
+// Catalog filters shared by every activity list (grid, split view #4), so all
+// filter identically. Filters #9, #5 and #16 stack on this.
 
 /**
  * How long, as the filter asks it (#292): four choices rather than seven,
@@ -36,9 +33,8 @@ export function matchesDuration(duration: Duration, group: DurationFilter): bool
 export type CostFilter = 'Any' | CostTier;
 
 /**
- * Whether a place costing `tier` is within `max`: 'Any' keeps every place,
- * a cost unknown included; a tier keeps the places known to cost that much
- * or less.
+ * Whether `tier` is within `max`: 'Any' keeps all, unknown included; else known
+ * costs up to it.
  */
 export function withinCost(tier: CostTier | undefined, max: CostFilter): boolean {
   if (max === 'Any') return true;
@@ -77,8 +73,7 @@ export const INITIAL_CATALOG_FILTERS: CatalogFilterState = {
   contributors: [],
 };
 
-// "Completed only" is URL-synced as `?completed=1` (#5) so a filtered list is
-// shareable and the retired /adventures route can redirect to it.
+// URL-synced `?completed=1` (#5): shareable, and /adventures redirects to it.
 const COMPLETED_PARAM = 'completed';
 
 /** Whether the URL asks for "Completed only" (`?completed=1`). */
@@ -87,8 +82,8 @@ export function readCompletedOnly(params: URLSearchParams): boolean {
 }
 
 /**
- * A copy of `params` with "Completed only" set (`?completed=1`) or cleared
- * (param removed, so the default view has a clean URL). Other params are kept.
+ * `params` with "Completed only" set or removed (clean default URL), others
+ * kept.
  */
 export function withCompletedOnly(params: URLSearchParams, completedOnly: boolean): URLSearchParams {
   const next = new URLSearchParams(params);
@@ -125,18 +120,10 @@ export function contributorOptions(activities: readonly Activity[]): string[] {
 }
 
 /**
- * Pure selector: apply the catalog filters to a list of activities, returning
- * a new list sorted by distance from `from` (nearest first): the visitor's
- * position when they shared it (#66), else {@link HOME_LOCATION}. Distances
- * are road miles from `driving` where known, else straight-line.
- *
- * This reproduces the exact semantics the Curated grid has always used:
- * distance / duration / category / parkType / dog-friendly gates plus a
- * free-text search over name, short description, city and category.
- *
- * "Completed only" uses the effective completion state, so it needs the
- * per-activity completion `overrides` (see {@link isEffectivelyCompleted});
- * callers pass them in rather than this pure selector reading a hook.
+ * Filters activities, sorted nearest to `from` (visitor #66, else
+ * {@link HOME_LOCATION}), road miles from `driving` else straight-line.
+ * Distance, duration, category, parkType, dog and text gates. "Completed only"
+ * needs `overrides` ({@link isEffectivelyCompleted}).
  */
 export function applyCatalogFilters(
   activities: Activity[],
@@ -182,9 +169,8 @@ export interface CatalogFilters extends CatalogFilterState {
   setMaxCost: Dispatch<SetStateAction<CostFilter>>;
   setContributors: Dispatch<SetStateAction<readonly string[]>>;
   /**
-   * Apply the current filters to `activities` (memoized on the filters), with
-   * the completion `overrides` the "Completed only" filter reads, measuring
-   * distance from `from` (home by default).
+   * Filter `activities` (memoized), using completion `overrides`, measured from
+   * `from` (default home).
    */
   applyFilters: (
     activities: Activity[],

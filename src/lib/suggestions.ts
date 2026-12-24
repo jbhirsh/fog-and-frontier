@@ -77,8 +77,7 @@ export async function rejectSuggestion(id: string): Promise<void> {
   });
 }
 
-// After someone else decided a suggestion (another owner, another tab): the
-// queue, and the catalog it may have joined, are out of date.
+// Another owner or tab decided: queue and catalog are stale.
 export async function refreshSuggestions(): Promise<void> {
   await apolloClient.refetchQueries({ include: [PENDING_SUGGESTIONS, ACTIVITIES_QUERY] });
 }

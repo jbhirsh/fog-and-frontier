@@ -1,7 +1,6 @@
-// Connecting Google or Apple to the signed-in account (Better Auth's
-// linkSocial): the browser goes to Google or Apple and comes back to the
-// page it left, marked with how it went, so the account menu can open and
-// say. Better Auth adds its own `error` code to a failure's address.
+// Connecting Google or Apple (Better Auth's linkSocial). The browser returns
+// marked with the outcome for the account menu. Failures add Better Auth's
+// `error` code.
 
 export type LinkProvider = 'google' | 'apple';
 

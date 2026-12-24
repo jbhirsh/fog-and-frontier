@@ -3,13 +3,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { TYPE_SCALE } from '../lib/typeScale';
 
-// One type scale (#397): text comes in five sizes, the `text-*` tokens in
-// src/index.css, and in no others. Tailwind's own sizes are cleared there,
-// so ESLint already refuses `text-sm`; what it can't see is a size spelled
-// out, `text-[15px]` or `style={{ fontSize: 15 }}`, which this refuses on
-// text. Icons are not text: an icon is a 1em SVG, so a font size is how it is
-// sized, on an `<Icon>` or on the box that holds one (`size-5 overflow-hidden
-// text-[20px]`).
+// One type scale (#397): src/index.css's `text-*`. ESLint refuses `text-sm`;
+// this refuses spelled-out text sizes (`text-[15px]`, `fontSize`). Icons are
+// exempt: font size sizes them.
 
 const css = readFileSync(join(process.cwd(), 'src/index.css'), 'utf8');
 
@@ -25,9 +21,8 @@ function sources(dir: string): string[] {
 const code = (text: string) => text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (c) => c.replace(/[^\n]/g, ' '));
 
 /**
- * The JSX tag a match sits inside, while that tag is still open: the last
- * `<Name` before it with no `>` closing it in between (an arrow's `=>` aside).
- * A match in a constant or an object after a tag is in no tag.
+ * The still-open JSX tag around a match: last `<Name` with no closing `>` (`=>`
+ * aside), else none.
  */
 function tagAt(text: string, at: number): string | undefined {
   const open = [...text.slice(0, at).matchAll(/<([A-Za-z][\w.]*)/g)].at(-1);
@@ -43,10 +38,7 @@ function classAt(text: string, at: number): string {
   return text.slice(open + 1, text.indexOf(quote, at));
 }
 
-/**
- * An icon box: a `size-N overflow-hidden` element whose class string sits in
- * its opening tag and that holds nothing but one `<Icon>`.
- */
+/** A `size-N overflow-hidden` element holding only one `<Icon>`. */
 function isIconBox(text: string, at: number): boolean {
   const classes = classAt(text, at);
   if (
@@ -100,8 +92,7 @@ describe('the type scale', () => {
 
   it('sizes the map pins’ text from the scale alone', () => {
     const pins = files.find(({ file }) => file.endsWith('src/lib/mapPins.ts'))!.text;
-    // no size written out in a pin's HTML, and the text's sizes are TYPE_SCALE
-    // steps (a pin's icon has its own, iconFontSize)
+    // No literal pin sizes; text uses TYPE_SCALE, icons iconFontSize.
     expect(pins).not.toMatch(/font-size:\d/);
     const text = pins.match(/const (?:textFontSize|fontSize) = [^;]+;/g) ?? [];
     expect(text).toHaveLength(2);

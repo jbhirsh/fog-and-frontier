@@ -6,9 +6,9 @@ import type { ReviewSeed } from '../test/render';
 import { FILLED_ICONS } from '../lib/iconPaths';
 import { deferred } from '../test/deferred';
 
-// Owner reviews (#184). The data layer is stubbed so these assert presentation
-// and the role gate: reviews read for everyone, write affordances rendered for
-// owners only, and only on their own review.
+// Owner reviews (#184). The stubbed data layer lets these assert presentation
+// and the role gate. Everyone reads reviews; only owners write, and only their
+// own.
 
 const ownerState = vi.hoisted((): { isOwner: boolean; email: string | null } => ({
   isOwner: true,
@@ -133,8 +133,8 @@ describe('reading reviews', () => {
   });
 
   it('drops the empty-state line once there is a review', async () => {
-    // An owner who hasn't reviewed yet still sees the other owner's review —
-    // so there are reviews, and "no reviews yet" would be wrong.
+    // An owner without a review still sees the other's, so "no reviews yet"
+    // would be wrong.
     renderReviews([TARUN]);
     await screen.findByText('Tarun');
     expect(screen.getByRole('button', { name: /write a review/i })).toBeInTheDocument();
@@ -149,8 +149,8 @@ describe('reading reviews', () => {
   });
 
   it('renders nothing until the first read lands', () => {
-    // An owner with a saved review must not be told there are none, and must
-    // not be offered a write that the in-flight read would then overwrite.
+    // An owner with a saved review mustn't see "none", or a write the in-flight
+    // read would overwrite.
     hookState.loading = true;
     const { container } = renderReviews([seed()]);
     expect(container).toBeEmptyDOMElement();

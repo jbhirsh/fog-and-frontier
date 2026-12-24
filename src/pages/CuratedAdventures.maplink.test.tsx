@@ -7,10 +7,9 @@ import { completedHike, muirWoods } from '../test/fixtures';
 import { stubMatchMedia } from '../test/matchMedia';
 import { RouteStateProbe } from '../test/RouteStateProbe';
 
-// The map and the list point at each other (#94): a hovered pin lights its
-// card, a hovered card its pin, and a pin's popup opens the place. The map is
-// mocked: it says what it highlights and keeps in view, and its buttons stand
-// for the pointer on the first pin.
+// Map and list point at each other (#94): pin lights card, card lights pin,
+// popups open places. The mock reports highlight and keep-in-view; buttons act
+// as the pointer.
 vi.mock('../components/ActivityMap', () => ({
   ActivityMap: ({
     activities,

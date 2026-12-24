@@ -1,12 +1,7 @@
 /**
- * "Get directions" links (#87). Apple platforms open Apple Maps; everything
- * else falls back to Google Maps in the browser. Only the destination is
- * passed, so the maps app routes from the device's current location.
- *
- * No place-name label is sent: Apple's `q` parameter is a search query, so
- * adding it beside `daddr` can make Maps search for the name instead of
- * routing to the exact coordinates, and Google's directions URL has no label
- * parameter for a coordinate destination.
+ * "Get directions" (#87): Apple Maps on Apple, else Google Maps. Only the
+ * destination, so routing starts from the device. No label: Apple's `q` would
+ * search the name instead, and Google's URL has none.
  */
 
 export interface Coords {
@@ -36,8 +31,7 @@ export function isApplePlatform(hints: PlatformHints = navigator): boolean {
 }
 
 /**
- * Directions URL to `coords`, or null when the coordinates are missing or not
- * a real place (non-finite, or outside the valid latitude/longitude range).
+ * Directions URL to `coords`, or null if missing, non-finite or out of range.
  */
 export function directionsUrl(coords: Coords | null | undefined, apple: boolean): string | null {
   const lat = coords?.lat;

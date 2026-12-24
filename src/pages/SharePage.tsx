@@ -19,13 +19,9 @@ import {
 import { useOwner } from '../lib/useOwner';
 import { Icon } from '../components/Icon';
 
-// Share an Instagram post or reel to the app (#6): /share?url=… from the
-// iPhone Shortcut or Android's share sheet, or a link pasted here. The post's
-// places are listed, each added one at a time through the usual Add dialog,
-// drafted from the place and the post. For owners only, like Explore (#111):
-// reading a post is a paid Gemini call. Anyone else signed in is sent home;
-// someone signed out is asked to sign in, since it may be an owner whose
-// browser (Safari, from the Shortcut) isn't signed in yet.
+// Share an Instagram post (#6) via /share?url=… (iPhone Shortcut, Android) or
+// paste; places add via Add. Owner-only (#111): paid Gemini. Others go home.
+// Signed out, sign in: maybe an owner in Safari.
 
 // A place from the list, or one to add by hand.
 type Picked = SharedPlace | 'by-hand';

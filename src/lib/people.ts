@@ -1,10 +1,8 @@
 import { createContext, useContext } from 'react';
 import { authorLabel } from './activityReviews';
 
-// People by their first name ("Tarun", "Jessica"), as their account gives
-// it: the server keeps each account's first name in its `users` row. Anyone
-// it has none for (not signed in since, or no name on the account) is named
-// from their email, as before ("Tarunkhubchandani").
+// First names from each account's `users` row. Without one (no sign-in since,
+// or unnamed), derived from email ("Tarunkhubchandani").
 
 /**
  * Each email (lowercased) to its first name, from the users list. Two

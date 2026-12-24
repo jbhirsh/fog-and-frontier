@@ -4,17 +4,12 @@ import { axe } from 'vitest-axe';
 import { MembersStrip } from './components/MembersStrip';
 import type { TripMember, TripInvite } from './lib/userTrips';
 
-// What jsdom still scans (ci#317): the visual run runs axe in real WebKit on the state each
-// pages.spec.ts test ends on (not on the generated shots), so what those states show is not scanned
-// here again. The members list stays: it is in a sheet that only a tap on the trip's avatars opens,
-// and no visual state does that. Layout-dependent rules (e.g. color-contrast) are inert under jsdom
-// and axe skips them.
+// What jsdom still scans (ci#317): visual runs axe in real WebKit on pages.spec.ts
+// end states. The members list stays, in a tap-only sheet no visual state opens.
+// jsdom skips layout rules (color-contrast).
 //
-// We assert on `results.violations` directly rather than via vitest-axe's
-// `toHaveNoViolations` matcher: that matcher ships a type-only `.d.ts` and an
-// empty runtime `extend-expect`, so it neither type-checks nor registers under
-// this project's `verbatimModuleSyntax` + Vitest 4 setup. The `axe()` runner
-// itself is a proper value export and all we need.
+// Asserts `results.violations`: vitest-axe's `toHaveNoViolations` ships type-only
+// declarations and an empty runtime, incompatible with `verbatimModuleSyntax` + Vitest 4.
 
 const CREATOR: TripMember = {
   email: 'alice@example.com',

@@ -113,8 +113,8 @@ describe('applyCatalogFilters', () => {
     ]);
     const sorted = applyCatalogFilters(ALL, INITIAL_CATALOG_FILTERS, {}, HOME_LOCATION.coords, driving);
     expect(sorted[0].id).toBe(muirWoods.id);
-    // The radius uses road miles too; completedHike has none, so it is
-    // measured straight-line (> 25 mi from San Jose) and drops out.
+    // completedHike lacks road miles, so straight-line (> 25 mi from San Jose)
+    // drops it.
     const within = applyCatalogFilters(ALL, filters({ maxDistance: 25 }), {}, HOME_LOCATION.coords, driving);
     expect(within.map((a) => a.id)).toEqual([muirWoods.id]);
   });

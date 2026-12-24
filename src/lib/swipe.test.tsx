@@ -139,8 +139,8 @@ function touch(target: Element, type: 'start' | 'move' | 'end' | 'cancel', point
 }
 
 /**
- * A one-finger drag from (100, 100) by (dx, dy), in a few moves, released a
- * second later unless `release` is 'fast' (a flick) or false (still down).
+ * A one-finger drag from (100, 100) by (dx, dy), released slowly, 'fast'
+ * (flick) or false (held).
  */
 function drag(dx: number, dy: number, target: Element = panel(), release: 'slow' | 'fast' | false = 'slow') {
   touch(target, 'start', [[100, 100]]);

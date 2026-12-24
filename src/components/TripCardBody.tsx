@@ -1,10 +1,8 @@
 import { CdnImage } from './CdnImage';
 import { Icon } from './Icon';
 
-// A trip activity's cover, name and city, as the itinerary's card
-// (TripActivityCard) and the voting card (VotingCandidateCard) both show it.
-// `wrap` lets the name and city wrap on a phone, one line from md; otherwise
-// each stays on one line, cut short.
+// Cover, name and city, shared by TripActivityCard and VotingCandidateCard.
+// `wrap` wraps on phones; otherwise one cut line.
 export function TripCardBody({
   cover,
   name,

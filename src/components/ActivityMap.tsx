@@ -33,11 +33,9 @@ const COLORS = {
   home: '#dc2626',
 };
 
-// Status carries meaning via color: home (red), completed (green), pending
-// (blue). The glyph reinforces it — a house for home, a check for completed,
-// and the activity's category icon for pending (so you see what's still to do).
-// Pick the icon for an activity pin, named by its place for a screen reader. One icon is made for
-// each activity and state, and kept (the `icon` cache below): a new icon rewrites its marker.
+// Color carries status: home red, completed green, pending blue. The glyph reinforces it, pending
+// showing the category. Named by place for screen readers. Icons are cached (`icon`): a new one
+// rewrites its marker.
 function activityIcon(a: Activity, completed: boolean, highlighted: boolean, minor: boolean): L.DivIcon {
   const key = `pin:${a.id}:${completed}:${highlighted}:${minor}`;
   if (minor) return icon(key, () => minorPin(completed ? COLORS.completed : COLORS.pending, a.name));
@@ -52,10 +50,9 @@ interface Props {
   /** Open the detail modal for an activity (from a pin popup's "View details"). */
   onSelect: (activity: Activity) => void;
   /**
-   * Primary click handler for a pin (#94): a single click on the marker fires
-   * this (the split view opens detail + scrolls the matching card into view).
-   * The popup's "View details" calls it too when provided. Omit to fall back to
-   * {@link onSelect}.
+   * Primary pin click handler (#94): the split view opens detail and scrolls
+   * the card into view. The popup's "View details" calls it too. Omit to fall
+   * back to {@link onSelect}.
    */
   onActivate?: (activity: Activity) => void;
   /**
@@ -69,44 +66,37 @@ interface Props {
    */
   onPinHoverChange?: (activity: Activity | null) => void;
   /**
-   * Called ~400 ms after the map settles from a pan/zoom, with the current
-   * viewport as normalized {@link MapBounds}. The split view uses this to
-   * refilter the list to what's visible (#95). Must be referentially stable
-   * (e.g. `useCallback`) so the debounce isn't recreated each render. Omit to
-   * disable bounds reporting.
+   * Called ~400 ms after a pan or zoom settles, with normalized
+   * {@link MapBounds}. The split view refilters its list (#95). Must be stable
+   * (`useCallback`), or the debounce is recreated each render. Omit to disable.
    */
   onBoundsChange?: (bounds: MapBounds) => void;
   /**
-   * Drop the rounded corners, border and shadow so the map sits edge to edge
-   * as a full-screen backdrop (the mobile map, #96), and lift the zoom
-   * controls, legend and attribution clear of the app header and the list
-   * sheet. Default `false` keeps the framed look of Split and desktop Map.
+   * Edge-to-edge backdrop for the mobile map (#96): no corners, border or
+   * shadow. Zoom controls, legend and attribution clear the header and list
+   * sheet. Default `false` keeps the frame.
    */
   fullBleed?: boolean;
   /**
-   * Bump to fly the map out to fit every plotted activity (#106): "Clear
-   * bounds" does, so the map and the list agree again. Only a change is a
-   * request; the value the map mounts with isn't.
+   * Bump to fit every plotted activity (#106), as "Clear bounds" does, so map
+   * and list agree. Only a change is a request, not the mount value.
    */
   fitSignal?: number;
-  /**
-   * A tap on the map itself, not a pin (#291): the mobile map closes the
-   * card of the pin it showed.
-   */
+  /** A tap on the map, not a pin (#291): the mobile map closes its pin card. */
   onMapTap?: () => void;
   /**
-   * The pin whose card shows over the foot of the map (#291): the map pans,
-   * if it must, to keep it clear of the card.
+   * The pin whose card shows over the map's foot (#291). The map pans if needed
+   * to keep it clear of the card.
    */
   keepInViewId?: string | null;
 }
 
-// The zoom the map opens at (below), the deepest it goes (CARTO's tiles end
-// at 18), and the room a group's flight leaves at its sides, as the fit does.
+// The map's opening zoom and deepest (CARTO's tiles end at 18). Also a group
+// flight's side room, as the fit does.
 const OPEN_ZOOM = 8;
 const MAX_ZOOM = 18;
 const SIDE_PADDING = 48;
-// How far a carded pin stays above the map's foot: clear of the card (about
+// How far a carded pin stays above the map's foot. Clears the card (about
 // 150px) and the sheet it covers.
 const CARD_CLEARANCE = 240;
 
@@ -115,8 +105,8 @@ function pointOf(a: Activity): [number, number] {
   return [a.location.coords.lat, a.location.coords.lng];
 }
 
-// Group and home icons, by what they show: every card hover and every settle
-// renders them again, and a new icon rewrites its marker, so each is made once.
+// Group and home icons, cached by what they show. A new icon rewrites its
+// marker, and every hover and settle renders them.
 const madeIcons = new Map<string, L.DivIcon>();
 function icon(key: string, make: () => L.DivIcon): L.DivIcon {
   let made = madeIcons.get(key);
@@ -158,8 +148,8 @@ function MapEvents({
 }
 
 /**
- * A group the deepest zoom can't part (places at one spot): a tap lists
- * them instead, each opening as its pin would.
+ * A group the deepest zoom can't part (places at one spot). A tap lists them
+ * instead, each opening as its pin would.
  */
 function PlacesHere({ places, onPick }: { places: Activity[]; onPick: (a: Activity) => void }) {
   return (
@@ -183,14 +173,11 @@ function PlacesHere({ places, onPick }: { places: Activity[]; onPick: (a: Activi
 }
 
 /**
- * The shared interactive map surface: CARTO basemap, frosted zoom controls, a
- * home marker, and one glyph pin per activity (green = completed, blue = to-do,
- * colored by category). Fills its parent — the parent sets the height (full
- * page in Map mode, the sticky right column in Split mode). See #4 / #93.
+ * The shared map: CARTO basemap, zoom controls, home and one pin per activity.
+ * The parent sets its height. See #4 / #93.
  *
- * Pins that would overlap at the zoom draw as one group with their count
- * (#291), which a tap flies in to; home holds those beside it. The linked
- * card↔pin hover behaviour is #94.
+ * Overlapping pins form a counted group (#291), flown into on tap. Pin hover:
+ * #94.
  */
 export function ActivityMap({
   activities,
@@ -207,11 +194,11 @@ export function ActivityMap({
   const overrides = useOverrides();
   const origin = useDistanceOrigin();
   const distanceTo = useDistanceTo();
-  // Shared by the fit and the bounds watcher, so the fit's own flight isn't
-  // reported back as a pan that re-applies the bounds filter (#106).
+  // Shared by fit and bounds watcher: the fit's own flight isn't reported as a
+  // pan re-applying the filter (#106).
   const [moveGate] = useState(createMoveGate);
-  // The pin under the pointer: a far-away dot grows into a full pin while
-  // hovered (#109), as it does while its card is.
+  // The pin under the pointer: a far dot grows into a full pin while hovered or
+  // carded (#109).
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   // The current viewport: far pins only shrink beside a near one in view.
   const [view, setView] = useState<MapBounds | null>(null);
@@ -266,8 +253,8 @@ export function ActivityMap({
     );
   }, [map, zoom, plotted, nearInView, homeLat, homeLng]);
 
-  // A hovered pin pulled into a group by a zoom unmounts with no mouseout:
-  // let go of it, here and in the list, so its card isn't left outlined.
+  // A zoom can group a hovered pin, unmounting it with no mouseout. Let go here
+  // and in the list, or its card stays outlined.
   const drawnAlone = useMemo(
     () => new Set(drawn.filter((d) => !d.home && d.ids.length === 1).map((d) => d.ids[0])),
     [drawn],
@@ -282,8 +269,8 @@ export function ActivityMap({
   useEffect(() => {
     if (hoverDropped > 0) letGoOfHover();
   }, [hoverDropped]);
-  // The map can go with the pointer still on a pin, when the view is switched
-  // from the keyboard: no mouseout comes, so let go of it as the map goes.
+  // A keyboard view switch can drop the map under the pointer, with no
+  // mouseout. Let go of the pin then.
   const hoveredAtUnmount = useRef(hoveredId);
   useEffect(() => {
     hoveredAtUnmount.current = hoveredId;
@@ -295,10 +282,9 @@ export function ActivityMap({
     [],
   );
 
-  // A carded pin is kept clear of the card over the map's foot. The pan is
-  // the map's, not the user's, so the area filter (#95) doesn't take it as
-  // one; the gate is armed only for a pan that happens, since one that
-  // doesn't fires no moveend to disarm it.
+  // Keeps a carded pin clear of its card. It's the map's pan, so the area
+  // filter (#95) ignores it. Gate only real pans: no pan means no disarming
+  // moveend.
   const keepInView = useEffectEvent((id: string) => {
     const entry = byId.get(id);
     const size = map?.getSize();
@@ -322,9 +308,9 @@ export function ActivityMap({
     if (keepInViewId) keepInView(keepInViewId);
   }, [keepInViewId]);
 
-  // A group's tap flies in to its pins, far enough that they part. It's the
-  // user's own move, so a fit still in flight hands over to it (#106), and a
-  // map too small for the padding has it scaled down rather than failing.
+  // A group tap flies in until its pins part. It's the user's move, so it takes
+  // over an unfinished fit (#106). Small maps scale the padding rather than
+  // fail.
   function openGroup(points: [number, number][]) {
     const room = map && fitPaddingFor(map.getSize(), { ...padding, side: SIDE_PADDING });
     if (!map || !room) return;
@@ -451,11 +437,9 @@ export function ActivityMap({
         <Tooltip direction="top" offset={[0, -6]}>
           {a.name}
         </Tooltip>
-        {/* When the parent wires `onActivate` (the split view), a pin
-            click opens detail + scrolls the card directly — rendering a
-            Popup too would double-open it and its autoPan would move the
-            map (firing an unwanted bounds refilter). Keep the Popup only
-            as the standalone fallback when there's no `onActivate`. */}
+        {/* With `onActivate` (split view), a pin click opens detail and
+            scrolls the card. A Popup would double-open it, and its autoPan
+            would refilter bounds. It's only the standalone fallback. */}
         {!onActivate && (
           <Popup>
             <div className="min-w-[200px] space-y-xs">
@@ -477,10 +461,9 @@ export function ActivityMap({
     );
   }
 
-  // `isolate` traps Leaflet's pane z-indices (markers at 600, controls at
-  // 1000) inside the map's own stacking context, so a page-level overlay like
-  // the mobile list sheet (#96) paints above the map instead of having pins
-  // punch through it.
+  // `isolate` traps Leaflet's pane z-indices (markers 600, controls 1000) in
+  // the map's stacking context. So the mobile list sheet (#96) paints above the
+  // pins.
   return (
     <div
       className={`relative isolate size-full overflow-hidden ${
@@ -492,8 +475,8 @@ export function ActivityMap({
         center={[HOME_LOCATION.coords.lat, HOME_LOCATION.coords.lng]}
         zoom={OPEN_ZOOM}
         maxZoom={MAX_ZOOM}
-        // Pins are drawn on one copy of the world: panning onto the next
-        // copy jumps back to that one, so they never pan out of reach.
+        // Pins draw on one world copy. Panning to the next jumps back, so pins
+        // never pan out of reach.
         worldCopyJump
         // No grey past the poles (MapZoomControls keeps the zoom from it).
         maxBounds={WORLD_BOUNDS}
@@ -505,8 +488,8 @@ export function ActivityMap({
         style={{ height: '100%', width: '100%' }}
       >
         <TileLayer url={CARTO_TILE_URL} />
-        {/* In full bleed the map runs under the app header: clear its slim
-            mobile form (about 60px) and its 80px md+ row. */}
+        {/* Full bleed runs under the app header: clear it (about 60px
+            mobile, 80px md+). */}
         <MapZoomControls topInset={fullBleed ? 88 : 12} />
         <ViewportWatcher onChange={setView} />
         {/* A list popup's pan to fit itself in is the map's, not the user's. */}
@@ -519,19 +502,17 @@ export function ActivityMap({
           return renderPin(d.ids[0]);
         })}
       </MapContainer>
-      {/* In full bleed the list sheet covers the bottom 5.5rem even at peek:
-          the credit and the legend sit above it. */}
+      {/* In full bleed the list sheet covers the bottom 5.5rem even at peek.
+          Credit and legend sit above. */}
       <MapCredit bottom={fullBleed ? 'calc(5.5rem + 8px)' : 8} />
       <MapLegend bottomInset={fullBleed ? 96 : 12} />
     </div>
   );
 }
 
-// Frosted color key, ported from the old standalone Map page so status stays
-// discoverable (color carries meaning). Positioned with inline styles + a high
-// z-index for the same reason MapZoomControls does: Leaflet's unlayered CSS
-// would otherwise beat Tailwind v4's layered utilities. Sits bottom-left, clear
-// of the credit's ⓘ bottom-right and the top-right zoom controls.
+// Frosted color key from the old Map page. Inline styles and high z-index, as
+// in MapZoomControls: Leaflet's unlayered CSS beats Tailwind's layers.
+// Bottom-left, clear of the credit and zoom controls.
 function MapLegend({ bottomInset }: { bottomInset: number }) {
   return (
     <div

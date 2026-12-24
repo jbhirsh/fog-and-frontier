@@ -13,10 +13,7 @@ interface SectionProps {
   onClose: () => void;
 }
 
-/**
- * A park's hikes and stops, opened from the count on its stack (#269): a
- * full-width section under the park's row, holding the park's own cards.
- */
+/** A park's hikes and stops (#269), full width under its row. */
 export function ParkSection({ park, children, gridClass, onViewPark, onClose }: SectionProps) {
   const headingId = `${parkSectionId(park.id)}-heading`;
   return (
@@ -26,9 +23,8 @@ export function ParkSection({ park, children, gridClass, onViewPark, onClose }: 
       className="col-span-full flex flex-col gap-sm rounded-2xl bg-surface-container p-sm md:gap-md md:rounded-[24px] md:p-md"
     >
       <div className="flex items-center gap-xs">
-        {/* Not a heading: one would hold every card after it in the outline.
-            It shows the park's name alone, as the stack it opened from says
-            what these are; a reader still hears the whole. */}
+        {/* Not a heading, or it'd contain every following card in the
+            outline. Shows the park name only; screen readers hear it all. */}
         <p id={headingId} className="min-w-0 flex-1 font-display text-body leading-snug font-semibold text-primary">
           <span className="sr-only">Hikes &amp; stops in</span> {park.name}
         </p>

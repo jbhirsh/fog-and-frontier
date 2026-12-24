@@ -7,16 +7,12 @@ import { FilterSheet, type FilterSheetProps } from './FilterSheet';
 import { Icon } from './Icon';
 
 /**
- * The catalog filters on a phone: one Filters button, counting the filters
- * on, that opens them all in a sheet, and beneath it a chip for each filter
- * on, which takes it off. It replaced a row of pickers that scrolled
- * sideways, too many to take in on a small screen.
+ * The catalog filters: one Filters button, counting active ones, opens a sheet,
+ * with removable chips. Replaced a sideways row too big for phones.
  *
- * The root is `display: contents`, so the button and the chips sit in the
- * caller's flex row, the chips on a line of their own after everything
- * else (`order-last`). In the header's row (`inHeader`) the button is 44px
- * tall like the rest of it, a symbol and its count below lg, and the
- * chips go to `chipsIn`, a row of their own under the header.
+ * The root is `display: contents`: button and chips join the caller's flex row,
+ * chips last (`order-last`). In the header (`inHeader`), the button is 44px,
+ * and chips go to `chipsIn` below.
  */
 export function CompactFilters({
   className = '',
@@ -33,9 +29,8 @@ export function CompactFilters({
   const close = useCallback(() => setOpen(false), [setOpen]);
   const on = appliedFilters(sheet.values, authorLabel);
 
-  // A removed chip unmounts under focus (only a chip's own press removes
-  // it), which drops it to <body>: move it on to the chip that took its
-  // place, the one before it, or the button.
+  // A removed chip unmounts while focused, dropping focus to <body>. Move it to
+  // the chip taking its place, the previous one, or the button.
   const buttonRef = useRef<HTMLButtonElement>(null);
   const chips = useRef(new Map<string, HTMLButtonElement | null>());
   const focusNext = useRef<string | null>(null);
@@ -53,8 +48,8 @@ export function CompactFilters({
     sheet.onChange(on[index].off);
   }
 
-  // A chip for each filter on, which takes it off: on a line of their own in
-  // the caller's row, or centred in the row under the header.
+  // A removing chip per active filter, on its own line or centered under the
+  // header.
   const chipList = on.length > 0 && (
     <FilterChips
       on={on}
@@ -103,9 +98,8 @@ export function CompactFilters({
         )}
       </button>
       {chipsIn === undefined ? chipList : chipsIn && chipList && createPortal(chipList, chipsIn)}
-      {/* On <body>: the toolbar and the map's list sheet are frosted, and a
-          backdrop-filter makes an element the box a fixed child is placed
-          in, which would shut the sheet inside them. */}
+      {/* On <body>: a frosted backdrop-filter parent would trap the fixed
+          sheet inside it. */}
       {open && createPortal(<FilterSheet {...sheet} onClose={close} />, document.body)}
     </div>
   );

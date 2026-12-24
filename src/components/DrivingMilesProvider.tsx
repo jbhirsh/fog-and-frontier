@@ -5,12 +5,9 @@ import { useDistanceOrigin } from '../lib/distanceOrigin';
 import { DrivingMilesCtx, NO_DRIVING_MILES, coarse, toDrivingMiles } from '../lib/drivingMiles';
 
 /**
- * Fetches road miles from the current distance origin (#66) and hands them to
- * every distance below it. Until they land, or if routing is unavailable,
- * distances stay straight-line estimates. Only the coarse (~1 km) origin is
- * sent. `no-cache`: each origin's answer is fetched once per load, and
- * keeping per-origin rows out of the normalized cache stops one origin's miles
- * overwriting another's.
+ * Fetches road miles from the origin (#66); straight-line until then or if
+ * routing fails. Sends only a ~1 km origin. `no-cache`: fetched once per load,
+ * uncached so origins can't overwrite each other.
  */
 export function DrivingMilesProvider({ children }: { children: ReactNode }) {
   const origin = useDistanceOrigin();

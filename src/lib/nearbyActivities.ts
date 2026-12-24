@@ -1,16 +1,14 @@
 import type { Activity, Category } from '../data/types';
 import { distanceMiles } from '../data/home';
 
-// "What else is close to this?" selection (#65). Pure so it can be unit- and
-// mutation-tested, and shared: ActivityDetail groups the result by category,
-// and trip suggestions (#72) can reuse the ungrouped ranking.
+// "What else is close?" (#65). Pure for unit and mutation tests; ActivityDetail
+// groups by category, and trip suggestions (#72) share its coordinate check.
 
 // Activity-to-activity radius: roughly "do it the same day without a second
 // drive".
 export const NEARBY_RADIUS_MILES = 15;
 
-// Cap per category rather than globally, so a dense cluster of hikes can't
-// crowd food (the core "lunch near this hike" case) out of the list.
+// Capped per category, so dense hikes can't crowd out food near a hike.
 export const NEARBY_PER_CATEGORY = 3;
 
 export interface NearbyActivity {
@@ -37,9 +35,8 @@ export const NEARBY_GROUP_HEADING: Record<Category, string> = {
 };
 
 /**
- * True when an activity has coordinates worth measuring from. Coords are typed
- * as required but a row can still arrive without them, and (0, 0) is the
- * "never set" sentinel AddActivity refuses to save, not a real place.
+ * Whether coordinates are usable. Rows can lack them, and (0, 0) means never
+ * set (AddActivity refuses it).
  */
 export function hasUsableCoords(activity: Activity): boolean {
   const coords = activity.location.coords;
@@ -71,10 +68,8 @@ export function rankNearby(
 }
 
 /**
- * Group an already nearest-first ranking by category, keeping the nearest
- * `perCategory` (≥ 1) of each. Groups are ordered by their nearest member,
- * except that food leads when the origin isn't itself food: "where do we eat
- * near this hike" is the use case the section exists for.
+ * Groups a nearest-first ranking, keeping `perCategory` (≥ 1) each, ordered by
+ * nearest member. Food leads unless the origin is food: the section's main use.
  */
 export function groupNearby(
   ranked: readonly NearbyActivity[],

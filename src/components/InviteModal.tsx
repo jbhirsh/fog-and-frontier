@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
 import { InlineError } from './InlineError';
 
-// Local type — a parallel task adds this to userTrips.ts; importing it from
-// there would create a race condition on the branch.
+// The same shape as UserSummary in src/lib/userTrips.ts.
 type UserSummary = { email: string; display_name: string | null };
 
 type Props = {

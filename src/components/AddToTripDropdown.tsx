@@ -8,8 +8,8 @@ type Props = {
   onAdded?: (message: string) => void;
 };
 
-// Callers render this only for signed-in users building a trip (#112), so it
-// has no disabled state: signed-out visitors never see it.
+// Rendered only for signed-in trip builders (#112), so it has no disabled
+// state.
 export function AddToTripDropdown({ activityId, onAdded }: Props) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);

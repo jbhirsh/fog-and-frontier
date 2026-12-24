@@ -236,8 +236,8 @@ describe('a park’s hikes and stops further down the list', () => {
     vi.unstubAllGlobals();
   });
 
-  // Seven places nearer than the park, so it's the eighth card: on List's
-  // first page of twelve, past Split's first page of six.
+  // Seven nearer places make the park eighth: on List's first 12, past Split's
+  // 6.
   const NEAR: Activity[] = Array.from({ length: 7 }, (_, i) => ({
     ...dogFriendlyTidepools,
     id: `test-near-${i + 1}`,

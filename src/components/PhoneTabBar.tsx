@@ -16,13 +16,9 @@ function TabIcon({ name }: { name: IconName }) {
 }
 
 /**
- * The phone's tabs (#289): Places, Map, Explore (owners, #111), Trips, and
- * Add for owners or Suggest for anyone else signed in (#73); signed-out
- * visitors get neither. Fixed to the bottom, above the home indicator, and
- * gone from md up, where the header carries the links. Map replaces the
- * list's "Show map" and the map's "Hide map"; both tabs keep the catalog's
- * search and filters. It steps aside while the keyboard is up, which an
- * iPhone would otherwise float it above, mid-screen.
+ * Phone tabs (#289): Places, Map (replacing Show/Hide map), Explore (#111),
+ * Trips, Add or Suggest (#73) signed in. Above home indicator, hidden md+. Tabs
+ * keep search and filters. Hidden with keyboard up, else iPhone floats it.
  */
 export function PhoneTabBar() {
   const { pathname } = useLocation();
@@ -30,8 +26,8 @@ export function PhoneTabBar() {
   const navigate = useNavigate();
   const { isOwner, email } = useOwner();
   const typing = useTyping();
-  // What keeps clear of the bar (the page's foot, the map's list sheet)
-  // comes down with it, rather than leaving a band where it was.
+  // Content keeping clear of the bar (page foot, list sheet) moves down with
+  // it.
   useEffect(() => {
     if (!typing) return;
     document.documentElement.dataset.typing = '';

@@ -7,9 +7,8 @@ export function columnsOf(template: string): number {
 }
 
 /**
- * How many columns a CSS grid has right now, as its breakpoints decide:
- * a ref for the grid, and its count, read again whenever it resizes. One
- * until it's measured (and where nothing can measure it).
+ * A grid's current column count, via a ref, re-read on resize. 1 until
+ * measurable.
  */
 export function useGridColumns<T extends HTMLElement>(): [(el: T | null) => void, number] {
   const [el, setEl] = useState<T | null>(null);
@@ -27,9 +26,8 @@ export function useGridColumns<T extends HTMLElement>(): [(el: T | null) => void
 }
 
 /**
- * Where a section opened from the card at `index` goes in a grid of
- * `columns`: after the last card of that card's row, or after the last card
- * shown when the row isn't full.
+ * Where a section from card `index` goes: after its row, or the last card
+ * shown.
  */
 export function rowEnd(index: number, columns: number, shown: number): number {
   return Math.min(shown - 1, (Math.floor(index / columns) + 1) * columns - 1);

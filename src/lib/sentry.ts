@@ -9,17 +9,11 @@ import * as Sentry from '@sentry/react';
  */
 export type TransactionEvent = Parameters<NonNullable<Sentry.BrowserOptions['beforeSendTransaction']>>[0];
 
-// Production error monitoring + tracing for the browser. Server-side errors
-// are covered by Vercel Observability via api/_log.ts. See issue #20.
+// Browser errors and tracing (#20); server: api/_log.ts.
 //
-// Defense in depth: although the Gemini API key only exists server-side and
-// never reaches the browser, strip query strings from any captured URL anyway
-// — Sentry's default breadcrumbs include fetch URLs and we don't want any
-// fingerprint of upstream call patterns leaking either. Beyond that, Sentry 11's
-// default data collection applies (user info and IP, cookies, request data):
-// the owner chose it for debugging when adopting Sentry 11 (#193), in place of
-// v10's sendDefaultPii: false. Sentry still filters values whose names look
-// like secrets (auth, token, session, cookie...).
+// Strips URL query strings, so no keys or upstream call patterns leak. Else
+// Sentry 11 defaults (user, IP, cookies), owner's choice over sendDefaultPii: false
+// (#193). Secret-looking names are filtered.
 
 type Breadcrumb = Sentry.Breadcrumb;
 type Event = Sentry.ErrorEvent;
@@ -38,8 +32,8 @@ export function scrubEmbeddedQueries(text: string): string {
   return text.replace(EMBEDDED_QUERY_RE, '');
 }
 
-// URL fields of a breadcrumb's data: a fetch's `url`, and a navigation's
-// `from` / `to`, whose query can carry account emails (`?contributors=`, #9).
+// Breadcrumb URL fields; `from`/`to` queries can carry emails
+// (`?contributors=`, #9).
 const BREADCRUMB_URL_KEYS = ['url', 'from', 'to'] as const;
 
 export function scrubBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb {

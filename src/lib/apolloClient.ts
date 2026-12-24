@@ -1,33 +1,19 @@
 import { ApolloClient, HttpLink, InMemoryCache } from '@apollo/client';
 
-// The consolidated GraphQL endpoint (issue #91). Single function, single
-// round-trip; replaces the 11 REST handlers under /api.
-//
-// Asks for plain JSON. Apollo Client's default `accept` puts
-// application/graphql-response+json first, which Apollo Server then answers
-// with, and Vercel's edge doesn't compress that type: the catalog crossed the
-// wire at 650 KB rather than 157 KB of brotli.
-//
-// No Authorization header: the session is a cookie on this origin (sign-in,
-// api/_betterAuth.ts), which the browser sends with every same-origin
-// request (`credentials: 'same-origin'`), so a read never waits for the
-// session to load.
+// The single GraphQL endpoint (#91). Asks for plain JSON: Vercel doesn't
+// compress Apollo's default graphql-response+json (650 KB, not 157 KB). No
+// Authorization header: a same-origin session cookie (api/_betterAuth.ts), so
+// reads don't await the session.
 const httpLink = new HttpLink({
   uri: '/api/graphql',
   credentials: 'same-origin',
   headers: { accept: 'application/json' },
 });
 
-// Normalized cache. keyFields per the migration plan (decision #8):
-//   • Trip / TripActivity / Activity   → global identity by `id`
-//   • User                             → global identity by `email`
-//   • ActivityReview                   → identity by (activityId, authorEmail)
-//   • TripMember / TripInvite / TripVote / ActivitySnapshot → embedded
-//     (keyFields:false) — per-trip sub-objects with no independent identity,
-//     which avoids the cross-trip collisions (N1) and the catalog-vs-snapshot
-//     collision (N2).
-// CompletedEntry / TripListItem keep the default id-based normalization.
-// Factory so tests can spin up an isolated cache with identical policies.
+// Normalized cache (migration decision #8). Trip, TripActivity, Activity key by
+// `id`; User by `email`; ActivityReview by (activityId, authorEmail). Trip
+// sub-objects embed (keyFields:false), avoiding cross-trip (N1) and
+// catalog-snapshot (N2) collisions. A factory for tests.
 export function createApolloCache(): InMemoryCache {
   return new InMemoryCache({
     typePolicies: {

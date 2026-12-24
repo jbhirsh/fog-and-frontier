@@ -4,19 +4,15 @@ import { apolloClient } from './apolloClient';
 import { authClient } from './authClient';
 import { useOneTapPrompt } from './oneTap';
 
-// Who is signed in, from the session cookie's account (Better Auth's
-// useSession, which asks /api/auth once as the app opens, beside its first
-// reads rather than ahead of them: the cookie goes with those reads anyway).
+// The signed-in account via Better Auth's useSession, fetched beside first
+// reads, not before: they carry the cookie anyway.
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { data, isPending } = authClient.useSession();
   const user = data?.user ?? null;
 
-  // Reset the Apollo cache when the account changes after the session has
-  // loaded: sign-out, so account A's member-scoped trips/members/votes/
-  // invites can't bleed into account B's session, and sign-in, so reads
-  // cached signed-out (the catalog, without contributors, #9) refetch as the
-  // caller. The account the app opens with isn't a change: its first reads
-  // already carried its cookie.
+  // Reset the cache on account change after load. Sign-out stops A's trip data
+  // bleeding to B; sign-in refetches signed-out reads (#9). The initial account
+  // isn't a change.
   const prevUserId = useRef<string | null | undefined>(undefined);
   const userId = user?.id ?? null;
   useEffect(() => {

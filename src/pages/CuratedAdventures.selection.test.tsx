@@ -7,10 +7,8 @@ import type { Activity } from '../data/types';
 import { completedHike, muirWoods } from '../test/fixtures';
 import { RouteStateProbe } from '../test/RouteStateProbe';
 
-// Selecting places for a trip (#112): a card tap toggles it while selecting,
-// and the bar adds the selection to the trip the user arrived from, or opens
-// the trip dialog. The dialog and the per-card dropdown have their own tests;
-// here they are stand-ins that report what the page gave them.
+// Selecting for a trip (#112): taps toggle; the bar adds to the arriving trip
+// or opens the dialog. Dialog and dropdown are stand-ins.
 
 const trips = vi.hoisted(() => ({ addActivityToTrip: vi.fn() }));
 vi.mock('../lib/userTrips', async (importOriginal) => ({
@@ -85,8 +83,8 @@ const path = () => screen.getByTestId('route-state').textContent?.split(' ')[0];
 const toast = () => screen.queryByText((_, el) => el?.getAttribute('aria-live') === 'polite');
 const addButton = (name: string | RegExp) => screen.getByRole('button', { name });
 
-// The toasts clear themselves on a timer; only setTimeout is faked, so the
-// catalog's cached read and the mocked writes still settle on their own.
+// Toasts self-clear; fake only setTimeout, so cached reads and mocks still
+// settle.
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   trips.addActivityToTrip.mockReset();
@@ -96,10 +94,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-// Waits until an add's outcome shows. The add's awaits are mocked writes, so it
-// settles in microtasks: this lets them land one at a time, inside act, until
-// `check` passes, with no clock (setTimeout is faked, which RTL's waitFor
-// would wait on forever).
+// Flushes mocked-write microtasks one at a time in act until `check` passes. No
+// clock: RTL's waitFor would hang on faked setTimeout.
 async function settled(check: () => void) {
   for (let tries = 1; ; tries++) {
     await act(async () => {
@@ -207,8 +203,7 @@ describe('Curated Adventures — adding to the trip the user came from', () => {
     );
     const { container } = renderPage(TARGET_ENTRY);
     fireEvent.click(cardButton(container, muirWoods.id));
-    // Two presses before React re-renders: the button isn't disabled yet for
-    // the second, so only the page's own guard stops it adding again.
+    // Two presses before re-render: only the page's guard stops a second add.
     const add = addButton('Add to "Big Sur"');
     act(() => {
       add.click();

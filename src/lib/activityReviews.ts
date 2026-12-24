@@ -8,10 +8,9 @@ import {
   type ActivityReviewRow,
 } from './gqlDocs';
 
-// Owner reviews (#184). One review per owner per activity: an optional 1-5
-// rating plus an optional note. Reads are public; the write paths are
-// owner-gated server-side (requireOwnerCtx) and self-scoped — the server takes
-// the author from the auth token, never from what we send.
+// Owner reviews (#184): one per owner per activity, optional 1-5 rating and
+// note. Public reads; writes are server-gated (requireOwnerCtx), authored by
+// the token.
 
 export type ActivityReview = ActivityReviewRow;
 
@@ -34,10 +33,9 @@ export function findOwnReview(rows: readonly ActivityReview[], email: string | n
   return rows.find((r) => r.authorEmail.toLowerCase() === lower) ?? null;
 }
 
-// A name from someone's email, for anyone whose first name we don't have
-// (src/lib/people.ts names people by it when the server has it).
-// 'jess.hirsh+trips@example.com' -> 'Jess Hirsh'. A local part with nothing
-// nameable in it ('', '+tag', '._') falls back to the raw email.
+// A name from an email, when we have no first name (src/lib/people.ts).
+// 'jess.hirsh+trips@example.com' -> 'Jess Hirsh'. Unnameable local parts give
+// the raw email.
 export function authorLabel(email: string): string {
   const local = email.split('@')[0].split('+')[0];
   return (
@@ -75,9 +73,8 @@ export function validateDraft(rating: number | null, note: string): string | nul
   return null;
 }
 
-// Upsert/remove a single review in the cached ACTIVITY_REVIEWS_QUERY result.
-// Same shape as userCompleted's writeCompletedEntry: the list query is the one
-// canonical read, so a mutation has to splice its result in by hand.
+// Upsert or remove a review in the cached ACTIVITY_REVIEWS_QUERY, as
+// userCompleted's writeCompletedEntry does: splice by hand.
 function writeReview(
   cache: typeof apolloClient.cache,
   activityId: string,
@@ -87,9 +84,8 @@ function writeReview(
   const existing = cache.readQuery({
     query: ACTIVITY_REVIEWS_QUERY,
   })?.activityReviews;
-  // Nothing cached yet (the list read hasn't resolved): writing here would
-  // publish a one-entry list for the whole catalog, which the in-flight read
-  // would then overwrite. Let that read land instead.
+  // Nothing cached yet: writing would publish a one-entry list the in-flight
+  // read overwrites. Let it land.
   if (!existing) return;
   const filtered = existing.filter((r) => !(r.activityId === activityId && r.authorEmail === authorEmail));
   cache.writeQuery({
@@ -133,13 +129,9 @@ export async function deleteActivityReview(activityId: string): Promise<void> {
   });
 }
 
-// Public read — cache-and-network so a reopened dialog paints instantly and
-// still picks up the other owner's newer review in the background.
-//
-// `loading` is the *first* load only (no data to show yet). A background
-// refetch over cached data doesn't count: callers use this to avoid claiming
-// "no reviews yet" before the answer is in, and that question is settled as
-// soon as any data has landed.
+// Public read: cache-and-network paints instantly and picks up newer reviews.
+// `loading` covers only the first load, so callers don't claim "no reviews yet"
+// early.
 export function useActivityReviews(activityId: string): {
   reviews: ActivityReview[];
   loading: boolean;

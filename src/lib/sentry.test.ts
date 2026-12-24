@@ -27,8 +27,8 @@ describe('stripQueryString', () => {
   });
 
   it('strips the Gemini-style key=... query', () => {
-    // Defense-in-depth: this URL shape never reaches the browser, but if it
-    // ever does (e.g. via a stack trace) we must not capture it.
+    // Defense in depth: never reaches the browser, but don't capture it via a
+    // stack trace.
     const url =
       'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSy-fake-test-key';
     expect(stripQueryString(url)).toBe(

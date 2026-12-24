@@ -2,11 +2,9 @@ import { createContext, useCallback, useContext } from 'react';
 import { distanceMiles } from '../data/home';
 import { useDistanceOrigin, type DistanceOrigin } from './distanceOrigin';
 
-// Driving miles (#66). A straight line understates the drive, often by a
-// third, so the app asks the server for road miles from the distance origin
-// (api/_resolvers/driving.ts) and shows those. Until they arrive, or for an
-// activity the router can't reach, it falls back to the straight-line
-// estimate and marks it "≈".
+// Driving miles (#66): straight lines often understate by a third, so fetch
+// road miles (api/_resolvers/driving.ts). Until then, or if unroutable, show
+// straight-line "≈".
 
 /** Road miles by activity id. */
 export type DrivingMiles = ReadonlyMap<string, number>;

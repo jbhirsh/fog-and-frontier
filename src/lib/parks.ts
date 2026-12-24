@@ -1,6 +1,5 @@
-// A park's hikes and stops (#269): the list, the map and the detail page
-// all decide nesting here, so they agree. An activity names its park by
-// `parentId`; one level only.
+// A park's hikes and stops (#269). List, map and detail nest by these rules:
+// `parentId`, one level.
 import type { Activity } from '../data/types';
 
 /** A list as the park cards hold it: what shows at the top, and each park's own. */
@@ -10,11 +9,9 @@ export interface Nested {
 }
 
 /**
- * Nests each activity under its park when the park is in `list` too, in
- * `list`'s order. One whose park isn't there (a search or filter left it
- * out) stays at the top, so it can still be found. So does one whose park
- * is itself nested, or that names itself: nothing nests twice, and nothing
- * disappears.
+ * Nests activities under parks present in `list`, keeping order. Missing parks
+ * leave them top-level, findable. Nested or self-named parks don't nest:
+ * nothing nests twice or vanishes.
  */
 export function nestUnderParks(list: readonly Activity[]): Nested {
   // Keyed so an activity without a park finds none. One naming itself finds
@@ -63,10 +60,7 @@ export function subItemsLabel(count: number): string {
   return count === 1 ? '1 hike or stop' : `${count} hikes & stops`;
 }
 
-/**
- * What `activity` could be part of: every saved activity that isn't part of
- * another itself (one level only), other than `activity`, by name.
- */
+/** Possible parents: other unnested saved activities, by name. */
 export function parkChoices(activity: Activity, all: readonly Activity[]): Activity[] {
   return all.filter((a) => !a.parentId && a.id !== activity.id).sort((a, b) => a.name.localeCompare(b.name));
 }

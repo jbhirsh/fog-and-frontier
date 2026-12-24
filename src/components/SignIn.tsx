@@ -16,10 +16,8 @@ type Provider = 'google' | 'apple';
 const NAMES: Record<Provider, string> = { google: 'Google', apple: 'Apple' };
 
 /**
- * Google's and Apple's sign-in pages. The card connects to them as it
- * opens, so a phone has done the handshake before it's sent there (most of
- * the wait for Apple's is then Apple's own loading, from hosts its page
- * reaches itself, which a connection from this site wouldn't serve).
+ * The card preconnects to these sign-in pages, so phones finish the handshake
+ * early. Preconnecting the hosts Apple's page loads from wouldn't help it.
  */
 const SIGN_IN_HOSTS: Record<Provider, string> = {
   google: 'https://accounts.google.com',
@@ -32,10 +30,8 @@ function signInProviders(): Provider[] {
 }
 
 /**
- * Signing in, laid out as a card like the hosted sign-in it replaced:
- * Apple and Google, which come back to this page, or a passkey made
- * earlier from the account menu (AccountMenu). There's no separate sign-up:
- * a first sign-in makes the account.
+ * A sign-in card: Apple and Google, which return here, or an account-menu
+ * passkey (AccountMenu). A first sign-in creates the account.
  */
 export function SignInDialog({ onClose }: { onClose: () => void }) {
   const [opening, setOpening] = useState<Provider | null>(null);
@@ -130,9 +126,8 @@ export function SignInDialog({ onClose }: { onClose: () => void }) {
 }
 
 /**
- * A button, styled by its caller, that opens the sign-in dialog. The dialog
- * goes to the body: in the header, whose blur makes it the box a fixed
- * overlay fills, it would cover only the header.
+ * A caller-styled button opening sign-in. The dialog goes to body: the header's
+ * blur would trap the fixed overlay.
  */
 export function SignInButton({ className, children }: { className: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);

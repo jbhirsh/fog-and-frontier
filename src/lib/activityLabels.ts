@@ -14,8 +14,7 @@ export function categoryOptionLabel(c: 'Any' | Category): string {
   return c === 'Any' ? 'Any category' : sentenceCase(c);
 }
 
-// What a place is, in a word, for a fact line: a pin's card (#291) and a
-// place's page on a phone (#293).
+// A one-word kind for fact lines: pin card (#291), phone place page (#293).
 const KIND: Record<Category, string> = {
   hiking: 'Hike',
   cycling: 'Ride',

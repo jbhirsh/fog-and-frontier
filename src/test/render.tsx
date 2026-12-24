@@ -85,9 +85,8 @@ export type ApolloRenderOptions = Omit<RenderOptions, 'wrapper'> & {
   /** Make the catalog read fail (nothing cached, the query answers an error). */
   activitiesError?: boolean;
   /**
-   * How long the catalog's background fetch takes, in ms (default: Apollo's
-   * random 20–50). `Infinity` holds it, so a test that edits the cache under a
-   * mounted tree isn't undone by the fetch landing afterwards.
+   * Catalog fetch delay in ms (default Apollo's 20-50). `Infinity` holds it, so
+   * it can't land and undo a test's cache edits.
    */
   activitiesDelay?: number;
   /** Completed overrides seeded into the cache. */
@@ -98,10 +97,8 @@ export type ApolloRenderOptions = Omit<RenderOptions, 'wrapper'> & {
   mocks?: MockedResponse[];
 };
 
-// Wraps the tree in a MockedProvider whose cache is pre-seeded so the
-// cache-and-network reads (activities/completed) resolve synchronously on the
-// first render — keeping existing getBy assertions valid. The default mocks let
-// the background network fetch resolve cleanly.
+// MockedProvider with a seeded cache, so reads resolve at first render. Default
+// mocks answer any network fetch.
 export function render(
   ui: ReactElement,
   {

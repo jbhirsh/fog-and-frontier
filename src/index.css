@@ -9,11 +9,9 @@
   --font-body-sm: 'Inter Variable', sans-serif;
   --font-label-caps: 'Hanken Grotesk Variable', sans-serif;
 
-  /* One type scale (#397): five sizes, and no others. Tailwind's own
-     sizes (text-sm, text-xs…) are cleared, so an unknown class is a lint
-     error, and a test (src/test/typeScale.test.ts) refuses a text-[Npx] or an
-     inline fontSize on text. A screen shows at most five sizes at once; at
-     exactly five, the layout lint notes that the phone may want four. */
+  /* One type scale (#397): five sizes. Tailwind's are cleared so unknown
+     classes fail lint; typeScale.test.ts refuses text-[Npx] and inline
+     fontSize. At five on screen, layout lint suggests four. */
   --text-*: initial;
 
   /* Page titles. */
@@ -114,14 +112,13 @@
   --radius-lg: 0.5rem;
   --radius-xl: 0.75rem;
 
-  /* Opening an activity (#63): the scrim fades in while the panel rises as a
-     bottom sheet on phones and settles in from slightly smaller on wider
-     screens. Applied through motion-safe:, so reduced motion gets a cut. */
+  /* Opening an activity (#63): scrim fades; panel rises as a sheet (phones)
+     or grows in. Via motion-safe:, so reduced motion cuts. */
   --animate-scrim-in: scrim-in 180ms ease-out;
   --animate-sheet-in: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-dialog-in: dialog-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* Stepping to the next or previous activity in a list (#64), by its
-     buttons, the arrow keys or a swipe: it slides in from that side. */
+  /* Stepping between activities (#64) by button, arrow key or swipe slides
+     in from that side. */
   --animate-step-in-from-right: step-in-from-right 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-step-in-from-left: step-in-from-left 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -160,10 +157,9 @@
   }
 }
 
-/* A select's caret, drawn instead of the native arrow (which ignores the
-   padding): the filter pills' expand_more glyph, 18px, on-surface-variant.
-   Its box sits 9px in, so its ink (4.5px inside the box) mirrors the text's
-   inset on the left. Pair with appearance-none and room on the right. */
+/* A drawn select caret, since the native arrow ignores padding: filter
+   pills' expand_more, 18px, on-surface-variant. Ink mirrors the left inset.
+   Pair with appearance-none and right padding. */
 @utility select-caret {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath fill='%2342474e' d='M480-345 240-585l43-43 197 198 197-197 43 43-240 239Z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -186,10 +182,8 @@
   padding-right: max(24px, 5vw, env(safe-area-inset-right));
 }
 
-/* An icon (src/components/Icon.tsx, and a map pin's glyph): its SVG is a
-   1em square, so the span's font size sizes it, as the icon font's glyph
-   did. In the components layer, so a utility on an icon (text-icon-md,
-   leading-*, inline-flex…) wins over these defaults. */
+/* Icons (src/components/Icon.tsx, map pins): 1em SVGs sized by the span's
+   font size. In the components layer, so utilities win. */
 @layer components {
   .icon {
     font-size: 24px;
@@ -201,9 +195,8 @@
   }
 }
 
-/* The phone's tab bar (#289): how tall it is, home indicator included, for
-   the page, the selection bar and the map's list sheet to keep clear of.
-   None from md up, where there's no bar. */
+/* Phone tab bar height (#289), home indicator included, for page, selection
+   bar and list sheet. Zero from md. */
 :root {
   --tab-bar: calc(3.5rem + env(safe-area-inset-bottom));
 }
@@ -235,11 +228,9 @@ body {
   overflow-x: hidden;
 }
 
-/* Map tiles in their own compositing layer. A map that lands on a half pixel
-   (a dialog centred in a viewport an odd number of pixels taller than it) drew
-   a light hairline along every row of tile edges; composited, the tiles join
-   cleanly wherever the map sits. Only the tiles: text in the map (popups)
-   keeps its usual antialiasing. */
+/* Composite map tiles: on half pixels (odd-height dialog centering)
+   hairlines showed between tile rows. Tiles only, so popup text keeps normal
+   antialiasing. */
 .leaflet-tile-container {
   will-change: transform;
 }

@@ -16,10 +16,8 @@ function jsonResponse(obj: unknown): Response {
 }
 
 // --- MAJOR-1: auth-readiness gating ----------------------------------------
-// Auth-gated reads (TRIPS_QUERY/TRIP_QUERY) must NOT fire before the session
-// is loaded — an anon request returns UNAUTHENTICATED and the link has no retry,
-// so a signed-in user's first load would stick on an error. They must fire
-// once isLoaded flips true.
+// TRIPS_QUERY and TRIP_QUERY wait for isLoaded. An anon request fails
+// UNAUTHENTICATED with no retry, sticking a signed-in user on an error.
 
 function authWrapper(isLoaded: boolean) {
   const value: AuthState = {
@@ -83,8 +81,7 @@ describe('auth-readiness gating (MAJOR-1)', () => {
 });
 
 // --- MAJOR-2: cache reset on account change --------------------------------
-// Switching accounts in-tab (or signing out) must reset the Apollo cache so
-// account A's member-scoped data can't bleed into account B's session.
+// Switching or signing out resets the cache. Account A's data can't leak to B.
 
 const session = vi.hoisted(() => ({
   isPending: false,
@@ -128,8 +125,8 @@ describe('cache reset on account change (MAJOR-2)', () => {
     expect(reset).toHaveBeenCalledTimes(2);
   });
 
-  // A reset that fails (offline) is let go: a mock's own promise tracking
-  // would hide an unhandled rejection, so this checks the .catch itself.
+  // An offline reset failure is swallowed. A mock's promise tracking would hide
+  // unhandled rejections, so check the .catch.
   it('lets a failed reset go, rather than leaving its rejection unhandled', async () => {
     const { AuthProvider } = await import('./authSession');
     const failed = Promise.reject(new Error('offline'));

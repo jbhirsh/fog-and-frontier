@@ -34,8 +34,8 @@ interface Props {
    */
   animateIn?: boolean;
   /**
-   * Its place in the browse list it was opened from (#64), with the steps to
-   * the previous and next activity; a step is missing at that end of the list.
+   * Position in the originating browse list (#64), with previous/next steps,
+   * missing at the ends.
    */
   sequence?: {
     index: number;
@@ -59,8 +59,8 @@ interface Props {
 }
 
 /**
- * Arrow keys in a field, or in a group of controls (a review's star rating),
- * belong there: a step would remount the detail and drop what's half-done.
+ * Arrows in fields or control groups (star ratings) stay there: stepping would
+ * remount and drop half-done work.
  */
 const OWNS_ARROWS = [
   'input',
@@ -86,8 +86,8 @@ const STEP_BUTTON =
 // Each needs motion-safe: on its own, so reduced motion opens with a cut.
 const SCRIM_IN = 'motion-safe:animate-scrim-in';
 const PANEL_IN = 'motion-safe:animate-sheet-in md:motion-safe:animate-dialog-in';
-// A step through the list slides the next activity in from the side it came
-// from: from the right for next, from the left for previous.
+// Steps slide in from their side: next from the right, previous from
+// the left.
 const STEP_IN = {
   next: 'motion-safe:animate-step-in-from-right',
   prev: 'motion-safe:animate-step-in-from-left',
@@ -132,10 +132,8 @@ export function ActivityDetail({
     clearSaveError,
   } = useActivityPhotos(activity.id, isOwner && (completed || !!showUploads));
   const [editing, setEditing] = useState(false);
-  // Signed out with the form up (in another tab, the session refetched as
-  // this one regains focus): a non-owner sees no owner write (#67), and the
-  // form doesn't come back by itself on signing in again. The same for Add to
-  // trip, a signed-in account's (#112).
+  // Signed out with the form up (another tab's refetch): non-owners see no write
+  // (#67), and it doesn't return on re-sign-in. Likewise Add to trip (#112).
   if (editing && !isOwner) setEditing(false);
   if (addingToTrip && !email) setAddingToTrip(false);
 
@@ -144,8 +142,8 @@ export function ActivityDetail({
     if (onSelectNearby) {
       onSelectNearby(a);
     } else {
-      // Swapped in place: the button tapped goes with the old activity's
-      // nearby list, so focus moves to the panel rather than out of it.
+      // Swapped in place: the tapped button leaves with the old nearby list, so
+      // focus moves to the panel.
       setActivity(a);
       scrollRef.current!.focus({ preventScroll: true });
     }
@@ -169,9 +167,8 @@ export function ActivityDetail({
     };
   }, [onClose, editing, addingToTrip]);
 
-  // Left and Right step through the list, like its buttons, unless the edit
-  // form is up, the key belongs to a field or control, or it's held down
-  // (one step per press: a held key would flood the history).
+  // Left/Right step the list, unless editing, the key is a field's or control's,
+  // or held (else history floods).
   const onPrev = sequence?.onPrev;
   const onNext = sequence?.onNext;
   useEffect(() => {
@@ -198,8 +195,8 @@ export function ActivityDetail({
     return () => window.removeEventListener('keydown', onKey);
   }, [editing, addingToTrip, onPrev, onNext]);
 
-  // On a phone: swipe down from the top to close, or sideways to step through
-  // the list, unless the edit form is up.
+  // Phone: swipe down from top closes, sideways steps, unless the
+  // edit form is up.
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   useSwipe(
     scrollRef,
@@ -214,14 +211,12 @@ export function ActivityDetail({
     trackRef,
   );
 
-  // Tab stays inside the detail (#258), except while the edit form is up:
-  // that's drawn beside the detail rather than in it, and Tab must reach it.
-  // (The form has no trap of its own, so Tab past its end still leaves it.)
+  // Tab stays inside the detail (#258), except with the edit form up: it's drawn
+  // beside, and Tab must reach it. It has no trap, so Tab past its end leaves.
   useFocusTrap(scrollRef, !editing && !addingToTrip);
 
-  // Closing the edit form takes focus with it, if it was in there; hand it
-  // back to Edit, or the trap would never see the next Tab. Closed by a
-  // sign-out, Edit has gone too: the detail itself takes it.
+  // A closing edit form takes its focus. So return it to Edit (or the detail,
+  // if signed out), else the trap misses Tab.
   const editRef = useRef<HTMLButtonElement>(null);
   const wasEditing = useRef(false);
   useEffect(() => {
@@ -232,8 +227,8 @@ export function ActivityDetail({
     }
   }, [editing]);
 
-  // A step remounts the detail; keep focus on the control that made it, or
-  // its partner once the end of the list has disabled it.
+  // Steps remount; keep focus on the used control, or its partner when
+  // disabled at the end.
   const prevRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const cameBy = sequence?.cameBy;
@@ -282,14 +277,14 @@ export function ActivityDetail({
       `Delete "${activity.name}" for everyone? This removes it from the shared catalog for all viewers. This can't be undone.`,
     );
     if (!ok) return;
-    // Close first: under a permalink (#86) the activity leaving the catalog
-    // would otherwise flash "not found" while the close is under way.
+    // Close first: under a permalink (#86), the removed activity would flash
+    // "not found" mid-close.
     onClose();
     await deleteUserActivity(activity.id);
   }
 
-  // The page's taps, which its neighbours' previews take too (inert there),
-  // so a preview draws exactly what the page will once it lands.
+  // Page taps, shared with inert neighbour previews, so previews match
+  // the landed page.
   const bodyHandlers: BodyHandlers = {
     onTrip: email ? () => setAddingToTrip(true) : undefined,
     onSelect: selectNearby,
@@ -550,11 +545,8 @@ type BodyHandlers = {
 };
 
 /**
- * The page under a place's photo: its name and facts, actions, description
- * and the rest, down to Nearby. The detail draws it for its activity, with
- * the page's own `note` (after the actions) and `extras` (the owners'
- * photos and controls, after Nearby); a preview beside it draws it for a
- * neighbour.
+ * The page under the photo, name to Nearby. Used by the detail (with `note` after actions,
+ * owners' `extras` after Nearby) and neighbour previews.
  */
 function PlaceBody({
   activity,
@@ -676,9 +668,8 @@ function PlaceBody({
                 Reviews are about completed activities, so the section only
                 appears once this one is marked done. */}
       {completed && (
-        // Keyed on the activity: picking a nearby activity swaps `activity`
-        // without unmounting this dialog, and an open review draft must not
-        // follow along and be saved onto a different activity.
+        // Keyed on activity: nearby picks swap it without unmounting, and an open
+        // review draft mustn't save to another.
         <ActivityReviews key={activity.id} activityId={activity.id} />
       )}
     </>
@@ -724,11 +715,8 @@ function PlaceBody({
 }
 
 /**
- * A neighbour in the list, beside the panel while it's swiped sideways: its
- * own page (photo, list position and body), drawn by the same PlaceBody, so
- * the real one takes over in place when the step lands, with nothing left to
- * fill in. Hidden until a swipe moves the track; its cover loads anyway, ready
- * for the step.
+ * A swiped-in neighbour's page, drawn by the same PlaceBody so the real one takes
+ * over in place. Hidden until swiping; cover preloads.
  */
 function Peek({
   activity,

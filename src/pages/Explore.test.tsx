@@ -4,10 +4,8 @@ import { apolloClient } from '../lib/apolloClient';
 import { getIcon } from '../test/icons';
 import { Explore } from './Explore';
 
-// The Discover cache lives in localStorage, so it can hold anything an older
-// build or a hand edit left there. The page reads it during its first render,
-// outside any try, so a wrong shape used to throw into the root error boundary
-// on every reload.
+// localStorage's Discover cache can hold old or edited shapes. Read at first
+// render, a bad one crashed to the error boundary every reload.
 const CACHE_KEY = 'fogandfrontier.discover.v1';
 
 // Local noon on 5 March: todayISO() reads '2026-03-05', its month and day both

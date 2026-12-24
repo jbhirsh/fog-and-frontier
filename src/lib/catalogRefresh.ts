@@ -6,12 +6,9 @@ import { ACTIVITIES_QUERY, COMPLETED_QUERY } from './gqlDocs';
 export const CATALOG_STALE_MS = 5 * 60 * 1000;
 
 /**
- * The catalog and the completion overrides are read cache-first, so every
- * card and every step through the detail reads them without a fetch. A tab
- * left open, or the installed app resumed days later, would then keep
- * showing them as they were, and an edit started there would overwrite
- * another owner's newer save. Coming back to the app once they're
- * CATALOG_STALE_MS old refetches them, once.
+ * Cache-first reads would leave an open tab or resumed app stale, and edits
+ * could overwrite another owner's. Returning after CATALOG_STALE_MS refetches
+ * once.
  */
 export function useCatalogRefresh(): void {
   useEffect(() => {

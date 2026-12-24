@@ -8,9 +8,8 @@ import {
   withContributors,
 } from './useCatalogFilters';
 
-// The URL-synced filters (#9, "Completed only") read back what they wrote,
-// whatever a shared link or a person typing in the address bar puts there.
-// Example tests are in useCatalogFilters.test.ts.
+// URL-synced filters (#9, "Completed only") round-trip any link or typed input.
+// Examples: useCatalogFilters.test.ts.
 
 // Query params other than the two filters, which every write must keep.
 const otherParams = fc

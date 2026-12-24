@@ -23,8 +23,7 @@ const {
   useActivityPhotos,
 } = await import('./userPhotos');
 
-// A tiny stand-in for the server: the photo list it holds, served by the
-// mocks below, so a refetch after a write sees the write.
+// A stand-in server photo list, so refetches see writes.
 type Photo = { id: string; activityId: string; url: string; createdAt: string };
 let server: Photo[];
 let uploads: number;
@@ -127,8 +126,7 @@ beforeEach(() => {
   put.mockResolvedValue({ pathname: 'whatever' });
 });
 
-// Runs an add on fake timers, firing each retry delay as soon as it's set,
-// so no test sleeps through RECORD_RETRY_MS for real.
+// Fake timers fire retry delays at once, so no real RECORD_RETRY_MS sleeps.
 async function addWithRetries(add: () => Promise<void>) {
   vi.useFakeTimers();
   try {

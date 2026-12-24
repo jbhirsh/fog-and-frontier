@@ -17,8 +17,8 @@ export function NearbyHeading({ id, category }: { id: string; category: Category
 }
 
 /**
- * A place as a row on a phone (#65, #293): its photo, its name whole, a line
- * of facts under it (`children`), and a chevron. Tapping it opens the place.
+ * A phone place row (#65, #293): photo, full name, facts (`children`), chevron.
+ * Tap opens.
  */
 export function PlaceRow({
   activity: a,
@@ -54,10 +54,8 @@ export function PlaceRow({
 }
 
 /**
- * A phone's Nearby (#65, as the owners chose over a sideways row): grouped by
- * kind, each place a row with its photo, its name whole, and where it is, how
- * far from here and how long it takes. On a big screen's wider dialog the
- * rows sit two side by side.
+ * A phone's Nearby (#65, chosen over a sideways row), grouped by kind: photo,
+ * name, location, distance, duration. Wider dialogs use two columns.
  */
 export function NearbyList({
   groups,

@@ -16,12 +16,9 @@ import { useOwner } from '../lib/useOwner';
 import { InlineError } from './InlineError';
 import { Icon } from './Icon';
 
-// Owner reviews (#184): Jess and Tarun each leave their own rating + note on an
-// activity we've done. Reading is public — a signed-out visitor sees both
-// reviews as static content. Writing is owner-gated and self-scoped, and per
-// the role-gated UI convention (#67) the write affordances are not rendered at
-// all for non-owners. The server (requireOwnerCtx + author-from-token) is the
-// real gate; this is presentation.
+// Owner reviews (#184): Jess and Tarun each rate and note a done activity.
+// Reading is public. Writing is owner-only and self-scoped, hidden from others
+// (#67). The server (requireOwnerCtx, author-from-token) is the real gate.
 
 const STARS = [1, 2, 3, 4, 5] as const;
 
@@ -33,10 +30,8 @@ export function ActivityReviews({ activityId }: { activityId: string }) {
   const own = findOwnReview(reviews, isOwner ? email : null);
   const others = own ? reviews.filter((r) => r !== own) : reviews;
 
-  // Hold the section back until the first read lands. Otherwise an owner who
-  // already has a review is briefly told there are none and offered "write a
-  // review" — and a review saved from that state would be overwritten by the
-  // read that was already in flight.
+  // Wait for the first read. Otherwise an owner with a review is told there are
+  // none. A new one saved then would be overwritten by the in-flight read.
   if (loading) return null;
   // Nothing to read and nothing this viewer may write — render no empty shell.
   if (!isOwner && reviews.length === 0) return null;

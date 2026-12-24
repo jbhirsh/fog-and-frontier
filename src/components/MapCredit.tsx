@@ -2,10 +2,8 @@ import { useId, useState } from 'react';
 import { Icon } from './Icon';
 
 /**
- * The map tiles' credit, which OpenStreetMap's licence and CARTO require, as
- * a small ⓘ that opens it, in place of Leaflet's bar (which also named
- * Leaflet). Over the map's bottom-right corner, `bottom` px up, which full
- * bleed lifts above the list sheet's peek.
+ * The tile credit OpenStreetMap and CARTO require, as an ⓘ replacing Leaflet's
+ * bar. Bottom-right, `bottom` px up (full bleed clears the sheet).
  */
 export function MapCredit({ bottom = 8 }: { bottom?: number | string }) {
   const [open, setOpen] = useState(false);

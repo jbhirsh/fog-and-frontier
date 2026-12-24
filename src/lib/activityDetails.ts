@@ -1,8 +1,8 @@
 import type { CostTier, Difficulty, PriceRange } from '../data/types';
 
 /**
- * An activity's optional details as GraphQL sends them, null when unset: the
- * part a catalog row, a trip snapshot and a Gemini draft share.
+ * Optional activity details as GraphQL sends them (null if unset), shared by
+ * catalog rows, trip snapshots and drafts.
  */
 export interface DetailRow {
   durationDetail?: string | null;

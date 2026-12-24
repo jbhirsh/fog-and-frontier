@@ -8,9 +8,8 @@ import type { MapBounds } from '../lib/mapBounds';
 import { muirWoods } from '../test/fixtures';
 import { PhoneTabBar } from '../components/PhoneTabBar';
 
-// The phone's tab bar (#289) with the catalog: its Map and Places tabs in
-// place of "Show map" and "Hide map", and its Add or Suggest tab opening the
-// catalog's dialog.
+// The phone tab bar (#289): Map/Places replace "Show map"/"Hide map"; Add or
+// Suggest opens the dialog.
 
 vi.mock('../components/ActivityMap', () => ({
   ActivityMap: ({ onBoundsChange }: { onBoundsChange?: (b: MapBounds) => void }) => (
@@ -114,8 +113,8 @@ describe('Curated Adventures — the phone’s tab bar (#289)', () => {
   it('covers the tab bar with the selection bar while selecting', async () => {
     renderAt('/', 'member@example.com');
     await userEvent.click(screen.getByRole('button', { name: 'Select for trip' }));
-    // Its Map tab would end the selection (the mobile map clears it), so the
-    // bar sits over it, a layer up, as a phone's select mode does.
+    // The Map tab would end selection, so the bar sits a layer above, like
+    // phone select mode.
     const bar = screen.getByText('0 selected').closest('.fixed');
     expect(bar).toHaveClass('bottom-0', 'z-46');
     expect(screen.getByRole('navigation', { name: 'Main' })).toHaveClass('z-45');

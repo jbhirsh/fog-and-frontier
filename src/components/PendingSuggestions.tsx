@@ -12,8 +12,8 @@ interface Props {
   /** Opens an activity's detail; offered once a suggestion joins the catalog. */
   onOpenActivity?: (id: string) => void;
   /**
-   * Asked for by the toolbar's Review button (#259): unfold the queue, scroll
-   * it into view and move focus to it, then say so with `onRevealed`.
+   * The toolbar's Review button (#259): unfold, scroll to and focus the queue,
+   * then `onRevealed`.
    */
   reveal?: boolean;
   onRevealed?: () => void;
@@ -25,10 +25,8 @@ function without(record: Record<string, string>, key: string): Record<string, st
   return Object.fromEntries(Object.entries(record).filter(([k]) => k !== key));
 }
 
-// The owners' review queue (#73), above the catalog list: each activity a
-// signed-in account suggested, with who suggested it, to accept into the
-// catalog (credited to them) or reject. Owner-only, like the server's
-// pendingSuggestions; renders nothing until something is waiting.
+// Owners' review queue (#73) above the list: accept (crediting the suggester)
+// or reject. Owner-only, like pendingSuggestions; hidden until something waits.
 export function PendingSuggestions({ suggestions, onOpenActivity, reveal, onRevealed }: Props) {
   const authorLabel = usePersonLabel();
   const headingId = useId();
@@ -65,8 +63,8 @@ export function PendingSuggestions({ suggestions, onOpenActivity, reveal, onReve
     setOutcome(next);
   }
 
-  // Decided elsewhere (another owner, another tab): bring the lists up to
-  // date rather than leave a suggestion that can't be decided again.
+  // Decided elsewhere (another owner or tab): refresh rather than keep an
+  // undecidable suggestion.
   async function decidedElsewhere(s: PendingSuggestion) {
     done({ text: `${s.activity.name} was already decided.` });
     await refreshSuggestions().catch(() => {});
@@ -110,8 +108,7 @@ export function PendingSuggestions({ suggestions, onOpenActivity, reveal, onReve
     <section
       ref={section}
       aria-labelledby={headingId}
-      // Scrolled to just below the sticky app header (69px tall on a phone,
-      // 81px from md up), with a little room to spare.
+      // Scroll just below the sticky header (69px phone, 81px md+), with room.
       className="scroll-mt-20 space-y-sm rounded-xl border border-outline-variant/40 bg-surface-container-low p-sm md:scroll-mt-24"
     >
       <h2

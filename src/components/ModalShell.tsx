@@ -3,12 +3,9 @@ import { useFocusTrap, useReturnFocus } from '../lib/focusTrap';
 import { Icon } from './Icon';
 
 /**
- * A centred dialog over a dimmed page, closed from its backdrop or Escape:
- * the trip page's confirmations, its slot picker, and on a phone its lists
- * (#294). It takes focus as it opens, keeps Tab inside, and gives focus
- * back to what had it as it closes. As a `card` (sign-in and the account
- * menu) it's narrow, edge to edge, with a close button: what it holds lays
- * itself out, its own heading included, and `title` only names it.
+ * A centered dialog (backdrop or Escape closes) for confirmations, slot picker
+ * and phone lists (#294). Takes, traps and returns focus. A `card` is narrow
+ * with close button, its content drawing its heading; `title` only names it.
  */
 export function ModalShell({
   title,

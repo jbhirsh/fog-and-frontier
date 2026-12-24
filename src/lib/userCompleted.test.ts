@@ -13,10 +13,8 @@ import { apolloClient } from './apolloClient';
 import { COMPLETED_QUERY } from './gqlDocs';
 import { completedHike, muirWoods } from '../test/fixtures';
 
-// useCompleted reads via useQuery and writes via the module-level apolloClient
-// singleton — the same client the app wires into ApolloProvider in prod. We
-// render against that singleton and stub fetch so the GraphQL ops resolve,
-// then assert the optimistic + persisted cache behavior end-to-end.
+// useCompleted uses the app's apolloClient singleton; stub fetch and assert
+// optimistic and persisted cache.
 type SetCall = { id: string; value: boolean | null };
 
 function jsonResponse(obj: unknown): Response {
@@ -208,9 +206,8 @@ describe('userCompleted', () => {
     });
   });
 
-  // Race: the first COMPLETED read is still in flight when the owner toggles,
-  // and that read was answered before the mutation committed, so it lands
-  // carrying pre-toggle data. The screen must end up matching the server.
+  // Race: the first read, answered pre-mutation, lands after the toggle; screen
+  // must match the server.
   it('a toggle made while the first read is in flight survives that read landing with older data', async () => {
     const server = new Map<string, boolean>([['other-activity', true]]);
     const snapshot = () => ({

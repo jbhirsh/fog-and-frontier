@@ -29,8 +29,8 @@ function place(id: string, name: string, lat: number, lng: number): Activity {
   return { ...muirWoods, id, name, location: { city: 'Somewhere, OR', coords: { lat, lng } } };
 }
 
-// Two near places apart at the opening zoom: Muir Woods (a hike, to do) and
-// the tide pools (scenic, to do), ~50 and ~35 miles from home.
+// Two places apart at the opening zoom, both to do: Muir Woods (a hike) and the
+// tide pools (scenic). They're ~50 and ~35 miles from home.
 const muir = muirWoods;
 const tide = dogFriendlyTidepools;
 // Far from home (#109): Portland, past 100 miles.
@@ -311,9 +311,8 @@ describe('ActivityMap: pins', () => {
 });
 
 describe('ActivityMap: icons made once and kept', () => {
-  // The icons are kept for the module's life, so a fresh copy of it shows
-  // what a first render makes rather than what an earlier test left. The
-  // mocked react-leaflet, and so the fake map it draws on, stay as they were.
+  // Icons are kept for the module's life, so a fresh copy shows what a first
+  // render makes. The mocked react-leaflet and its fake map stay.
   async function fresh() {
     vi.resetModules();
     const { render: freshRender } = await import('../test/render');
@@ -568,8 +567,8 @@ describe('ActivityMap: groups (#291)', () => {
   });
 
   it('lets go of a hovered pin when the map itself goes', () => {
-    // A view switched from the keyboard drops the map with the pointer still
-    // on a pin, and no mouseout ever comes.
+    // A keyboard view switch drops the map with the pointer still on a pin. No
+    // mouseout ever comes.
     const onPinHoverChange = vi.fn();
     const { unmount } = renderMap({ onPinHoverChange });
     fireEvent.mouseOver(iconOf(pinOf(muir.name)));

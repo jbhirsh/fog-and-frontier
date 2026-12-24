@@ -1,7 +1,5 @@
-// Photos are downscaled in the browser before upload (#19): a phone photo is
-// 3-10 MB, but a 1600 px JPEG is a few hundred KB and still sharp at the
-// sizes the app shows. That keeps the private Blob store well inside the
-// Hobby plan's storage and transfer limits.
+// Photos downscale before upload (#19): 3-10 MB becomes a few hundred KB at
+// 1600px, sharp enough, within Hobby Blob limits.
 
 export const MAX_EDGE = 1600;
 export const JPEG_QUALITY = 0.85;

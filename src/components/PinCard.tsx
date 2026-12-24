@@ -15,21 +15,19 @@ interface Props {
 }
 
 /**
- * The card a tapped pin shows on the mobile map (#291), over the list sheet
- * and above the tab bar: the place at a glance, with directions and the way
- * into its detail. A tap on the map, ✕ or Escape puts it away.
+ * A tapped pin's card (#291), above the sheet and tab bar: glance, directions,
+ * details. Map tap, ✕ or Escape closes.
  *
- * It takes focus as it opens, so a keyboard reaches it, and gives it back to
- * what had it (the pin) as it goes, unless a tap elsewhere has moved it on.
- * See details hands it back first, so the detail returns there too.
+ * Takes focus, returning it to the pin unless moved elsewhere. See details
+ * returns it first.
  */
 export function PinCard({ activity, onDetails, onClose }: Props) {
   const distance = useDistanceTo()(activity);
   const directions = directionsUrl(activity.location.coords, isApplePlatform());
   const name = activity.cardName ?? activity.name;
   const heading = useRef<HTMLHeadingElement>(null);
-  // What had focus before the card, read as it first renders: before its
-  // effect moves focus in, which StrictMode runs twice.
+  // Read prior focus at first render, before the effect moves it (run twice in
+  // StrictMode).
   const [opener] = useState(() => {
     const had = document.activeElement;
     return had instanceof HTMLElement && had !== document.body ? had : null;

@@ -2,14 +2,12 @@ import { createAuthClient } from 'better-auth/react';
 import { oneTapClient } from 'better-auth/client/plugins';
 import { passkeyClient } from '@better-auth/passkey/client';
 
-// The browser's side of sign-in (api/_betterAuth.ts): it talks to this
-// site's own /api/auth, which sets the session cookie every API request then
-// carries. Nothing here gates a read; useSession is only what the UI shows.
+// Browser sign-in (api/_betterAuth.ts): this site's /api/auth sets the session
+// cookie. Gates no read; useSession only drives UI.
 
 /**
- * Production's own Google client for One Tap (oneTap.ts),
- * or '' on any other deployment: the server takes One Tap only there, and
- * only for this client (see api/_betterAuth.ts).
+ * Production's One Tap client (oneTap.ts), '' elsewhere: the server takes One
+ * Tap only there (api/_betterAuth.ts).
  */
 export const ONE_TAP_CLIENT_ID =
   import.meta.env.VITE_VERCEL_ENV === 'production' ? (import.meta.env.VITE_GOOGLE_ONE_TAP_CLIENT_ID ?? '') : '';

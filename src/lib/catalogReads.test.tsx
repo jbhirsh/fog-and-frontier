@@ -8,11 +8,8 @@ import { useOverrides } from './userCompleted';
 import { toActivityRow } from '../test/render';
 import { muirWoods } from '../test/fixtures';
 
-// Every card reads the completion overrides, and the detail (and each
-// neighbour beside it) reads the catalog. Those readers mount long after the
-// first read has landed, as the list pages in and as the detail steps
-// through the list: each must read the cache, not fetch the 650 KB catalog
-// again.
+// Cards and details mount after the first read (paging, stepping). They must
+// read the cache, not refetch the 650 KB catalog.
 
 const REPLIES: Record<string, unknown> = {
   Activities: { activities: [toActivityRow(muirWoods)] },

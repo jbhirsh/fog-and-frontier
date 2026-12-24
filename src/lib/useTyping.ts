@@ -24,20 +24,16 @@ export function takesTyping(el: EventTarget | null): boolean {
 }
 
 /**
- * True while focus is in a field that types: a phone's keyboard is up. On an
- * iPhone a fixed bar rides up above the keyboard, mid-screen, so the tab bar
- * steps aside while it's there.
- *
- * A focused field taken off the page fires no focusout in Safari (a form
- * that navigates away as it's sent), so the answer is checked against what
- * has focus now at every render, which a route change brings.
+ * Whether a typing field has focus (keyboard up): iPhones float fixed bars
+ * mid-screen, so the tab bar hides. Safari fires no focusout for removed
+ * fields, so recheck each render.
  */
 export function useTyping(): boolean {
   const [typing, setTyping] = useState(() => takesTyping(document.activeElement));
   useEffect(() => {
     const onIn = (e: FocusEvent) => setTyping(takesTyping(e.target));
-    // Focus leaving for nothing (a tap on the page) ends the typing; focus
-    // moving to another field is caught by its own focusin.
+    // Focus leaving for nothing ends typing; field-to-field is caught by
+    // focusin.
     const onOut = (e: FocusEvent) => setTyping(takesTyping(e.relatedTarget));
     document.addEventListener('focusin', onIn);
     document.addEventListener('focusout', onOut);

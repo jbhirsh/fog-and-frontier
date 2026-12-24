@@ -2,12 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// The theme names its spacing (`--spacing-md: 24px`, `--spacing-xl: 80px`,
-// in src/index.css), and Tailwind resolves a width utility against spacing
-// before its container sizes: `max-w-xl` is 80px here, not 36rem. A width
-// spelled with a name both scales share is that trap (the place's page and
-// the Filters sheet once collapsed to a sliver by it), so none may be; say
-// the width (`max-w-144`, 36rem) instead.
+// Tailwind resolves width utilities against spacing first: `max-w-xl` is 80px
+// (src/index.css), not 36rem. Shared names collapsed panels to slivers, so none
+// allowed; use `max-w-144`.
 
 // Tailwind's container sizes, the names a width utility might mean.
 const CONTAINER_SIZES = ['3xs', '2xs', 'xs', 'sm', 'md', 'lg', 'xl'];

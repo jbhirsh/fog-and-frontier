@@ -2,10 +2,9 @@ import { apolloClient } from './apolloClient';
 import { FIND_SHARED_PLACES } from './gqlDocs';
 import type { DuplicateMatch } from './duplicates';
 
-// Sharing an Instagram post or reel to the app (#6): /share?url=… (from the
-// iPhone Shortcut or the Android share sheet, which may put the link in
-// `text`), or a link pasted on the page. The server reads the post and finds
-// its places (findSharedPlaces); the page drafts the ones picked.
+// Sharing an Instagram post (#6): /share?url=… (iPhone Shortcut, Android, maybe
+// in `text`) or pasted. The server finds places (findSharedPlaces); the page
+// drafts picks.
 
 export type SharedPlaceSource = 'caption' | 'on_screen' | 'spoken' | 'geotag' | 'picture' | 'hint';
 
@@ -33,8 +32,7 @@ export interface SharedPlaces {
   read: { caption: boolean; video: boolean; geotag: boolean };
 }
 
-// What's been found this session, by post and hint, so coming back to the
-// page (a reload, Back) shows it again rather than paying to read it again.
+// Session results by post and hint, so reload or Back doesn't pay again.
 const CACHE_PREFIX = 'shared-places:';
 
 function cached(key: string): SharedPlaces | null {
@@ -92,9 +90,8 @@ export function instagramLink(text: string): string | null {
 }
 
 /**
- * The post a share passed: the first Instagram link in its `url`, `text` or
- * `title` (Android puts a shared link in `text`, sometimes inside a
- * sentence).
+ * The first Instagram link in `url`, `text` or `title`; Android uses `text`,
+ * maybe mid-sentence.
  */
 export function sharedLink(params: URLSearchParams): string | null {
   for (const key of ['url', 'text', 'title']) {
@@ -125,9 +122,8 @@ export const SOURCE_LABEL: Record<SharedPlaceSource, string> = {
 };
 
 /**
- * What a picked place is drafted from: its name and city as the title, and
- * the post in the notes, so the draft knows what it was about. Kept within
- * the draft's limits (#73): the post's link is the notes' only link.
+ * Draft seed: name and city as title, post in notes. Within draft limits (#73),
+ * the post link is the only one.
  */
 export function draftSeed(place: SharedPlace, post: SharedPost): { title: string; notes: string } {
   const lines = [

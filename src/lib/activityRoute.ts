@@ -2,10 +2,9 @@ import { createContext, useCallback, useContext, useLayoutEffect, useRef } from 
 import { matchPath, useLocation, useNavigate, type Location } from 'react-router-dom';
 import { withContributors } from './useCatalogFilters';
 
-// Permalinks for catalog items (#86). Every activity, restaurants included,
-// lives at /activity/:id. Opening one from a page keeps that page rendered
-// underneath (the "background location" in the history entry's state) and
-// shows the detail on top, so the catalog's filters and scroll survive.
+// Permalinks (#86): every activity is /activity/:id. The opener stays rendered
+// underneath (history state's "background location"), keeping filters and
+// scroll.
 
 export const ACTIVITY_PATH = '/activity/:id';
 
@@ -25,10 +24,7 @@ export interface ActivityRouteState {
   depth: number;
   /** Opened from a link straight to an activity, with no page of ours behind it. */
   cold?: boolean;
-  /**
-   * The ids of the browse list it was opened from, in order (#64), so the
-   * detail can step to the previous and next one.
-   */
+  /** The browse list it opened from, in order (#64), for previous and next. */
   list?: string[];
 }
 
@@ -57,9 +53,8 @@ export interface ListPosition {
 }
 
 /**
- * The activity's place in the list, or null when there's nothing to step
- * through: no list, an activity not in it (a nearby pick from elsewhere), or a
- * list of one. The ends have no neighbour: it doesn't wrap around.
+ * Position in the list, or null: no list, not in it (nearby pick), or one item.
+ * No wrap.
  */
 export function listPosition(list: readonly string[] | undefined, id: string): ListPosition | null {
   if (!list || list.length < 2) return null;
@@ -94,27 +89,20 @@ export function backgroundFor(location: Location<unknown>): Location | null {
 }
 
 /**
- * The location in the address bar, for the page drawn under an open detail.
- * ActivityPermalinkRoutes renders that page against its background location,
- * so useLocation() there keeps the key it had before the detail opened, and
- * closing brings that same key back. A guard keyed on it would never reopen.
+ * The address bar's location. The background page's useLocation() keeps its old
+ * key, so a guard on that would never reopen.
  */
 export const AddressLocationContext = createContext<Location<unknown> | null>(null);
 
 /**
- * Opens an activity's permalink over the current page. `list` is the browse
- * list it was opened from, in order (#64); from an open detail, the list it
- * was opened with carries over.
+ * Opens a permalink over the page. `list` is the browse list (#64), carried
+ * over from an open detail.
  */
 export function useOpenActivity(): (id: string, list?: readonly string[]) => void {
   const navigate = useNavigate();
-  // Like close, only the first open from an entry counts: the router applies
-  // it in a transition, so a second one before it lands (a double click, a
-  // quick second step) would push the same entry twice at the same depth,
-  // and close would then stop one short. It opens from the address bar's
-  // entry, not the page's own location (see AddressLocationContext): that's
-  // the entry the guard must clear on, and an open from behind an open detail
-  // (tabbed to) must stack on that detail, or close would stop on it.
+  // Only the first open per entry counts: transitions would let a double click
+  // push twice, and close stop short. Use the address bar's entry
+  // (AddressLocationContext), so opening from behind stacks on the detail.
   const pageLocation: Location<unknown> = useLocation();
   const location = useContext(AddressLocationContext) ?? pageLocation;
   const opened = useRef<string | null>(null);
@@ -128,8 +116,7 @@ export function useOpenActivity(): (id: string, list?: readonly string[]) => voi
       const current = readActivityState(location.state);
       let state: ActivityRouteState;
       if (current) {
-        // From an open detail (a nearby tap, or a step through the list):
-        // same page underneath, one deeper.
+        // From an open detail (nearby or step): same page underneath, deeper.
         state = { ...current, depth: current.depth + 1 };
       } else if (isActivityPath(location.pathname)) {
         state = { backgroundLocation: CATALOG_LOCATION, depth: 1, cold: true };
@@ -144,16 +131,9 @@ export function useOpenActivity(): (id: string, list?: readonly string[]) => voi
 }
 
 /**
- * Closes the detail: steps back past every activity opened in a row, back to
- * the page underneath. An activity reached from a link goes to the catalog
- * instead, replacing the entry.
- *
- * Only the first close from an entry counts. The router applies a history
- * step in a transition, so the detail stays up (and clickable) for a moment
- * after it: a double click, or Escape then a click, would otherwise step
- * back twice, past the page underneath. A close that arrives after the
- * entry has already changed (a delete finishing after Back) is stale and
- * dropped too.
+ * Closes back past all activities to the page underneath; linked arrivals
+ * replace with the catalog. Only the first close per entry counts, or a double
+ * click or Escape-then-click steps back twice. Stale closes drop.
  */
 export function useCloseActivity(): () => void {
   const navigate = useNavigate();
@@ -181,11 +161,9 @@ export function useCloseActivity(): () => void {
 }
 
 /**
- * Leaves the detail for the catalog filtered to one contributor (#9). Over the
- * catalog, it keeps the view and filters that were underneath; from anywhere
- * else, it starts from the plain catalog. A new history entry, so Back
- * returns to the detail. Like open and close, only the first call from an
- * entry counts, so a double click doesn't push the catalog twice.
+ * The catalog filtered to a contributor (#9), keeping view and filters if
+ * opened over it. Pushes, so Back returns. Only the first call per entry
+ * counts.
  */
 export function useShowContributor(): (email: string) => void {
   const navigate = useNavigate();

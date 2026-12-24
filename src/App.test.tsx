@@ -37,8 +37,8 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: "Remove filter: Places we've done" })).toBeInTheDocument();
   });
 
-  // One header row (#289): the catalog's Filters sit in it, beside the
-  // search, and the chips for the filters on in a row under it.
+  // One header row (#289): catalog Filters beside search; active chips
+  // in a row below.
   it('puts the catalog’s Filters in the header and its chips under it', () => {
     window.history.replaceState(null, '', '/?completed=1');
     render(<App />, { activities: [muirWoods] });

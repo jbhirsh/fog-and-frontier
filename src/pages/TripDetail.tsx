@@ -94,16 +94,13 @@ export function TripDetail() {
     [isVoting, trip, catalog, catalogLoading, catalogError],
   );
 
-  // Invite claim (#51 c2): a SIGNED-IN visitor opening /trips/:id?invite=<token>
-  // claims it (token IS the credential — no email match), becoming a member.
-  // Signed-out visitors are handled in render (prompted to sign in; the ?invite
-  // token stays in the URL so this fires once they authenticate). Runs once,
-  // refetches so the (previously 404) trip resolves, then strips the param.
+  // Invite claim (#51 c2): signed-in visitors with ?invite claim it (the token
+  // is the credential). Signed-out are prompted, token kept. Once, refetch, then
+  // strip it.
   const inviteToken = searchParams.get('invite');
   const claimStartedRef = useRef(false);
   const [claimDone, setClaimDone] = useState(false);
-  // True from a signed-in invitee's arrival until the claim resolves — keeps the
-  // page in "Loading…" instead of flashing the not-found / sign-in screens.
+  // True until a signed-in invitee's claim resolves, avoiding not-found flashes.
   const claimInProgress = inviteToken !== null && email !== null && !claimDone;
   useEffect(() => {
     if (!inviteToken || !ownerLoaded || !email) return;
@@ -115,10 +112,9 @@ export function TripDetail() {
       } catch (err) {
         console.error(err);
       } finally {
-        // Refetch before stripping the token or clearing the in-progress gate:
-        // the gate holds only while the token is in the URL, and until the
-        // refetch lands the trip still reads as not-found. A refetch that
-        // fails still ends the gate, so the page shows its load error.
+        // Refetch before stripping the token: the gate needs it, and the trip
+        // reads not-found until then. Failure still ends the gate, showing the
+        // error.
         try {
           await reload();
         } catch (err) {
@@ -143,8 +139,7 @@ export function TripDetail() {
         return true;
       } catch (err) {
         console.error(err);
-        // Resync on failure so a stale view corrects itself — e.g. an action
-        // that conflicts because the creator just changed the trip under us.
+        // Resync on failure, e.g. conflicting with the creator's change.
         setActionError("That didn't go through — the trip may have changed. We've refreshed it.");
         await reload();
         return false;
@@ -155,9 +150,8 @@ export function TripDetail() {
     [busy, reload],
   );
 
-  // Poll for fresh vote tallies while voting is open (#51 c14): every 30s,
-  // paused while the tab is hidden, and immediately on regaining
-  // visibility/focus. reload() is the existing useTrip refetch.
+  // Poll tallies while voting (#51 c14): every 30s, paused hidden, at once on
+  // return.
   useVisibilityInterval(() => void reload(), TALLY_REFRESH_MS, isVoting);
 
   if (!ownerLoaded || isLoading || claimInProgress) {
@@ -185,9 +179,8 @@ export function TripDetail() {
     );
   }
 
-  // Anonymous callers get 401 from the API. Members (owners or invited editors)
-  // get the trip; non-members get 404 (existence hidden) and fall through to the
-  // not-found branch below.
+  // Anonymous callers are unauthorized; non-members get not-found (existence
+  // hidden), handled below.
   if (error === 'unauthorized') {
     return (
       <section className="mx-auto max-w-2xl space-y-md py-xl px-margin text-center">
@@ -213,11 +206,8 @@ export function TripDetail() {
     );
   }
 
-  // Optimistic voting: castVote writes the optimistic vote straight into the
-  // cache (Apollo optimisticResponse + cache update) so the thumb feels
-  // instant, then persists in the background. No busy-guard (rapid toggles are
-  // fine) and no full reload on success — the 30s poll reconciles other
-  // members' votes. On failure, resync + surface the error.
+  // Optimistic vote into the cache, then persist. No busy guard or reload: the
+  // 30s poll reconciles. On failure, resync and show the error.
   const handleVote = (taId: string, value: -1 | 0 | 1) => {
     if (!email) return;
     void castVote(trip.id, taId, value, email).catch((err: unknown) => {
@@ -227,9 +217,8 @@ export function TripDetail() {
     });
   };
 
-  // A trip activity still in the catalog opens its permalink (#86); one that
-  // has left it (or never had a catalog id) shows the snapshot taken when it
-  // was added, in place.
+  // In-catalog activities open their permalink (#86); others show the add-time
+  // snapshot.
   const handleOpenActivity = (a: TripActivity) => {
     if (a.activity_id && catalog.some((c) => c.id === a.activity_id)) {
       openActivity(a.activity_id);
@@ -248,8 +237,7 @@ export function TripDetail() {
     void runAction(() => revertToVoting(trip.id));
   };
 
-  // Drag-reorder candidates during voting: rebuild the ordered id list with the
-  // dragged card moved before the drop target, then renumber display_order.
+  // Drag reorder: move before the target, renumber display_order.
   const handleReorderCandidate = (draggedId: string, targetId: string) => {
     if (draggedId === targetId) return;
     const ordered = trip.activities.map((a) => a.id);
@@ -342,10 +330,8 @@ export function TripDetail() {
   };
 
   const handleSaveHeader = async (input: HeaderEditInput) => {
-    // On past trips, title and dates are disabled in the form; only send
-    // the still-editable fields so the server doesn't 409 on the disabled
-    // ones (the patch handler rejects any title/start_date/end_date in the
-    // body when status === 'past', even if the value hasn't changed).
+    // Past trips disable title and dates; omit them, since the server rejects
+    // them even unchanged.
     const body: PatchTripInput = {
       description: input.description || null,
       cover_image_url: input.cover_image_url || null,

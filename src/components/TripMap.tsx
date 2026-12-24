@@ -21,8 +21,8 @@ type Props = {
 };
 
 /**
- * A trip's Map tab (#294): the map alone, every day's timed places on it,
- * each pin numbered and coloured by its day, as tall as the screen allows.
+ * A trip's Map tab (#294): every day's timed places, pins numbered and colored
+ * by day, full height.
  */
 export function TripMap({ trip }: Props) {
   // Timed places on one of the trip's days (not one its dates no longer reach).

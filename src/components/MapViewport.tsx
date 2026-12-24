@@ -13,11 +13,9 @@ import {
 } from '../lib/mapBounds';
 import { useMediaQuery } from '../lib/useMediaQuery';
 
-// The two halves of the map's viewport wiring. Both render inside
-// MapContainer so `useMap()` has the map in context, render nothing, and
-// share a MoveGate: FitToActivities arms it before a programmatic flight, and
-// BoundsWatcher ignores that flight's events instead of reporting them as a
-// user pan.
+// The map's two viewport halves, rendering nothing inside MapContainer for
+// `useMap()`. They share a MoveGate, so BoundsWatcher ignores FitToActivities'
+// flights.
 
 /**
  * Reports the viewport straight away and each time the map settles from a
@@ -35,8 +33,8 @@ export function ViewportWatcher({ onChange }: { onChange: (bounds: MapBounds) =>
 }
 
 /**
- * Reports the viewport to the parent ~400 ms after the map settles from a
- * pan/zoom (#95), skipping the moves the gate marks as programmatic (#106).
+ * Reports the viewport ~400 ms after a pan/zoom settles (#95), skipping gated
+ * programmatic moves (#106).
  */
 export function BoundsWatcher({
   onBoundsChange,
@@ -49,14 +47,14 @@ export function BoundsWatcher({
   const debounced = useMemo(
     () =>
       debounce(() => {
-        // A user pan from just before a fit would land mid-flight and put the
-        // filter straight back; the flight supersedes it.
+        // A pan just before a fit would restore the filter mid-flight; the
+        // flight wins.
         if (!gate.isArmed()) onBoundsChange(toMapBounds(map.getBounds()));
       }, 400),
     [map, onBoundsChange, gate],
   );
-  // Leaflet tells of the window resizing (a turned phone, a browser bar) with a
-  // `resize` and then a `moveend` of its own: nobody panned.
+  // A window resize (turned phone, browser bar) fires `resize` then `moveend`:
+  // nobody panned.
   const resized = useRef(false);
   function handleMove(event: LeafletEvent) {
     if (event.type === 'moveend' && resized.current) {
@@ -87,18 +85,16 @@ export function BoundsWatcher({
 /** Room around the fitted pins, in pixels, clear of the map's own overlays. */
 export type FitPadding = { top: number; bottom: number };
 
-// Side padding for a fit, and the closest a fit may zoom in, so a single pin
-// (or a tight cluster) still shows its surroundings.
+// Fit side padding and max zoom, so one pin or tight cluster keeps
+// surroundings.
 const FIT_SIDE_PX = 48;
 const FIT_MAX_ZOOM = 12;
 // The view the map opens on (see ActivityMap), used when there's nothing to fit.
 const HOME_ZOOM = 8;
 
 /**
- * Flies the map out to fit `activities` each time `signal` changes (#106): the
- * "Clear bounds" button bumps it so the map and the list agree again. Falls
- * back to the home view when no activity has coordinates. The signal the map
- * mounts with is not a request, so a map remounted later doesn't fly.
+ * Fits `activities` when `signal` changes (#106), as "Clear bounds" does. Falls
+ * back to home without coordinates. The mount signal isn't a request.
  */
 export function FitToActivities({
   signal,

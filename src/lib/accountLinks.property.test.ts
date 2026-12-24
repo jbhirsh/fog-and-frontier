@@ -2,10 +2,8 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { linkResult, linkReturnURL, withoutLinkResult } from './accountLinks';
 
-// The address a linking comes back to is the browser's to hand over, and
-// anyone's to make up: whatever its query, reading it never throws, names
-// only Google or Apple, and tidying it leaves no linking marks; and what
-// linkReturnURL writes, linkResult reads back.
+// Return addresses are untrusted. Reading any never throws, names only Google
+// or Apple; tidying leaves no marks. linkResult reads back linkReturnURL.
 
 const queries = fc
   .array(fc.tuple(fc.constantFrom('account', 'provider', 'error', 'view', 'q'), fc.string()), {

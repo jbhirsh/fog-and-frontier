@@ -26,11 +26,9 @@ interface Props {
 }
 
 /**
- * The form's Region field (#274): a search over every region, California's
- * areas and any state, province or country by its ISO code, typed into and
- * picked from a list, with the arrow keys and Enter or by pointer. The full
- * list loads when the field first renders; until it has, or if it can't,
- * California's areas are offered.
+ * The Region field (#274): search every region (California areas, ISO-coded
+ * states and countries), keyboard or pointer. The full list loads on first
+ * render; until then or on failure, California areas.
  */
 export function RegionPicker({ label, value, onChange, className }: Props) {
   const listId = useId();

@@ -5,10 +5,8 @@ import { PersonLabelCtx, namesByEmail, personLabel } from '../lib/people';
 import { useOwner } from '../lib/useOwner';
 
 /**
- * Names people by their first name for everything below it, from the users
- * list, which any signed-in account may read. A signed-out visitor is shown
- * no one by email (contributors, members and suggestions are signed-in
- * reads; reviews carry their author's name), so nothing is asked for them.
+ * First names, from the users list any signed-in account reads. Signed-out
+ * visitors see no emails, so nothing is fetched.
  */
 export function PeopleProvider({ children }: { children: ReactNode }) {
   const { email } = useOwner();

@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { activityPath, isActivityPath, listPosition, readActivityState } from './activityRoute';
 
-// History state comes back from the browser as whatever was stored, and ids
-// as whatever the catalog holds: these hold for any of it. Example tests are
-// in activityRoute.test.tsx.
+// History state and catalog ids can be anything; these hold for all. Examples:
+// activityRoute.test.tsx.
 
 describe('activity routes, for any input', () => {
   it('reads any history state without throwing, keeping only well-formed fields', () => {

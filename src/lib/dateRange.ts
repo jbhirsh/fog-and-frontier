@@ -1,8 +1,6 @@
 /**
- * A trip's dates for display, e.g. "Mar 3 – Mar 5, 2026", with the start's
- * year shown only when it differs from the end's. Dates are YYYY-MM-DD and
- * read in UTC, so the day never shifts with the viewer's time zone; one that
- * doesn't parse is shown as given.
+ * A trip's dates, e.g. "Mar 3 – Mar 5, 2026"; start year only if different.
+ * Read YYYY-MM-DD as UTC so days never shift. Unparseable ones show as given.
  */
 export function formatDateRange(start: string, end: string): string {
   const startDate = new Date(`${start}T00:00:00Z`);

@@ -43,8 +43,7 @@ describe('glyphPin', () => {
     expect(icon.options.html).toContain('class="icon" data-icon="landscape" aria-hidden="true"');
     expect(icon.options.html).toContain(`<path d="${PIN_ICONS.landscape}"/>`);
     expect(icon.options.html).toContain('background:#0ea5e9');
-    // Whole pixels, so the glyph lands on the pixel grid (#291): the 26px
-    // inside the border leaves 4px around an 18px glyph.
+    // Whole pixels (#291): 26px inside the border leaves 4px around 18px.
     expect(icon.options.html).toContain('border:2px solid #fff');
     expect(icon.options.html).toContain('font-size:18px');
   });

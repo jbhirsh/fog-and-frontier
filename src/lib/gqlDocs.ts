@@ -1,12 +1,8 @@
-// Centralized typed GraphQL documents (issue #91).
+// Centralized typed GraphQL documents (#91).
 //
-// NOTE: selections are written INLINE rather than via shared fragments. This
-// originally dodged a graphql-codegen client-preset crash on fragment *spreads*
-// under graphql@17 ("spread.directives is not iterable"); the repo is now on
-// graphql ^16 (codegen-supported) and inline selections are kept for simplicity.
-// Cache consistency is kept by (a) selecting the full field set on the two
-// canonical reads (ACTIVITIES, TRIP) and (b) refetching TRIP after trip
-// mutations, so mutation payloads stay minimal.
+// Selections are inline, not fragments: spreads once crashed codegen under
+// graphql@17. Kept for simplicity. Canonical reads (ACTIVITIES, TRIP) select
+// everything; trip mutations refetch TRIP, so payloads stay minimal.
 import { graphql, type DocumentType } from '../gql';
 
 // ---- canonical reads (full field sets) ----
@@ -462,8 +458,8 @@ export const DELETE_ACTIVITY_REVIEW = graphql(`
   }
 `);
 
-// Owner photos (#19). Owner-only, read and write; `url` is a signed link that
-// expires within the hour, so the list is refetched rather than kept.
+// Owner photos (#19), owner-only. `url` is signed, expiring within the hour, so
+// the list is refetched.
 export const ACTIVITY_PHOTOS_QUERY = graphql(`
   query ActivityPhotos($activityId: ID!) {
     activityPhotos(activityId: $activityId) {

@@ -1,7 +1,5 @@
-// Dragging a place's row by its handle, on a trip's day on a phone (#294):
-// where it would drop, and how far the rows it passes step aside. Plain
-// functions over the rows' boxes as they were when the drag began, so they
-// can be tested exactly; TripPhone feeds them the pointer.
+// Phone trip-day row dragging (#294): drop target and rows stepping aside. Pure
+// over the drag-start boxes, for exact tests; TripPhone feeds the pointer.
 
 /** How far the pointer goes before a press on the handle is a drag, not a tap, in px. */
 export const DRAG_SLOP = 4;
@@ -13,10 +11,8 @@ export interface RowBox {
 }
 
 /**
- * Where the row at `from`, moved `dy` px, would drop: past each row whose
- * middle its leading edge has passed (its bottom going down, its top going
- * up), so a tall row and a short one swap as soon as they overlap by half
- * the one passed, whichever is held.
+ * Drop index for `from` moved `dy`: past rows whose middle its leading edge
+ * passed. Unequal rows swap at half overlap.
  */
 export function dropIndex(rows: readonly RowBox[], from: number, dy: number): number {
   const row = rows[from];
@@ -31,9 +27,8 @@ export function dropIndex(rows: readonly RowBox[], from: number, dy: number): nu
 }
 
 /**
- * How far the row at `k` steps aside, in px, while the row at `from` (of
- * `height`) is held over `to`: the rows between move up or down one place
- * to make room; the rest, and the held row itself, stay.
+ * Step-aside px for row `k` while `from` (of `height`) is over `to`: rows
+ * between shift one place; others stay.
  */
 export function rowShift(k: number, from: number, to: number, height: number): number {
   if (from < k && k <= to) return -height;
