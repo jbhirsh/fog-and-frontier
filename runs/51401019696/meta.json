@@ -1,0 +1,12 @@
+{
+  "id": 51401019696,
+  "number": 1038,
+  "workflow": "Visual regression",
+  "branch": "claude/lint-on-kzmrya",
+  "sha": "7c7a36d436677960212ed12f7794e2d5c6dff199",
+  "created": "2026-12-23T17:59:49Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/51401019696",
+  "jobs": [
+    "visual"
+  ]
+}

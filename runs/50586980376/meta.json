@@ -1,0 +1,12 @@
+{
+  "id": 50586980376,
+  "number": 1001,
+  "workflow": "Visual regression",
+  "branch": "claude/project-thread-i15j90-layout-fixes",
+  "sha": "16f9cf7ab99ebca99ebed3687a5f9b0856c31daa",
+  "created": "2026-12-20T05:38:51Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/50586980376",
+  "jobs": [
+    "visual"
+  ]
+}

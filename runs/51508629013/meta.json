@@ -1,0 +1,12 @@
+{
+  "id": 51508629013,
+  "number": 1053,
+  "workflow": "Visual regression",
+  "branch": "claude/project-thread-gllkgr-reuse",
+  "sha": "e2edff5ec44a8616fb809a233307b43a838db10b",
+  "created": "2026-12-24T04:23:34Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/51508629013",
+  "jobs": [
+    "visual"
+  ]
+}

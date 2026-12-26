@@ -1,0 +1,12 @@
+{
+  "id": 50403779279,
+  "number": 746,
+  "workflow": "CI",
+  "branch": "claude/project-thread-9dz9oa-deps",
+  "sha": "c0d614a5af58a271a85b08cd60b44dbe2b016626",
+  "created": "2026-12-18T22:41:43Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/50403779279",
+  "jobs": [
+    "test"
+  ]
+}

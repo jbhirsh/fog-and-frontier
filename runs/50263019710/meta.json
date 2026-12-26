@@ -1,0 +1,12 @@
+{
+  "id": 50263019710,
+  "number": 734,
+  "workflow": "CI",
+  "branch": "claude/focus-rings-317",
+  "sha": "db264405c7191d123c1743535c30e3e5fbb9bcae",
+  "created": "2026-12-18T09:07:04Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/50263019710",
+  "jobs": [
+    "test"
+  ]
+}

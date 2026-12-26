@@ -1,0 +1,12 @@
+{
+  "id": 51451433397,
+  "number": 808,
+  "workflow": "CI",
+  "branch": "claude/lint-on-kzmrya",
+  "sha": "91d4808bf567871145ae0dd51083d89f20edfdb9",
+  "created": "2026-12-23T22:17:44Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/51451433397",
+  "jobs": [
+    "test"
+  ]
+}

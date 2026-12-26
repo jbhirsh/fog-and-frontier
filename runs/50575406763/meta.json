@@ -1,0 +1,12 @@
+{
+  "id": 50575406763,
+  "number": 766,
+  "workflow": "CI",
+  "branch": "claude/project-thread-i15j90-long-names",
+  "sha": "fc98b460a571e057e7c5e07edcb6523bbbd34965",
+  "created": "2026-12-20T03:24:24Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/50575406763",
+  "jobs": [
+    "test"
+  ]
+}
