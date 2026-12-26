@@ -16,6 +16,7 @@
 import { appendFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { openNow } from './crawl.ts';
+import { AS_OWNER } from './keys.ts';
 import type { Page } from './crawl.ts';
 
 export const SHOTS = 'visual-shots';
@@ -95,7 +96,7 @@ export function ownPngs(pngs: string[], name: string, suffix: string): string[] 
 }
 
 /** Whether a picture is named for the test: `<name>[-light|-dark]<suffix>`. */
-function isOwn(rel: string, name: string, suffix: string): boolean {
+export function isOwn(rel: string, name: string, suffix: string): boolean {
   const file = path.basename(rel);
   if (!file.startsWith(name) || !file.endsWith(suffix)) return false;
   const middle = file.slice(name.length, file.length - suffix.length);
@@ -132,7 +133,8 @@ export async function recordCoverage(
   const line = {
     name: info.title,
     path: where,
-    open: await openNow(page),
+    // A handwritten test of an owner screen annotates `owner`, to be keyed as the crawl keys it.
+    open: [...(await openNow(page)), ...(note('owner') ? [AS_OWNER] : [])],
     pngs: own,
     generated: false,
     why: note('why')?.description,
