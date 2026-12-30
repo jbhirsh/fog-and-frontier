@@ -3,6 +3,8 @@
 // guess from one shot.
 
 /** How many different values under one parent make a parameter. */
+import { must } from '../lib/must.ts';
+
 const PARAM_AT = 3;
 
 /**
@@ -12,7 +14,10 @@ const PARAM_AT = 3;
 const idLike = (seg: string): boolean =>
   /^\d+$/.test(seg) || /^[0-9a-f]{8,}$/i.test(seg) || /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(seg);
 
-const segments = (path: string): string[] => path.split('?')[0].split('#')[0].split('/').filter(Boolean);
+const segments = (path: string): string[] =>
+  must(must(path.split('?')[0]).split('#')[0])
+    .split('/')
+    .filter(Boolean);
 
 /**
  * The patterns of a set of concrete paths.
@@ -27,7 +32,7 @@ export function inferPatterns(paths: readonly string[]): string[] {
   for (const segs of all) {
     for (let i = 1; i < segs.length; i += 1) {
       const parent = keyOf(segs.slice(0, i));
-      siblings.set(parent, (siblings.get(parent) ?? new Set()).add(segs[i]));
+      siblings.set(parent, (siblings.get(parent) ?? new Set()).add(must(segs[i])));
     }
   }
   const patterns = all.map((segs) => {
@@ -42,26 +47,37 @@ export function inferPatterns(paths: readonly string[]): string[] {
   return [...new Set(patterns)].sort();
 }
 
-/** Whether a concrete path's segments fit the pattern's, a parameter taking any one. */
-const fits = (pattern: string, path: string): boolean => {
+/** Whether a concrete path's segments, `got`, fit the pattern's, a parameter taking any one. */
+const fits = (pattern: string, got: readonly string[]): boolean => {
   const want = pattern.split('/').filter(Boolean);
-  const got = path.split('/').filter(Boolean);
   return want.length === got.length && want.every((w, i) => w.startsWith(':') || w === got[i]);
 };
+
+/** Each path's pattern, kept by its list of patterns: a crawl asks for every path's many times over. */
+const known = new WeakMap<readonly string[], Map<string, string>>();
 
 /**
  * The pattern a concrete path belongs to: the most specific match (static beats parameter), else
  * the path itself.
  *
  * @param path a concrete path
- * @param patterns the crawl's patterns
+ * @param patterns the crawl's patterns, a list never changed in place
  */
 export function patternOf(path: string, patterns: readonly string[]): string {
-  const clean = `/${segments(path).join('/')}`;
-  const hits = patterns.filter((p) => fits(p, clean));
+  const of = known.get(patterns) ?? new Map<string, string>();
+  known.set(patterns, of);
+  const pattern = of.get(path) ?? bestOf(path, patterns);
+  of.set(path, pattern);
+  return pattern;
+}
+
+/** `patternOf`, worked out. */
+function bestOf(path: string, patterns: readonly string[]): string {
+  const got = segments(path);
+  const hits = patterns.filter((p) => fits(p, got));
   hits.sort(
     (a, b) =>
       a.split('/').filter((s) => s.startsWith(':')).length - b.split('/').filter((s) => s.startsWith(':')).length,
   );
-  return hits[0] ?? clean;
+  return hits[0] ?? `/${got.join('/')}`;
 }
