@@ -1,10 +1,12 @@
 // What the crawl finds beyond pop-ups (ci#362): panels, their tabs, and short flows. It is synced
 // beside crawl.ts, which calls it as pass 4 and passes `Core`. So it imports nothing from crawl.ts.
 //
-// No timers: a click waits for the page's own change.
+// No timers decide anything: each change is read once the page has nothing left to do (settle.ts).
 
 import { keyOf } from './keys.ts';
 import type { Offered, Open, Page, Step } from './keys.ts';
+import { beforeClick, click, rethrowHang, settle } from './settle.ts';
+import { must } from '../lib/must.ts';
 
 /**
  * A panel is a new visible `section` or `region` with an `aria-label` (`region:<name>`); only the
@@ -27,9 +29,6 @@ const FLOW_DEPTH = 3;
  * keys get `page:<parameter values>` after the first.
  */
 export const MAX_PAGES_PER_ROUTE = 12;
-/** How long a click waits for the page to change: a limit, never the success path. */
-const CHANGE_LIMIT_MS = 1500;
-const CLICK_LIMIT_MS = 3000;
 const UNSAFE = /\b(delete|remove|sign out|log out|discard|reset|clear|erase)\b/i;
 
 const VISIBLE = `(el) => {
@@ -105,22 +104,17 @@ const FILL = `(() => {
 
 /** The visible panels, by name, in the order `locator(PANELS).locator('visible=true')` lists them. */
 async function panelsNow(page: Page): Promise<string[]> {
-  return (await page.evaluate(`(window.__panels = ${PANEL_NAMES})`)) as string[];
+  return (await page.evaluate(PANEL_NAMES)) as string[];
 }
 
 async function shapeOf(page: Page): Promise<void> {
-  // Kept in the page, so a wait can compare with it and no value is built into code.
+  // Kept in the page, so it is compared there and no value is built into code.
   await page.evaluate(`(window.__shape = ${SHAPE})`);
 }
 
-/** Waits until the page's shape is not the one `shapeOf` took; false when it did not change within the limit. */
+/** Whether the page's shape is not the one `shapeOf` took. */
 async function changedFrom(page: Page): Promise<boolean> {
-  try {
-    await page.waitForFunction(`(${SHAPE}) !== window.__shape`, undefined, { timeout: CHANGE_LIMIT_MS });
-    return true;
-  } catch {
-    return false;
-  }
+  return (await page.evaluate(`(${SHAPE}) !== window.__shape`)) as boolean;
 }
 
 /**
@@ -128,21 +122,27 @@ async function changedFrom(page: Page): Promise<boolean> {
  *
  * @param page the page, with the steps before this one already replayed
  * @param step the step
+ * @param ready how long its control may take (`click`)
  */
-export async function panelStep(page: Page, step: Step): Promise<void> {
+export async function panelStep(page: Page, step: Step, ready?: number): Promise<void> {
   if (step.kind === 'tab') {
-    await page
-      .locator(PANELS)
-      .locator('visible=true')
-      .nth(step.panelAt as number)
-      .locator(TABS)
-      .locator('visible=true')
-      .nth(step.nth)
-      .click({ timeout: CLICK_LIMIT_MS });
-    return;
+    await beforeClick(page);
+    await click(
+      page
+        .locator(PANELS)
+        .locator('visible=true')
+        .nth(step.panelAt as number)
+        .locator(TABS)
+        .locator('visible=true')
+        .nth(step.nth),
+      ready,
+    );
+  } else {
+    await page.evaluate(FILL);
+    await beforeClick(page);
+    await click(page.locator('button').locator('visible=true').nth(step.nth), ready);
   }
-  await page.evaluate(FILL);
-  await page.locator('button').locator('visible=true').nth(step.nth).click({ timeout: CLICK_LIMIT_MS });
+  await settle(page);
 }
 
 /** What the pass takes from crawl.ts. */
@@ -151,16 +151,28 @@ export interface Core {
   replayTo(steps: Step[]): Promise<void>;
   /** the page's visible controls that open something: name and look-alike signature, in locator order */
   triggers(): Promise<{ name: string; sig: string }[]>;
-  /** clicks the nth of them */
-  clickTrigger(nth: number): Promise<void>;
+  /** clicks the nth of them, or where the one of that name is now, and returns the place */
+  clickTrigger(nth: number, name: string | undefined): Promise<number>;
   /** the same-origin paths linked from the page as it is */
   links(): Promise<string[]>;
   /**
    * records an offered state (one whose key is known is dropped). True when adding left the page
    * changed, so it must be loaded again (owner.ts).
    */
-  add(o: Offered): void | Promise<boolean>;
+  add(o: Offered): undefined | Promise<boolean>;
+  /** notes a control the pass could not click */
+  skip(why: string): void;
 }
+
+/**
+ * Each control's id: its name and its order among its namesakes. A place would not do between two
+ * loads, as a control that comes and goes moves every one after it.
+ */
+export const idsOf = (all: readonly { name: string }[]): string[] =>
+  all.map((t, i) => JSON.stringify([t.name, all.slice(0, i).filter((o) => o.name === t.name).length]));
+
+/** Why a control of that id was not looked at: this load lacks it. */
+export const goneWhy = (id: string): string => `"${(JSON.parse(id) as [string])[0]}" (not there on every load)`;
 
 export interface Where {
   route: string;
@@ -168,14 +180,46 @@ export interface Where {
   /** opens before anything the pass finds, outermost first (an extra page's `page:` entry) */
   base: Open[];
   /**
-   * the body triggers to click, by place in `Core.triggers`. On a route's first page, those the pop-up
+   * the body triggers to click, by `idsOf` of `Core.triggers`. On a route's first page, those the pop-up
    * pass saw open nothing; it already skipped the unsafe.
    */
-  only: Set<number>;
+  only: ReadonlySet<string>;
 }
 
 /** The names of the visible panels in `now` that `before` lacked. */
 const fresh = (before: string[], now: string[]): string[] => [...new Set(now)].filter((n) => !before.includes(n));
+
+type Mark = (o: Omit<Offered, 'key' | 'route' | 'path'>) => Promise<void>;
+type Tab = { name: string; on: boolean };
+
+/** Offers one opened panel, then each of its other tabs, collecting the links inside. */
+async function panel(
+  page: Page,
+  core: Core,
+  { name, step, links, mark }: { name: string; step: Step; links: string[]; mark: Mark },
+) {
+  const open = [{ role: 'region', name }];
+  links.push(...(await core.links()));
+  const panelAt = (await panelsNow(page)).indexOf(name);
+  const tabs = (await page.evaluate(tabsExpression(panelAt))) as Tab[];
+  await mark({ open, steps: [step] });
+  for (const [i, tab] of tabs.entries()) {
+    if (tab.on || UNSAFE.test(tab.name)) continue;
+    await core.replayTo([step]);
+    const next: Step = { scope: 'body', nth: i, name: tab.name, kind: 'tab', panel: name, panelAt };
+    try {
+      await panelStep(page, next);
+    } catch (error) {
+      rethrowHang(error);
+      core.skip(`"${tab.name}" (could not be clicked)`);
+      continue;
+    }
+    const now = (await page.evaluate(tabsExpression(panelAt))) as Tab[];
+    if (!now[i]?.on) continue;
+    links.push(...(await core.links()));
+    await mark({ open: [...open, { role: 'tab', name: tab.name }], steps: [step, next] });
+  }
+}
 
 /**
  * Pass 4 on one page: panels, their tabs and flows. Returns paths linked inside a panel or tab, for
@@ -189,11 +233,11 @@ export async function panelPass(
   page: Page,
   core: Core,
   at: Where,
-): Promise<{ found: boolean; links: string[]; openers: Set<number>; triggers: { name: string; sig: string }[] }> {
+): Promise<{ found: boolean; links: string[]; openers: Set<string>; triggers: { name: string; sig: string }[] }> {
   const links: string[] = [];
-  const openers = new Set<number>();
+  const openers = new Set<string>();
   let found = false;
-  const mark = async (o: Omit<Offered, 'key' | 'route' | 'path'>): Promise<void> => {
+  const mark: Mark = async (o) => {
     const open = [...at.base, ...o.open];
     found = true;
     const changed = await core.add({
@@ -208,64 +252,33 @@ export async function panelPass(
   };
   await core.replayTo([]);
   const all = await core.triggers();
-  for (const nth of at.only) {
-    const t = all[nth];
-    const before = await panelsNow(page);
-    try {
-      await core.clickTrigger(nth);
-    } catch {
-      // Another route page may lack or cover the control: the page is restored.
-      await core.replayTo([]);
+  const ids = idsOf(all);
+  for (const id of at.only) {
+    const nth = ids.indexOf(id);
+    if (nth < 0) {
+      core.skip(goneWhy(id));
       continue;
     }
-    // A condition wait on the page's own change: a panel appears.
+    const t = must(all[nth]);
+    const before = await panelsNow(page);
+    let place: number;
     try {
-      await page.waitForFunction(`(${PANEL_NAMES}).some((n) => !window.__panels.includes(n))`, undefined, {
-        timeout: CHANGE_LIMIT_MS,
-      });
-    } catch {
+      place = await core.clickTrigger(nth, t.name);
+    } catch (error) {
+      rethrowHang(error);
+      // Another route page may lack or cover the control: the page is restored.
+      core.skip(`"${t.name}" (could not be clicked)`);
       await core.replayTo([]);
       continue;
     }
     for (const name of fresh(before, await panelsNow(page))) {
-      openers.add(nth);
-      const step: Step = { scope: 'body', nth, name: t.name };
-      const open = [{ role: 'region', name }];
-      links.push(...(await core.links()));
-      const panelAt = (await panelsNow(page)).indexOf(name);
-      const tabs = (await page.evaluate(tabsExpression(panelAt))) as {
-        name: string;
-        on: boolean;
-      }[];
-      await mark({ open, steps: [step] });
-      for (const [i, tab] of tabs.entries()) {
-        if (tab.on || UNSAFE.test(tab.name)) continue;
-        await core.replayTo([step]);
-        const next: Step = {
-          scope: 'body',
-          nth: i,
-          name: tab.name,
-          kind: 'tab',
-          panel: name,
-          panelAt,
-        };
-        try {
-          await panelStep(page, next);
-        } catch {
-          continue;
-        }
-        const now = (await page.evaluate(tabsExpression(panelAt))) as {
-          name: string;
-          on: boolean;
-        }[];
-        if (!now[i]?.on) continue;
-        links.push(...(await core.links()));
-        await mark({ open: [...open, { role: 'tab', name: tab.name }], steps: [step, next] });
-      }
+      openers.add(id);
+      const step: Step = { scope: 'body', nth: place, name: t.name };
+      await panel(page, core, { name, step, links, mark });
     }
     await core.replayTo([]);
   }
-  await flows(page, core, [], [], 0, mark);
+  await flows(page, core, [], { steps: [], depth: 0, mark });
   return { found, links, openers, triggers: all };
 }
 
@@ -274,14 +287,17 @@ async function flows(
   page: Page,
   core: Core,
   open: Open[],
-  steps: Step[],
-  depth: number,
-  mark: (o: Omit<Offered, 'key' | 'route' | 'path'>) => Promise<void>,
+  {
+    steps,
+    depth,
+    mark,
+  }: { steps: Step[]; depth: number; mark: (o: Omit<Offered, 'key' | 'route' | 'path'>) => Promise<void> },
 ): Promise<void> {
   if (depth >= FLOW_DEPTH) return;
   await core.replayTo(steps);
   // A button that waits for a number is enabled once its fields hold the sample value.
   await page.evaluate(FILL);
+  await settle(page);
   const buttons = (await page.evaluate(flowButtons())) as { name: string; nth: number }[];
   for (const { name, nth } of buttons) {
     await core.replayTo(steps);
@@ -289,12 +305,14 @@ async function flows(
     const step: Step = { scope: 'body', nth, name, kind: 'flow' };
     try {
       await panelStep(page, step);
-    } catch {
+    } catch (error) {
+      rethrowHang(error);
+      core.skip(`"${name}" (could not be clicked)`);
       continue;
     }
     if (!(await changedFrom(page))) continue;
     const now = [...open, { role: 'step', name }];
     await mark({ open: now, steps: [...steps, step] });
-    await flows(page, core, now, [...steps, step], depth + 1, mark);
+    await flows(page, core, now, { steps: [...steps, step], depth: depth + 1, mark });
   }
 }
