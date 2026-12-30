@@ -10,6 +10,8 @@
 // Page, Step and Offered live here: crawl.ts and panels.ts importing each other's types would be a
 // cycle, failing lint.
 
+import { must } from '../lib/must.ts';
+
 export interface Open {
   role: string;
   name: string;
@@ -24,12 +26,20 @@ export interface Page {
   evaluate(expression: string): Promise<unknown>;
   locator(selector: string): Locator;
   waitForFunction(expression: string, arg: undefined, options: { timeout: number }): Promise<unknown>;
+  /** its requests, which a click's end waits for (settle.ts). A fake with none waits for nothing. */
+  on?(event: 'request' | 'requestfinished' | 'requestfailed', listener: (request: PageRequest) => void): unknown;
+  addInitScript?(script: { content: string }): Promise<unknown>;
+}
+export interface PageRequest {
+  url(): string;
+  resourceType(): string;
+  frame(): { parentFrame(): unknown };
 }
 export interface Locator {
   locator(selector: string): Locator;
   nth(n: number): Locator;
   last(): Locator;
-  click(options?: { timeout: number }): Promise<void>;
+  click(options?: { timeout: number; trial?: boolean }): Promise<void>;
 }
 
 /** Where a trigger is looked for: the whole page, or the innermost open pop-up. */
@@ -39,9 +49,9 @@ export type Scope = 'body' | 'popup';
 export interface Step {
   /** where the trigger lives: the page, or the pop-up opened by the step before */
   scope: Scope;
-  /** the trigger's index among `TRIGGERS` inside the scope */
+  /** the trigger's index among `TRIGGERS` inside the scope; a trigger click prefers `name` */
   nth: number;
-  /** the trigger's name, for the report */
+  /** the trigger's name, for the report; a replayed trigger click takes the nearest control with it */
   name: string;
   /**
    * Absent for a click on a trigger. A panel's tab or a flow's button is panels.ts's. The switch to
@@ -94,7 +104,7 @@ export function keyOf(route: string, open: readonly Open[] = []): string {
 export function pageName(route: string, path: string): string {
   const want = route.split('/').filter(Boolean);
   const got = path.split('/').filter(Boolean);
-  return got.filter((_, i) => want[i].startsWith(':')).join('/');
+  return got.filter((_, i) => must(want[i]).startsWith(':')).join('/');
 }
 
 /** The shot's name for a key and a theme: lower case words joined by dashes, no address in it. */
