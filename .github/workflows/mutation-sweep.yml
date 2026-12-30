@@ -1,22 +1,23 @@
 name: Mutation sweep
 
-# Monthly full Stryker sweep in shards, saved as the baseline for PR runs
-# (jbhirsh/ci's mutation-sweep.yml says how; .github/ci.json's `mutation` key).
-# Separate from mutation.yml so PRs don't list a skipped check.
+# The weekly full StrykerJS sweep, sharded, saved as main's baseline (jbhirsh/ci's
+# mutation-sweep.yml; settings in .github/ci.json's `mutation`). Its own file, so PRs don't
+# list a skipped check. It runs with the weekly audit.
 #
-# A failed sweep goes to Claude (jbhirsh/ci#289): `autofix: true` writes a report,
-# not an issue. scheduled-autofix.yml fixes it; mutation/recheck.ts proves it
-# without Claude. `retry: true` reruns lost shards once.
+# `autofix: true` sends a failure to Claude's draft PR, at most once a month, proved by
+# mutation/recheck.ts (jbhirsh/ci#289). `retry: true` reruns lost shards once.
+#
+# The canonical copy (sync/manifest.json): change it in jbhirsh/ci, never in an app.
 on:
   schedule:
-    # 06:00 UTC on the 1st. Not "the first Monday": GitHub's cron ORs the
-    # day-of-month and day-of-week fields, so that would run every Monday.
-    - cron: "0 6 1 * *"
+    - cron: "0 6 * * 1"
   workflow_dispatch:
 
+# Queued, not cancelled: Stryker writes its results only when a run ends, so
+# a cancelled run saves nothing.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -27,8 +28,8 @@ permissions:
 jobs:
   sweep:
     name: Mutation sweep
-    # issues: write lets the sweep's last job open an issue when its report
-    # for Claude can't be written
+    # issues: write lets the sweep's last job open an issue when a failure doesn't
+    # go to Claude
     permissions:
       contents: read
       issues: write
@@ -65,6 +66,6 @@ jobs:
       recheck: node "$CI_DIR/mutation/recheck.ts"
       recheck_data: ${{ needs.sweep.outputs.recheck-data }}
       recheck_setup: mutation
-      # At least as long as one shard (`mutation.sweep.timeoutMinutes`,
-      # .github/ci.json): a recheck may run several failed shards' files.
-      recheck_minutes: 180
+      # At least one shard's limit in every app (`mutation.sweep.timeoutMinutes`,
+      # .github/ci.json)
+      recheck_minutes: 300
