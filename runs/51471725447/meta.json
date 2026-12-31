@@ -1,0 +1,12 @@
+{
+  "id": 51471725447,
+  "number": 810,
+  "workflow": "CI",
+  "branch": "claude/prose-prompts",
+  "sha": "8565567a81e4a52af1975ded99fab8fd0bfa06d4",
+  "created": "2026-12-24T00:18:35Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/51471725447",
+  "jobs": [
+    "test"
+  ]
+}

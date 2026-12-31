@@ -1,0 +1,12 @@
+{
+  "id": 52243175353,
+  "number": 867,
+  "workflow": "CI",
+  "branch": "dependabot/npm_and_yarn/all-updates-57bb9476f3",
+  "sha": "ec4669ba0fe41bce2d555ace14594eb358696431",
+  "created": "2026-12-28T06:53:49Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/52243175353",
+  "jobs": [
+    "test"
+  ]
+}

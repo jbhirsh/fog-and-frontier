@@ -1,0 +1,12 @@
+{
+  "id": 52867954721,
+  "number": 1111,
+  "workflow": "Visual regression",
+  "branch": "main",
+  "sha": "6389351f6ffa6b7469f0cf6ab3acb679a7ab24b4",
+  "created": "2026-12-31T00:09:19Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/52867954721",
+  "jobs": [
+    "visual"
+  ]
+}

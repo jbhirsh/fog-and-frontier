@@ -1,0 +1,12 @@
+{
+  "id": 48632551720,
+  "number": 695,
+  "workflow": "CI",
+  "branch": "claude/project-thread-vnrcm7",
+  "sha": "5f52ee2a224413dd723d3bc4296c64d9e14fdee6",
+  "created": "2026-12-10T19:48:46Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/48632551720",
+  "jobs": [
+    "test"
+  ]
+}

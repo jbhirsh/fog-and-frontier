@@ -1,0 +1,12 @@
+{
+  "id": 51507915516,
+  "number": 1052,
+  "workflow": "Visual regression",
+  "branch": "claude/prose-check",
+  "sha": "19ef0ddb2feabc012c9f5e135283dfaed8385023",
+  "created": "2026-12-24T04:18:37Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/51507915516",
+  "jobs": [
+    "visual"
+  ]
+}

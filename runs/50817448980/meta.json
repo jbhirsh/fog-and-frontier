@@ -1,0 +1,12 @@
+{
+  "id": 50817448980,
+  "number": 776,
+  "workflow": "CI",
+  "branch": "autofix/audit-knip-50815941465",
+  "sha": "1733ca9566f07d8f5439cd1f54e6b9fb143aa35c",
+  "created": "2026-12-21T14:02:59Z",
+  "url": "https://github.com/jbhirsh/fog-and-frontier/actions/runs/50817448980",
+  "jobs": [
+    "test"
+  ]
+}
