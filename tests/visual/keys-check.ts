@@ -4,6 +4,7 @@
 // It presses Tab as a person without a pointer does, and checks WCAG. Only the top frame is walked.
 //
 // Each tabbable control is reached, and focus shows a 3 to 1 sign (2.4.7, 1.4.11).
+// With `fewRepeats`, a long list's later items are passed over.
 
 import type { Page } from '@playwright/test';
 
@@ -39,6 +40,51 @@ const GONE = `(() => {
 })()`;
 
 /**
+ * True once focus is in the modal, trying its first control each time. A sheet still drawing may not
+ * hear Escape. Also true where none can become tabbable. It reads the modal afresh, in case a
+ * loading sheet got swapped.
+ */
+const FOCUSED = () => `(() => {
+  const m = ${MODAL};
+  if (!m) return true;
+  window.__keysModal = m;
+  if (m.contains(document.activeElement)) return true;
+  const first = ${TABBABLE}(m)[0];
+  if (!first) {
+    const coming = 'a[href], button, input:not([type=hidden]):not([type=radio]), select, textarea, summary, [tabindex], [contenteditable=true], [role=button], [role=link], [role=switch], [role=checkbox]';
+    return ![...m.querySelectorAll(coming)].some(
+      (e) => !e.disabled && !e.closest('[inert], [aria-hidden=true]') && !e.matches('[role=radio], [role=tab], [role=option], [role^=menuitem], [tabindex="-1"]'),
+    );
+  }
+  first.focus();
+  return m.contains(document.activeElement);
+})()`;
+
+/** Notes where Escape is about to go, and keeps the key's event, for `WHY` if the modal stays. */
+const WATCH = `(() => {
+  ${DESCRIBE}
+  const at = document.activeElement;
+  window.__keysAt = { who: describe(at), inside: window.__keysModal.contains(at) };
+  window.__keysEscape = null;
+  addEventListener('keydown', (e) => { window.__keysEscape = e; }, { capture: true, once: true });
+})()`;
+
+/** Why a modal may have stayed open, in words. */
+const WHY = `(() => {
+  ${DESCRIBE}
+  // Escape can load another page, which keeps none of this
+  if (!window.__keysAt) return 'the page changed under the walk';
+  const { who, inside } = window.__keysAt;
+  const key = window.__keysEscape;
+  const top = ${MODAL};
+  return [
+    inside ? 'Escape was pressed on ' + who + ' inside it' : 'focus never got inside it: Escape was pressed on ' + who,
+    !key ? 'and the page got no key' : key.defaultPrevented ? 'something called preventDefault' : 'and nothing called preventDefault',
+    ...(top && top !== window.__keysModal ? ['then ' + describe(top) + ' opened over it'] : []),
+  ].join(', ');
+})()`;
+
+/**
  * The controls a Tab can land on, inside `root` (the whole page when there is no modal). Radios,
  * tabs, menu items and options are left out, as arrow keys move through them.
  */
@@ -55,6 +101,32 @@ const TABBABLE = `((root) => {
     const s = getComputedStyle(e);
     return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
   });
+})`;
+
+/** How many items alike make a long list, and how many of them a short walk tabs through. */
+const LONG = 8;
+const REPEATS = 3;
+
+/**
+ * Makes a long list's later items inert, so a short walk passes over them. An item's kind is its tag,
+ * class and controls, so one opened or paged is its own kind. Shorter groups, as tabs are, stay whole.
+ */
+const SKIP_REPEATS = `((root) => {
+  const tabbable = ${TABBABLE};
+  const control = (e) => [e.tagName, e.type, e.getAttribute('role'), e.getAttribute('class')].join(' ');
+  const lists = new Map();
+  // an item is one of several siblings of its tag and class that hold controls, a card or a row
+  for (const item of root.querySelectorAll('*')) {
+    const controls = tabbable(item).map(control);
+    if (!controls.length) continue;
+    const kind = item.tagName + ' ' + item.getAttribute('class') + '|' + [...new Set(controls)].sort().join('|');
+    const kinds = lists.get(item.parentElement) ?? new Map();
+    lists.set(item.parentElement, kinds);
+    kinds.set(kind, [...(kinds.get(kind) ?? []), item]);
+  }
+  const later = [...lists.values()].flatMap((kinds) => [...kinds.values()].filter((alike) => alike.length >= ${LONG}).flatMap((alike) => alike.slice(${REPEATS})));
+  later.forEach((item) => item.setAttribute('inert', ''));
+  window.__keysSkipped = later;
 })`;
 
 /**
@@ -153,10 +225,11 @@ const luminance = ([r, g, b]: Rgba): number => {
 };
 /** WCAG's contrast ratio of two colours (the first drawn over the second when it is see-through). */
 export function contrast(a: Rgba, b: Rgba): number {
-  const [hi, lo] = [luminance(over(a, b)), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
+  const top = luminance(over(a, b));
+  const under = luminance(b);
+  return (Math.max(top, under) + 0.05) / (Math.min(top, under) + 0.05);
 }
-const differs = (a: Rgba, b: Rgba) => a.some((v, i) => Math.abs(v - b[i]) > 1);
+const differs = (a: Rgba, b: Rgba) => a.some((v, i) => Math.abs(v - Number(b[i])) > 1);
 
 /**
  * The strongest focus sign and the color it is measured against. It is 'text' for the browser's
@@ -167,9 +240,11 @@ export function indicator(on: Look, off: Look): { sign: Rgba; against: Rgba } | 
   const found: { sign: Rgba; against: Rgba }[] = [];
   // the browser's own ring is a sign, however the page's other styles change on focus
   if (on.layers.some((l) => l.outline === 'auto')) return 'text';
-  let underlined = false;
+  const seen = { underlined: false };
   on.layers.forEach((l, i) => {
     const o = off.layers[i];
+    // both looks are of one element, so they have the same layers
+    if (!o) throw new Error(`no layer ${i} without the focus`);
     if (l.outline && l.outline !== 'auto') found.push({ sign: l.outline, against: l.behind });
     for (const sh of l.shadows)
       if (sh.color[3] > 0 && !o.shadows.some((x) => x.text === sh.text))
@@ -179,10 +254,10 @@ export function indicator(on: Look, off: Look): { sign: Rgba; against: Rgba } | 
     }
     if (differs(l.background, o.background))
       found.push({ sign: over(l.background, l.behind), against: over(o.background, l.behind) });
-    if (l.underline && !o.underline) underlined = true;
+    if (l.underline && !o.underline) seen.underlined = true;
   });
   found.sort((x, y) => contrast(y.sign, y.against) - contrast(x.sign, x.against));
-  return found[0] ?? (underlined ? 'text' : null);
+  return found[0] ?? (seen.underlined ? 'text' : null);
 }
 
 /** The least contrast a focus sign may have against what is behind it (WCAG 1.4.11). */
@@ -191,11 +266,32 @@ export const RING_MIN = 3;
 /** Whether a sign of focus is too faint against what is behind it. */
 export const tooFaint = (ratio: number): boolean => ratio < RING_MIN;
 
-/** Tab through the page and the modal over it, and report what a person using only a keyboard would hit. */
-export async function keyboardProblems(page: Page): Promise<KeyProblem[]> {
-  const problems: KeyProblem[] = [];
-  const modalOpen = await page.evaluate<boolean>(`${MODAL} !== null`);
-  const rootExpr = modalOpen ? MODAL : 'document.body';
+/**
+ * The hang limit for focus to get into a modal, and for it to go after Escape. Past the second it is
+ * stuck. 1s was too close: a sheet that closes in 0.2s took 0.83s under load.
+ */
+const CLOSE_HANG = 10_000;
+
+/** One round trip a stop: where focus is, how it looks, and how the control before it looks now. */
+const STEP = `(() => {
+  const look = ${LOOK};
+  const e = document.activeElement;
+  const prev = window.__keysPrev;
+  // a control gone from the page has no look left to compare
+  const gone = !!prev && !prev.isConnected;
+  const off = prev && prev !== e && !gone ? look(prev) : null;
+  if (!e || e === document.body) return { stop: 'none', off, gone };
+  if (e === prev) return { stop: 'stuck', off, gone };
+  const again = e === window.__keysFirst;
+  window.__keysFirst ??= e;
+  window.__keysSeen.add(e);
+  window.__keysPrev = e;
+  return { stop: again ? 'again' : 'new', off, gone, on: again ? null : look(e) };
+})()`;
+type Step = { stop: 'none' | 'stuck' | 'again' | 'new'; off: Look | null; gone?: boolean; on?: Look | null };
+
+/** Calms the page, and parks the walk's start before everything with nothing focused. */
+async function park(page: Page, rootExpr: string, fewRepeats: boolean) {
   // A fading focus ring would be read mid-fade. Nothing is painted either, which shortens a long
   // walk. Focus is read from computed styles, not pixels.
   await page.evaluate(`(() => {
@@ -204,6 +300,7 @@ export async function keyboardProblems(page: Page): Promise<KeyProblem[]> {
     s.textContent = 'html { opacity: 0 !important; } *, *::before, *::after { transition: none !important; animation: none !important; }';
     document.head.append(s);
   })()`);
+  if (fewRepeats) await page.evaluate(`(${SKIP_REPEATS})(${rootExpr})`);
   // Start at the top with nothing focused. The browser tabs on from the last focus, so park that start
   // before everything.
   await page.evaluate(`(() => {
@@ -215,38 +312,24 @@ export async function keyboardProblems(page: Page): Promise<KeyProblem[]> {
     mark.focus({ preventScroll: true });
     mark.remove();
   })()`);
-  // the tabbable elements, kept in the page so stops are told apart by identity, not name
-  const expectedCount = await page.evaluate<number>(
-    `(() => { window.__keysSeen = new Set(); window.__keysFirst = null; window.__keysPrev = null; window.__keysExpected = ${TABBABLE}(${rootExpr}); return window.__keysExpected.length; })()`,
-  );
-  // one round trip a stop: where focus is, how it looks, and how the control before it looks now
-  const STEP = `(() => {
-    const look = ${LOOK};
-    const e = document.activeElement;
-    const prev = window.__keysPrev;
-    const off = prev && prev !== e ? look(prev) : null;
-    if (!e || e === document.body) return { stop: 'none', off };
-    if (e === prev) return { stop: 'stuck', off };
-    const again = e === window.__keysFirst;
-    window.__keysFirst ??= e;
-    window.__keysSeen.add(e);
-    window.__keysPrev = e;
-    return { stop: again ? 'again' : 'new', off, on: again ? null : look(e) };
-  })()`;
-  type Step = { stop: 'none' | 'stuck' | 'again' | 'new'; off: Look | null; on?: Look | null };
+}
+
+/** Judges a control once focus has left it: its look then is the one without a sign of focus. */
+function judge(problems: KeyProblem[], on: Look, off: Look) {
+  const sign = indicator(on, off);
+  if (!sign) problems.push({ criterion: '2.4.7', what: 'shows no sign of focus', where: on.who });
+  else if (sign !== 'text' && !on.image && tooFaint(contrast(sign.sign, sign.against)))
+    problems.push({
+      criterion: '1.4.11',
+      what: `its sign of focus is ${contrast(sign.sign, sign.against).toFixed(1)} to 1 against what is behind it (needs ${RING_MIN} to 1)`,
+      where: on.who,
+    });
+}
+
+/** Presses Tab until focus comes round, sticks or leaves. Answers the last control still to be judged. */
+async function walkStops(page: Page, problems: KeyProblem[], expectedCount: number) {
   let pending: Look | null = null;
   let stuck = 0;
-  // judge a control once focus has left it: its look then is the one without a sign of focus
-  const judge = (on: Look, off: Look) => {
-    const sign = indicator(on, off);
-    if (!sign) problems.push({ criterion: '2.4.7', what: 'shows no sign of focus', where: on.who });
-    else if (sign !== 'text' && !on.image && tooFaint(contrast(sign.sign, sign.against)))
-      problems.push({
-        criterion: '1.4.11',
-        what: `its sign of focus is ${contrast(sign.sign, sign.against).toFixed(1)} to 1 against what is behind it (needs ${RING_MIN} to 1)`,
-        where: on.who,
-      });
-  };
   // a page has as many stops as controls and some more the browser adds; the cap only ends a trap
   const stops = expectedCount * 2 + 20;
   for (let i = 0; i < stops; i++) {
@@ -254,8 +337,9 @@ export async function keyboardProblems(page: Page): Promise<KeyProblem[]> {
     // a trap or restoring widget retaking focus after a frame or timer has done so before the read
     await page.evaluate(SETTLED);
     const step = await page.evaluate<Step>(STEP);
+    if (step.gone) pending = null;
     if (pending && step.off) {
-      judge(pending, step.off);
+      judge(problems, pending, step.off);
       pending = null;
     }
     // a date or time field has a stop per part. A few in a row are a field; more are a trap
@@ -264,10 +348,22 @@ export async function keyboardProblems(page: Page): Promise<KeyProblem[]> {
     stuck = 0;
     pending = step.on ?? null;
   }
+  return pending;
+}
+
+/** Tabs through `rootExpr`, judging each control's sign of focus and naming those never reached. */
+async function walk(page: Page, rootExpr: string, problems: KeyProblem[]) {
+  // the tabbable elements, kept in the page so stops are told apart by identity, not name
+  const expectedCount = await page.evaluate<number>(
+    `(() => { window.__keysSeen = new Set(); window.__keysFirst = null; window.__keysPrev = null; window.__keysExpected = ${TABBABLE}(${rootExpr}); return window.__keysExpected.length; })()`,
+  );
+  const pending = await walkStops(page, problems, expectedCount);
   if (pending) {
     // focus never moved on from the last control: blur it to see how it looks without focus
     await page.evaluate(`document.activeElement?.blur()`);
-    judge(pending, await page.evaluate<Look>(`(${LOOK})(window.__keysPrev)`));
+    // it can leave the page as it loses focus
+    if (await page.evaluate<boolean>(`window.__keysPrev.isConnected`))
+      judge(problems, pending, await page.evaluate<Look>(`(${LOOK})(window.__keysPrev)`));
   }
   const unreached = await page.evaluate<string[]>(
     `(() => { ${DESCRIBE} return window.__keysExpected.filter((e) => !window.__keysSeen.has(e)).map(describe); })()`,
@@ -275,42 +371,68 @@ export async function keyboardProblems(page: Page): Promise<KeyProblem[]> {
   for (const who of unreached) {
     problems.push({ criterion: '2.1.1', what: 'is never reached by Tab', where: who });
   }
-  await page.evaluate(`document.getElementById('__keys-calm')?.remove()`);
-  if (modalOpen) {
-    // a modal hears Escape while focus is in it, as a person who tabbed in has it
-    await page.evaluate(
-      `(() => { const m = ${MODAL}; if (m && !m.contains(document.activeElement)) ${TABBABLE}(m)[0]?.focus(); })()`,
+}
+
+/** Escape must close the topmost modal and leave focus on a control. */
+async function escapeModal(page: Page, hang: number, problems: KeyProblem[]) {
+  await page.evaluate(WATCH);
+  await page.keyboard.press('Escape');
+  // an alert dialog may stay open, so it keeps the short wait
+  const alertQuery = `document.querySelector('[role=alertdialog]') !== null`;
+  const mayStay = await page.evaluate<boolean>(alertQuery);
+  // a sheet may slide away first: wait for it to be gone
+  let closed = true;
+  try {
+    await page.waitForFunction(GONE, undefined, { timeout: mayStay ? Math.min(hang, 1000) : hang });
+  } catch {
+    closed = false;
+  }
+  const isAlert = await page.evaluate<boolean>(alertQuery);
+  if (closed) {
+    const onPage = await page.evaluate<boolean>(
+      `document.activeElement === null || document.activeElement === document.body`,
     );
-    // Escape closes the topmost modal: it is that one, not whatever lies under it, that must go
-    await page.evaluate(`window.__keysModal = ${MODAL}`);
-    await page.keyboard.press('Escape');
-    // a sheet may slide away first: wait for it to be gone, up to a second
-    let closed = true;
-    try {
-      await page.waitForFunction(GONE, undefined, { timeout: 1000 });
-    } catch {
-      closed = false;
-    }
-    const alertQuery = `document.querySelector('[role=alertdialog]') !== null`;
-    const isAlert = await page.evaluate<boolean>(alertQuery);
-    if (closed) {
-      const onPage = await page.evaluate<boolean>(
-        `document.activeElement === null || document.activeElement === document.body`,
-      );
-      if (onPage)
-        problems.push({
-          criterion: '2.1.2',
-          what: 'closed with Escape, but focus fell to the page instead of a control',
-          where: 'the closed modal',
-        });
-    } else if (!isAlert) {
-      const describeModal = `(() => { ${DESCRIBE} return describe(window.__keysModal); })()`;
+    if (onPage)
       problems.push({
         criterion: '2.1.2',
-        what: 'does not close when Escape is pressed',
-        where: await page.evaluate<string>(describeModal),
+        what: 'closed with Escape, but focus fell to the page instead of a control',
+        where: 'the closed modal',
       });
-    }
+  } else if (!isAlert) {
+    const describeModal = `(() => { ${DESCRIBE} return describe(window.__keysModal); })()`;
+    problems.push({
+      criterion: '2.1.2',
+      what: `does not close when Escape is pressed (${await page.evaluate<string>(WHY)})`,
+      where: await page.evaluate<string>(describeModal),
+    });
+  }
+}
+
+/**
+ * Tab through the page and its modal, and report what a keyboard user would hit. `hang` is for
+ * tests. `fewRepeats` walks three items of each long list, for a list another test walks whole.
+ */
+export async function keyboardProblems(
+  page: Page,
+  { hang = CLOSE_HANG, fewRepeats = false } = {},
+): Promise<KeyProblem[]> {
+  const problems: KeyProblem[] = [];
+  const modalOpen = await page.evaluate<boolean>(`${MODAL} !== null`);
+  const rootExpr = modalOpen ? MODAL : 'document.body';
+  await park(page, rootExpr, fewRepeats);
+  await walk(page, rootExpr, problems);
+  await page.evaluate(`document.getElementById('__keys-calm')?.remove()`);
+  if (fewRepeats) await page.evaluate(`window.__keysSkipped.forEach((item) => item.removeAttribute('inert'))`);
+  if (!modalOpen) return problems;
+  // a modal hears Escape while focus is in it, as a person who tabbed in has it
+  if (!(await page.evaluate<boolean>(FOCUSED()))) {
+    // focus that never gets in is not itself a failure: the modal may hear the key anyway
+    await page.waitForFunction(FOCUSED(), undefined, { timeout: hang }).catch(() => {});
+  }
+  // read after the wait, as a modal can close or be swapped while the walk goes on. Escape closes the
+  // topmost one: it is that one, not whatever lies under it, that must go
+  if (await page.evaluate<boolean>(`(window.__keysModal = ${MODAL}) !== null`)) {
+    await escapeModal(page, hang, problems);
   }
   return problems;
 }
